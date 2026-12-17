@@ -29,6 +29,7 @@ window.PORTFOLIO_CONTENT = {
     scrollHint: "Scroll to unfold the dossier"
   },
   film: {
+    startFrame: 51,
     frameCount: 162,
     fps: 24,
     framePathPattern: "assets/frames/frame_{index}.webp",

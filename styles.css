@@ -23,7 +23,7 @@
   --header-pad-x: clamp(18px, 5.4vw, 84px);
   --header-pad-y: clamp(16px, 4.8vh, 48px);
 
-  --runway-height: 500vh;
+  --runway-height: 380vh;
 }
 
 *,
@@ -155,8 +155,7 @@ button {
   align-items: flex-end;
   justify-content: center;
   background-color: #1a1a1a;
-  opacity: 0;
-  will-change: opacity;
+  opacity: 1;
 }
 
 .film-frame-box {
@@ -247,13 +246,15 @@ button {
   pointer-events: none;
 }
 
-/* Studio backdrop behind hero_page_1218 that fades immediately with the still image */
+/* Studio backdrop behind hero_page_1218 that hides immediately on first scroll */
 .hero-bg-curtain {
   position: absolute;
   inset: 0;
   z-index: 1;
   background-color: var(--bg-studio);
   pointer-events: none;
+  opacity: 1;
+  transition: opacity 0.16s ease-out;
   will-change: opacity;
 }
 
@@ -283,6 +284,8 @@ button {
   display: block;
   object-fit: cover;
   pointer-events: none;
+  opacity: 1;
+  transition: opacity 0.16s ease-out;
   will-change: opacity;
 }
 
@@ -296,7 +299,16 @@ button {
   object-fit: cover;
   pointer-events: none;
   z-index: 3;
-  will-change: opacity, transform;
+  opacity: 1;
+  transition: opacity 0.14s ease-out;
+  will-change: opacity;
+}
+
+/* Instant one-scroll switch: hide still hero & logo immediately, exposing live video underneath */
+.sticky-stage.is-video-active .hero-bg-curtain,
+.sticky-stage.is-video-active .hero-plate-img,
+.sticky-stage.is-video-active .hero-logo-overlay {
+  opacity: 0;
 }
 
 /* 5 Interactive, Editable & Falling Folder Tabs (Instrument Serif Regular) */
@@ -319,7 +331,25 @@ button {
   cursor: pointer;
   pointer-events: auto;
   transform-origin: center center;
+  transform: translate3d(0px, 0px, 0px) rotate(0deg);
+  opacity: 1;
+  transition:
+    transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.22s ease-out,
+    filter 0.22s ease-out;
   will-change: transform, opacity, filter;
+}
+
+/* Fast gravity drop right over the live video on first scroll down */
+.sticky-stage.is-video-active .folder-tab {
+  transform: translate3d(var(--fall-x, 0px), var(--fall-y, 900px), 0px) rotate(var(--fall-rot, 12deg));
+  opacity: 0;
+  pointer-events: none;
+  filter: drop-shadow(0 14px 12px rgba(10, 3, 4, 0.34));
+  transition:
+    transform var(--fall-dur, 0.48s) cubic-bezier(0.55, 0.02, 0.92, 0.34) var(--fall-delay, 0s),
+    opacity 0.12s ease-in calc(var(--fall-delay, 0s) + var(--fall-dur, 0.48s) - 0.10s),
+    filter 0.2s ease-out var(--fall-delay, 0s);
 }
 
 .folder-tab:focus-visible {
@@ -785,7 +815,7 @@ body.is-editing .editable-field:focus {
 
 @media (max-width: 640px) {
   :root {
-    --runway-height: 420vh;
+    --runway-height: 320vh;
     --header-pad-x: 18px;
     --header-pad-y: 16px;
   }

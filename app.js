@@ -283,119 +283,59 @@
     });
   }
 
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
   // ------------------------------------------------------------------------
   // 3. Fast Gravity Drop Off-Screen for the 5 Editable Tab Words
   //    Order: 0=Q&A, 1=Future Vision, 2=Role Expansion, 3=Proactive, 4=Performance
-  //    Starts immediately on scroll, accelerates over the playing film, and
-  //    disappears completely below the bottom edge of the viewport.
+  //    Triggered immediately on the first scroll down right over the live video!
   // ------------------------------------------------------------------------
   const TAB_FALL_CONFIG = [
-    { start: 0.014, duration: 0.052, driftXRatio: -0.032, rotate: -19.5 }, // Q&A
-    { start: 0.010, duration: 0.049, driftXRatio:  0.022, rotate:  16.8 }, // Future Vision
-    { start: 0.006, duration: 0.046, driftXRatio: -0.026, rotate: -14.2 }, // Role Expansion
-    { start: 0.003, duration: 0.043, driftXRatio:  0.028, rotate:  21.4 }, // Proactive
-    { start: 0.000, duration: 0.039, driftXRatio: -0.018, rotate: -13.6 }  // Performance
+    { delay: 0.095, dur: 0.54, driftXRatio: -0.032, rotate: -19.5 }, // Q&A (highest)
+    { delay: 0.070, dur: 0.50, driftXRatio:  0.022, rotate:  16.8 }, // Future Vision
+    { delay: 0.045, dur: 0.46, driftXRatio: -0.026, rotate: -14.2 }, // Role Expansion
+    { delay: 0.022, dur: 0.42, driftXRatio:  0.028, rotate:  21.4 }, // Proactive
+    { delay: 0.000, dur: 0.38, driftXRatio: -0.018, rotate: -13.6 }  // Performance (lowest -> drops first)
   ];
-
-  let tabFallMetrics = [];
 
   function measureTabFallMetrics() {
     if (!stickyStage || !heroPlateStage) return;
 
     const stageRect = stickyStage.getBoundingClientRect();
     const plateRect = heroPlateStage.getBoundingClientRect();
-    const exitClearance = Math.max(90, stageRect.height * 0.14);
-
-    tabFallMetrics = folderTabs.map((tab, idx) => {
-      const cfg = TAB_FALL_CONFIG[idx] || TAB_FALL_CONFIG[0];
-      // Distance needed so the entire rotated word drops completely below the viewport bottom
-      const restTopInStage = (plateRect.top - stageRect.top) + tab.offsetTop;
-      const dropY = Math.max(200, (stageRect.height - restTopInStage) + tab.offsetHeight + exitClearance);
-      const driftX = plateRect.width * cfg.driftXRatio;
-      return { dropY, driftX };
-    });
-  }
-
-  function updateFallingTabs(p) {
-    if (tabFallMetrics.length !== folderTabs.length) {
-      measureTabFallMetrics();
-    }
-
-    // Keep words upright and stationary on their tabs while actively editing text
-    if (isEditing) {
-      folderTabs.forEach((tab) => {
-        tab.style.transform = "translate3d(0px, 0px, 0px) rotate(0deg)";
-        tab.style.opacity = "1";
-        tab.style.visibility = "visible";
-        tab.style.pointerEvents = "auto";
-        tab.style.filter = "none";
-      });
-      return;
-    }
+    const exitClearance = Math.max(100, stageRect.height * 0.16);
 
     folderTabs.forEach((tab, idx) => {
       const cfg = TAB_FALL_CONFIG[idx] || TAB_FALL_CONFIG[0];
-      const metric = tabFallMetrics[idx] || { dropY: 600, driftX: 0 };
-      const u = clamp01((p - cfg.start) / cfg.duration);
+      const restTopInStage = (plateRect.top - stageRect.top) + tab.offsetTop;
+      const dropY = Math.max(240, (stageRect.height - restTopInStage) + tab.offsetHeight + exitClearance);
+      const driftX = plateRect.width * cfg.driftXRatio;
 
-      if (u <= 0.0001) {
-        tab.style.transform = "translate3d(0px, 0px, 0px) rotate(0deg)";
-        tab.style.opacity = "1";
-        tab.style.visibility = "visible";
-        tab.style.pointerEvents = "auto";
-        tab.style.filter = "none";
-        return;
-      }
-
-      if (u >= 1) {
-        tab.style.transform = `translate3d(${metric.driftX.toFixed(2)}px, ${metric.dropY.toFixed(2)}px, 0px) rotate(${cfg.rotate}deg)`;
-        tab.style.opacity = "0";
-        tab.style.visibility = "hidden";
-        tab.style.pointerEvents = "none";
-        tab.style.filter = "none";
-        return;
-      }
-
-      tab.style.visibility = "visible";
-      tab.style.pointerEvents = "none";
-
-      if (reducedMotion) {
-        const y = metric.dropY * (u * u);
-        tab.style.transform = `translate3d(0px, ${y.toFixed(2)}px, 0px)`;
-        tab.style.opacity = (1 - smoothstep(0.75, 1, u)).toFixed(4);
-        tab.style.filter = "none";
-        return;
-      }
-
-      // Snappy gravity plunge straight off the bottom of the screen
-      const gravity = Math.pow(u, 2.15);
-      const y = metric.dropY * gravity;
-      const x = metric.driftX * Math.pow(u, 1.35);
-      const deg = cfg.rotate * Math.pow(u, 1.5);
-      const shadowAlpha = (0.14 + Math.sin(u * Math.PI) * 0.24).toFixed(3);
-      const shadowY = (3 + gravity * 14).toFixed(1);
-      const shadowBlur = (4 + gravity * 10).toFixed(1);
-
-      tab.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0px) rotate(${deg.toFixed(2)}deg)`;
-      tab.style.opacity = (1 - smoothstep(0.84, 1.0, u)).toFixed(4);
-      tab.style.filter = `drop-shadow(0 ${shadowY}px ${shadowBlur}px rgba(10, 3, 4, ${shadowAlpha}))`;
+      tab.style.setProperty("--fall-x", `${driftX.toFixed(1)}px`);
+      tab.style.setProperty("--fall-y", `${dropY.toFixed(1)}px`);
+      tab.style.setProperty("--fall-rot", `${reducedMotion ? 0 : cfg.rotate}deg`);
+      tab.style.setProperty("--fall-delay", `${reducedMotion ? 0 : cfg.delay}s`);
+      tab.style.setProperty("--fall-dur", `${reducedMotion ? 0.2 : cfg.dur}s`);
     });
   }
 
   // ------------------------------------------------------------------------
-  // 4. Scroll-Controlled Image Sequence Engine (hero_film_002.mp4 -> 162 WebP)
+  // 4. Scroll-Controlled Image Sequence Engine (hero_film_002.mp4 active frames)
+  //    Starts at frame 51 (exact moment the cord snaps & folder unfolds!)
   // ------------------------------------------------------------------------
-  const FRAME_COUNT = content.film.frameCount || 162;
+  const START_FRAME = Math.max(1, content.film.startFrame || 51);
+  const END_FRAME = content.film.frameCount || 162;
+  const ACTIVE_COUNT = Math.max(1, END_FRAME - START_FRAME + 1);
   const FPS = content.film.fps || 24;
-  const DURATION = (FRAME_COUNT - 1) / FPS;
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const DURATION = (ACTIVE_COUNT - 1) / FPS;
 
-  const frames = new Array(FRAME_COUNT);
+  const frames = new Array(ACTIVE_COUNT);
   let loadedCount = 0;
   let lastDrawnFrame = -1;
 
-  function frameUrl(idxZeroBased) {
-    const num = String(idxZeroBased + 1).padStart(4, "0");
+  function frameUrl(activeIdx) {
+    const fileNum = START_FRAME + activeIdx;
+    const num = String(fileNum).padStart(4, "0");
     return content.film.framePathPattern.replace("{index}", num);
   }
 
@@ -406,14 +346,14 @@
     img.src = frameUrl(index);
     img.onload = () => {
       loadedCount++;
-      const pct = Math.min((loadedCount / FRAME_COUNT) * 100, 100);
+      const pct = Math.min((loadedCount / ACTIVE_COUNT) * 100, 100);
       preloadFill.style.width = `${pct.toFixed(1)}%`;
-      if (loadedCount >= FRAME_COUNT) {
+      if (loadedCount >= ACTIVE_COUNT) {
         preloadBar.classList.add("is-done");
       }
       if (index === 0 && lastDrawnFrame === -1) {
         drawFrame(0);
-      } else if (index === Math.round(currentFilmProgress * (FRAME_COUNT - 1))) {
+      } else if (index === Math.round(currentFilmProgress * (ACTIVE_COUNT - 1))) {
         drawFrame(index, true);
       }
     };
@@ -424,8 +364,8 @@
     const priority = [];
     const rest = [];
 
-    for (let i = 0; i < FRAME_COUNT; i++) {
-      if (i < 18 || i % 6 === 0 || i === FRAME_COUNT - 1) {
+    for (let i = 0; i < ACTIVE_COUNT; i++) {
+      if (i < 24 || i % 4 === 0 || i === ACTIVE_COUNT - 1) {
         priority.push(i);
       } else {
         rest.push(i);
@@ -435,7 +375,7 @@
     priority.forEach(loadSingleFrame);
 
     let cursor = 0;
-    const BATCH = 12;
+    const BATCH = 14;
     function pump() {
       const end = Math.min(cursor + BATCH, rest.length);
       for (let i = cursor; i < end; i++) {
@@ -443,10 +383,10 @@
       }
       cursor = end;
       if (cursor < rest.length) {
-        setTimeout(pump, 45);
+        setTimeout(pump, 35);
       }
     }
-    setTimeout(pump, 120);
+    setTimeout(pump, 90);
   }
 
   function findNearestLoadedFrame(targetIndex) {
@@ -463,7 +403,7 @@
   }
 
   function drawFrame(index, force = false) {
-    const clamped = Math.max(0, Math.min(FRAME_COUNT - 1, index));
+    const clamped = Math.max(0, Math.min(ACTIVE_COUNT - 1, index));
     if (!force && clamped === lastDrawnFrame) return;
 
     const img = findNearestLoadedFrame(clamped);
@@ -508,35 +448,25 @@
   }
 
   function updateVisuals(p) {
-    // Immediate Hero Image -> Film handoff the moment scrolling starts (0.000 -> 0.036)
-    // While heroLayer stays opaque so the 5 words fall directly OVER the playing video!
-    const stillFade = isEditing ? 1 : (1 - smoothstep(0.001, 0.036, p));
-    const logoFade = isEditing ? 1 : (1 - smoothstep(0.000, 0.028, p));
-    const filmReveal = isEditing ? 0 : smoothstep(0.000, 0.020, p);
+    // Instant one-scroll switch: as soon as user scrolls down even once (scrollY > 2px),
+    // hide hero still image & logo immediately, reveal active film, and drop the 5 words fast off-screen!
+    const videoActive = !isEditing && (window.scrollY > 2 || p > 0.001);
+    stickyStage.classList.toggle("is-video-active", videoActive);
 
-    if (heroPlateImg) heroPlateImg.style.opacity = stillFade.toFixed(4);
-    if (heroBgCurtain) heroBgCurtain.style.opacity = stillFade.toFixed(4);
-    if (heroLogoOverlay) heroLogoOverlay.style.opacity = logoFade.toFixed(4);
-    filmLayer.style.opacity = filmReveal.toFixed(4);
+    // Scroll cue disappears immediately on first scroll
+    scrollCue.style.opacity = videoActive ? "0" : "0.72";
 
-    // 5 editable Instrument Serif words fall fast OVER the live video and exit below the viewport
-    updateFallingTabs(p);
+    // Header dark scrim activates as soon as video mode is active
+    siteHeader.classList.toggle("is-scrolled", videoActive);
 
-    // Scroll cue disappears right as scrolling starts
-    const cueOpacity = (1 - smoothstep(0.0, 0.022, p)) * 0.72;
-    scrollCue.style.opacity = cueOpacity.toFixed(3);
-
-    // Header dark scrim activates once scrolling begins
-    siteHeader.classList.toggle("is-scrolled", p > 0.025);
-
-    // Film starts scrubbing IMMEDIATELY on scroll (0.004 -> 0.940) across all 162 frames
-    const filmProgress = clamp01((p - 0.004) / (0.940 - 0.004));
+    // Scrub active action frames (frame_0051 -> frame_0162) immediately from p = 0.000 -> 0.940
+    const filmProgress = clamp01(p / 0.940);
     currentFilmProgress = filmProgress;
-    const frameIndex = Math.round(filmProgress * (FRAME_COUNT - 1));
+    const frameIndex = Math.round(filmProgress * (ACTIVE_COUNT - 1));
     drawFrame(frameIndex);
 
-    // Film progress HUD visible while inside the film playback range
-    const showHud = p > 0.03 && p < 0.995;
+    // Film progress HUD appears right away on first scroll
+    const showHud = videoActive && p < 0.995;
     filmHud.classList.toggle("is-visible", showHud);
     hudFill.style.height = `${(filmProgress * 100).toFixed(2)}%`;
     hudTime.textContent = `${formatTime(filmProgress * DURATION)} / ${formatTime(DURATION)}`;
@@ -551,7 +481,7 @@
   let rafId = null;
 
   function tick() {
-    const ease = reducedMotion ? 1 : 0.18;
+    const ease = reducedMotion ? 1 : 0.22;
     const diff = targetProgress - currentProgress;
 
     if (Math.abs(diff) > 0.00015) {
@@ -567,6 +497,8 @@
 
   function onScroll() {
     targetProgress = computeRunwayProgress();
+    const videoActive = !isEditing && (window.scrollY > 2 || targetProgress > 0.001);
+    stickyStage.classList.toggle("is-video-active", videoActive);
     if (rafId === null) {
       rafId = requestAnimationFrame(tick);
     }
