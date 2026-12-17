@@ -1,30 +1,29 @@
 /* ==========================================================================
    Jiyeon Kim — Pro-filer (027) Creative Portfolio
+   Hero Redesign (hero_page_1218 + logo_icon.png + Gravity Falling Tab Words)
    Typography:
-     - Display / Large English: 'Instrument Serif'
-     - Small English & Korean:  'Pretendard Variable' (Weight 500 Medium)
+     - Folder Tabs & Display: 'Instrument Serif' (Regular 400)
+     - Small English & Korean: 'Pretendard Variable' (Weight 500 Medium)
    ========================================================================== */
 
 :root {
-  --bg-studio: #1a1a1a;
-  --bg-studio-deep: #151515;
-  --burgundy-base: #5b1e21;
-  --burgundy-deep: #431417;
+  --bg-studio: #141414;
+  --bg-studio-deep: #111111;
+  --burgundy-base: #5c1a1d;
+  --burgundy-deep: #431215;
   --ink-white: #f2f1ef;
   --ink-silver: #cfd3d8;
   --ink-silver-muted: rgba(212, 217, 222, 0.82);
-  --ink-tab: #b7c2cd;
-  --ink-phone: rgba(206, 198, 195, 0.62);
-  --ink-tape: #1c1919;
+  --ink-tab: #0a0404;
 
   --font-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
   --font-sans: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont,
     "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
 
-  --header-pad-x: clamp(16px, 5.2vw, 60px);
-  --header-pad-y: clamp(14px, 2.8vh, 32px);
+  --header-pad-x: clamp(18px, 5.4vw, 84px);
+  --header-pad-y: clamp(16px, 4.8vh, 48px);
 
-  --runway-height: 520vh;
+  --runway-height: 580vh;
 }
 
 *,
@@ -62,7 +61,7 @@ button {
 }
 
 /* ==========================================================================
-   Persistent Editorial Header (Top 3-column metadata from hero_page_001.png)
+   Persistent Editorial Header (Top 3-column metadata matching hero_page_1218)
    ========================================================================== */
 .site-header {
   position: fixed;
@@ -82,9 +81,9 @@ button {
 .site-header.is-scrolled {
   background: linear-gradient(
     to bottom,
-    rgba(26, 26, 26, 0.88) 0%,
-    rgba(26, 26, 26, 0.42) 68%,
-    rgba(26, 26, 26, 0) 100%
+    rgba(20, 20, 20, 0.86) 0%,
+    rgba(20, 20, 20, 0.42) 68%,
+    rgba(20, 20, 20, 0) 100%
   );
 }
 
@@ -92,14 +91,14 @@ button {
   pointer-events: auto;
   font-family: var(--font-sans);
   font-weight: 500;
-  line-height: 1.42;
+  line-height: 1.44;
   letter-spacing: -0.015em;
   color: var(--ink-white);
 }
 
 .header-left {
   justify-self: start;
-  font-size: clamp(12px, 1.32vw, 17px);
+  font-size: clamp(13px, 1.38vw, 18px);
 }
 
 .header-left .header-strong {
@@ -109,6 +108,7 @@ button {
 
 .header-center {
   justify-self: center;
+  margin-left: clamp(0px, 5vw, 84px);
   text-align: left;
   font-size: clamp(10.5px, 0.96vw, 13.5px);
   color: rgba(242, 241, 239, 0.92);
@@ -126,7 +126,7 @@ button {
 }
 
 /* ==========================================================================
-   Scroll-Controlled Hero + Film Runway
+   Scroll-Controlled Hero + Falling Typography + Film Runway
    ========================================================================== */
 .hero-film-runway {
   position: relative;
@@ -145,23 +145,24 @@ button {
 }
 
 /* --------------------------------------------------------------------------
-   Layer 1: Centered Scroll-Controlled Film Canvas
+   Layer 1: Scroll-Controlled Film Canvas (1:1 aligned with hero_page_1218)
    -------------------------------------------------------------------------- */
 .film-layer {
   position: absolute;
   inset: 0;
   z-index: 10;
-  display: grid;
-  place-items: center;
-  background-color: #1c1c1c;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background-color: #1a1a1a;
   opacity: 0;
   will-change: opacity;
 }
 
 .film-frame-box {
   position: relative;
-  width: min(100vw, calc(100svh * 16 / 9));
-  aspect-ratio: 16 / 9;
+  width: min(100vw, calc(100svh * 5692 / 3200));
+  aspect-ratio: 5692 / 3200;
   display: grid;
   place-items: center;
 }
@@ -170,17 +171,17 @@ button {
   width: 100%;
   height: 100%;
   display: block;
-  object-fit: contain;
+  object-fit: cover;
 }
 
-/* Soft edge feathering so 16:9 canvas melts invisibly into #1c1c1c on ultrawide & mobile */
+/* Soft edge feathering so 16:9 canvas melts invisibly into dark studio on ultrawide & mobile */
 .film-vignette {
   position: absolute;
   inset: -1px;
   pointer-events: none;
   background:
-    linear-gradient(to right, #1c1c1c 0%, transparent 4%, transparent 96%, #1c1c1c 100%),
-    linear-gradient(to bottom, #1c1c1c 0%, transparent 5%, transparent 95%, #1c1c1c 100%);
+    linear-gradient(to right, #1a1a1a 0%, transparent 3.5%, transparent 96.5%, #1a1a1a 100%),
+    linear-gradient(to bottom, #1a1a1a 0%, transparent 4%, transparent 96%, #1a1a1a 100%);
 }
 
 /* Editorial end caption as the silver charm settles on the dark studio surface */
@@ -230,9 +231,9 @@ button {
 }
 
 /* --------------------------------------------------------------------------
-   Layer 2: Hero Page (Starts with hero_page_001.png composition)
-   Uses container-type: inline-size so all text stays 100% locked to the
-   physical folder tabs & cover at EVERY viewport width.
+   Layer 2: Hero Page (hero_page_1218.jpg + logo_icon.png + Falling Tab Words)
+   Uses container-type: inline-size so all typography & logo stay 100% locked
+   to the physical folder tabs at EVERY viewport width.
    -------------------------------------------------------------------------- */
 .hero-layer {
   position: absolute;
@@ -240,43 +241,29 @@ button {
   z-index: 20;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: flex-end;
   align-items: center;
-  background: linear-gradient(
-    to bottom,
-    #1a1a1a 0%,
-    #1a1a1a 48%,
-    #571e21 52%,
-    #4c191c 100%
-  );
-  will-change: opacity, transform;
+  background-color: var(--bg-studio);
+  will-change: opacity;
 }
 
 .hero-stage-shell {
   width: 100%;
   height: 100%;
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
   position: relative;
 }
 
-/* Coordinate-locked 1024:575 artboard */
+/* Coordinate-locked 5692:3200 artboard (exact match to hero_page_1218.png & logo_icon.png) */
 .hero-plate-stage {
   position: relative;
-  width: min(100vw, calc(100svh * 1024 / 575));
-  aspect-ratio: 1024 / 575;
+  width: min(100vw, calc(100svh * 5692 / 3200));
+  aspect-ratio: 5692 / 3200;
   container-type: inline-size;
   user-select: none;
-  box-shadow: 0 0 80px rgba(0, 0, 0, 0.35);
-}
-
-/* If viewport is near-16:9, fill edge-to-edge cleanly without side gaps */
-@media (min-aspect-ratio: 15/10) and (max-aspect-ratio: 20/10) {
-  .hero-plate-stage {
-    width: 100vw;
-    height: auto;
-    min-height: 100svh;
-  }
+  overflow: visible;
 }
 
 .hero-plate-img {
@@ -287,183 +274,77 @@ button {
   pointer-events: none;
 }
 
-/* 5 Interactive Folder Tabs — exact pixel-measured percentages from hero_page_001.png */
+/* Logo & Icons Layer from logo_icon.png (1:1 coordinate match with hero_page_1218) */
+.hero-logo-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  pointer-events: none;
+  z-index: 3;
+  will-change: opacity, transform;
+}
+
+/* 5 Interactive, Editable & Falling Folder Tabs (Instrument Serif Regular) */
 .folder-tabs {
   position: absolute;
   inset: 0;
-  z-index: 4;
+  z-index: 6;
+  pointer-events: none;
+  overflow: visible;
 }
 
 .folder-tab {
   position: absolute;
-  transform: translate(-50%, -50%);
   display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0.55cqw 1.4cqw;
-  border-radius: 0.4cqw;
+  align-items: baseline;
+  justify-content: flex-start;
+  padding: 0.2cqw 0.45cqw;
+  margin: -0.2cqw -0.45cqw;
+  border-radius: 0.3cqw;
   cursor: pointer;
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), filter 0.25s ease;
+  pointer-events: auto;
+  transform-origin: center center;
+  will-change: transform, opacity, filter;
 }
 
-.folder-tab:hover,
 .folder-tab:focus-visible {
-  transform: translate(-50%, -56%);
-  filter: brightness(1.18);
-  outline: none;
+  outline: 1.5px solid rgba(242, 241, 239, 0.72);
+  outline-offset: 3px;
 }
 
 .tab-label {
+  display: inline-block;
   font-family: var(--font-serif);
   font-weight: 400;
-  font-size: 2.38cqw;
+  font-style: normal;
+  font-size: 2.54cqw;
   line-height: 1;
-  letter-spacing: -0.012em;
+  letter-spacing: -0.014em;
   color: var(--ink-tab);
   white-space: nowrap;
-  /* Subtle embossed silver foil feel matching hero_page_001.png */
-  text-shadow:
-    0 1px 1px rgba(18, 6, 8, 0.58),
-    0 -0.5px 0 rgba(255, 255, 255, 0.22);
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
 }
 
-/* Exact measured centers of each burgundy folder tab */
-.tab-qa             { left: 40.58%; top: 16.35%; }
-.tab-future-vision  { left: 52.20%; top: 24.30%; }
-.tab-role-expansion { left: 66.41%; top: 33.74%; }
-.tab-proactive      { left: 38.04%; top: 41.91%; }
-.tab-performance    { left: 60.16%; top: 51.13%; }
-
-/* Main Center Title Lockup: (027) Pro-filer Ⓨ + Tape Subtitle */
-.hero-title-lockup {
-  position: absolute;
-  left: 49.4%;
-  top: 86.5%;
-  transform: translate(-50%, -50%);
-  z-index: 5;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
+.folder-tab:hover .tab-label,
+.folder-tab:focus-visible .tab-label {
+  transform: translateY(-0.22cqw);
+  opacity: 0.72;
 }
 
-.hero-main-heading {
-  margin: 0;
-  display: inline-flex;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 0.55cqw;
-  font-family: var(--font-serif);
-  font-weight: 400;
-  color: #dcdfe2;
-  line-height: 0.92;
-  text-shadow:
-    0 1.5px 3px rgba(20, 6, 8, 0.45),
-    0 -0.5px 0 rgba(255, 255, 255, 0.25);
+body.is-editing .folder-tab:hover .tab-label {
+  transform: none;
+  opacity: 1;
 }
 
-.title-edition {
-  font-size: 2.25cqw;
-  line-height: 1;
-  margin-top: 0.45cqw;
-  letter-spacing: -0.02em;
-  color: rgba(218, 222, 226, 0.86);
-}
-
-.title-word {
-  font-size: 6.55cqw;
-  line-height: 0.88;
-  letter-spacing: -0.022em;
-  color: #e2e4e6;
-}
-
-.title-monogram {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.5cqw;
-  height: 2.5cqw;
-  border-radius: 50%;
-  border: 0.12cqw solid rgba(220, 224, 228, 0.82);
-  align-self: flex-end;
-  margin-bottom: 0.45cqw;
-  margin-left: -0.15cqw;
-}
-
-.monogram-letter {
-  font-family: var(--font-serif);
-  font-size: 1.78cqw;
-  line-height: 1;
-  color: #e2e4e6;
-  transform: translateY(0.06cqw);
-}
-
-/* Paper Masking Tape Label: 직장인 Y 프로파일링 노트 */
-.tape-label-wrap {
-  margin-top: 0.75cqw;
-  transform: rotate(-0.55deg);
-}
-
-.tape-label {
-  display: inline-block;
-  padding: 0.34cqw 1.45cqw 0.38cqw;
-  font-family: var(--font-sans);
-  font-weight: 500;
-  font-size: 1.15cqw;
-  line-height: 1.3;
-  letter-spacing: -0.02em;
-  color: var(--ink-tape);
-  /* Subtle weathered light-grey paper tape texture */
-  background:
-    linear-gradient(
-      92deg,
-      rgba(205, 207, 209, 0.94) 0%,
-      rgba(222, 224, 226, 0.96) 28%,
-      rgba(210, 212, 214, 0.94) 64%,
-      rgba(196, 198, 200, 0.92) 100%
-    );
-  box-shadow:
-    0 2px 6px rgba(15, 4, 6, 0.42),
-    inset 0 1px 0 rgba(255, 255, 255, 0.45),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.14);
-  clip-path: polygon(
-    0.6% 4%,
-    18% 0%,
-    52% 3%,
-    84% 0%,
-    99.3% 4%,
-    100% 35%,
-    99.2% 72%,
-    99.7% 96%,
-    74% 99%,
-    36% 96%,
-    10% 100%,
-    0.4% 95%,
-    0% 52%
-  );
-  white-space: nowrap;
-}
-
-/* Bottom Right Phone Number (right-aligned under the 3 embossed icons) */
-.hero-phone-wrap {
-  position: absolute;
-  right: 5.2%;
-  top: 90.6%;
-  transform: translateY(-50%);
-  z-index: 5;
-  text-align: right;
-}
-
-.hero-phone {
-  font-family: var(--font-serif);
-  font-weight: 400;
-  font-size: 1.5cqw;
-  line-height: 1;
-  letter-spacing: 0.02em;
-  color: var(--ink-phone);
-  white-space: nowrap;
-  text-shadow: 0 1px 1px rgba(18, 5, 7, 0.45);
-}
+/* Exact pixel-measured coordinates from hero_page_1218.png (5692x3200) */
+.tab-qa             { left: 62.30%; top: 14.50%; }
+.tab-future-vision  { left: 76.32%; top: 25.02%; }
+.tab-role-expansion { left: 45.80%; top: 35.62%; }
+.tab-proactive      { left: 70.61%; top: 44.83%; }
+.tab-performance    { left: 70.31%; top: 59.77%; }
 
 /* Subtle Vertical Scroll Cue along right edge (seamlessly hands off to Film HUD) */
 .scroll-cue {
@@ -590,7 +471,7 @@ button {
 .chapters-section {
   position: relative;
   z-index: 25;
-  background: linear-gradient(to bottom, #1c1c1c 0%, #161616 14%, #141414 100%);
+  background: linear-gradient(to bottom, #1a1a1a 0%, #141414 14%, #111111 100%);
   padding: clamp(72px, 11vh, 130px) var(--header-pad-x) 48px;
   border-top: 1px solid rgba(255, 255, 255, 0.06);
 }
@@ -722,7 +603,7 @@ button {
 }
 
 /* ==========================================================================
-   Live Editable Text Mode (Any text on hero_page_001 editable anytime)
+   Live Editable Text Mode (5 Tab Words & Header editable anytime)
    ========================================================================== */
 .editor-dock {
   position: fixed;
@@ -741,34 +622,34 @@ button {
   gap: 7px;
   padding: 7px 13px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(20, 20, 20, 0.68);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(20, 20, 20, 0.72);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   font-family: var(--font-sans);
   font-weight: 500;
   font-size: 12px;
   letter-spacing: -0.01em;
-  color: rgba(242, 241, 239, 0.82);
+  color: rgba(242, 241, 239, 0.88);
   cursor: pointer;
   transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease;
 }
 
 .editor-toggle {
-  opacity: 0.56;
+  opacity: 0.74;
 }
 
 .editor-toggle:hover,
 .editor-toggle[aria-pressed="true"] {
   opacity: 1;
-  border-color: rgba(255, 255, 255, 0.36);
-  background: rgba(26, 26, 26, 0.9);
+  border-color: rgba(255, 255, 255, 0.4);
+  background: rgba(24, 24, 24, 0.92);
   color: #ffffff;
 }
 
 .editor-toggle[aria-pressed="true"] {
   border-color: rgba(185, 76, 82, 0.9);
-  background: rgba(91, 30, 33, 0.92);
+  background: rgba(92, 26, 29, 0.94);
 }
 
 .editor-actions {
@@ -778,7 +659,7 @@ button {
   padding: 4px 6px 4px 12px;
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(20, 20, 20, 0.86);
+  background: rgba(20, 20, 20, 0.88);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
@@ -789,7 +670,7 @@ button {
 
 .editor-hint {
   font-size: 11.5px;
-  color: rgba(207, 211, 216, 0.78);
+  color: rgba(207, 211, 216, 0.82);
   padding-right: 4px;
 }
 
@@ -804,26 +685,26 @@ body.is-editing .hero-plate-stage {
 }
 
 body.is-editing .editable-field {
-  outline: 1px dashed rgba(242, 241, 239, 0.55);
+  outline: 1px dashed rgba(242, 241, 239, 0.62);
   outline-offset: 3px;
   border-radius: 2px;
   cursor: text;
   transition: outline-color 0.15s ease, background-color 0.15s ease;
 }
 
+body.is-editing .tab-label.editable-field {
+  outline-color: rgba(242, 241, 239, 0.75);
+  background-color: rgba(255, 255, 255, 0.12);
+}
+
 body.is-editing .editable-field:hover {
-  outline-color: rgba(255, 255, 255, 0.92);
-  background-color: rgba(255, 255, 255, 0.08);
+  outline-color: rgba(255, 255, 255, 0.95);
+  background-color: rgba(255, 255, 255, 0.14);
 }
 
 body.is-editing .editable-field:focus {
   outline: 1.5px solid #ffffff;
-  background-color: rgba(0, 0, 0, 0.35);
-}
-
-body.is-editing .tape-label:focus {
-  background-color: rgba(235, 237, 239, 0.98);
-  outline-color: #1c1919;
+  background-color: rgba(255, 255, 255, 0.24);
 }
 
 /* Toast Notification */
@@ -853,6 +734,13 @@ body.is-editing .tape-label:focus {
 /* ==========================================================================
    Responsive Adjustments (Tablet & Mobile Portrait)
    ========================================================================== */
+@media (max-aspect-ratio: 1/1) {
+  .hero-stage-shell,
+  .film-layer {
+    align-items: center;
+  }
+}
+
 @media (max-width: 900px) {
   .site-header {
     grid-template-columns: 1fr 1fr;
@@ -863,6 +751,7 @@ body.is-editing .tape-label:focus {
     grid-column: 1 / -1;
     order: 3;
     justify-self: start;
+    margin-left: 0;
     font-size: 11px;
     color: rgba(242, 241, 239, 0.72);
   }
@@ -884,54 +773,18 @@ body.is-editing .tape-label:focus {
 
 @media (max-width: 640px) {
   :root {
-    --runway-height: 440vh;
+    --runway-height: 490vh;
     --header-pad-x: 18px;
     --header-pad-y: 16px;
   }
 
-  /* On portrait mobile, keep the burgundy folder centered & generously framed with dark studio top/burgundy bottom */
-  .hero-layer {
-    background: linear-gradient(
-      to bottom,
-      #1a1a1a 0%,
-      #1a1a1a 46%,
-      #591e21 54%,
-      #48171a 100%
-    );
-  }
-
-  .hero-plate-stage {
+  .hero-plate-stage,
+  .film-frame-box {
     width: 100vw;
   }
 
   .tab-label {
-    font-size: 2.95cqw;
-  }
-
-  .title-word {
-    font-size: 7.4cqw;
-  }
-
-  .title-edition {
-    font-size: 2.65cqw;
-  }
-
-  .title-monogram {
-    width: 2.9cqw;
-    height: 2.9cqw;
-  }
-
-  .monogram-letter {
-    font-size: 2cqw;
-  }
-
-  .tape-label {
-    font-size: 2.2cqw;
-    padding: 0.65cqw 2.4cqw;
-  }
-
-  .hero-phone {
-    font-size: 1.85cqw;
+    font-size: 2.85cqw;
   }
 
   .header-line {

@@ -1,8 +1,9 @@
 /**
  * 편집 가능한 포트폴리오 텍스트 설정 (Editable Content Config)
  * ------------------------------------------------------------
- * 히어로 페이지의 모든 텍스트와 섹션 콘텐츠를 이곳에서 언제든 수정할 수 있습니다.
- * 웹사이트 우측 하단의 'Edit Text' 버튼으로도 화면에서 바로 편집하고 내보낼 수 있습니다.
+ * 히어로 페이지의 5개 탭 단어(Q&A / Future Vision / Role Expansion / Proactive / Performance)와
+ * 헤더, 섹션 콘텐츠를 이곳에서 언제든 수정할 수 있습니다.
+ * 웹사이트 좌측 하단의 'Edit Text' 버튼(또는 단축키 E)으로도 화면에서 바로 편집하고 내보낼 수 있습니다.
  */
 window.PORTFOLIO_CONTENT = {
   meta: {
@@ -12,7 +13,7 @@ window.PORTFOLIO_CONTENT = {
   header: {
     leftLine1: "Jiyeon Kim",
     leftLine2: "Creative Portfolio",
-    centerLine1: "LG H&H Junior Designer’s Portfolio for Promotion",
+    centerLine1: "LG H&H Junior Designer's Portfolio for Promotion",
     centerLine2: "2027 CNP Creative Unit.",
     rightLine1: "2027 © paper.jiyeon@lghnh.com",
     rightLine2: "all rights reserved."
@@ -25,11 +26,6 @@ window.PORTFOLIO_CONTENT = {
       { id: "proactive", label: "Proactive" },
       { id: "performance", label: "Performance" }
     ],
-    editionNumber: "(027)",
-    mainTitle: "Pro-filer",
-    monogram: "Y",
-    tapeSubtitle: "직장인 Y 프로파일링 노트",
-    phone: "+82 10 2456 0511",
     scrollHint: "Scroll to unfold the dossier"
   },
   film: {
@@ -38,7 +34,7 @@ window.PORTFOLIO_CONTENT = {
     framePathPattern: "assets/frames/frame_{index}.webp",
     endCaptionEyebrow: "ARCHIVE 027 — UNSEALED",
     endCaptionTitle: "The Mark of a Junior Designer",
-    endCaptionKo: "스크롤로 펼쳐진 프로파일링 노트 속, 다섯 가지 기록을 확인하세요."
+    endCaptionKo: "스크롤로 펼쳐진 프로파일링 아카이브 속, 다섯 가지 기록을 확인하세요."
   },
   chapters: [
     {
@@ -73,7 +69,7 @@ window.PORTFOLIO_CONTENT = {
       id: "qa",
       index: "05",
       tabId: "qa",
-      subtitleKo: "프로파일링 노트 Q&A",
+      subtitleKo: "프로파일링 아카이브 Q&A",
       summary: "디자이너 김지연의 작업 태도, 협업 방식, 그리고 승격 이후 그려나갈 다음 목표에 대한 솔직한 질문과 답변을 정리했습니다."
     }
   ]

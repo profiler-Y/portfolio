@@ -5,28 +5,29 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Jiyeon Kim — Pro-filer (027) Creative Portfolio</title>
   <meta name="description" content="LG H&H Junior Designer's Portfolio for Promotion — 2027 CNP Creative Unit." />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%235b1e21'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%23e2e4e6' stroke-width='2'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='Georgia,serif' font-size='26' fill='%23e2e4e6'%3EY%3C/text%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%235c1a1d'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%23e2e4e6' stroke-width='2'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='Georgia,serif' font-size='26' fill='%23e2e4e6'%3EY%3C/text%3E%3C/svg%3E" />
 
-  <!-- Fonts: Instrument Serif (English Display) & Pretendard Variable (Small EN / KO Medium) -->
+  <!-- Fonts: Instrument Serif (Regular 400 for Tab Words & Display) & Pretendard Variable (Small EN / KO Medium) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
 
-  <link rel="preload" as="image" href="assets/hero_plate_clean.webp" />
+  <link rel="preload" as="image" href="assets/hero_page_1218.jpg" />
+  <link rel="preload" as="image" href="assets/logo_icon.png" />
   <link rel="preload" as="image" href="assets/frames/frame_0001.webp" />
 
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- Persistent Editorial Top Bar (matches hero_page_001.png header) -->
+  <!-- Persistent Editorial Top Bar (matches hero_page_1218.png header) -->
   <header class="site-header" id="site-header">
     <div class="header-col header-left">
       <div class="header-line header-strong editable-field" data-path="header.leftLine1">Jiyeon Kim</div>
       <div class="header-line editable-field" data-path="header.leftLine2">Creative Portfolio</div>
     </div>
     <div class="header-col header-center">
-      <div class="header-line editable-field" data-path="header.centerLine1">LG H&amp;H Junior Designer’s Portfolio for Promotion</div>
+      <div class="header-line editable-field" data-path="header.centerLine1">LG H&amp;H Junior Designer's Portfolio for Promotion</div>
       <div class="header-line editable-field" data-path="header.centerLine2">2027 CNP Creative Unit.</div>
     </div>
     <div class="header-col header-right">
@@ -36,11 +37,11 @@
   </header>
 
   <main>
-    <!-- Scroll-Controlled Hero + Film Runway -->
+    <!-- Scroll-Controlled Hero + Falling Typography + Film Runway -->
     <section class="hero-film-runway" id="hero-runway" aria-label="Hero and scroll-controlled dossier film">
       <div class="sticky-stage" id="sticky-stage">
 
-        <!-- Layer 1: Scroll-Controlled Film Canvas (Centered) -->
+        <!-- Layer 1: Scroll-Controlled Film Canvas (Aligned 1:1 with hero_page_1218) -->
         <div class="film-layer" id="film-layer" aria-hidden="true">
           <div class="film-frame-box">
             <canvas id="film-canvas" width="1280" height="720"></canvas>
@@ -51,25 +52,36 @@
           <div class="film-end-caption" id="film-end-caption">
             <p class="end-eyebrow editable-field" data-path="film.endCaptionEyebrow">ARCHIVE 027 — UNSEALED</p>
             <h2 class="end-title editable-field" data-path="film.endCaptionTitle">The Mark of a Junior Designer</h2>
-            <p class="end-ko editable-field" data-path="film.endCaptionKo">스크롤로 펼쳐진 프로파일링 노트 속, 다섯 가지 기록을 확인하세요.</p>
+            <p class="end-ko editable-field" data-path="film.endCaptionKo">스크롤로 펼쳐진 프로파일링 아카이브 속, 다섯 가지 기록을 확인하세요.</p>
           </div>
         </div>
 
-        <!-- Layer 2: Initial Hero Plate + Coordinate-Locked Editable Typography -->
+        <!-- Layer 2: Hero Plate (hero_page_1218) + logo_icon.png + Falling Editable Words -->
         <div class="hero-layer" id="hero-layer">
           <div class="hero-stage-shell">
             <div class="hero-plate-stage" id="hero-plate-stage">
               <img
-                src="assets/hero_plate_clean.webp"
+                src="assets/hero_page_1218.jpg"
                 alt="Burgundy accordion portfolio folder with silver LG and star charm"
                 class="hero-plate-img"
-                width="1024"
-                height="575"
+                width="2048"
+                height="1151"
                 decoding="sync"
               />
 
-              <!-- 5 Interactive Folder Tabs (Coordinate-locked to physical folder tabs) -->
-              <nav class="folder-tabs" aria-label="Portfolio dossier tabs">
+              <!-- Logo & Icon Overlay from logo_icon.png -->
+              <img
+                src="assets/logo_icon.png"
+                alt="(027) Pro-filer Y 직장인 Y 프로파일링 아카이브 로고 및 아이콘"
+                class="hero-logo-overlay"
+                id="hero-logo-overlay"
+                width="2560"
+                height="1439"
+                decoding="sync"
+              />
+
+              <!-- 5 Interactive & Editable Folder Tab Words (Instrument Serif Regular) -->
+              <nav class="folder-tabs" id="folder-tabs" aria-label="Portfolio dossier tabs">
                 <a href="#qa" class="folder-tab tab-qa" data-tab-index="0">
                   <span class="tab-label editable-field" data-path="hero.tabs.0.label">Q&amp;A</span>
                 </a>
@@ -86,25 +98,6 @@
                   <span class="tab-label editable-field" data-path="hero.tabs.4.label">Performance</span>
                 </a>
               </nav>
-
-              <!-- Main Center Title + Editable Paper Tape Label -->
-              <div class="hero-title-lockup">
-                <h1 class="hero-main-heading">
-                  <span class="title-edition editable-field" data-path="hero.editionNumber">(027)</span>
-                  <span class="title-word editable-field" data-path="hero.mainTitle">Pro-filer</span>
-                  <span class="title-monogram" aria-label="Y">
-                    <span class="monogram-letter editable-field" data-path="hero.monogram">Y</span>
-                  </span>
-                </h1>
-                <div class="tape-label-wrap">
-                  <span class="tape-label editable-field" data-path="hero.tapeSubtitle">직장인 Y 프로파일링 노트</span>
-                </div>
-              </div>
-
-              <!-- Bottom Right Editable Phone -->
-              <div class="hero-phone-wrap">
-                <span class="hero-phone editable-field" data-path="hero.phone">+82 10 2456 0511</span>
-              </div>
             </div>
           </div>
 
@@ -156,9 +149,9 @@
     </section>
   </main>
 
-  <!-- Unobtrusive Live Text Editor Controls (Always available so text on the hero image can be edited anytime) -->
+  <!-- Unobtrusive Live Text Editor Controls (Always available so tab words & text can be edited anytime) -->
   <div class="editor-dock" id="editor-dock" role="region" aria-label="Text editing controls">
-    <button type="button" class="editor-btn editor-toggle" id="btn-edit-toggle" aria-pressed="false" title="히어로 및 페이지 텍스트 직접 편집 (단축키 E)">
+    <button type="button" class="editor-btn editor-toggle" id="btn-edit-toggle" aria-pressed="false" title="히어로 단어 및 페이지 텍스트 직접 편집 (단축키 E)">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M12 20h9"></path>
         <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
@@ -167,7 +160,7 @@
     </button>
 
     <div class="editor-actions" id="editor-actions" hidden>
-      <span class="editor-hint">클릭해서 직접 수정하세요 (자동 저장)</span>
+      <span class="editor-hint">단어를 클릭해서 바로 수정하세요 (자동 저장)</span>
       <button type="button" class="editor-btn" id="btn-export-config" title="수정된 content.js 파일 다운로드">Export content.js</button>
       <button type="button" class="editor-btn editor-btn-danger" id="btn-reset-text" title="원본 텍스트로 복원">Reset</button>
     </div>
