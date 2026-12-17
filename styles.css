@@ -385,16 +385,16 @@ button {
   will-change: transform, opacity, filter;
 }
 
-/* Fast gravity drop right over the live video on first scroll down */
+/* Fast gravity drop & immediate fade-out as each word falls over the live video */
 .sticky-stage.is-video-active .folder-tab {
   transform: translate3d(var(--fall-x, 0px), var(--fall-y, 900px), 0px) rotate(var(--fall-rot, 12deg));
   opacity: 0;
   pointer-events: none;
-  filter: drop-shadow(0 14px 12px rgba(10, 3, 4, 0.34));
+  filter: drop-shadow(0 12px 10px rgba(10, 3, 4, 0.28));
   transition:
-    transform var(--fall-dur, 0.48s) cubic-bezier(0.55, 0.02, 0.92, 0.34) var(--fall-delay, 0s),
-    opacity 0.12s ease-in calc(var(--fall-delay, 0s) + var(--fall-dur, 0.48s) - 0.10s),
-    filter 0.2s ease-out var(--fall-delay, 0s);
+    transform var(--fall-dur, 0.40s) cubic-bezier(0.55, 0.02, 0.92, 0.34) var(--fall-delay, 0s),
+    opacity 0.22s ease-out var(--fall-delay, 0s),
+    filter 0.18s ease-out var(--fall-delay, 0s);
 }
 
 .folder-tab:focus-visible {

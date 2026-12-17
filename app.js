@@ -298,11 +298,11 @@
   //    Triggered immediately on the first scroll down right over the live video!
   // ------------------------------------------------------------------------
   const TAB_FALL_CONFIG = [
-    { delay: 0.095, dur: 0.54, driftXRatio: -0.032, rotate: -19.5 }, // Q&A (highest)
-    { delay: 0.070, dur: 0.50, driftXRatio:  0.022, rotate:  16.8 }, // Future Vision
-    { delay: 0.045, dur: 0.46, driftXRatio: -0.026, rotate: -14.2 }, // Role Expansion
-    { delay: 0.022, dur: 0.42, driftXRatio:  0.028, rotate:  21.4 }, // Proactive
-    { delay: 0.000, dur: 0.38, driftXRatio: -0.018, rotate: -13.6 }  // Performance (lowest -> drops first)
+    { delay: 0.080, dur: 0.44, driftXRatio: -0.028, rotate: -16.5 }, // Q&A (highest)
+    { delay: 0.060, dur: 0.41, driftXRatio:  0.020, rotate:  14.8 }, // Future Vision
+    { delay: 0.040, dur: 0.38, driftXRatio: -0.022, rotate: -12.6 }, // Role Expansion
+    { delay: 0.020, dur: 0.35, driftXRatio:  0.024, rotate:  17.4 }, // Proactive
+    { delay: 0.000, dur: 0.32, driftXRatio: -0.016, rotate: -11.8 }  // Performance (lowest -> drops first)
   ];
 
   function measureTabFallMetrics() {
