@@ -525,12 +525,12 @@ button {
   pointer-events: none;
 }
 
-/* Editorial Curved Downward Scroll Arrow (exact placement from hero_page_re.png) */
+/* Editorial Curved Downward Scroll Arrow (exact placement from hero_page_new.png / logo_icon_new.png) */
 .hero-scroll-arrow {
   position: absolute;
-  left: 5.81%;
-  top: 42.83%;
-  width: 3.27%;
+  left: 5.82%;
+  top: 77.83%;
+  width: 3.28%;
   height: 11.12%;
   z-index: 5;
   padding: 0;
