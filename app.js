@@ -83,6 +83,11 @@
   const canvas = document.getElementById("film-canvas");
   const ctx = canvas.getContext("2d", { alpha: false });
   const chaptersList = document.getElementById("chapters-list");
+  const horizontalLayer = document.getElementById("horizontal-layer");
+  const horizontalTrack = document.getElementById("horizontal-track");
+  const horizontalHud = document.getElementById("horizontal-hud");
+  const hHudFill = document.getElementById("h-hud-fill");
+  const hHudPills = Array.from(document.querySelectorAll(".h-pill"));
   const backToTopBtn = document.getElementById("back-to-top");
 
   const btnEditToggle = document.getElementById("btn-edit-toggle");
@@ -129,7 +134,10 @@
       article.id = chapter.id;
 
       article.innerHTML = `
-        <span class="chapter-num">${chapter.index}</span>
+        <div class="chapter-top-meta">
+          <span class="chapter-num">${chapter.index}</span>
+          <span class="chapter-file-tag">FILE ${chapter.index}</span>
+        </div>
         <h3 class="chapter-title editable-field" data-path="hero.tabs.${tabIndex}.label"></h3>
         <div class="chapter-body">
           <p class="chapter-subtitle editable-field" data-path="chapters.${idx}.subtitleKo"></p>
@@ -218,25 +226,51 @@
     applyEditableAttributes(isEditing);
 
     if (isEditing) {
-      const pNow = computeRunwayProgress();
-      if (window.scrollY > 10 && pNow < 0.78) {
+      const vNow = verticalDist > 0 ? clamp01(window.scrollY / verticalDist) : 0;
+      if (window.scrollY > 10 && vNow < 0.78) {
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
-      updateVisuals(currentProgress);
+      updateVisuals(currentScrollPx);
       showToast("편집 모드 활성화 — 텍스트를 클릭해 바로 수정하세요.");
     } else {
       measureTabFallMetrics();
-      updateVisuals(currentProgress);
+      updateRunwayLayout();
+      updateVisuals(currentScrollPx);
       showToast("텍스트 변경사항이 저장되었습니다.");
     }
   }
 
   btnEditToggle.addEventListener("click", () => setEditMode(!isEditing));
 
+  function scrollToChapterById(chapterId) {
+    if (!horizontalTrack) return;
+    const targetCard = document.getElementById(chapterId);
+    if (!targetCard) return;
+
+    const W = window.innerWidth;
+    const trackRect = horizontalTrack.getBoundingClientRect();
+    const cardRect = targetCard.getBoundingClientRect();
+    const cardOffsetLeft = cardRect.left - trackRect.left;
+    const desiredH = (W * 0.5) + cardOffsetLeft + (cardRect.width * 0.5);
+    const clampedH = Math.max(0, Math.min(horizontalDist, desiredH));
+    window.scrollTo({ top: Math.round(verticalDist + clampedH), behavior: "smooth" });
+  }
+
   folderTabs.forEach((tab) => {
     tab.addEventListener("click", (e) => {
-      if (isEditing) {
-        e.preventDefault();
+      e.preventDefault();
+      if (isEditing) return;
+      const href = tab.getAttribute("href") || "";
+      if (href.startsWith("#")) {
+        scrollToChapterById(href.slice(1));
+      }
+    });
+  });
+
+  hHudPills.forEach((pill) => {
+    pill.addEventListener("click", () => {
+      if (pill.dataset.target) {
+        scrollToChapterById(pill.dataset.target);
       }
     });
   });
@@ -271,7 +305,8 @@
     content = structuredClone(DEFAULT_CONTENT);
     renderContentToDOM();
     measureTabFallMetrics();
-    updateVisuals(currentProgress);
+    updateRunwayLayout();
+    updateVisuals(currentScrollPx);
     showToast("모든 텍스트가 원본으로 복원되었습니다.");
   });
 
@@ -528,7 +563,7 @@
       crimeTape2.style.clipPath = `inset(0 ${rightClip2}% 0 0)`;
     }
 
-    // 4. Forensic Image Tracking HUD locks onto the two charms (crime_scene_003.png, p: 0.835 -> 0.950)
+    // 4. Forensic Image Tracking HUD locks onto the two charms (crime_scene_003.png, p: 0.835 -> 0.955)
     const lock1 = clamp01((p - 0.835) / 0.080); // Face of the Future
     const lock2 = clamp01((p - 0.865) / 0.080); // Enneagram
 
@@ -540,10 +575,12 @@
   }
 
   // ------------------------------------------------------------------------
-  // 6. Scroll Choreography & Inertial Smoothing Loop
+  // 6. Unified Vertical (Hero -> Film -> Crime Scene) + Horizontal Chapters
   // ------------------------------------------------------------------------
-  let targetProgress = 0;
-  let currentProgress = 0;
+  let verticalDist = 3600;
+  let horizontalDist = 2400;
+  let targetScrollPx = 0;
+  let currentScrollPx = 0;
   let currentFilmProgress = 0;
 
   function clamp01(v) {
@@ -555,11 +592,18 @@
     return t * t * (3 - 2 * t);
   }
 
-  function computeRunwayProgress() {
+  function updateRunwayLayout() {
+    const vh = window.innerHeight || 800;
+    const vw = window.innerWidth || 1280;
+    verticalDist = Math.round(vh * (vw <= 640 ? 4.3 : 5.2));
+    horizontalDist = horizontalTrack ? Math.max(vw, horizontalTrack.scrollWidth) : vw;
+    runway.style.height = `${Math.round(vh + verticalDist + horizontalDist)}px`;
+  }
+
+  function computeScrollPx() {
     const rect = runway.getBoundingClientRect();
-    const scrollable = runway.offsetHeight - window.innerHeight;
-    if (scrollable <= 0) return 0;
-    return clamp01(-rect.top / scrollable);
+    const maxScroll = verticalDist + horizontalDist;
+    return Math.max(0, Math.min(maxScroll, -rect.top));
   }
 
   function formatTime(seconds) {
@@ -569,10 +613,59 @@
     return `${String(mins).padStart(2, "0")}:${secs}`;
   }
 
-  function updateVisuals(p) {
+  function updateHorizontalStage(hOffset) {
+    const vw = window.innerWidth || 1280;
+
+    // Crime Scene itself pans smoothly off to the left as Horizontal Chapters enter from the right
+    if (crimeLayer) {
+      const crimeShift = Math.min(hOffset, vw + 40);
+      crimeLayer.style.transform = hOffset > 0.5 ? `translate3d(${(-crimeShift).toFixed(2)}px, 0, 0)` : "none";
+    }
+
+    if (horizontalLayer) {
+      const x = vw - hOffset;
+      horizontalLayer.style.transform = `translate3d(${x.toFixed(2)}px, 0, 0)`;
+      horizontalLayer.classList.toggle("is-active", hOffset > 20);
+    }
+
+    const hProg = horizontalDist > 0 ? clamp01(hOffset / horizontalDist) : 0;
+    const showHorizHud = hOffset > 40;
+    if (horizontalHud) {
+      horizontalHud.classList.toggle("is-visible", showHorizHud);
+    }
+    if (hHudFill) {
+      hHudFill.style.width = `${(hProg * 100).toFixed(2)}%`;
+    }
+
+    // Highlight the chapter card nearest to the horizontal viewport center
+    if (showHorizHud && chaptersList) {
+      const cards = chaptersList.querySelectorAll(".chapter-card");
+      let activeId = null;
+      let bestDist = Infinity;
+      const centerX = vw * 0.5;
+
+      cards.forEach((card) => {
+        const r = card.getBoundingClientRect();
+        const cardCenter = r.left + r.width * 0.5;
+        const dist = Math.abs(cardCenter - centerX);
+        if (dist < bestDist) {
+          bestDist = dist;
+          activeId = card.id;
+        }
+      });
+
+      cards.forEach((card) => card.classList.toggle("is-current", card.id === activeId));
+      hHudPills.forEach((pill) => pill.classList.toggle("is-active", pill.dataset.target === activeId));
+    }
+  }
+
+  function updateVisuals(scrollPx) {
+    const vProg = verticalDist > 0 ? clamp01(scrollPx / verticalDist) : 0;
+    const hOffset = Math.max(0, Math.min(horizontalDist, scrollPx - verticalDist));
+
     // Instant one-scroll switch: as soon as user scrolls down even once (scrollY > 2px),
     // hide hero still image & logo immediately, reveal active film, and drop the 5 words fast off-screen!
-    const videoActive = (window.scrollY > 2 || p > 0.001) && (!isEditing || p >= 0.78);
+    const videoActive = (window.scrollY > 2 || vProg > 0.001) && (!isEditing || vProg >= 0.78);
     stickyStage.classList.toggle("is-video-active", videoActive);
 
     // Scroll cue disappears immediately on first scroll
@@ -581,51 +674,60 @@
     // Header dark scrim activates as soon as video mode is active
     siteHeader.classList.toggle("is-scrolled", videoActive);
 
-    // Phase A (0.000 -> 0.560): Scrub active action frames (frame_0051 -> frame_0162)
-    const filmProgress = clamp01(p / 0.560);
+    // Phase A (vProg 0.000 -> 0.560): Scrub active action frames (frame_0051 -> frame_0162)
+    const filmProgress = clamp01(vProg / 0.560);
     currentFilmProgress = filmProgress;
     const frameIndex = Math.round(filmProgress * (ACTIVE_COUNT - 1));
     drawFrame(frameIndex);
 
+    // Hide film layer once Crime Scene is 100% opaque so it never peeks behind during horizontal pan
+    if (filmLayer) {
+      filmLayer.style.visibility = vProg >= 0.66 ? "hidden" : "visible";
+    }
+
     // Film progress HUD visible while inside the film playback range
-    const showHud = videoActive && p < 0.575;
+    const showHud = videoActive && vProg < 0.575;
     filmHud.classList.toggle("is-visible", showHud);
     hudFill.style.height = `${(filmProgress * 100).toFixed(2)}%`;
     hudTime.textContent = `${formatTime(filmProgress * DURATION)} / ${formatTime(DURATION)}`;
 
-    // Phase B (0.555 -> 0.960): Crime Scene Police Lines (001 -> 002) & Image Tracking (003)
-    updateCrimeScene(p);
+    // Phase B (vProg 0.555 -> 0.960): Crime Scene Police Lines (001 -> 002) & Image Tracking (003)
+    updateCrimeScene(vProg);
+
+    // Phase C (scrollPx > verticalDist): Seamless horizontal scroll from locked Crime Scene into Chapters
+    updateHorizontalStage(hOffset);
   }
 
   let rafId = null;
 
   function tick() {
     const ease = reducedMotion ? 1 : 0.20;
-    const diff = targetProgress - currentProgress;
+    const diff = targetScrollPx - currentScrollPx;
     const pdx = pointerOffset.tx - pointerOffset.cx;
     const pdy = pointerOffset.ty - pointerOffset.cy;
 
-    const needsProgress = Math.abs(diff) > 0.00015;
+    const needsScroll = Math.abs(diff) > 0.25;
     const needsPointer = Math.abs(pdx) > 0.002 || Math.abs(pdy) > 0.002;
 
-    if (needsProgress || needsPointer) {
-      currentProgress = needsProgress ? currentProgress + diff * ease : targetProgress;
+    if (needsScroll || needsPointer) {
+      currentScrollPx = needsScroll ? currentScrollPx + diff * ease : targetScrollPx;
       pointerOffset.cx = needsPointer ? pointerOffset.cx + pdx * 0.14 : pointerOffset.tx;
       pointerOffset.cy = needsPointer ? pointerOffset.cy + pdy * 0.14 : pointerOffset.ty;
-      updateVisuals(currentProgress);
+      updateVisuals(currentScrollPx);
       rafId = requestAnimationFrame(tick);
     } else {
-      currentProgress = targetProgress;
+      currentScrollPx = targetScrollPx;
       pointerOffset.cx = pointerOffset.tx;
       pointerOffset.cy = pointerOffset.ty;
-      updateVisuals(currentProgress);
+      updateVisuals(currentScrollPx);
       rafId = null;
     }
   }
 
   function onScroll() {
-    targetProgress = computeRunwayProgress();
-    const videoActive = (window.scrollY > 2 || targetProgress > 0.001) && (!isEditing || targetProgress >= 0.78);
+    targetScrollPx = computeScrollPx();
+    const vTarget = verticalDist > 0 ? clamp01(targetScrollPx / verticalDist) : 0;
+    const videoActive = (window.scrollY > 2 || vTarget > 0.001) && (!isEditing || vTarget >= 0.78);
     stickyStage.classList.toggle("is-video-active", videoActive);
     if (rafId === null) {
       rafId = requestAnimationFrame(tick);
@@ -634,27 +736,44 @@
 
   function onResize() {
     measureTabFallMetrics();
+    updateRunwayLayout();
     onScroll();
   }
+
+  // Forward horizontal trackpad swipes inside the horizontal zone so sideways gestures work natively
+  window.addEventListener(
+    "wheel",
+    (e) => {
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 2) {
+        if (window.scrollY >= verticalDist - 40) {
+          e.preventDefault();
+          window.scrollBy(0, e.deltaX);
+        }
+      }
+    },
+    { passive: false }
+  );
 
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("resize", onResize, { passive: true });
 
-  // Re-measure once webfont (Instrument Serif) finishes loading so heights are exact
+  // Re-measure once webfont (Instrument Serif) finishes loading so heights/widths are exact
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(() => {
       measureTabFallMetrics();
-      updateVisuals(currentProgress);
+      updateRunwayLayout();
+      updateVisuals(currentScrollPx);
     });
   }
 
   // ------------------------------------------------------------------------
-  // 6. Initialize
+  // 7. Initialize
   // ------------------------------------------------------------------------
   renderContentToDOM();
   preloadAllFrames();
   measureTabFallMetrics();
-  targetProgress = computeRunwayProgress();
-  currentProgress = targetProgress;
-  updateVisuals(currentProgress);
+  updateRunwayLayout();
+  targetScrollPx = computeScrollPx();
+  currentScrollPx = targetScrollPx;
+  updateVisuals(currentScrollPx);
 })();
