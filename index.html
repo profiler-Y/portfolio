@@ -20,6 +20,21 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <!-- Exact sRGB Color Matrix matching film burgundy & charcoal shadows to hero_page_1218 -->
+  <svg aria-hidden="true" width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden;pointer-events:none;">
+    <defs>
+      <filter id="film-hero-grade" color-interpolation-filters="sRGB">
+        <feColorMatrix
+          type="matrix"
+          values="1.0094 -0.0971  0.1528  0 -0.0286
+                 -0.1875  0.9849  0.2966  0 -0.0326
+                 -0.1977  0.5556  0.7091  0 -0.0296
+                  0       0       0       1  0"
+        />
+      </filter>
+    </defs>
+  </svg>
+
   <!-- Persistent Editorial Top Bar (matches hero_page_1218.png header) -->
   <header class="site-header" id="site-header">
     <div class="header-col header-left">

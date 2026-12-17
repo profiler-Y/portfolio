@@ -154,7 +154,7 @@ button {
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  background-color: #1a1a1a;
+  background-color: var(--bg-studio);
   opacity: 1;
 }
 
@@ -171,16 +171,17 @@ button {
   height: 100%;
   display: block;
   object-fit: cover;
+  filter: url(#film-hero-grade);
 }
 
-/* Soft edge feathering so 16:9 canvas melts invisibly into dark studio on ultrawide & mobile */
+/* Soft edge feathering so 16:9 canvas melts invisibly into #141414 dark studio on ultrawide & mobile */
 .film-vignette {
   position: absolute;
   inset: -1px;
   pointer-events: none;
   background:
-    linear-gradient(to right, #1a1a1a 0%, transparent 3.5%, transparent 96.5%, #1a1a1a 100%),
-    linear-gradient(to bottom, #1a1a1a 0%, transparent 4%, transparent 96%, #1a1a1a 100%);
+    linear-gradient(to right, #141414 0%, transparent 3.5%, transparent 96.5%, #141414 100%),
+    linear-gradient(to bottom, #141414 0%, transparent 4%, transparent 96%, #141414 100%);
 }
 
 /* Editorial end caption as the silver charm settles on the dark studio surface */
@@ -513,7 +514,7 @@ body.is-editing .folder-tab:hover .tab-label {
 .chapters-section {
   position: relative;
   z-index: 25;
-  background: linear-gradient(to bottom, #1a1a1a 0%, #141414 14%, #111111 100%);
+  background: linear-gradient(to bottom, #141414 0%, #131313 14%, #111111 100%);
   padding: clamp(72px, 11vh, 130px) var(--header-pad-x) 48px;
   border-top: 1px solid rgba(255, 255, 255, 0.06);
 }
