@@ -23,7 +23,7 @@
   --header-pad-x: clamp(18px, 5.4vw, 84px);
   --header-pad-y: clamp(16px, 4.8vh, 48px);
 
-  --runway-height: 580vh;
+  --runway-height: 500vh;
 }
 
 *,
@@ -243,7 +243,17 @@ button {
   flex-direction: column;
   justify-content: flex-end;
   align-items: center;
+  background: transparent;
+  pointer-events: none;
+}
+
+/* Studio backdrop behind hero_page_1218 that fades immediately with the still image */
+.hero-bg-curtain {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
   background-color: var(--bg-studio);
+  pointer-events: none;
   will-change: opacity;
 }
 
@@ -254,6 +264,7 @@ button {
   align-items: flex-end;
   justify-content: center;
   position: relative;
+  z-index: 2;
 }
 
 /* Coordinate-locked 5692:3200 artboard (exact match to hero_page_1218.png & logo_icon.png) */
@@ -272,6 +283,7 @@ button {
   display: block;
   object-fit: cover;
   pointer-events: none;
+  will-change: opacity;
 }
 
 /* Logo & Icons Layer from logo_icon.png (1:1 coordinate match with hero_page_1218) */
@@ -773,7 +785,7 @@ body.is-editing .editable-field:focus {
 
 @media (max-width: 640px) {
   :root {
-    --runway-height: 490vh;
+    --runway-height: 420vh;
     --header-pad-x: 18px;
     --header-pad-y: 16px;
   }

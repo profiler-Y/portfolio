@@ -58,7 +58,9 @@
   const runway = document.getElementById("hero-runway");
   const stickyStage = document.getElementById("sticky-stage");
   const heroLayer = document.getElementById("hero-layer");
+  const heroBgCurtain = document.getElementById("hero-bg-curtain");
   const heroPlateStage = document.getElementById("hero-plate-stage");
+  const heroPlateImg = document.getElementById("hero-plate-img");
   const heroLogoOverlay = document.getElementById("hero-logo-overlay");
   const folderTabs = Array.from(document.querySelectorAll(".folder-tab"));
   const filmLayer = document.getElementById("film-layer");
@@ -282,16 +284,17 @@
   }
 
   // ------------------------------------------------------------------------
-  // 3. Falling-to-Floor Gravity Physics for the 5 Editable Tab Words
+  // 3. Fast Gravity Drop Off-Screen for the 5 Editable Tab Words
   //    Order: 0=Q&A, 1=Future Vision, 2=Role Expansion, 3=Proactive, 4=Performance
-  //    Bottom-to-top cascade so Performance detaches first, triggering the rest.
+  //    Starts immediately on scroll, accelerates over the playing film, and
+  //    disappears completely below the bottom edge of the viewport.
   // ------------------------------------------------------------------------
   const TAB_FALL_CONFIG = [
-    { start: 0.036, duration: 0.092, driftXRatio: -0.022, rotate: -10.5, bounce: 0.068, floorPad: 0 },
-    { start: 0.028, duration: 0.086, driftXRatio:  0.012, rotate:   8.8, bounce: 0.062, floorPad: 4 },
-    { start: 0.020, duration: 0.080, driftXRatio: -0.018, rotate:  -7.5, bounce: 0.056, floorPad: 8 },
-    { start: 0.012, duration: 0.072, driftXRatio:  0.018, rotate:  11.6, bounce: 0.052, floorPad: 2 },
-    { start: 0.004, duration: 0.064, driftXRatio: -0.012, rotate:  -6.2, bounce: 0.048, floorPad: 6 }
+    { start: 0.014, duration: 0.052, driftXRatio: -0.032, rotate: -19.5 }, // Q&A
+    { start: 0.010, duration: 0.049, driftXRatio:  0.022, rotate:  16.8 }, // Future Vision
+    { start: 0.006, duration: 0.046, driftXRatio: -0.026, rotate: -14.2 }, // Role Expansion
+    { start: 0.003, duration: 0.043, driftXRatio:  0.028, rotate:  21.4 }, // Proactive
+    { start: 0.000, duration: 0.039, driftXRatio: -0.018, rotate: -13.6 }  // Performance
   ];
 
   let tabFallMetrics = [];
@@ -301,56 +304,16 @@
 
     const stageRect = stickyStage.getBoundingClientRect();
     const plateRect = heroPlateStage.getBoundingClientRect();
-    const floorPadding = Math.max(18, Math.min(44, stageRect.height * 0.042));
+    const exitClearance = Math.max(90, stageRect.height * 0.14);
 
     tabFallMetrics = folderTabs.map((tab, idx) => {
       const cfg = TAB_FALL_CONFIG[idx] || TAB_FALL_CONFIG[0];
-      // Use untransformed offsetTop/offsetHeight relative to heroPlateStage so measurements are always exact
-      const restBottomInStage = (plateRect.top - stageRect.top) + tab.offsetTop + tab.offsetHeight;
-      const dropY = Math.max(40, stageRect.height - restBottomInStage - floorPadding - cfg.floorPad);
+      // Distance needed so the entire rotated word drops completely below the viewport bottom
+      const restTopInStage = (plateRect.top - stageRect.top) + tab.offsetTop;
+      const dropY = Math.max(200, (stageRect.height - restTopInStage) + tab.offsetHeight + exitClearance);
       const driftX = plateRect.width * cfg.driftXRatio;
       return { dropY, driftX };
     });
-  }
-
-  function computeGravityBounce(u, dropY, bounceRatio) {
-    if (u <= 0) {
-      return { y: 0, rotFrac: 0, airborne: 0 };
-    }
-    if (u >= 1) {
-      return { y: dropY, rotFrac: 1, airborne: 0 };
-    }
-
-    // Phase A: Constant-acceleration free fall (0 -> 0.76)
-    if (u <= 0.76) {
-      const f = u / 0.76;
-      const fall = f * f;
-      return {
-        y: dropY * fall,
-        rotFrac: fall * 0.84,
-        airborne: Math.sin(f * Math.PI)
-      };
-    }
-
-    // Phase B: First elastic floor bounce (0.76 -> 0.92)
-    if (u <= 0.92) {
-      const b = (u - 0.76) / 0.16;
-      const arc = Math.sin(b * Math.PI);
-      return {
-        y: dropY - arc * (dropY * bounceRatio),
-        rotFrac: 0.84 + 0.13 * b,
-        airborne: arc * 0.42
-      };
-    }
-
-    // Phase C: Subtle secondary settle on the floor (0.92 -> 1.00)
-    const s = (u - 0.92) / 0.08;
-    const microArc = Math.sin(s * Math.PI);
-    return {
-      y: dropY - microArc * (dropY * bounceRatio * 0.22),
-      rotFrac: 0.97 + 0.03 * s,
-      airborne: 0
-    };
   }
 
   function updateFallingTabs(p) {
@@ -363,43 +326,58 @@
       folderTabs.forEach((tab) => {
         tab.style.transform = "translate3d(0px, 0px, 0px) rotate(0deg)";
         tab.style.opacity = "1";
+        tab.style.visibility = "visible";
+        tab.style.pointerEvents = "auto";
         tab.style.filter = "none";
       });
       return;
     }
 
-    // Fade fallen words gracefully once they've landed and hero hands off to film
-    const wordsFadeOut = 1 - smoothstep(0.145, 0.205, p);
-
     folderTabs.forEach((tab, idx) => {
       const cfg = TAB_FALL_CONFIG[idx] || TAB_FALL_CONFIG[0];
-      const metric = tabFallMetrics[idx] || { dropY: 320, driftX: 0 };
+      const metric = tabFallMetrics[idx] || { dropY: 600, driftX: 0 };
       const u = clamp01((p - cfg.start) / cfg.duration);
 
       if (u <= 0.0001) {
         tab.style.transform = "translate3d(0px, 0px, 0px) rotate(0deg)";
         tab.style.opacity = "1";
+        tab.style.visibility = "visible";
+        tab.style.pointerEvents = "auto";
         tab.style.filter = "none";
         return;
       }
+
+      if (u >= 1) {
+        tab.style.transform = `translate3d(${metric.driftX.toFixed(2)}px, ${metric.dropY.toFixed(2)}px, 0px) rotate(${cfg.rotate}deg)`;
+        tab.style.opacity = "0";
+        tab.style.visibility = "hidden";
+        tab.style.pointerEvents = "none";
+        tab.style.filter = "none";
+        return;
+      }
+
+      tab.style.visibility = "visible";
+      tab.style.pointerEvents = "none";
 
       if (reducedMotion) {
-        const y = metric.dropY * smoothstep(0, 1, u);
+        const y = metric.dropY * (u * u);
         tab.style.transform = `translate3d(0px, ${y.toFixed(2)}px, 0px)`;
-        tab.style.opacity = wordsFadeOut.toFixed(4);
+        tab.style.opacity = (1 - smoothstep(0.75, 1, u)).toFixed(4);
         tab.style.filter = "none";
         return;
       }
 
-      const { y, rotFrac, airborne } = computeGravityBounce(u, metric.dropY, cfg.bounce);
-      const x = metric.driftX * Math.min(1, u / 0.86);
-      const deg = cfg.rotate * rotFrac;
-      const shadowAlpha = (0.12 + airborne * 0.26).toFixed(3);
-      const shadowY = (2 + airborne * 12).toFixed(1);
-      const shadowBlur = (3 + airborne * 10).toFixed(1);
+      // Snappy gravity plunge straight off the bottom of the screen
+      const gravity = Math.pow(u, 2.15);
+      const y = metric.dropY * gravity;
+      const x = metric.driftX * Math.pow(u, 1.35);
+      const deg = cfg.rotate * Math.pow(u, 1.5);
+      const shadowAlpha = (0.14 + Math.sin(u * Math.PI) * 0.24).toFixed(3);
+      const shadowY = (3 + gravity * 14).toFixed(1);
+      const shadowBlur = (4 + gravity * 10).toFixed(1);
 
       tab.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0px) rotate(${deg.toFixed(2)}deg)`;
-      tab.style.opacity = wordsFadeOut.toFixed(4);
+      tab.style.opacity = (1 - smoothstep(0.84, 1.0, u)).toFixed(4);
       tab.style.filter = `drop-shadow(0 ${shadowY}px ${shadowBlur}px rgba(10, 3, 4, ${shadowAlpha}))`;
     });
   }
@@ -530,44 +508,40 @@
   }
 
   function updateVisuals(p) {
-    // Phase 1 (0.004 -> 0.130): The 5 editable Instrument Serif words detach & fall to the floor
-    updateFallingTabs(p);
+    // Immediate Hero Image -> Film handoff the moment scrolling starts (0.000 -> 0.036)
+    // While heroLayer stays opaque so the 5 words fall directly OVER the playing video!
+    const stillFade = isEditing ? 1 : (1 - smoothstep(0.001, 0.036, p));
+    const logoFade = isEditing ? 1 : (1 - smoothstep(0.000, 0.028, p));
+    const filmReveal = isEditing ? 0 : smoothstep(0.000, 0.020, p);
 
-    // Logo & icons (logo_icon.png) gently dissolve right as the words settle on the floor
-    if (heroLogoOverlay) {
-      const logoFade = 1 - smoothstep(0.105, 0.165, p);
-      heroLogoOverlay.style.opacity = logoFade.toFixed(4);
-    }
-
-    // Phase 2 (0.135 -> 0.215): Seamless 1:1 crossfade from hero_page_1218 into Film Frame 0
-    const heroFade = 1 - smoothstep(0.145, 0.220, p);
-    heroLayer.style.opacity = heroFade.toFixed(4);
-    heroLayer.style.pointerEvents = heroFade > 0.15 ? "auto" : "none";
-
-    // Film layer fades in slightly early underneath heroLayer so zero dark dip occurs
-    const filmReveal = smoothstep(0.120, 0.195, p);
+    if (heroPlateImg) heroPlateImg.style.opacity = stillFade.toFixed(4);
+    if (heroBgCurtain) heroBgCurtain.style.opacity = stillFade.toFixed(4);
+    if (heroLogoOverlay) heroLogoOverlay.style.opacity = logoFade.toFixed(4);
     filmLayer.style.opacity = filmReveal.toFixed(4);
 
+    // 5 editable Instrument Serif words fall fast OVER the live video and exit below the viewport
+    updateFallingTabs(p);
+
     // Scroll cue disappears right as scrolling starts
-    const cueOpacity = (1 - smoothstep(0.0, 0.032, p)) * 0.72;
+    const cueOpacity = (1 - smoothstep(0.0, 0.022, p)) * 0.72;
     scrollCue.style.opacity = cueOpacity.toFixed(3);
 
-    // Header dark scrim activates once hero begins transitioning into film
-    siteHeader.classList.toggle("is-scrolled", p > 0.13);
+    // Header dark scrim activates once scrolling begins
+    siteHeader.classList.toggle("is-scrolled", p > 0.025);
 
-    // Phase 3 (0.175 -> 0.935): Scrub hero_film_002.mp4 frames 0 -> 161
-    const filmProgress = clamp01((p - 0.175) / (0.935 - 0.175));
+    // Film starts scrubbing IMMEDIATELY on scroll (0.004 -> 0.940) across all 162 frames
+    const filmProgress = clamp01((p - 0.004) / (0.940 - 0.004));
     currentFilmProgress = filmProgress;
     const frameIndex = Math.round(filmProgress * (FRAME_COUNT - 1));
     drawFrame(frameIndex);
 
     // Film progress HUD visible while inside the film playback range
-    const showHud = p > 0.18 && p < 0.995;
+    const showHud = p > 0.03 && p < 0.995;
     filmHud.classList.toggle("is-visible", showHud);
     hudFill.style.height = `${(filmProgress * 100).toFixed(2)}%`;
     hudTime.textContent = `${formatTime(filmProgress * DURATION)} / ${formatTime(DURATION)}`;
 
-    // Phase 4 (0.88 -> 0.965): Editorial caption appears as charm settles on matte charcoal
+    // Editorial caption appears as charm settles on matte charcoal
     const endReveal = smoothstep(0.88, 0.965, p);
     filmEndCaption.style.opacity = endReveal.toFixed(4);
     filmEndCaption.style.transform = `translate(-50%, ${((1 - endReveal) * 18).toFixed(2)}px)`;
@@ -577,7 +551,7 @@
   let rafId = null;
 
   function tick() {
-    const ease = reducedMotion ? 1 : 0.14;
+    const ease = reducedMotion ? 1 : 0.18;
     const diff = targetProgress - currentProgress;
 
     if (Math.abs(diff) > 0.00015) {
