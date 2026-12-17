@@ -66,6 +66,7 @@
   const filmLayer = document.getElementById("film-layer");
   const filmEndCaption = document.getElementById("film-end-caption");
   const scrollCue = document.getElementById("scroll-cue");
+  const heroScrollArrow = document.getElementById("hero-scroll-arrow");
   const filmHud = document.getElementById("film-hud");
   const hudFill = document.getElementById("hud-fill");
   const hudTime = document.getElementById("hud-time");
@@ -283,6 +284,12 @@
     });
   }
 
+  if (heroScrollArrow) {
+    heroScrollArrow.addEventListener("click", () => {
+      window.scrollTo({ top: Math.round(window.innerHeight * 0.42), behavior: "smooth" });
+    });
+  }
+
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // ------------------------------------------------------------------------
@@ -454,7 +461,7 @@
     stickyStage.classList.toggle("is-video-active", videoActive);
 
     // Scroll cue disappears immediately on first scroll
-    scrollCue.style.opacity = videoActive ? "0" : "0.72";
+    if (scrollCue) scrollCue.style.opacity = videoActive ? "0" : "0.72";
 
     // Header dark scrim activates as soon as video mode is active
     siteHeader.classList.toggle("is-scrolled", videoActive);
