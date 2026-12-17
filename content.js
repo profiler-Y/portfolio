@@ -37,6 +37,10 @@ window.PORTFOLIO_CONTENT = {
     endCaptionTitle: "The Mark of a Junior Designer",
     endCaptionKo: "스크롤로 펼쳐진 프로파일링 아카이브 속, 다섯 가지 기록을 확인하세요."
   },
+  crimeScene: {
+    box1Label: "Face of the Future",
+    box2Label: "Enneagram"
+  },
   chapters: [
     {
       id: "performance",

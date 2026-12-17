@@ -23,7 +23,7 @@
   --header-pad-x: clamp(18px, 5.4vw, 84px);
   --header-pad-y: clamp(16px, 4.8vh, 48px);
 
-  --runway-height: 380vh;
+  --runway-height: 640vh;
 }
 
 *,
@@ -182,6 +182,217 @@ button {
   background:
     linear-gradient(to right, #141414 0%, transparent 3.5%, transparent 96.5%, #141414 100%),
     linear-gradient(to bottom, #141414 0%, transparent 4%, transparent 96%, #141414 100%);
+}
+
+/* --------------------------------------------------------------------------
+   Layer 1.5: Crime Scene Police Line Reveal & Forensic Image Tracking
+   Matches crime_scene_001.png -> crime_scene_002.png -> crime_scene_003.png
+   -------------------------------------------------------------------------- */
+.crime-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 14;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--bg-studio);
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity;
+}
+
+.crime-layer.is-interactive {
+  pointer-events: auto;
+}
+
+.crime-stage-box {
+  position: relative;
+  width: min(100vw, calc(100svh * 1677 / 938));
+  aspect-ratio: 1677 / 938;
+  container-type: inline-size;
+  overflow: hidden;
+  will-change: transform;
+}
+
+.crime-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.crime-base {
+  z-index: 1;
+}
+
+/* Police Line Tape #1 unrolls left -> right */
+.crime-tape-1 {
+  z-index: 2;
+  clip-path: inset(0 100% 0 0);
+  will-change: clip-path;
+}
+
+/* Police Line Tape #2 crosses diagonally over Tape #1 */
+.crime-tape-2 {
+  z-index: 3;
+  clip-path: inset(0 100% 0 0);
+  will-change: clip-path;
+}
+
+.crime-vignette {
+  position: absolute;
+  inset: -1px;
+  z-index: 4;
+  pointer-events: none;
+  background:
+    linear-gradient(to right, #141414 0%, transparent 4%, transparent 96%, #141414 100%),
+    linear-gradient(to bottom, #141414 0%, transparent 5%, transparent 95%, #141414 100%);
+}
+
+/* Forensic Image Tracking HUD Overlay (exact coordinates from crime_scene_003.png) */
+.crime-tracking-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.track-box {
+  position: absolute;
+  opacity: 0;
+  transform-origin: center center;
+  pointer-events: auto;
+  will-change: transform, opacity;
+}
+
+/* Exact measured bounding boxes from crime_scene_003.png (1677x938) */
+.track-box-1 {
+  left: 25.10%;
+  top: 30.00%;
+  width: 27.97%;
+  height: 42.28%;
+}
+
+.track-box-2 {
+  left: 49.61%;
+  top: 35.65%;
+  width: 22.42%;
+  height: 34.71%;
+}
+
+.track-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border: 1px solid rgba(255, 255, 255, 0.86);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.22);
+  overflow: hidden;
+  transition: border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.track-box:hover .track-frame {
+  border-color: #ffffff;
+  box-shadow: 0 0 18px rgba(255, 255, 255, 0.14);
+}
+
+/* Subtle reinforced reticle corners on hover/lock */
+.track-corner {
+  position: absolute;
+  width: 0.7cqw;
+  height: 0.7cqw;
+  border-color: #ffffff;
+  border-style: solid;
+  border-width: 0;
+  opacity: 0.75;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.track-box:hover .track-corner {
+  opacity: 1;
+}
+
+.track-corner.tl { top: -1px; left: -1px; border-top-width: 2px; border-left-width: 2px; }
+.track-corner.tr { top: -1px; right: -1px; border-top-width: 2px; border-right-width: 2px; }
+.track-corner.bl { bottom: -1px; left: -1px; border-bottom-width: 2px; border-left-width: 2px; }
+.track-corner.br { bottom: -1px; right: -1px; border-bottom-width: 2px; border-right-width: 2px; }
+
+/* Faint optical scan sweep inside box while acquiring lock */
+.track-scanline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  top: -4%;
+  background: linear-gradient(
+    to right,
+    transparent 0%,
+    rgba(255, 255, 255, 0.55) 50%,
+    transparent 100%
+  );
+  opacity: 0;
+  pointer-events: none;
+}
+
+.track-box.is-locked .track-scanline {
+  animation: trackScanSweep 1.15s cubic-bezier(0.22, 1, 0.36, 1) 1 forwards;
+}
+
+@keyframes trackScanSweep {
+  0%   { top: 0%; opacity: 0; }
+  18%  { opacity: 0.85; }
+  85%  { opacity: 0.55; }
+  100% { top: 100%; opacity: 0; }
+}
+
+/* White Tag Header ("Face of the Future" / "Enneagram") */
+.track-tag {
+  position: absolute;
+  bottom: 100%;
+  background-color: #f4f4f4;
+  color: #111111;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 1.24cqw;
+  line-height: 1;
+  letter-spacing: -0.015em;
+  padding: 0.42cqw 0.72cqw;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.32);
+}
+
+.track-tag-left {
+  left: 0;
+}
+
+.track-tag-right {
+  right: 0;
+}
+
+/* Live Coordinate Readout ("x : 469  y : 397" / "x : 376  y : 326") */
+.track-coords {
+  position: absolute;
+  top: calc(100% + 0.55cqw);
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 1.48cqw;
+  line-height: 1;
+  letter-spacing: 0.015em;
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, 0.94);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.72);
+  white-space: nowrap;
+}
+
+.track-coords-left {
+  left: 0;
+}
+
+.track-coords-right {
+  right: 0;
+  text-align: right;
 }
 
 /* Editorial end caption as the silver charm settles on the dark studio surface */
@@ -860,14 +1071,25 @@ body.is-editing .editable-field:focus {
 
 @media (max-width: 640px) {
   :root {
-    --runway-height: 320vh;
+    --runway-height: 520vh;
     --header-pad-x: 18px;
     --header-pad-y: 16px;
   }
 
   .hero-plate-stage,
-  .film-frame-box {
+  .film-frame-box,
+  .crime-stage-box {
     width: 100vw;
+  }
+
+  .track-tag {
+    font-size: 2.35cqw;
+    padding: 0.7cqw 1.2cqw;
+  }
+
+  .track-coords {
+    font-size: 2.55cqw;
+    top: calc(100% + 1.1cqw);
   }
 
   .tab-label {

@@ -58,16 +58,81 @@
 
         <!-- Layer 1: Scroll-Controlled Film Canvas (Aligned 1:1 with hero_page_1218) -->
         <div class="film-layer" id="film-layer" aria-hidden="true">
-          <div class="film-frame-box">
+          <div class="film-frame-box" id="film-frame-box">
             <canvas id="film-canvas" width="1280" height="720"></canvas>
             <div class="film-vignette"></div>
           </div>
+        </div>
 
-          <!-- Editorial reveal at end of film when charm lands -->
-          <div class="film-end-caption" id="film-end-caption">
-            <p class="end-eyebrow editable-field" data-path="film.endCaptionEyebrow">ARCHIVE 027 — UNSEALED</p>
-            <h2 class="end-title editable-field" data-path="film.endCaptionTitle">The Mark of a Junior Designer</h2>
-            <p class="end-ko editable-field" data-path="film.endCaptionKo">스크롤로 펼쳐진 프로파일링 아카이브 속, 다섯 가지 기록을 확인하세요.</p>
+        <!-- Layer 1.5: Crime Scene Police Line Reveal & Forensic Image Tracking -->
+        <div class="crime-layer" id="crime-layer" aria-hidden="true">
+          <div class="crime-stage-box" id="crime-stage-box">
+            <!-- Base Close-up (Charm + Evidence Marker 2) -->
+            <img
+              src="assets/crime_scene_base.jpg"
+              alt="Silver LG medallion and star charm with forensic evidence marker 2"
+              class="crime-img crime-base"
+              width="1677"
+              height="938"
+              loading="eager"
+              decoding="async"
+            />
+            <!-- Police Line Tape #1 (rolls left to right) -->
+            <img
+              src="assets/crime_scene_001.jpg"
+              alt="Crime scene police line tape 1"
+              class="crime-img crime-tape-1"
+              id="crime-tape-1"
+              width="1677"
+              height="938"
+              loading="eager"
+              decoding="async"
+            />
+            <!-- Police Line Tape #2 (sweeps diagonally across foreground) -->
+            <img
+              src="assets/crime_scene_002.jpg"
+              alt="Crossed crime scene police line tape 2"
+              class="crime-img crime-tape-2"
+              id="crime-tape-2"
+              width="1677"
+              height="938"
+              loading="eager"
+              decoding="async"
+            />
+            <div class="crime-vignette"></div>
+
+            <!-- Forensic Image Tracking HUD (matches crime_scene_003.png) -->
+            <div class="crime-tracking-layer" id="crime-tracking-layer">
+              <!-- Target 1: Face of the Future (LG Medallion) -->
+              <div class="track-box track-box-1" id="track-box-1" data-base-x="469" data-base-y="397">
+                <div class="track-tag track-tag-left">
+                  <span class="editable-field" data-path="crimeScene.box1Label">Face of the Future</span>
+                </div>
+                <div class="track-frame">
+                  <span class="track-corner tl"></span>
+                  <span class="track-corner tr"></span>
+                  <span class="track-corner bl"></span>
+                  <span class="track-corner br"></span>
+                  <span class="track-scanline"></span>
+                </div>
+                <div class="track-coords track-coords-left" id="track-coords-1">x : 469 &nbsp;y : 397</div>
+              </div>
+
+              <!-- Target 2: Enneagram (8-Point Star) -->
+              <div class="track-box track-box-2" id="track-box-2" data-base-x="376" data-base-y="326">
+                <div class="track-tag track-tag-right">
+                  <span class="editable-field" data-path="crimeScene.box2Label">Enneagram</span>
+                </div>
+                <div class="track-frame">
+                  <span class="track-corner tl"></span>
+                  <span class="track-corner tr"></span>
+                  <span class="track-corner bl"></span>
+                  <span class="track-corner br"></span>
+                  <span class="track-scanline"></span>
+                </div>
+                <div class="track-coords track-coords-right" id="track-coords-2">x : 376 &nbsp;y : 326</div>
+              </div>
+            </div>
           </div>
         </div>
 

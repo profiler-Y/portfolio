@@ -64,7 +64,15 @@
   const heroLogoOverlay = document.getElementById("hero-logo-overlay");
   const folderTabs = Array.from(document.querySelectorAll(".folder-tab"));
   const filmLayer = document.getElementById("film-layer");
-  const filmEndCaption = document.getElementById("film-end-caption");
+  const filmFrameBox = document.getElementById("film-frame-box");
+  const crimeLayer = document.getElementById("crime-layer");
+  const crimeStageBox = document.getElementById("crime-stage-box");
+  const crimeTape1 = document.getElementById("crime-tape-1");
+  const crimeTape2 = document.getElementById("crime-tape-2");
+  const trackBox1 = document.getElementById("track-box-1");
+  const trackBox2 = document.getElementById("track-box-2");
+  const trackCoords1 = document.getElementById("track-coords-1");
+  const trackCoords2 = document.getElementById("track-coords-2");
   const scrollCue = document.getElementById("scroll-cue");
   const heroScrollArrow = document.getElementById("hero-scroll-arrow");
   const filmHud = document.getElementById("film-hud");
@@ -210,11 +218,12 @@
     applyEditableAttributes(isEditing);
 
     if (isEditing) {
-      if (window.scrollY > 10 && window.scrollY < runway.offsetHeight - window.innerHeight) {
+      const pNow = computeRunwayProgress();
+      if (window.scrollY > 10 && pNow < 0.78) {
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
       updateVisuals(currentProgress);
-      showToast("편집 모드 활성화 — 5개 탭 단어와 텍스트를 클릭해 바로 수정하세요.");
+      showToast("편집 모드 활성화 — 텍스트를 클릭해 바로 수정하세요.");
     } else {
       measureTabFallMetrics();
       updateVisuals(currentProgress);
@@ -425,7 +434,113 @@
   }
 
   // ------------------------------------------------------------------------
-  // 5. Scroll Choreography & Inertial Smoothing Loop
+  // 5. Crime Scene Police Line & Forensic Image Tracking Controller
+  // ------------------------------------------------------------------------
+  const pointerOffset = { tx: 0, ty: 0, cx: 0, cy: 0 };
+  let crimeInteractiveActive = false;
+
+  if (crimeStageBox) {
+    crimeStageBox.addEventListener("pointermove", (e) => {
+      if (!crimeInteractiveActive || reducedMotion) return;
+      const rect = crimeStageBox.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2; // -1..1
+      const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2; // -1..1
+      pointerOffset.tx = Math.max(-1, Math.min(1, nx));
+      pointerOffset.ty = Math.max(-1, Math.min(1, ny));
+      if (rafId === null) {
+        rafId = requestAnimationFrame(tick);
+      }
+    });
+
+    crimeStageBox.addEventListener("pointerleave", () => {
+      pointerOffset.tx = 0;
+      pointerOffset.ty = 0;
+      if (rafId === null) {
+        rafId = requestAnimationFrame(tick);
+      }
+    });
+  }
+
+  function updateTrackBox(boxEl, coordsEl, lockT, searchDx, searchDy, pointerScale) {
+    if (!boxEl || !coordsEl) return;
+
+    const baseX = Number(boxEl.dataset.baseX) || 0;
+    const baseY = Number(boxEl.dataset.baseY) || 0;
+
+    if (lockT <= 0.001) {
+      boxEl.style.opacity = "0";
+      boxEl.classList.remove("is-locked");
+      return;
+    }
+
+    // Smooth ease-out lock-on curve: starts slightly wide & offset, then snaps tightly onto target
+    const easeLock = 1 - Math.pow(1 - lockT, 3);
+    const inv = 1 - easeLock;
+
+    const liveDx = reducedMotion ? 0 : pointerOffset.cx * pointerScale * easeLock;
+    const liveDy = reducedMotion ? 0 : pointerOffset.cy * pointerScale * 0.8 * easeLock;
+
+    const scale = 1 + inv * 0.16;
+    const offsetX = inv * searchDx + liveDx;
+    const offsetY = inv * searchDy + liveDy;
+
+    boxEl.style.opacity = Math.min(1, lockT * 1.45).toFixed(4);
+    boxEl.style.transform = `translate3d(${offsetX.toFixed(2)}px, ${offsetY.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
+    boxEl.classList.toggle("is-locked", lockT >= 0.88);
+
+    // Live converging coordinate telemetry: ticks into exact target (469/397 & 376/326) + subtle live cursor tracking
+    const displayX = Math.round(baseX + inv * searchDx * 2.2 + liveDx * 1.4);
+    const displayY = Math.round(baseY + inv * searchDy * 2.2 + liveDy * 1.4);
+    coordsEl.textContent = `x : ${displayX}  y : ${displayY}`;
+  }
+
+  function updateCrimeScene(p) {
+    if (!crimeLayer) return;
+
+    // 1. Seamless transition from film end (frame_0162) into Crime Scene close-up (p: 0.555 -> 0.640)
+    const crimeReveal = smoothstep(0.555, 0.640, p);
+    crimeLayer.style.opacity = crimeReveal.toFixed(4);
+
+    if (crimeStageBox) {
+      const crimeScale = reducedMotion ? 1 : (0.96 + crimeReveal * 0.04);
+      crimeStageBox.style.transform = `scale(${crimeScale.toFixed(4)})`;
+    }
+
+    // Subtle complementary push-in on the outgoing film frame so transition feels like one camera move
+    if (filmFrameBox) {
+      const filmPush = reducedMotion ? 1 : (1 + smoothstep(0.54, 0.64, p) * 0.05);
+      filmFrameBox.style.transform = `scale(${filmPush.toFixed(4)})`;
+    }
+
+    // 2. Police Line Tape #1 unrolls cleanly left -> right (crime_scene_001.jpg, p: 0.635 -> 0.740)
+    const tape1 = smoothstep(0.635, 0.740, p);
+    if (crimeTape1) {
+      const rightClip1 = ((1 - tape1) * 100).toFixed(2);
+      crimeTape1.style.clipPath = `inset(0 ${rightClip1}% 0 0)`;
+    }
+
+    // 3. Police Line Tape #2 sweeps diagonally across foreground over Tape #1 (crime_scene_002.jpg, p: 0.735 -> 0.835)
+    const tape2 = smoothstep(0.735, 0.835, p);
+    if (crimeTape2) {
+      // Tape #2 spans x=0%..48%, so sweep right edge continuously across 0%..52% with zero dead scroll
+      const rightClip2 = tape2 >= 0.999 ? "0" : (100 - tape2 * 52).toFixed(2);
+      crimeTape2.style.clipPath = `inset(0 ${rightClip2}% 0 0)`;
+    }
+
+    // 4. Forensic Image Tracking HUD locks onto the two charms (crime_scene_003.png, p: 0.835 -> 0.950)
+    const lock1 = clamp01((p - 0.835) / 0.080); // Face of the Future
+    const lock2 = clamp01((p - 0.865) / 0.080); // Enneagram
+
+    crimeInteractiveActive = p >= 0.86 && !isEditing;
+    crimeLayer.classList.toggle("is-interactive", p >= 0.62);
+
+    updateTrackBox(trackBox1, trackCoords1, lock1, -24, -18, 5.5);
+    updateTrackBox(trackBox2, trackCoords2, lock2,  22, -16, 4.2);
+  }
+
+  // ------------------------------------------------------------------------
+  // 6. Scroll Choreography & Inertial Smoothing Loop
   // ------------------------------------------------------------------------
   let targetProgress = 0;
   let currentProgress = 0;
@@ -457,7 +572,7 @@
   function updateVisuals(p) {
     // Instant one-scroll switch: as soon as user scrolls down even once (scrollY > 2px),
     // hide hero still image & logo immediately, reveal active film, and drop the 5 words fast off-screen!
-    const videoActive = !isEditing && (window.scrollY > 2 || p > 0.001);
+    const videoActive = (window.scrollY > 2 || p > 0.001) && (!isEditing || p >= 0.78);
     stickyStage.classList.toggle("is-video-active", videoActive);
 
     // Scroll cue disappears immediately on first scroll
@@ -466,37 +581,43 @@
     // Header dark scrim activates as soon as video mode is active
     siteHeader.classList.toggle("is-scrolled", videoActive);
 
-    // Scrub active action frames (frame_0051 -> frame_0162) immediately from p = 0.000 -> 0.940
-    const filmProgress = clamp01(p / 0.940);
+    // Phase A (0.000 -> 0.560): Scrub active action frames (frame_0051 -> frame_0162)
+    const filmProgress = clamp01(p / 0.560);
     currentFilmProgress = filmProgress;
     const frameIndex = Math.round(filmProgress * (ACTIVE_COUNT - 1));
     drawFrame(frameIndex);
 
-    // Film progress HUD appears right away on first scroll
-    const showHud = videoActive && p < 0.995;
+    // Film progress HUD visible while inside the film playback range
+    const showHud = videoActive && p < 0.575;
     filmHud.classList.toggle("is-visible", showHud);
     hudFill.style.height = `${(filmProgress * 100).toFixed(2)}%`;
     hudTime.textContent = `${formatTime(filmProgress * DURATION)} / ${formatTime(DURATION)}`;
 
-    // Editorial caption appears as charm settles on matte charcoal
-    const endReveal = smoothstep(0.88, 0.965, p);
-    filmEndCaption.style.opacity = endReveal.toFixed(4);
-    filmEndCaption.style.transform = `translate(-50%, ${((1 - endReveal) * 18).toFixed(2)}px)`;
-    filmEndCaption.classList.toggle("is-visible", endReveal > 0.4);
+    // Phase B (0.555 -> 0.960): Crime Scene Police Lines (001 -> 002) & Image Tracking (003)
+    updateCrimeScene(p);
   }
 
   let rafId = null;
 
   function tick() {
-    const ease = reducedMotion ? 1 : 0.22;
+    const ease = reducedMotion ? 1 : 0.20;
     const diff = targetProgress - currentProgress;
+    const pdx = pointerOffset.tx - pointerOffset.cx;
+    const pdy = pointerOffset.ty - pointerOffset.cy;
 
-    if (Math.abs(diff) > 0.00015) {
-      currentProgress += diff * ease;
+    const needsProgress = Math.abs(diff) > 0.00015;
+    const needsPointer = Math.abs(pdx) > 0.002 || Math.abs(pdy) > 0.002;
+
+    if (needsProgress || needsPointer) {
+      currentProgress = needsProgress ? currentProgress + diff * ease : targetProgress;
+      pointerOffset.cx = needsPointer ? pointerOffset.cx + pdx * 0.14 : pointerOffset.tx;
+      pointerOffset.cy = needsPointer ? pointerOffset.cy + pdy * 0.14 : pointerOffset.ty;
       updateVisuals(currentProgress);
       rafId = requestAnimationFrame(tick);
     } else {
       currentProgress = targetProgress;
+      pointerOffset.cx = pointerOffset.tx;
+      pointerOffset.cy = pointerOffset.ty;
       updateVisuals(currentProgress);
       rafId = null;
     }
@@ -504,7 +625,7 @@
 
   function onScroll() {
     targetProgress = computeRunwayProgress();
-    const videoActive = !isEditing && (window.scrollY > 2 || targetProgress > 0.001);
+    const videoActive = (window.scrollY > 2 || targetProgress > 0.001) && (!isEditing || targetProgress >= 0.78);
     stickyStage.classList.toggle("is-video-active", videoActive);
     if (rafId === null) {
       rafId = requestAnimationFrame(tick);
