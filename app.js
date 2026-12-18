@@ -660,6 +660,133 @@
   let currentScrollPx = 0;
   let currentFilmProgress = 0;
 
+  // Measured geometry for the 8 Self-Profiling cards flying into the Self-Profiling folder
+  let packMetrics = {
+    ready: false,
+    folderEl: null,
+    folderCenterX: 0,
+    cards: []
+  };
+
+  function measureCardPackMetrics() {
+    if (!horizontalTrack || !selfProfilingGrid || !whaFolders) return;
+    const cardEls = Array.from(selfProfilingGrid.querySelectorAll(".profile-card"));
+    const folderEl = whaFolders.querySelector(".wha-folder-card");
+    if (!cardEls.length || !folderEl) return;
+
+    // Temporarily clear transforms so resting track-space coordinates are 100% exact
+    cardEls.forEach((c) => { c.style.transform = "none"; });
+    folderEl.style.transform = "none";
+
+    const trackRect = horizontalTrack.getBoundingClientRect();
+    const folderRect = folderEl.getBoundingClientRect();
+    const folderCenterX = (folderRect.left - trackRect.left) + folderRect.width * 0.5;
+    const folderCenterY = (folderRect.top - trackRect.top) + folderRect.height * 0.56;
+
+    const cards = cardEls.map((el, idx) => {
+      const r = el.getBoundingClientRect();
+      const cx = (r.left - trackRect.left) + r.width * 0.5;
+      const cy = (r.top - trackRect.top) + r.height * 0.5;
+      const row = Math.floor(idx / 4); // 0 = top row, 1 = bottom row
+      const col = idx % 4;             // 0..3 left to right
+      // Rightmost columns (closest to the folder) enter first in a smooth staggered sweep
+      const orderFromRight = 3 - col;  // 0 for col 3, 3 for col 0
+      const start = orderFromRight * 0.115 + row * 0.045;
+      const duration = 0.52;
+      return {
+        el,
+        row,
+        col,
+        dx: folderCenterX - cx,
+        dy: folderCenterY - cy,
+        start,
+        duration
+      };
+    });
+
+    packMetrics = {
+      ready: true,
+      folderEl,
+      folderCenterX,
+      cards
+    };
+  }
+
+  function updateCardsIntoFolder(hOffset) {
+    if (!packMetrics.ready) return;
+    const vw = window.innerWidth || 1280;
+    const { folderEl, folderCenterX, cards } = packMetrics;
+
+    // Keep all 8 cards upright and stationary while in Edit Text mode
+    if (isEditing || reducedMotion) {
+      cards.forEach(({ el }) => {
+        el.style.transform = "none";
+        el.style.opacity = "1";
+        el.style.pointerEvents = "auto";
+      });
+      if (folderEl) {
+        folderEl.style.transform = "";
+        folderEl.classList.remove("is-receiving");
+      }
+      return;
+    }
+
+    // Current viewport X position of the Self-Profiling folder center
+    const folderScreenX = (vw - hOffset) + folderCenterX;
+    // Start sweeping cards in as the Self-Profiling folder enters from the right edge,
+    // finish cleanly right as Why -> How -> Archive centers on screen
+    const startX = vw * 1.06;
+    const endX = vw * 0.28;
+    const packProg = clamp01((startX - folderScreenX) / Math.max(240, startX - endX));
+
+    cards.forEach((c) => {
+      const u = clamp01((packProg - c.start) / c.duration);
+
+      if (u <= 0.0005) {
+        c.el.style.transform = "none";
+        c.el.style.opacity = "1";
+        c.el.style.pointerEvents = "auto";
+        return;
+      }
+
+      if (u >= 0.999) {
+        c.el.style.transform = `translate3d(${c.dx.toFixed(1)}px, ${c.dy.toFixed(1)}px, 0) scale(0.36)`;
+        c.el.style.opacity = "0";
+        c.el.style.pointerEvents = "none";
+        return;
+      }
+
+      // Smooth cubic ease-in-out flight with gentle organic arc into the folder opening
+      const easeFlight = u < 0.5
+        ? 4 * u * u * u
+        : 1 - Math.pow(-2 * u + 2, 3) / 2;
+      const easeShrink = u * u;
+      const arcLift = Math.sin(u * Math.PI) * (c.row === 0 ? -38 : 26);
+
+      const tx = c.dx * easeFlight;
+      const ty = c.dy * easeFlight + arcLift;
+      const scale = 1 - easeShrink * 0.64;
+      const rot = Math.sin(u * Math.PI) * (c.row === 0 ? 7.5 : -7.5) + easeFlight * (c.col - 1.5) * 2.2;
+      const opacity = 1 - smoothstep(0.68, 0.98, u);
+
+      c.el.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) rotate(${rot.toFixed(2)}deg) scale(${scale.toFixed(4)})`;
+      c.el.style.opacity = opacity.toFixed(4);
+      c.el.style.pointerEvents = u > 0.15 ? "none" : "auto";
+    });
+
+    // Subtle breathing glow & micro-scale on the Self-Profiling folder while catching the cards
+    if (folderEl) {
+      const receiving = packProg > 0.08 && packProg < 0.96;
+      folderEl.classList.toggle("is-receiving", receiving);
+      if (receiving) {
+        const pulse = Math.sin(packProg * Math.PI) * 0.032;
+        folderEl.style.transform = `scale(${(1 + pulse).toFixed(4)})`;
+      } else {
+        folderEl.style.transform = "";
+      }
+    }
+  }
+
   function clamp01(v) {
     return Math.max(0, Math.min(1, v));
   }
@@ -675,6 +802,7 @@
     verticalDist = Math.round(vh * (vw <= 640 ? 4.3 : 5.2));
     horizontalDist = horizontalTrack ? Math.max(vw, horizontalTrack.scrollWidth) : vw;
     runway.style.height = `${Math.round(vh + verticalDist + horizontalDist)}px`;
+    measureCardPackMetrics();
   }
 
   function computeScrollPx() {
@@ -773,6 +901,9 @@
 
     // Phase C (scrollPx > verticalDist): Seamless horizontal scroll from locked Crime Scene into Chapters
     updateHorizontalStage(hOffset);
+
+    // Animate the 8 Self-Profiling cards arcing & tucking into the Self-Profiling folder
+    updateCardsIntoFolder(hOffset);
   }
 
   let rafId = null;

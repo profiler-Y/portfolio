@@ -861,6 +861,9 @@ body.is-editing .folder-tab:hover .tab-label {
 
 /* 8-Card Self-Profiling 4x2 Grid (matches self_profiling_001.png & self_profiling_002.png) */
 .self-profiling-grid {
+  position: relative;
+  z-index: 3;
+  overflow: visible;
   display: grid;
   grid-template-columns: repeat(4, clamp(205px, 15.8vw, 262px));
   grid-template-rows: repeat(2, clamp(248px, 34svh, 326px));
@@ -874,16 +877,17 @@ body.is-editing .folder-tab:hover .tab-label {
   flex-direction: column;
   justify-content: space-between;
   padding: clamp(20px, 2.7vh, 30px) clamp(16px, 1.45vw, 22px) clamp(14px, 1.8vh, 20px);
-  background: rgba(255, 255, 255, 0.015);
+  background: #171717;
   border: 1px solid rgba(255, 255, 255, 0.22);
   border-radius: 5px;
-  transition: border-color 0.25s ease, background-color 0.25s ease, transform 0.25s ease;
+  transform-origin: center center;
+  will-change: transform, opacity;
+  transition: border-color 0.25s ease, background-color 0.25s ease;
 }
 
 .profile-card:hover {
   border-color: rgba(255, 255, 255, 0.5);
-  background: rgba(255, 255, 255, 0.036);
-  transform: translateY(-2px);
+  background: #1d1d1d;
 }
 
 .profile-card-copy {
@@ -935,6 +939,8 @@ body.is-editing .folder-tab:hover .tab-label {
    Why -> How -> Archive Folder Methodology Slide (matches why_how-archive.png)
    ========================================================================== */
 .why-how-slide {
+  position: relative;
+  z-index: 5;
   width: clamp(820px, 78vw, 1120px);
   display: flex;
   flex-direction: column;
@@ -1030,6 +1036,12 @@ body.is-editing .folder-tab:hover .tab-label {
 
 .wha-folder-card:hover .wha-folder-outline {
   color: rgba(242, 241, 239, 0.78);
+}
+
+/* Subtle illuminated catch state while Self-Profiling cards tuck into the folder */
+.wha-folder-card.is-receiving .wha-folder-outline {
+  color: rgba(255, 255, 255, 0.92);
+  filter: drop-shadow(0 0 16px rgba(242, 241, 239, 0.22));
 }
 
 .wha-folder-card.is-burgundy .wha-folder-outline {
