@@ -99,6 +99,7 @@
   const btnExportConfig = document.getElementById("btn-export-config");
   const btnResetText = document.getElementById("btn-reset-text");
   const toastEl = document.getElementById("toast");
+  const magnifierCursor = document.getElementById("magnifier-cursor");
 
   // ------------------------------------------------------------------------
   // 1. Render Editable Content & Sync Chapters
@@ -421,11 +422,13 @@
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
       updateVisuals(currentScrollPx);
+      syncMagnifierVisibility();
       showToast("편집 모드 활성화 — 텍스트를 클릭해 바로 수정하세요.");
     } else {
       measureTabFallMetrics();
       updateRunwayLayout();
       updateVisuals(currentScrollPx);
+      syncMagnifierVisibility();
       showToast("텍스트 변경사항이 저장되었습니다.");
     }
   }
@@ -765,6 +768,90 @@
   }
 
   // ------------------------------------------------------------------------
+  // 5b. Sterling Silver Magnifying Glass Necklace Cursor (from Profiling why we work onward)
+  // ------------------------------------------------------------------------
+  const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const magState = {
+    zoneActive: false,
+    hasPointer: false,
+    overDock: false,
+    tx: -200,
+    ty: -200,
+    cx: -200,
+    cy: -200,
+    rot: 0,
+    raf: null
+  };
+
+  function syncMagnifierVisibility() {
+    if (!magnifierCursor || !finePointer) return;
+    const show = magState.zoneActive && magState.hasPointer && !magState.overDock && !isEditing;
+    document.body.classList.toggle("is-magnifier-cursor", magState.zoneActive && !isEditing);
+    magnifierCursor.classList.toggle("is-visible", show);
+  }
+
+  function animateMagnifier() {
+    const dx = magState.tx - magState.cx;
+    const dy = magState.ty - magState.cy;
+    magState.cx += dx * 0.34;
+    magState.cy += dy * 0.34;
+
+    // Gentle physical pendulum sway on the silver chain based on horizontal velocity
+    const targetRot = Math.max(-14, Math.min(14, dx * -0.26));
+    magState.rot += (targetRot - magState.rot) * 0.16;
+
+    if (magnifierCursor) {
+      // Lens center inside 220x176 SVG is (40, 126)
+      const lx = magState.cx - 40;
+      const ly = magState.cy - 126;
+      magnifierCursor.style.transform = `translate3d(${lx.toFixed(2)}px, ${ly.toFixed(2)}px, 0) rotate(${magState.rot.toFixed(2)}deg)`;
+    }
+
+    if (Math.abs(dx) > 0.15 || Math.abs(dy) > 0.15 || Math.abs(magState.rot) > 0.08) {
+      magState.raf = requestAnimationFrame(animateMagnifier);
+    } else {
+      magState.cx = magState.tx;
+      magState.cy = magState.ty;
+      magState.rot = 0;
+      if (magnifierCursor) {
+        magnifierCursor.style.transform = `translate3d(${(magState.cx - 40).toFixed(2)}px, ${(magState.cy - 126).toFixed(2)}px, 0) rotate(0deg)`;
+      }
+      magState.raf = null;
+    }
+  }
+
+  if (finePointer && magnifierCursor) {
+    window.addEventListener("pointermove", (e) => {
+      if (!magState.hasPointer) {
+        magState.cx = e.clientX;
+        magState.cy = e.clientY;
+      }
+      magState.hasPointer = true;
+      magState.tx = e.clientX;
+      magState.ty = e.clientY;
+
+      const target = e.target;
+      magState.overDock = Boolean(target && target.closest && target.closest("#editor-dock"));
+      const hoveringInteractive = Boolean(
+        target &&
+          target.closest &&
+          target.closest("a, button, .wha-folder-card.has-hover-reveal, .profile-card, .chapter-card, .js-card")
+      );
+      magnifierCursor.classList.toggle("is-hovering", hoveringInteractive);
+      syncMagnifierVisibility();
+
+      if (magState.raf === null) {
+        magState.raf = requestAnimationFrame(animateMagnifier);
+      }
+    }, { passive: true });
+
+    document.addEventListener("pointerleave", () => {
+      magState.hasPointer = false;
+      syncMagnifierVisibility();
+    });
+  }
+
+  // ------------------------------------------------------------------------
   // 6. Unified Vertical (Hero -> Film -> Crime Scene) + Horizontal Chapters
   // ------------------------------------------------------------------------
   let verticalDist = 3600;
@@ -957,6 +1044,13 @@
     const showHorizHud = hOffset > 40;
     if (horizontalHud) {
       horizontalHud.classList.toggle("is-visible", showHorizHud);
+    }
+
+    // Activate Sterling Silver Magnifying Glass Necklace cursor from "Profiling why we work" onward
+    const nextMagZone = hOffset > 60;
+    if (magState.zoneActive !== nextMagZone) {
+      magState.zoneActive = nextMagZone;
+      syncMagnifierVisibility();
     }
     if (hHudFill) {
       hHudFill.style.width = `${(hProg * 100).toFixed(2)}%`;

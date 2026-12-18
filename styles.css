@@ -1796,6 +1796,86 @@ body.is-editing .editable-field:focus {
 }
 
 /* ==========================================================================
+   Custom Sterling Silver Magnifying Glass Necklace Cursor
+   Active from "Profiling why we work" onward on fine-pointer desktop devices
+   ========================================================================== */
+.magnifier-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 220px;
+  height: 176px;
+  z-index: 120;
+  pointer-events: none;
+  opacity: 0;
+  /* Hotspot anchored cleanly to lens center (40px, 126px) via JS transform */
+  transform-origin: 40px 126px;
+  transition: opacity 0.24s ease;
+  will-change: transform, opacity;
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .magnifier-cursor {
+    display: block;
+  }
+
+  body.is-magnifier-cursor,
+  body.is-magnifier-cursor .horizontal-layer,
+  body.is-magnifier-cursor .horizontal-layer *,
+  body.is-magnifier-cursor .site-header,
+  body.is-magnifier-cursor .site-header *,
+  body.is-magnifier-cursor .horizontal-hud,
+  body.is-magnifier-cursor .horizontal-hud * {
+    cursor: none !important;
+  }
+
+  /* Keep normal pointer over Edit Text dock so utility buttons stay effortless */
+  body.is-magnifier-cursor .editor-dock,
+  body.is-magnifier-cursor .editor-dock * {
+    cursor: pointer !important;
+  }
+}
+
+.magnifier-cursor.is-visible {
+  opacity: 1;
+}
+
+.magnifier-lens-glass {
+  position: absolute;
+  left: 11px;
+  top: 97px;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  backdrop-filter: brightness(1.1) contrast(1.08) saturate(1.12);
+  -webkit-backdrop-filter: brightness(1.1) contrast(1.08) saturate(1.12);
+  background: radial-gradient(
+    circle at 32% 30%,
+    rgba(255, 255, 255, 0.16) 0%,
+    rgba(255, 255, 255, 0.03) 55%,
+    rgba(255, 255, 255, 0.08) 100%
+  );
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.magnifier-necklace-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: 40px 126px;
+}
+
+.magnifier-cursor.is-hovering .magnifier-lens-glass,
+.magnifier-cursor.is-hovering .magnifier-necklace-svg {
+  transform: scale(1.12);
+}
+
+/* ==========================================================================
    Responsive Adjustments (Tablet & Mobile Portrait)
    ========================================================================== */
 @media (max-aspect-ratio: 1/1) {
