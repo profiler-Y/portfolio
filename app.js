@@ -825,6 +825,7 @@
   })();
 
   const magState = {
+    inHorizontal: false,
     zoneActive: false,
     hasPointer: false,
     overDock: false,
@@ -835,8 +836,17 @@
     raf: null
   };
 
+  function computeMagnifierZoneActive() {
+    if (!selfProfilingGrid || !magState.inHorizontal) return false;
+    const gridLeft = selfProfilingGrid.getBoundingClientRect().left;
+    // Active once Profiling why we work title is passed (gridLeft <= 12) OR cursor enters the cards region
+    if (gridLeft <= 12) return true;
+    return magState.hasPointer && magState.tx >= gridLeft - 12;
+  }
+
   function syncMagnifierVisibility() {
     if (!magnifierCursor || !finePointer) return;
+    magState.zoneActive = computeMagnifierZoneActive();
     const show = magState.zoneActive && magState.hasPointer && !magState.overDock && !isEditing;
     document.body.classList.toggle("is-magnifier-cursor", magState.zoneActive && !isEditing);
     magnifierCursor.classList.toggle("is-visible", show);
@@ -1092,12 +1102,9 @@
       horizontalHud.classList.toggle("is-visible", showHorizHud);
     }
 
-    // Activate Sterling Silver Magnifying Glass Necklace cursor from "Profiling why we work" onward
-    const nextMagZone = hOffset > 60;
-    if (magState.zoneActive !== nextMagZone) {
-      magState.zoneActive = nextMagZone;
-      syncMagnifierVisibility();
-    }
+    // Activate Silver Plated Fisheye Magnifying Glass once past "Profiling why we work" title into the cards
+    magState.inHorizontal = hOffset > 20;
+    syncMagnifierVisibility();
     if (hHudFill) {
       hHudFill.style.width = `${(hProg * 100).toFixed(2)}%`;
     }
