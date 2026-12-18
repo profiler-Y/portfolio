@@ -129,12 +129,30 @@
     whaFolders.innerHTML = "";
 
     content.whyHowArchive.cards.forEach((card, idx) => {
+      const hasHover = Boolean(card.hoverState);
       const article = document.createElement("article");
-      article.className = "wha-folder-card" + (card.accent === "burgundy" ? " is-burgundy" : "");
+      article.className =
+        "wha-folder-card" +
+        (card.accent === "burgundy" ? " is-burgundy" : "") +
+        (hasHover ? " has-hover-reveal" : "");
+      if (hasHover) {
+        article.tabIndex = 0;
+      }
+
+      const hoverMarkup = hasHover
+        ? `
+          <div class="wha-card-face wha-card-hover" aria-hidden="true">
+            <span class="wha-hover-index editable-field" data-path="whyHowArchive.cards.${idx}.hoverState.index"></span>
+            <p class="wha-card-ko wha-hover-ko editable-field" data-path="whyHowArchive.cards.${idx}.hoverState.koLines"></p>
+            <p class="wha-card-en wha-hover-en editable-field" data-path="whyHowArchive.cards.${idx}.hoverState.enLines"></p>
+          </div>
+        `
+        : "";
 
       article.innerHTML = `
         <svg class="wha-folder-outline" viewBox="0 0 280 410" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
           <path
+            class="wha-folder-shape"
             d="M 1 32 L 16 4 Q 18 1 22 1 L 106 1 Q 110 1 112 5 L 122 29 Q 123.5 32 127 32 L 273 32 Q 279 32 279 38 L 279 403 Q 279 409 273 409 L 7 409 Q 1 409 1 403 Z"
             stroke="currentColor"
             stroke-width="1.15"
@@ -142,18 +160,38 @@
           />
         </svg>
         <h3 class="wha-card-title editable-field" data-path="whyHowArchive.cards.${idx}.title"></h3>
-        <svg class="wha-card-arrow" viewBox="0 0 46 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <line x1="1" y1="12" x2="44.5" y2="12" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" />
-          <path d="M 33 2 C 33 7.8 38.2 12 44.5 12" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" />
-          <path d="M 33 22 C 33 16.2 38.2 12 44.5 12" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" />
-        </svg>
-        <p class="wha-card-ko editable-field" data-path="whyHowArchive.cards.${idx}.koLines"></p>
-        <p class="wha-card-en editable-field" data-path="whyHowArchive.cards.${idx}.enLines"></p>
+        <div class="wha-card-body-stack">
+          <div class="wha-card-face wha-card-default">
+            <svg class="wha-card-arrow" viewBox="0 0 46 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <line x1="1" y1="12" x2="44.5" y2="12" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" />
+              <path d="M 33 2 C 33 7.8 38.2 12 44.5 12" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" />
+              <path d="M 33 22 C 33 16.2 38.2 12 44.5 12" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" />
+            </svg>
+            <p class="wha-card-ko editable-field" data-path="whyHowArchive.cards.${idx}.koLines"></p>
+            <p class="wha-card-en editable-field" data-path="whyHowArchive.cards.${idx}.enLines"></p>
+          </div>
+          ${hoverMarkup}
+        </div>
       `;
 
       article.querySelector(".wha-card-title").textContent = card.title;
-      article.querySelector(".wha-card-ko").textContent = card.koLines;
-      article.querySelector(".wha-card-en").textContent = card.enLines;
+      article.querySelector(".wha-card-default .wha-card-ko").textContent = card.koLines;
+      article.querySelector(".wha-card-default .wha-card-en").textContent = card.enLines;
+
+      if (hasHover) {
+        article.querySelector(".wha-hover-index").textContent = card.hoverState.index;
+        article.querySelector(".wha-hover-ko").textContent = card.hoverState.koLines;
+        article.querySelector(".wha-hover-en").textContent = card.hoverState.enLines;
+
+        // Touch tap toggle support on mobile/tablet
+        article.addEventListener("click", () => {
+          if (isEditing) return;
+          if (window.matchMedia("(hover: none)").matches) {
+            article.classList.toggle("is-touched");
+          }
+        });
+      }
+
       whaFolders.appendChild(article);
     });
 

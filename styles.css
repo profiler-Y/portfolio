@@ -1031,7 +1031,12 @@ body.is-editing .folder-tab:hover .tab-label {
   height: 100%;
   pointer-events: none;
   color: rgba(242, 241, 239, 0.44);
-  transition: color 0.25s ease, filter 0.25s ease;
+  transition: color 0.3s ease, filter 0.3s ease;
+}
+
+.wha-folder-shape {
+  fill: transparent;
+  transition: fill 0.34s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.3s ease;
 }
 
 .wha-folder-card:hover .wha-folder-outline {
@@ -1054,6 +1059,8 @@ body.is-editing .folder-tab:hover .tab-label {
 }
 
 .wha-card-title {
+  position: relative;
+  z-index: 2;
   margin: 0 0 clamp(14px, 2svh, 20px);
   font-family: var(--font-serif);
   font-weight: 400;
@@ -1062,6 +1069,89 @@ body.is-editing .folder-tab:hover .tab-label {
   letter-spacing: -0.01em;
   color: var(--ink-white);
   white-space: nowrap;
+  transition: color 0.32s ease;
+}
+
+.wha-card-body-stack {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  width: 100%;
+  justify-items: center;
+}
+
+.wha-card-face {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  transition: opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1), transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wha-card-hover {
+  opacity: 0;
+  transform: translateY(7px);
+  pointer-events: none;
+}
+
+.wha-hover-index {
+  display: block;
+  margin: 0 0 clamp(16px, 2.2svh, 24px);
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(21px, 1.78vw, 28px);
+  line-height: 1;
+  letter-spacing: 0.01em;
+  color: var(--ink-white);
+}
+
+/* Work-Profiling Hover Transformation (matches Work-Profiling_click.png) */
+.wha-folder-card.has-hover-reveal {
+  cursor: pointer;
+}
+
+.wha-folder-card.has-hover-reveal:focus-visible {
+  outline: none;
+}
+
+body:not(.is-editing) .wha-folder-card.has-hover-reveal:hover .wha-folder-outline,
+body:not(.is-editing) .wha-folder-card.has-hover-reveal:focus-visible .wha-folder-outline,
+body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-touched .wha-folder-outline {
+  color: #5d1f22;
+  filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.42));
+}
+
+body:not(.is-editing) .wha-folder-card.has-hover-reveal:hover .wha-folder-shape,
+body:not(.is-editing) .wha-folder-card.has-hover-reveal:focus-visible .wha-folder-shape,
+body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-touched .wha-folder-shape {
+  fill: #5d1f22;
+}
+
+body:not(.is-editing) .wha-folder-card.has-hover-reveal:hover .wha-card-title,
+body:not(.is-editing) .wha-folder-card.has-hover-reveal:focus-visible .wha-card-title,
+body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-touched .wha-card-title {
+  color: #7c6f70;
+}
+
+body:not(.is-editing) .wha-folder-card.has-hover-reveal:hover .wha-card-default,
+body:not(.is-editing) .wha-folder-card.has-hover-reveal:focus-visible .wha-card-default,
+body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-touched .wha-card-default {
+  opacity: 0;
+  transform: translateY(-6px);
+  pointer-events: none;
+}
+
+body:not(.is-editing) .wha-folder-card.has-hover-reveal:hover .wha-card-hover,
+body:not(.is-editing) .wha-folder-card.has-hover-reveal:focus-visible .wha-card-hover,
+body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-touched .wha-card-hover {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.wha-hover-en {
+  color: rgba(188, 168, 169, 0.56);
 }
 
 .wha-card-arrow {

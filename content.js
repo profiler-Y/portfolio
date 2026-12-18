@@ -112,7 +112,12 @@ window.PORTFOLIO_CONTENT = {
         title: "Work-Profiling",
         koLines: "실제 조직생활에서\n변화를 실험하고 공유하는 방식",
         enLines: "Experimenting with and sharing\nreal-world changes in\norganizational life.",
-        accent: "neutral"
+        accent: "neutral",
+        hoverState: {
+          index: "(001)",
+          koLines: "일하는 사람들을 위한\n“카드뉴스 발행”",
+          enLines: "Content Publishing\n(Carousel Post)"
+        }
       }
     ]
   },
