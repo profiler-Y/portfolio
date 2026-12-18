@@ -251,7 +251,7 @@
                 </div>
               </section>
 
-              <!-- Junior -> Senior Comparison Slide (matches Senior.png) -->
+              <!-- Junior -> Senior Comparison Slide (matches Senior.png; horizontal scroll ends cleanly here) -->
               <section class="h-slide senior-slide" id="junior-senior" aria-label="Junior to Senior designer growth comparison">
                 <div class="js-grid">
                   <!-- Top Column Headers -->
@@ -270,29 +270,56 @@
                   <div class="js-rows" id="js-rows"></div>
                 </div>
               </section>
-
-              <!-- 5 Editorial Chapter Cards (populated & synced from content.js) -->
-              <div class="chapters-list" id="chapters-list"></div>
-
-              <!-- Outro / Contact Slide -->
-              <footer class="h-slide h-outro-slide">
-                <p class="outro-kicker">END OF DOSSIER — 027</p>
-                <p class="outro-brand" data-mirror="header.leftLine1">Jiyeon Kim</p>
-                <p class="outro-copy" data-mirror="header.rightLine1">2027 © paper.jiyeon@lghnh.com</p>
-                <button type="button" class="back-to-top" id="back-to-top">Back to Top ↑</button>
-              </footer>
             </div>
           </div>
 
-        <!-- Subtle Horizontal Progress & Chapter Jump Bar (visible during horizontal scroll) -->
-        <nav class="horizontal-hud" id="horizontal-hud" aria-label="Horizontal chapters navigation">
-          <div class="h-hud-pills" id="h-hud-pills">
-            <button type="button" class="h-pill" data-target="performance">01</button>
-            <button type="button" class="h-pill" data-target="proactive">02</button>
-            <button type="button" class="h-pill" data-target="role-expansion">03</button>
-            <button type="button" class="h-pill" data-target="future-vision">04</button>
-            <button type="button" class="h-pill" data-target="qa">05</button>
+          <!-- Vertical Post-Senior Sequence: wall.png -> Evidence_Board-001.png -->
+          <div class="wall-evidence-layer" id="wall-evidence-layer" aria-label="Wall transition and Evidence Board">
+            <div class="wall-panel">
+              <img
+                src="assets/wall.jpg"
+                alt="Structural Packaging Specialist, Brand & Graphic Designer, Exploring Digital & AI Workflows"
+                class="wall-panel-img"
+                width="2048"
+                height="1151"
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+
+            <div class="evidence-panel" id="evidence-board">
+              <div class="evidence-stage-box">
+                <img
+                  src="assets/evidence_board_001.jpg"
+                  alt="Evidence Board — 001 Performance, 002 Proactive, 003 Role Expansion, 004 Future Vision, 005 Q&A"
+                  class="evidence-panel-img"
+                  width="2048"
+                  height="1151"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <!-- Interactive clickable polaroid links to chapters below -->
+                <nav class="evidence-hotspots" aria-label="Evidence Board chapters">
+                  <a href="#performance" class="evidence-hotspot eh-001" aria-label="001 Performance — 경력 및 업무 성과"></a>
+                  <a href="#proactive" class="evidence-hotspot eh-002" aria-label="002 Proactive — 업무 주도성"></a>
+                  <a href="#role-expansion" class="evidence-hotspot eh-003" aria-label="003 Role Expansion — 조직 기여 사례"></a>
+                  <a href="#future-vision" class="evidence-hotspot eh-004" aria-label="004 Future Vision — 책임 직급 수행 계획"></a>
+                  <a href="#qa" class="evidence-hotspot eh-005" aria-label="005 Q&A — 셀프 인터뷰"></a>
+                </nav>
+              </div>
+            </div>
           </div>
+
+          <!-- Floating Falling Paper Card (detaches from Senior card #1 and flutters past wall.png) -->
+          <div class="falling-paper-stage" id="falling-paper-stage" aria-hidden="true">
+            <article class="falling-paper-card" id="falling-paper-card">
+              <p class="fp-ko" id="fp-ko">“조직이 더 잘 일할 수 있도록 만드는 사람”</p>
+              <p class="fp-en" id="fp-en">A Senior Designer focuses on enabling&#10;the organization to do better work.</p>
+            </article>
+          </div>
+
+        <!-- Subtle Horizontal Progress Bar (visible during horizontal scroll) -->
+        <nav class="horizontal-hud" id="horizontal-hud" aria-label="Horizontal section progress">
           <div class="h-hud-track">
             <div class="h-hud-fill" id="h-hud-fill"></div>
           </div>
@@ -314,6 +341,26 @@
           <div class="preload-fill" id="preload-fill"></div>
         </div>
       </div>
+    </section>
+
+    <!-- Vertical Editorial Portfolio Chapters (Linked to Hero Tabs & Evidence Board Polaroids) -->
+    <section class="chapters-section" id="chapters" aria-label="Portfolio chapters">
+      <div class="chapters-inner">
+        <div class="chapters-header">
+          <p class="chapters-kicker">DOSSIER INDEX — 01 TO 05</p>
+          <h2 class="chapters-heading">Profiling Chapters</h2>
+        </div>
+
+        <div class="chapters-list" id="chapters-list"></div>
+      </div>
+
+      <footer class="site-footer">
+        <div class="footer-inner">
+          <span class="footer-brand" data-mirror="header.leftLine1">Jiyeon Kim</span>
+          <span class="footer-copy" data-mirror="header.rightLine1">2027 © paper.jiyeon@lghnh.com</span>
+          <button type="button" class="back-to-top" id="back-to-top">Back to Top ↑</button>
+        </div>
+      </footer>
     </section>
   </main>
 

@@ -793,7 +793,7 @@ body.is-editing .folder-tab:hover .tab-label {
   flex-wrap: nowrap;
   align-items: center;
   height: 100%;
-  padding: clamp(90px, 12vh, 130px) clamp(28px, 5.4vw, 84px) clamp(74px, 10vh, 112px);
+  padding: clamp(90px, 12vh, 130px) 0 clamp(74px, 10vh, 112px) clamp(28px, 5.4vw, 84px);
   gap: clamp(24px, 3vw, 44px);
 }
 
@@ -1266,15 +1266,16 @@ body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-touched .wha-orbit-ch
 .senior-slide {
   position: relative;
   z-index: 5;
-  width: clamp(920px, 84vw, 1260px);
+  width: 100vw;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0 clamp(36px, 5vw, 84px);
+  padding: 0 clamp(36px, 5.5vw, 96px);
 }
 
 .js-grid {
   width: 100%;
+  max-width: 1180px;
   display: grid;
   grid-template-columns: clamp(54px, 4.8vw, 72px) minmax(0, 1fr) clamp(110px, 13vw, 210px) minmax(0, 1fr);
   column-gap: clamp(14px, 1.5vw, 24px);
@@ -1466,82 +1467,251 @@ body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-touched .wha-orbit-ch
   transform: translateX(6px);
 }
 
+.js-card-senior.is-detached {
+  background: transparent;
+  border: 1px dashed rgba(255, 255, 255, 0.22);
+  box-shadow: none;
+  opacity: 0.16;
+}
+
+.js-card-senior.is-detached .js-card-ko,
+.js-card-senior.is-detached .js-card-en {
+  opacity: 0;
+}
+
+/* ==========================================================================
+   Vertical Post-Senior Sequence: wall.png -> Evidence_Board-001.png
+   & Detached Fluttering Paper Card
+   ========================================================================== */
+.wall-evidence-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 18;
+  display: flex;
+  flex-direction: column;
+  background-color: #5b1c1f;
+  transform: translate3d(0, 100svh, 0);
+  pointer-events: none;
+  will-change: transform;
+}
+
+.wall-evidence-layer.is-active {
+  pointer-events: auto;
+}
+
+.wall-panel {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  display: grid;
+  place-items: center;
+  background-color: #5b1c1f;
+  overflow: hidden;
+}
+
+.wall-panel-img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.evidence-panel {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  display: grid;
+  place-items: center;
+  background-color: #5b1c1f;
+  overflow: hidden;
+}
+
+.evidence-stage-box {
+  position: relative;
+  width: min(100vw, calc(100svh * 5692 / 3200));
+  aspect-ratio: 5692 / 3200;
+}
+
+.evidence-panel-img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.evidence-hotspots {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+}
+
+.evidence-hotspot {
+  position: absolute;
+  border-radius: 3px;
+  border: 1px solid transparent;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+}
+
+.evidence-hotspot:hover,
+.evidence-hotspot:focus-visible {
+  border-color: rgba(255, 255, 255, 0.52);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.34);
+  transform: translateY(-3px);
+  outline: none;
+}
+
+/* Measured polaroid bounds on Evidence_Board-001.png (5692x3200) */
+.eh-001 { left: 12.8%; top: 15.8%; width: 12.6%; height: 33.8%; }
+.eh-002 { left: 69.8%; top: 14.8%; width: 13.4%; height: 38.6%; }
+.eh-003 { left: 31.6%; top: 46.8%; width: 12.5%; height: 33.4%; }
+.eh-004 { left: 46.8%; top: 57.2%; width: 12.6%; height: 34.0%; }
+.eh-005 { left: 77.2%; top: 60.4%; width: 12.6%; height: 33.4%; }
+
+/* Floating Paper Card detached from Senior #1 fluttering down across wall.png */
+.falling-paper-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 24;
+  perspective: 1150px;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.falling-paper-card {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: clamp(10px, 1.3svh, 15px);
+  padding: clamp(18px, 2.4svh, 28px) clamp(18px, 2.2vw, 34px);
+  border-radius: 5px;
+  background: #e8e8e8;
+  border: 1px solid #e8e8e8;
+  box-shadow: 0 26px 52px rgba(0, 0, 0, 0.48), 0 4px 12px rgba(0, 0, 0, 0.25);
+  visibility: hidden;
+  opacity: 0;
+  transform-origin: center center;
+  will-change: transform, opacity;
+}
+
+.fp-ko {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: clamp(12.5px, 1.02vw, 15.5px);
+  line-height: 1.5;
+  letter-spacing: -0.025em;
+  color: #96122c;
+  white-space: pre-line;
+  word-break: keep-all;
+}
+
+.fp-en {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: clamp(10px, 0.78vw, 12.2px);
+  line-height: 1.48;
+  letter-spacing: -0.005em;
+  color: #787878;
+  white-space: pre-line;
+}
+
+/* ==========================================================================
+   Vertical Portfolio Chapters Section (Below Evidence Board)
+   ========================================================================== */
+.chapters-section {
+  position: relative;
+  z-index: 25;
+  background: linear-gradient(to bottom, #4b1619 0%, #1d1415 8%, #141414 20%, #111111 100%);
+  padding: clamp(72px, 11vh, 130px) var(--header-pad-x) 48px;
+}
+
+.chapters-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+.chapters-header {
+  margin-bottom: clamp(40px, 6vh, 72px);
+}
+
 .chapters-list {
-  display: inline-flex;
-  flex-direction: row;
-  flex-wrap: nowrap;
-  align-items: stretch;
-  gap: clamp(20px, 2.5vw, 34px);
+  display: flex;
+  flex-direction: column;
 }
 
 .chapter-card {
-  flex: 0 0 auto;
-  width: clamp(300px, 36vw, 490px);
-  min-height: min(56svh, 460px);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: clamp(20px, 3vh, 36px);
-  padding: clamp(28px, 3.8vh, 42px) clamp(24px, 2.6vw, 38px);
-  background: rgba(255, 255, 255, 0.022);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-top: 2px solid rgba(155, 58, 64, 0.55);
-  border-radius: 2px;
-  transition: border-color 0.3s ease, background-color 0.3s ease, transform 0.3s ease;
+  display: grid;
+  grid-template-columns: 76px minmax(220px, 1fr) minmax(260px, 1.35fr);
+  align-items: baseline;
+  gap: clamp(16px, 3vw, 44px);
+  padding: clamp(28px, 4.5vh, 46px) 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
+  scroll-margin-top: 96px;
+  transition: border-color 0.3s ease;
 }
 
-.chapter-card:hover,
-.chapter-card.is-current {
-  border-color: rgba(255, 255, 255, 0.16);
-  border-top-color: #c2555b;
-  background: rgba(92, 26, 29, 0.14);
+.chapter-card:last-child {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.chapter-card:hover {
+  border-top-color: rgba(155, 58, 64, 0.65);
 }
 
 .chapter-top-meta {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
+  flex-direction: column;
+  gap: 4px;
 }
 
 .chapter-num {
   font-family: var(--font-serif);
-  font-size: clamp(26px, 2.5vw, 34px);
+  font-size: clamp(22px, 2.2vw, 30px);
   line-height: 1;
-  color: #b55459;
+  color: #a94c51;
 }
 
 .chapter-file-tag {
   font-family: var(--font-sans);
   font-weight: 500;
-  font-size: 10px;
-  letter-spacing: 0.2em;
-  color: rgba(207, 211, 216, 0.44);
+  font-size: 9.5px;
+  letter-spacing: 0.18em;
+  color: rgba(207, 211, 216, 0.42);
 }
 
 .chapter-title {
   margin: 0;
   font-family: var(--font-serif);
   font-weight: 400;
-  font-size: clamp(38px, 4vw, 58px);
-  line-height: 1.02;
-  letter-spacing: -0.012em;
+  font-size: clamp(32px, 3.6vw, 48px);
+  line-height: 1.05;
+  letter-spacing: -0.01em;
   color: var(--ink-white);
 }
 
 .chapter-body {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding-top: 18px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  gap: 8px;
 }
 
 .chapter-subtitle {
   margin: 0;
   font-family: var(--font-sans);
   font-weight: 500;
-  font-size: clamp(14px, 1.15vw, 16px);
+  font-size: clamp(14px, 1.2vw, 16px);
   color: var(--ink-silver);
 }
 
@@ -1549,47 +1719,28 @@ body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-touched .wha-orbit-ch
   margin: 0;
   font-family: var(--font-sans);
   font-weight: 500;
-  font-size: clamp(13px, 1vw, 14.5px);
+  font-size: clamp(13px, 1.05vw, 14.5px);
   line-height: 1.72;
   color: rgba(207, 211, 216, 0.64);
 }
 
-.h-outro-slide {
-  width: clamp(260px, 28vw, 380px);
-  min-height: min(56svh, 460px);
+.site-footer {
+  max-width: 1120px;
+  margin: clamp(64px, 9vh, 108px) auto 0;
+  padding-top: 24px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.footer-inner {
   display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: flex-start;
-  gap: 12px;
-  padding-left: clamp(20px, 3vw, 44px);
-  border-left: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.outro-kicker {
-  margin: 0;
-  font-family: var(--font-sans);
-  font-weight: 500;
-  font-size: 10.5px;
-  letter-spacing: 0.22em;
-  color: rgba(207, 211, 216, 0.48);
-}
-
-.outro-brand {
-  margin: 0;
-  font-family: var(--font-serif);
-  font-weight: 400;
-  font-size: clamp(34px, 3.4vw, 48px);
-  line-height: 1;
-  color: var(--ink-white);
-}
-
-.outro-copy {
-  margin: 0 0 14px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
   font-family: var(--font-sans);
   font-weight: 500;
   font-size: 12.5px;
-  color: rgba(207, 211, 216, 0.62);
+  color: rgba(207, 211, 216, 0.56);
 }
 
 .back-to-top {
@@ -1836,6 +1987,8 @@ body.is-editing .editable-field:focus {
   body.is-magnifier-cursor,
   body.is-magnifier-cursor .horizontal-layer,
   body.is-magnifier-cursor .horizontal-layer *,
+  body.is-magnifier-cursor .wall-evidence-layer,
+  body.is-magnifier-cursor .wall-evidence-layer *,
   body.is-magnifier-cursor .site-header,
   body.is-magnifier-cursor .site-header *,
   body.is-magnifier-cursor .horizontal-hud,
@@ -1999,40 +2152,40 @@ body.is-editing .editable-field:focus {
   }
 
   .senior-slide {
-    width: 148vw;
-    padding: 0 22px;
+    width: 100vw;
+    padding: 0 14px;
   }
 
   .js-grid {
-    grid-template-columns: 44px minmax(0, 1fr) 52px minmax(0, 1fr);
-    column-gap: 10px;
-    row-gap: 12px;
+    grid-template-columns: 38px minmax(0, 1fr) 36px minmax(0, 1fr);
+    column-gap: 8px;
+    row-gap: 10px;
   }
 
   .js-en {
-    font-size: 26px;
+    font-size: 22px;
   }
 
   .js-ko {
-    font-size: 11px;
+    font-size: 10.5px;
   }
 
   .js-card {
-    min-height: 112px;
-    padding: 14px 12px;
+    min-height: 104px;
+    padding: 12px 10px;
   }
 
   .js-card-ko {
-    font-size: 11.5px;
+    font-size: 11px;
   }
 
   .js-card-en {
-    font-size: 9.5px;
+    font-size: 9px;
   }
 
-  .h-outro-slide {
-    width: 78vw;
-    min-height: 52svh;
+  .chapter-card {
+    grid-template-columns: 1fr;
+    gap: 10px;
   }
 
   .horizontal-hud {

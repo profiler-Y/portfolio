@@ -90,7 +90,10 @@
   const horizontalTrack = document.getElementById("horizontal-track");
   const horizontalHud = document.getElementById("horizontal-hud");
   const hHudFill = document.getElementById("h-hud-fill");
-  const hHudPills = Array.from(document.querySelectorAll(".h-pill"));
+  const wallEvidenceLayer = document.getElementById("wall-evidence-layer");
+  const fallingPaperCard = document.getElementById("falling-paper-card");
+  const fpKo = document.getElementById("fp-ko");
+  const fpEn = document.getElementById("fp-en");
   const backToTopBtn = document.getElementById("back-to-top");
 
   const btnEditToggle = document.getElementById("btn-edit-toggle");
@@ -436,34 +439,31 @@
   btnEditToggle.addEventListener("click", () => setEditMode(!isEditing));
 
   function scrollToChapterById(chapterId) {
-    if (!horizontalTrack) return;
     const targetCard = document.getElementById(chapterId);
     if (!targetCard) return;
-
-    const W = window.innerWidth;
-    const trackRect = horizontalTrack.getBoundingClientRect();
-    const cardRect = targetCard.getBoundingClientRect();
-    const cardOffsetLeft = cardRect.left - trackRect.left;
-    const desiredH = (W * 0.5) + cardOffsetLeft + (cardRect.width * 0.5);
-    const clampedH = Math.max(0, Math.min(horizontalDist, desiredH));
-    window.scrollTo({ top: Math.round(verticalDist + clampedH), behavior: "smooth" });
+    targetCard.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   folderTabs.forEach((tab) => {
     tab.addEventListener("click", (e) => {
-      e.preventDefault();
-      if (isEditing) return;
+      if (isEditing) {
+        e.preventDefault();
+        return;
+      }
       const href = tab.getAttribute("href") || "";
       if (href.startsWith("#")) {
+        e.preventDefault();
         scrollToChapterById(href.slice(1));
       }
     });
   });
 
-  hHudPills.forEach((pill) => {
-    pill.addEventListener("click", () => {
-      if (pill.dataset.target) {
-        scrollToChapterById(pill.dataset.target);
+  document.querySelectorAll(".evidence-hotspot").forEach((link) => {
+    link.addEventListener("click", (e) => {
+      const href = link.getAttribute("href") || "";
+      if (href.startsWith("#")) {
+        e.preventDefault();
+        scrollToChapterById(href.slice(1));
       }
     });
   });
@@ -909,13 +909,56 @@
   }
 
   // ------------------------------------------------------------------------
-  // 6. Unified Vertical (Hero -> Film -> Crime Scene) + Horizontal Chapters
+  // 6. Unified Sequence: Vertical (Hero->Film->Crime) -> Horizontal (Cards->Senior)
+  //    -> Vertical Paper Drop (wall.png -> Evidence_Board-001.png) -> Chapters
   // ------------------------------------------------------------------------
   let verticalDist = 3600;
   let horizontalDist = 2400;
+  let dropDist = 2600;
   let targetScrollPx = 0;
   let currentScrollPx = 0;
   let currentFilmProgress = 0;
+
+  // Measured resting position of Senior Card #1 ("조직이 더 잘 일할 수 있도록 만드는 사람")
+  let paperMetrics = {
+    ready: false,
+    sourceCard: null,
+    startLeft: 0,
+    startTop: 0,
+    width: 420,
+    height: 150
+  };
+
+  function measureFallingPaperOrigin() {
+    if (!jsRows || !horizontalTrack || !stickyStage) return;
+    const sourceCard = jsRows.querySelector(".js-row:first-child .js-card-senior");
+    if (!sourceCard) return;
+
+    const vw = window.innerWidth || 1280;
+    const stageRect = stickyStage.getBoundingClientRect();
+    const trackRect = horizontalTrack.getBoundingClientRect();
+    const cardRect = sourceCard.getBoundingClientRect();
+
+    // Card X in track space; at end of horizontal scroll (hOffset === horizontalDist),
+    // horizontalLayer left edge sits at (vw - horizontalDist)
+    const cardLeftInTrack = cardRect.left - trackRect.left;
+    const startLeft = (vw - horizontalDist) + cardLeftInTrack;
+    const startTop = (cardRect.top - trackRect.top) + (trackRect.top - stageRect.top) + (horizontalLayer ? parseFloat(horizontalLayer.dataset.panY || "0") : 0);
+
+    paperMetrics = {
+      ready: true,
+      sourceCard,
+      startLeft,
+      startTop,
+      width: cardRect.width,
+      height: cardRect.height
+    };
+
+    if (fpKo && fpEn && content.juniorSenior && content.juniorSenior.rows[0]) {
+      fpKo.textContent = content.juniorSenior.rows[0].seniorKo;
+      fpEn.textContent = content.juniorSenior.rows[0].seniorEn;
+    }
+  }
 
   // Measured geometry for the 8 Self-Profiling cards flying into the Self-Profiling folder
   let packMetrics = {
@@ -1065,13 +1108,15 @@
     const vw = window.innerWidth || 1280;
     verticalDist = Math.round(vh * (vw <= 640 ? 4.3 : 5.2));
     horizontalDist = horizontalTrack ? Math.max(vw, horizontalTrack.scrollWidth) : vw;
-    runway.style.height = `${Math.round(vh + verticalDist + horizontalDist)}px`;
+    dropDist = Math.round(vh * (vw <= 640 ? 2.8 : 3.4));
+    runway.style.height = `${Math.round(vh + verticalDist + horizontalDist + dropDist)}px`;
     measureCardPackMetrics();
+    measureFallingPaperOrigin();
   }
 
   function computeScrollPx() {
     const rect = runway.getBoundingClientRect();
-    const maxScroll = verticalDist + horizontalDist;
+    const maxScroll = verticalDist + horizontalDist + dropDist;
     return Math.max(0, Math.min(maxScroll, -rect.top));
   }
 
@@ -1082,10 +1127,15 @@
     return `${String(mins).padStart(2, "0")}:${secs}`;
   }
 
-  function updateHorizontalStage(hOffset) {
+  function updateHorizontalAndDropStages(hOffset, dProg) {
     const vw = window.innerWidth || 1280;
+    const vh = window.innerHeight || 800;
 
-    // Crime Scene itself pans smoothly off to the left as Horizontal Chapters enter from the right
+    // Vertical pan distance during post-Senior phase (0 -> 2*vh: Senior -> wall.png -> Evidence_Board-001.png)
+    const panProg = clamp01(dProg / 0.90);
+    const panY = panProg * (vh * 2);
+
+    // Crime Scene itself pans smoothly off to the left as Horizontal track enters from the right
     if (crimeLayer) {
       const crimeShift = Math.min(hOffset, vw + 40);
       crimeLayer.style.transform = hOffset > 0.5 ? `translate3d(${(-crimeShift).toFixed(2)}px, 0, 0)` : "none";
@@ -1093,48 +1143,123 @@
 
     if (horizontalLayer) {
       const x = vw - hOffset;
-      horizontalLayer.style.transform = `translate3d(${x.toFixed(2)}px, 0, 0)`;
-      horizontalLayer.classList.toggle("is-active", hOffset > 20);
+      horizontalLayer.dataset.panY = panY.toFixed(2);
+      horizontalLayer.style.transform = `translate3d(${x.toFixed(2)}px, ${(-panY).toFixed(2)}px, 0)`;
+      horizontalLayer.classList.toggle("is-active", hOffset > 20 && panProg < 0.55);
     }
 
+    // Seamless vertical wall.png -> Evidence_Board-001.png rises directly under Junior/Senior
+    if (wallEvidenceLayer) {
+      const wallY = vh - panY;
+      wallEvidenceLayer.style.transform = `translate3d(0, ${wallY.toFixed(2)}px, 0)`;
+      wallEvidenceLayer.classList.toggle("is-active", panProg > 0.35);
+    }
+
+    // Horizontal progress bar visible only during horizontal pan (hides once vertical paper drop starts)
     const hProg = horizontalDist > 0 ? clamp01(hOffset / horizontalDist) : 0;
-    const showHorizHud = hOffset > 40;
+    const showHorizHud = hOffset > 40 && dProg < 0.04;
     if (horizontalHud) {
       horizontalHud.classList.toggle("is-visible", showHorizHud);
+    }
+    if (hHudFill) {
+      hHudFill.style.width = `${(hProg * 100).toFixed(2)}%`;
     }
 
     // Activate Silver Plated Fisheye Magnifying Glass once past "Profiling why we work" title into the cards
     magState.inHorizontal = hOffset > 20;
     syncMagnifierVisibility();
-    if (hHudFill) {
-      hHudFill.style.width = `${(hProg * 100).toFixed(2)}%`;
+
+    // Animate the 8 Self-Profiling cards arcing & tucking into the Self-Profiling folder
+    updateCardsIntoFolder(hOffset);
+
+    // Scroll-driven crimson highlighter sweep under "문화 개선으로 조직 성장 기여"
+    // Completes 100% by the time Junior -> Senior centers on screen (right before paper detaches!)
+    if (jsRows) {
+      const hlEls = jsRows.querySelectorAll(".js-red-highlight");
+      hlEls.forEach((el) => {
+        if (reducedMotion || dProg > 0) {
+          el.style.setProperty("--hl-progress", "1");
+          return;
+        }
+        const rect = el.getBoundingClientRect();
+        const centerX = rect.left + rect.width * 0.5;
+        const hlProg = smoothstep(vw * 0.96, vw * 0.70, centerX);
+        el.style.setProperty("--hl-progress", hlProg.toFixed(4));
+      });
     }
 
-    // Highlight the chapter card nearest to the horizontal viewport center
-    if (showHorizHud && chaptersList) {
-      const cards = chaptersList.querySelectorAll(".chapter-card");
-      let activeId = null;
-      let bestDist = Infinity;
-      const centerX = vw * 0.5;
+    // Detached Falling Paper Card ("조직이 더 잘 일할 수 있도록 만드는 사람")
+    // Peels off Senior wall -> flutters past wall.png -> exits bottom as Evidence_Board-001.png arrives
+    if (paperMetrics.ready && fallingPaperCard && paperMetrics.sourceCard) {
+      if (dProg <= 0.001 || isEditing) {
+        paperMetrics.sourceCard.classList.remove("is-detached");
+        fallingPaperCard.style.visibility = "hidden";
+        fallingPaperCard.style.opacity = "0";
+      } else {
+        paperMetrics.sourceCard.classList.add("is-detached");
 
-      cards.forEach((card) => {
-        const r = card.getBoundingClientRect();
-        const cardCenter = r.left + r.width * 0.5;
-        const dist = Math.abs(cardCenter - centerX);
-        if (dist < bestDist) {
-          bestDist = dist;
-          activeId = card.id;
+        const fallT = clamp01(dProg / 0.86);
+        const startLeft = paperMetrics.startLeft;
+        const startTop = paperMetrics.startTop;
+        const cardW = paperMetrics.width;
+        const cardH = paperMetrics.height;
+
+        fallingPaperCard.style.width = `${cardW.toFixed(1)}px`;
+        fallingPaperCard.style.minHeight = `${cardH.toFixed(1)}px`;
+
+        if (fallT >= 0.999) {
+          fallingPaperCard.style.visibility = "hidden";
+          fallingPaperCard.style.opacity = "0";
+        } else {
+          fallingPaperCard.style.visibility = "visible";
+
+          // Drift smoothly toward center of wall.png (aligned with the 3 downward arrows) with leaf-flutter sway
+          const centerLeft = (vw - cardW) * 0.5;
+          const driftX = smoothstep(0.05, 0.58, fallT);
+          const swayAmp = reducedMotion ? 0 : Math.min(76, vw * 0.058);
+          const swayX = Math.sin(fallT * Math.PI * 2.35) * swayAmp * Math.sin(fallT * Math.PI);
+          const curX = startLeft + (centerLeft - startLeft) * driftX + swayX;
+
+          // Natural paper drop curve: slow peel (0..0.18), steady float across wall.png (0.18..0.68), final plunge off bottom (0.68..1.0)
+          const endY = vh + cardH + 110;
+          const midY = vh * 0.44 - cardH * 0.5;
+          let curY;
+          if (fallT < 0.22) {
+            const t1 = fallT / 0.22;
+            curY = startTop + (midY - startTop) * 0.36 * (t1 * t1);
+          } else if (fallT < 0.66) {
+            const t2 = (fallT - 0.22) / 0.44;
+            const yStart2 = startTop + (midY - startTop) * 0.36;
+            const yEnd2 = vh * 0.62;
+            curY = yStart2 + (yEnd2 - yStart2) * t2;
+          } else {
+            const t3 = (fallT - 0.66) / 0.34;
+            const yStart3 = vh * 0.62;
+            curY = yStart3 + (endY - yStart3) * (t3 * t3);
+          }
+
+          // Realistic 3D fluttering paper tilt & tumble
+          const peelTilt = reducedMotion ? 0 : smoothstep(0, 0.16, fallT) * -7.5;
+          const flutterZ = reducedMotion ? 0 : Math.sin(fallT * Math.PI * 2.35) * 13 * Math.sin(fallT * Math.PI);
+          const flutterX = reducedMotion ? 0 : Math.sin(fallT * Math.PI * 1.9) * 22 * Math.sin(fallT * Math.PI);
+          const flutterY = reducedMotion ? 0 : Math.cos(fallT * Math.PI * 2.1) * 15 * Math.sin(fallT * Math.PI);
+          const scale = 1 - smoothstep(0.15, 0.85, fallT) * 0.08;
+          const opacity = 1 - smoothstep(0.80, 0.98, fallT);
+
+          fallingPaperCard.style.opacity = opacity.toFixed(4);
+          fallingPaperCard.style.transform =
+            `translate3d(${curX.toFixed(2)}px, ${curY.toFixed(2)}px, 0) ` +
+            `rotateX(${flutterX.toFixed(2)}deg) rotateY(${flutterY.toFixed(2)}deg) rotateZ(${(peelTilt + flutterZ).toFixed(2)}deg) ` +
+            `scale(${scale.toFixed(4)})`;
         }
-      });
-
-      cards.forEach((card) => card.classList.toggle("is-current", card.id === activeId));
-      hHudPills.forEach((pill) => pill.classList.toggle("is-active", pill.dataset.target === activeId));
+      }
     }
   }
 
   function updateVisuals(scrollPx) {
     const vProg = verticalDist > 0 ? clamp01(scrollPx / verticalDist) : 0;
     const hOffset = Math.max(0, Math.min(horizontalDist, scrollPx - verticalDist));
+    const dProg = dropDist > 0 ? clamp01((scrollPx - verticalDist - horizontalDist) / dropDist) : 0;
 
     // Instant one-scroll switch: as soon as user scrolls down even once (scrollY > 2px),
     // hide hero still image & logo immediately, reveal active film, and drop the 5 words fast off-screen!
@@ -1167,28 +1292,8 @@
     // Phase B (vProg 0.555 -> 0.960): Crime Scene Police Lines (001 -> 002) & Image Tracking (003)
     updateCrimeScene(vProg);
 
-    // Phase C (scrollPx > verticalDist): Seamless horizontal scroll from locked Crime Scene into Chapters
-    updateHorizontalStage(hOffset);
-
-    // Animate the 8 Self-Profiling cards arcing & tucking into the Self-Profiling folder
-    updateCardsIntoFolder(hOffset);
-
-    // Scroll-driven crimson highlighter sweep under "문화 개선으로 조직 성장 기여"
-    if (jsRows) {
-      const hlEls = jsRows.querySelectorAll(".js-red-highlight");
-      const vw = window.innerWidth || 1280;
-      hlEls.forEach((el) => {
-        if (reducedMotion) {
-          el.style.setProperty("--hl-progress", "1");
-          return;
-        }
-        const rect = el.getBoundingClientRect();
-        const centerX = rect.left + rect.width * 0.5;
-        // Sweeps left -> right as the Senior card glides from right side (0.90*vw) into view (0.58*vw)
-        const hlProg = smoothstep(vw * 0.90, vw * 0.56, centerX);
-        el.style.setProperty("--hl-progress", hlProg.toFixed(4));
-      });
-    }
+    // Phase C & D: Seamless Horizontal Scroll -> Vertical Paper Drop (wall.png -> Evidence_Board-001.png)
+    updateHorizontalAndDropStages(hOffset, dProg);
   }
 
   let rafId = null;
@@ -1234,12 +1339,12 @@
     onScroll();
   }
 
-  // Forward horizontal trackpad swipes inside the horizontal zone so sideways gestures work natively
+  // Forward horizontal trackpad swipes ONLY while inside the horizontal zone (before vertical wall/evidence drop)
   window.addEventListener(
     "wheel",
     (e) => {
       if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 2) {
-        if (window.scrollY >= verticalDist - 40) {
+        if (window.scrollY >= verticalDist - 40 && window.scrollY <= verticalDist + horizontalDist + 20) {
           e.preventDefault();
           window.scrollBy(0, e.deltaX);
         }
