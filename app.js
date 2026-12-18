@@ -94,6 +94,11 @@
   const wallKoLines = Array.from(document.querySelectorAll(".wall-ko-line"));
   const evidenceStageBox = document.getElementById("evidence-stage-box");
   const evidenceStringsSvg = document.getElementById("evidence-strings-svg");
+  const blockingBlackBackdrop = document.getElementById("blocking-black-backdrop");
+  const redFileBlockingLayer = document.getElementById("red-file-blocking-layer");
+  const redFileRig = document.getElementById("red-file-rig");
+  const redFileCover = document.getElementById("red-file-cover");
+  const redFileStack = document.getElementById("red-file-stack");
   const postEvidenceLayer = document.getElementById("post-evidence-layer");
   const postEvidenceTrack = document.getElementById("post-evidence-track");
   const seniorSlide = document.getElementById("junior-senior");
@@ -456,7 +461,7 @@
       const cardCenterInTrack = (cardRect.left - trackRect.left) + cardRect.width * 0.5;
       const desiredH2 = Math.max(0, Math.min(postHorizDist, cardCenterInTrack + vw * 0.5));
       const runwayTop = runway.getBoundingClientRect().top + window.scrollY;
-      const targetY = runwayTop + verticalDist + horizontalDist + dropDist + stringDist + zoomDist + desiredH2;
+      const targetY = runwayTop + verticalDist + horizontalDist + dropDist + stringDist + zoomDist + blockDist + desiredH2;
       window.scrollTo({ top: Math.round(targetY), behavior: "smooth" });
       return;
     }
@@ -954,13 +959,14 @@
   //    -> Vertical Paper Drop (wall.png -> Evidence_Board-001.png)
   //    -> Evidence Board Black String Connections (Evidence_Board-002.png)
   //    -> Cinematic Camera Push-In Close-Up on 001 Performance
-  //    -> Horizontal #2 (Evidence Board -> Profiling Chapters -> Outro)
+  //    -> Horizontal #2: Red File Blocking Mask Transition (#1a1a1a) -> Profiling Chapters -> Outro
   // ------------------------------------------------------------------------
   let verticalDist = 3600;
   let horizontalDist = 2400;
   let dropDist = 2600;
   let stringDist = 1600;
   let zoomDist = 1500;
+  let blockDist = 2200;
   let postHorizDist = 2400;
   let targetScrollPx = 0;
   let currentScrollPx = 0;
@@ -1265,15 +1271,16 @@
     dropDist = Math.round(vh * (vw <= 640 ? 3.2 : 3.9));
     stringDist = Math.round(vh * (vw <= 640 ? 1.65 : 1.95));
     zoomDist = Math.round(vh * (vw <= 640 ? 1.45 : 1.75));
+    blockDist = Math.round(vh * (vw <= 640 ? 2.15 : 2.55));
     postHorizDist = postEvidenceTrack ? Math.max(vw, postEvidenceTrack.scrollWidth) : vw;
-    runway.style.height = `${Math.round(vh + verticalDist + horizontalDist + dropDist + stringDist + zoomDist + postHorizDist)}px`;
+    runway.style.height = `${Math.round(vh + verticalDist + horizontalDist + dropDist + stringDist + zoomDist + blockDist + postHorizDist)}px`;
     measureCardPackMetrics();
     measureFallingPaperOrigin();
   }
 
   function computeScrollPx() {
     const rect = runway.getBoundingClientRect();
-    const maxScroll = verticalDist + horizontalDist + dropDist + stringDist + zoomDist + postHorizDist;
+    const maxScroll = verticalDist + horizontalDist + dropDist + stringDist + zoomDist + blockDist + postHorizDist;
     return Math.max(0, Math.min(maxScroll, -rect.top));
   }
 
@@ -1284,7 +1291,85 @@
     return `${String(mins).padStart(2, "0")}:${secs}`;
   }
 
-  function updateHorizontalAndDropStages(hOffset, dProg, stringProg, zoomProg, h2Offset) {
+  function updateRedFileBlocking(blockProg, vw) {
+    if (!redFileBlockingLayer || !blockingBlackBackdrop) return;
+
+    if (blockProg <= 0.001) {
+      redFileBlockingLayer.style.visibility = "hidden";
+      blockingBlackBackdrop.style.visibility = "hidden";
+      return;
+    }
+
+    // Beat 1 (0.00 -> 0.42): Red file enters horizontally from the right moving leftward across 001 Performance
+    const enterRaw = clamp01(blockProg / 0.42);
+    const enterEase = 1 - Math.pow(1 - enterRaw, 3);
+
+    // Beat 2 (0.42 -> 0.90): First sheet (front cover) opens in 3D while #1a1a1a Blocking Mask fills the viewport
+    const openRaw = clamp01((blockProg - 0.42) / 0.48);
+    const openEase = openRaw < 0.5
+      ? 4 * openRaw * openRaw * openRaw
+      : 1 - Math.pow(-2 * openRaw + 2, 3) / 2;
+
+    // 1. #1a1a1a Black Blocking Mask expanding out from the opening crease between cover (left) and stack (right)
+    if (openRaw <= 0.001) {
+      blockingBlackBackdrop.style.visibility = "hidden";
+    } else {
+      blockingBlackBackdrop.style.visibility = "visible";
+      if (openRaw >= 0.98) {
+        blockingBlackBackdrop.style.clipPath = "inset(0 0% 0 0%)";
+      } else {
+        // Left edge tracks pixel-synced behind the swinging front cover; right edge tracks behind the parting tabbed stack
+        const leftInset = Math.max(0, 48 * (1 - Math.min(1, openEase * 1.12)));
+        const rightInset = Math.max(0, 52 * (1 - Math.min(1, openEase * 1.06)));
+        blockingBlackBackdrop.style.clipPath = `inset(0 ${rightInset.toFixed(2)}% 0 ${leftInset.toFixed(2)}%)`;
+      }
+    }
+
+    // 2. 3D Red File Rig & Split First-Sheet Opening Motion
+    if (blockProg >= 0.96) {
+      redFileBlockingLayer.style.visibility = "hidden";
+      return;
+    }
+    redFileBlockingLayer.style.visibility = "visible";
+
+    // Horizontal arrival from right (+76vw -> 0vw), then subtle camera push-in scale as cover throws open
+    const rigX = (1 - enterEase) * (vw * 0.78);
+    const rigScale = 0.86 + enterEase * 0.22 + (reducedMotion ? 0 : openEase * 0.58);
+    const rigRotY = reducedMotion ? 0 : (1 - enterEase) * 14;
+    if (redFileRig) {
+      redFileRig.style.transform = `translate3d(${rigX.toFixed(2)}px, 0, 0) scale(${rigScale.toFixed(4)}) rotateY(${rigRotY.toFixed(2)}deg)`;
+    }
+
+    // First sheet (front cover) hinges open dramatically toward the left
+    if (redFileCover) {
+      if (openRaw <= 0.001) {
+        redFileCover.style.transform = "none";
+        redFileCover.style.opacity = "1";
+      } else {
+        const coverRotY = reducedMotion ? 0 : -openEase * 108;
+        const coverShiftX = -openEase * (vw * 0.42);
+        const coverOpacity = 1 - smoothstep(0.70, 0.96, openRaw);
+        redFileCover.style.transform = `translate3d(${coverShiftX.toFixed(2)}px, 0, ${(openEase * 80).toFixed(1)}px) rotateY(${coverRotY.toFixed(2)}deg)`;
+        redFileCover.style.opacity = coverOpacity.toFixed(4);
+      }
+    }
+
+    // Fanned 5-tab stack parts smoothly to the right behind the opening #1a1a1a black mask
+    if (redFileStack) {
+      if (openRaw <= 0.001) {
+        redFileStack.style.transform = "translate3d(-0.5px, 0, 0)";
+        redFileStack.style.opacity = "1";
+      } else {
+        const stackRotY = reducedMotion ? 0 : openEase * 24;
+        const stackShiftX = openEase * (vw * 0.58);
+        const stackOpacity = 1 - smoothstep(0.76, 0.98, openRaw);
+        redFileStack.style.transform = `translate3d(${stackShiftX.toFixed(2)}px, 0, 0) rotateY(${stackRotY.toFixed(2)}deg)`;
+        redFileStack.style.opacity = stackOpacity.toFixed(4);
+      }
+    }
+  }
+
+  function updateHorizontalAndDropStages(hOffset, dProg, stringProg, zoomProg, blockProg, h2Offset) {
     const vw = window.innerWidth || 1280;
     const vh = window.innerHeight || 800;
 
@@ -1314,14 +1399,20 @@
       horizontalLayer.classList.toggle("is-active", hOffset > 20 && panProg < 0.55);
     }
 
-    // Seamless vertical wall.png -> Evidence_Board-001.png, then horizontal exit to the left after strings connect
+    // Seamless vertical wall.png -> Evidence_Board-001.png, then horizontal leftward pan as Red File sweeps in
     if (wallEvidenceLayer) {
       const wallY = vh - panY;
-      wallEvidenceLayer.style.transform = `translate3d(${(-h2Offset).toFixed(2)}px, ${wallY.toFixed(2)}px, 0)`;
-      wallEvidenceLayer.classList.toggle("is-active", panProg > 0.35 && h2Offset < vw * 0.94);
+      const ebExitEase = smoothstep(0.0, 0.62, blockProg);
+      const ebPanX = -ebExitEase * (vw * 0.58) - h2Offset;
+      wallEvidenceLayer.style.transform = `translate3d(${ebPanX.toFixed(2)}px, ${wallY.toFixed(2)}px, 0)`;
+      wallEvidenceLayer.style.visibility = blockProg >= 0.88 ? "hidden" : "visible";
+      wallEvidenceLayer.classList.toggle("is-active", panProg > 0.35 && blockProg < 0.25);
     }
 
-    // Post-Evidence Board Horizontal Chapters Track enters seamlessly from the right
+    // 3D Red File Blocking Mask Transition (red_file_blocking.png -> cover opens -> #1a1a1a reveal)
+    updateRedFileBlocking(blockProg, vw);
+
+    // Post-Evidence Board Horizontal Chapters Track enters seamlessly from the right over #1a1a1a
     if (postEvidenceLayer) {
       const postX = vw - h2Offset;
       postEvidenceLayer.style.transform = `translate3d(${postX.toFixed(2)}px, 0, 0)`;
@@ -1372,16 +1463,17 @@
       });
     }
 
-    // Horizontal progress bar visible during Horizontal #1 AND Horizontal #2 (post-Evidence Board)
+    // Horizontal progress bar visible during Horizontal #1 AND Horizontal #2 (from 001 Close-Up onward)
     const hProg = horizontalDist > 0 ? clamp01(hOffset / horizontalDist) : 0;
-    const h2Prog = postHorizDist > 0 ? clamp01(h2Offset / postHorizDist) : 0;
+    const h2Total = blockDist + postHorizDist;
+    const h2Combined = h2Total > 0 ? clamp01((blockProg * blockDist + h2Offset) / h2Total) : 0;
     const inHoriz1 = hOffset > 40 && dProg < 0.03;
-    const inHoriz2 = h2Offset > 40;
+    const inHoriz2 = blockProg > 0.01 || h2Offset > 10;
     if (horizontalHud) {
       horizontalHud.classList.toggle("is-visible", inHoriz1 || inHoriz2);
     }
     if (hHudFill) {
-      hHudFill.style.width = `${((inHoriz2 ? h2Prog : hProg) * 100).toFixed(2)}%`;
+      hHudFill.style.width = `${((inHoriz2 ? h2Combined : hProg) * 100).toFixed(2)}%`;
     }
 
     // Activate Silver Plated Fisheye Magnifying Glass once past "Profiling why we work" title into the cards
@@ -1482,7 +1574,8 @@
     const dProg = dropDist > 0 ? clamp01((scrollPx - verticalDist - horizontalDist) / dropDist) : 0;
     const stringProg = stringDist > 0 ? clamp01((scrollPx - verticalDist - horizontalDist - dropDist) / stringDist) : 0;
     const zoomProg = zoomDist > 0 ? clamp01((scrollPx - verticalDist - horizontalDist - dropDist - stringDist) / zoomDist) : 0;
-    const h2Offset = Math.max(0, Math.min(postHorizDist, scrollPx - verticalDist - horizontalDist - dropDist - stringDist - zoomDist));
+    const blockProg = blockDist > 0 ? clamp01((scrollPx - verticalDist - horizontalDist - dropDist - stringDist - zoomDist) / blockDist) : 0;
+    const h2Offset = Math.max(0, Math.min(postHorizDist, scrollPx - verticalDist - horizontalDist - dropDist - stringDist - zoomDist - blockDist));
 
     // Instant one-scroll switch: as soon as user scrolls down even once (scrollY > 2px),
     // hide hero still image & logo immediately, reveal active film, and drop the 5 words fast off-screen!
@@ -1515,8 +1608,8 @@
     // Phase B (vProg 0.555 -> 0.960): Crime Scene Police Lines (001 -> 002) & Image Tracking (003)
     updateCrimeScene(vProg);
 
-    // Phase C, D, E & F: Horizontal #1 -> Vertical Drop -> Black Strings -> 001 Close-Up -> Horizontal #2
-    updateHorizontalAndDropStages(hOffset, dProg, stringProg, zoomProg, h2Offset);
+    // Phase C, D, E & F: Horizontal #1 -> Vertical Drop -> Black Strings -> 001 Close-Up -> Red File Blocking Mask -> Horizontal #2
+    updateHorizontalAndDropStages(hOffset, dProg, stringProg, zoomProg, blockProg, h2Offset);
   }
 
   let rafId = null;

@@ -378,34 +378,64 @@
           </div>
         </div>
 
-          <!-- Horizontal Portfolio Chapters Track (Seamless Horizontal Scroll Right After Evidence Board) -->
-          <div class="post-evidence-layer" id="post-evidence-layer" aria-label="Portfolio chapters">
-            <div class="post-evidence-track" id="post-evidence-track">
-              <section class="post-eb-intro" id="chapters">
-                <p class="chapters-kicker">DOSSIER INDEX — 01 TO 05</p>
-                <h2 class="chapters-heading">Profiling<br />Chapters</h2>
-                <p class="post-eb-note">블랙 스트링으로 연결된 다섯 가지 기록을 가로로 펼쳐 확인하세요.</p>
-                <div class="h-scroll-cue" aria-hidden="true">
-                  <span class="h-scroll-cue-text">SCROLL</span>
-                  <svg class="h-scroll-arrow-svg" viewBox="0 0 56 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <line x1="1" y1="7" x2="53" y2="7" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" />
-                    <path d="M 47 2 L 54 7 L 47 12" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
-                  </svg>
-                </div>
-              </section>
+        <!-- #1a1a1a Blocking Mask Surface (reveals from inside the opening Red File) -->
+        <div class="blocking-black-backdrop" id="blocking-black-backdrop" aria-hidden="true"></div>
 
-              <div class="chapters-list" id="chapters-list"></div>
+        <!-- Horizontal Portfolio Chapters Track (Seamless #1a1a1a Right After Red File Blocking Transition) -->
+        <div class="post-evidence-layer" id="post-evidence-layer" aria-label="Portfolio chapters">
+          <div class="post-evidence-track" id="post-evidence-track">
+            <section class="post-eb-intro" id="chapters">
+              <p class="chapters-kicker">DOSSIER INDEX — 01 TO 05</p>
+              <h2 class="chapters-heading">Profiling<br />Chapters</h2>
+              <p class="post-eb-note">블랙 스트링으로 연결된 다섯 가지 기록을 가로로 펼쳐 확인하세요.</p>
+              <div class="h-scroll-cue" aria-hidden="true">
+                <span class="h-scroll-cue-text">SCROLL</span>
+                <svg class="h-scroll-arrow-svg" viewBox="0 0 56 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <line x1="1" y1="7" x2="53" y2="7" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" />
+                  <path d="M 47 2 L 54 7 L 47 12" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"
+                    stroke-linejoin="round" />
+                </svg>
+              </div>
+            </section>
 
-              <footer class="post-eb-outro site-footer">
-                <div class="footer-inner">
-                  <p class="outro-kicker">ARCHIVE 027 — END OF FILE</p>
-                  <span class="footer-brand" data-mirror="header.leftLine1">Jiyeon Kim</span>
-                  <span class="footer-copy" data-mirror="header.rightLine1">2027 © paper.jiyeon@lghnh.com</span>
-                  <button type="button" class="back-to-top" id="back-to-top">Back to Top ↑</button>
-                </div>
-              </footer>
-            </div>
+            <div class="chapters-list" id="chapters-list"></div>
+
+            <footer class="post-eb-outro site-footer">
+              <div class="footer-inner">
+                <p class="outro-kicker">ARCHIVE 027 — END OF FILE</p>
+                <span class="footer-brand" data-mirror="header.leftLine1">Jiyeon Kim</span>
+                <span class="footer-copy" data-mirror="header.rightLine1">2027 © paper.jiyeon@lghnh.com</span>
+                <button type="button" class="back-to-top" id="back-to-top">Back to Top ↑</button>
+              </div>
+            </footer>
           </div>
+        </div>
+
+        <!-- 3D Red File Blocking Mask Transition (red_file_blocking.png: cover opens -> #1a1a1a reveal) -->
+        <div class="red-file-blocking-layer" id="red-file-blocking-layer" aria-hidden="true">
+          <div class="red-file-rig" id="red-file-rig">
+            <img
+              src="assets/red_file_stack.png"
+              alt=""
+              class="red-file-part red-file-stack"
+              id="red-file-stack"
+              width="880"
+              height="1593"
+              loading="lazy"
+              decoding="async"
+            />
+            <img
+              src="assets/red_file_cover.png"
+              alt=""
+              class="red-file-part red-file-cover"
+              id="red-file-cover"
+              width="880"
+              height="1593"
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+        </div>
 
         <!-- Floating Falling Paper Card (detaches from Senior card #1 and flutters past wall.png) -->
         <div class="falling-paper-stage" id="falling-paper-stage" aria-hidden="true">
