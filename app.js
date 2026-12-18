@@ -764,19 +764,36 @@
       filmFrameBox.style.transform = `scale(${filmPush.toFixed(4)})`;
     }
 
-    // 2. Police Line Tape #1 unrolls cleanly left -> right (crime_scene_001.jpg, p: 0.635 -> 0.740)
-    const tape1 = smoothstep(0.635, 0.740, p);
+    // 2. Police Line Tape #1 soft feathered dissolve left -> right (crime_scene_001.jpg, p: 0.630 -> 0.745)
+    const tape1 = smoothstep(0.630, 0.745, p);
     if (crimeTape1) {
-      const rightClip1 = ((1 - tape1) * 100).toFixed(2);
-      crimeTape1.style.clipPath = `inset(0 ${rightClip1}% 0 0)`;
+      crimeTape1.style.opacity = clamp01(Math.pow(tape1, 0.75)).toFixed(4);
+      if (reducedMotion || tape1 <= 0.001 || tape1 >= 0.999) {
+        crimeTape1.style.maskImage = "none";
+        crimeTape1.style.webkitMaskImage = "none";
+      } else {
+        const solid1 = (tape1 * 140 - 40).toFixed(2);
+        const fade1 = (tape1 * 140).toFixed(2);
+        const mask1 = `linear-gradient(96deg, #000 ${solid1}%, transparent ${fade1}%)`;
+        crimeTape1.style.maskImage = mask1;
+        crimeTape1.style.webkitMaskImage = mask1;
+      }
     }
 
-    // 3. Police Line Tape #2 sweeps diagonally across foreground over Tape #1 (crime_scene_002.jpg, p: 0.735 -> 0.835)
-    const tape2 = smoothstep(0.735, 0.835, p);
+    // 3. Police Line Tape #2 soft diagonal dissolve across foreground over Tape #1 (crime_scene_002.jpg, p: 0.735 -> 0.840)
+    const tape2 = smoothstep(0.735, 0.840, p);
     if (crimeTape2) {
-      // Tape #2 spans x=0%..48%, so sweep right edge continuously across 0%..52% with zero dead scroll
-      const rightClip2 = tape2 >= 0.999 ? "0" : (100 - tape2 * 52).toFixed(2);
-      crimeTape2.style.clipPath = `inset(0 ${rightClip2}% 0 0)`;
+      crimeTape2.style.opacity = clamp01(Math.pow(tape2, 0.75)).toFixed(4);
+      if (reducedMotion || tape2 <= 0.001 || tape2 >= 0.999) {
+        crimeTape2.style.maskImage = "none";
+        crimeTape2.style.webkitMaskImage = "none";
+      } else {
+        const solid2 = (tape2 * 100 - 38).toFixed(2);
+        const fade2 = (tape2 * 100 + 2).toFixed(2);
+        const mask2 = `linear-gradient(108deg, #000 ${solid2}%, transparent ${fade2}%)`;
+        crimeTape2.style.maskImage = mask2;
+        crimeTape2.style.webkitMaskImage = mask2;
+      }
     }
 
     // 4. Forensic Image Tracking HUD locks onto the two charms (crime_scene_003.png, p: 0.835 -> 0.955)

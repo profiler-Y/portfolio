@@ -79,12 +79,10 @@ button {
 }
 
 .site-header.is-scrolled {
-  background: linear-gradient(
-    to bottom,
-    rgba(20, 20, 20, 0.86) 0%,
-    rgba(20, 20, 20, 0.42) 68%,
-    rgba(20, 20, 20, 0) 100%
-  );
+  background: linear-gradient(to bottom,
+      rgba(20, 20, 20, 0.86) 0%,
+      rgba(20, 20, 20, 0.42) 68%,
+      rgba(20, 20, 20, 0) 100%);
 }
 
 .header-col {
@@ -233,18 +231,18 @@ button {
   z-index: 1;
 }
 
-/* Police Line Tape #1 unrolls left -> right */
+/* Police Line Tape #1 dissolves softly into view */
 .crime-tape-1 {
   z-index: 2;
-  clip-path: inset(0 100% 0 0);
-  will-change: clip-path;
+  opacity: 0;
+  will-change: opacity, mask-image, -webkit-mask-image;
 }
 
-/* Police Line Tape #2 crosses diagonally over Tape #1 */
+/* Police Line Tape #2 dissolves diagonally across foreground over Tape #1 */
 .crime-tape-2 {
   z-index: 3;
-  clip-path: inset(0 100% 0 0);
-  will-change: clip-path;
+  opacity: 0;
+  will-change: opacity, mask-image, -webkit-mask-image;
 }
 
 .crime-vignette {
@@ -319,10 +317,33 @@ button {
   opacity: 1;
 }
 
-.track-corner.tl { top: -1px; left: -1px; border-top-width: 2px; border-left-width: 2px; }
-.track-corner.tr { top: -1px; right: -1px; border-top-width: 2px; border-right-width: 2px; }
-.track-corner.bl { bottom: -1px; left: -1px; border-bottom-width: 2px; border-left-width: 2px; }
-.track-corner.br { bottom: -1px; right: -1px; border-bottom-width: 2px; border-right-width: 2px; }
+.track-corner.tl {
+  top: -1px;
+  left: -1px;
+  border-top-width: 2px;
+  border-left-width: 2px;
+}
+
+.track-corner.tr {
+  top: -1px;
+  right: -1px;
+  border-top-width: 2px;
+  border-right-width: 2px;
+}
+
+.track-corner.bl {
+  bottom: -1px;
+  left: -1px;
+  border-bottom-width: 2px;
+  border-left-width: 2px;
+}
+
+.track-corner.br {
+  bottom: -1px;
+  right: -1px;
+  border-bottom-width: 2px;
+  border-right-width: 2px;
+}
 
 /* Faint optical scan sweep inside box while acquiring lock */
 .track-scanline {
@@ -331,12 +352,10 @@ button {
   right: 0;
   height: 1px;
   top: -4%;
-  background: linear-gradient(
-    to right,
-    transparent 0%,
-    rgba(255, 255, 255, 0.55) 50%,
-    transparent 100%
-  );
+  background: linear-gradient(to right,
+      transparent 0%,
+      rgba(255, 255, 255, 0.55) 50%,
+      transparent 100%);
   opacity: 0;
   pointer-events: none;
 }
@@ -346,10 +365,23 @@ button {
 }
 
 @keyframes trackScanSweep {
-  0%   { top: 0%; opacity: 0; }
-  18%  { opacity: 0.85; }
-  85%  { opacity: 0.55; }
-  100% { top: 100%; opacity: 0; }
+  0% {
+    top: 0%;
+    opacity: 0;
+  }
+
+  18% {
+    opacity: 0.85;
+  }
+
+  85% {
+    opacity: 0.55;
+  }
+
+  100% {
+    top: 100%;
+    opacity: 0;
+  }
 }
 
 /* White Tag Header ("Face of the Future" / "Enneagram") */
@@ -568,8 +600,15 @@ button {
 }
 
 @keyframes heroArrowFloat {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(5px); }
+
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(5px);
+  }
 }
 
 /* 5 Interactive, Editable & Falling Folder Tabs (Instrument Serif Regular) */
@@ -643,11 +682,30 @@ body.is-editing .folder-tab:hover .tab-label {
 }
 
 /* Exact pixel-measured coordinates from hero_page_1218.png (5692x3200) */
-.tab-qa             { left: 62.30%; top: 14.50%; }
-.tab-future-vision  { left: 76.32%; top: 25.02%; }
-.tab-role-expansion { left: 45.80%; top: 35.62%; }
-.tab-proactive      { left: 70.61%; top: 44.83%; }
-.tab-performance    { left: 70.31%; top: 59.77%; }
+.tab-qa {
+  left: 62.30%;
+  top: 14.50%;
+}
+
+.tab-future-vision {
+  left: 76.32%;
+  top: 25.02%;
+}
+
+.tab-role-expansion {
+  left: 45.80%;
+  top: 35.62%;
+}
+
+.tab-proactive {
+  left: 70.61%;
+  top: 44.83%;
+}
+
+.tab-performance {
+  left: 70.31%;
+  top: 59.77%;
+}
 
 /* Subtle Vertical Scroll Cue along right edge (seamlessly hands off to Film HUD) */
 .scroll-cue {
@@ -685,8 +743,19 @@ body.is-editing .folder-tab:hover .tab-label {
 }
 
 @keyframes scrollPulse {
-  0%, 100% { transform: scaleY(0.55); opacity: 0.45; transform-origin: top; }
-  50% { transform: scaleY(1); opacity: 0.95; transform-origin: top; }
+
+  0%,
+  100% {
+    transform: scaleY(0.55);
+    opacity: 0.45;
+    transform-origin: top;
+  }
+
+  50% {
+    transform: scaleY(1);
+    opacity: 0.95;
+    transform-origin: top;
+  }
 }
 
 /* ==========================================================================
@@ -860,8 +929,15 @@ body.is-editing .folder-tab:hover .tab-label {
 }
 
 @keyframes hArrowFloat {
-  0%, 100% { transform: translateX(0); }
-  50% { transform: translateX(7px); }
+
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+
+  50% {
+    transform: translateX(7px);
+  }
 }
 
 /* 8-Card Self-Profiling 4x2 Grid (matches self_profiling_001.png & self_profiling_002.png) */
@@ -1233,8 +1309,13 @@ body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-scroll-revealed .wha-
 }
 
 @keyframes whaOrbitSpin {
-  0%   { transform: rotateY(0deg); }
-  100% { transform: rotateY(-360deg); }
+  0% {
+    transform: rotateY(0deg);
+  }
+
+  100% {
+    transform: rotateY(-360deg);
+  }
 }
 
 .wha-card-arrow {
@@ -1438,12 +1519,10 @@ body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-scroll-revealed .wha-
   height: 46%;
   z-index: -1;
   border-radius: 2px;
-  background: linear-gradient(
-    90deg,
-    rgba(150, 18, 44, 0.26) 0%,
-    rgba(150, 18, 44, 0.34) 55%,
-    rgba(150, 18, 44, 0.22) 100%
-  );
+  background: linear-gradient(90deg,
+      rgba(150, 18, 44, 0.26) 0%,
+      rgba(150, 18, 44, 0.34) 55%,
+      rgba(150, 18, 44, 0.22) 100%);
   border-bottom: 1.5px solid rgba(150, 18, 44, 0.55);
   transform-origin: left center;
   transform: scaleX(var(--hl-progress, 0));
@@ -1609,9 +1688,20 @@ body.is-editing .wall-ko-line {
 }
 
 /* Exact measured centers over Specialist / Brand / Workflows from wall_002.png */
-.wall-ko-1 { left: 71.34%; top: 41.49%; }
-.wall-ko-2 { left: 33.30%; top: 50.00%; }
-.wall-ko-3 { left: 64.33%; top: 58.60%; }
+.wall-ko-1 {
+  left: 71.34%;
+  top: 41.49%;
+}
+
+.wall-ko-2 {
+  left: 33.30%;
+  top: 50.00%;
+}
+
+.wall-ko-3 {
+  left: 64.33%;
+  top: 58.60%;
+}
 
 .evidence-panel {
   position: relative;
@@ -1665,11 +1755,40 @@ body.is-editing .evidence-hotspots {
 }
 
 /* Measured polaroid bounds on Evidence_Board-001.png (5692x3200) */
-.eh-001 { left: 13.4%; top: 17.3%; width: 11.6%; height: 31.8%; }
-.eh-002 { left: 70.5%; top: 16.0%; width: 12.2%; height: 37.0%; }
-.eh-003 { left: 32.0%; top: 47.8%; width: 11.6%; height: 31.8%; }
-.eh-004 { left: 47.2%; top: 57.9%; width: 11.9%; height: 32.5%; }
-.eh-005 { left: 77.7%; top: 61.7%; width: 11.6%; height: 31.8%; }
+.eh-001 {
+  left: 13.4%;
+  top: 17.3%;
+  width: 11.6%;
+  height: 31.8%;
+}
+
+.eh-002 {
+  left: 70.5%;
+  top: 16.0%;
+  width: 12.2%;
+  height: 37.0%;
+}
+
+.eh-003 {
+  left: 32.0%;
+  top: 47.8%;
+  width: 11.6%;
+  height: 31.8%;
+}
+
+.eh-004 {
+  left: 47.2%;
+  top: 57.9%;
+  width: 11.9%;
+  height: 32.5%;
+}
+
+.eh-005 {
+  left: 77.7%;
+  top: 61.7%;
+  width: 11.6%;
+  height: 31.8%;
+}
 
 /* Scroll-drawn Black Investigation Strings (exact pin-to-pin geometry from Evidence_Board-002.png) */
 .evidence-strings-svg {
@@ -1779,11 +1898,30 @@ body.is-editing .evidence-text-overlay .editable-field {
 }
 
 /* Exact measured positions matching Evidence_Board-001.png (2048x1151) */
-.eb-head-001 { left: 11.28%; top: 12.68%; }
-.eb-head-002 { left: 68.46%; top: 11.62%; }
-.eb-head-003 { left: 29.93%; top: 43.28%; }
-.eb-head-004 { left: 44.97%; top: 53.48%; }
-.eb-head-005 { left: 75.63%; top: 56.92%; }
+.eb-head-001 {
+  left: 11.28%;
+  top: 12.68%;
+}
+
+.eb-head-002 {
+  left: 68.46%;
+  top: 11.62%;
+}
+
+.eb-head-003 {
+  left: 29.93%;
+  top: 43.28%;
+}
+
+.eb-head-004 {
+  left: 44.97%;
+  top: 53.48%;
+}
+
+.eb-head-005 {
+  left: 75.63%;
+  top: 56.92%;
+}
 
 .eb-caption {
   position: absolute;
@@ -1799,11 +1937,35 @@ body.is-editing .evidence-text-overlay .editable-field {
   transform: translateY(-50%);
 }
 
-.eb-cap-001 { left: 14.00%; width: 10.16%; top: 45.66%; }
-.eb-cap-002 { left: 71.10%; width: 11.00%; top: 50.13%; }
-.eb-cap-003 { left: 32.65%; width: 10.10%; top: 75.93%; }
-.eb-cap-004 { left: 47.85%; width: 10.48%; top: 87.58%; }
-.eb-cap-005 { left: 78.35%; width: 10.34%; top: 90.27%; }
+.eb-cap-001 {
+  left: 14.00%;
+  width: 10.16%;
+  top: 45.66%;
+}
+
+.eb-cap-002 {
+  left: 71.10%;
+  width: 11.00%;
+  top: 50.13%;
+}
+
+.eb-cap-003 {
+  left: 32.65%;
+  width: 10.10%;
+  top: 75.93%;
+}
+
+.eb-cap-004 {
+  left: 47.85%;
+  width: 10.48%;
+  top: 87.58%;
+}
+
+.eb-cap-005 {
+  left: 78.35%;
+  width: 10.34%;
+  top: 90.27%;
+}
 
 body.is-editing .eb-caption.editable-field {
   outline: 1.5px dashed rgba(150, 18, 44, 0.72);
@@ -1895,14 +2057,12 @@ body.is-editing .eb-caption.editable-field:focus {
   align-items: center;
   height: 100%;
   width: max-content;
-  background: linear-gradient(
-    90deg,
-    #5b1c1f 0%,
-    #3f1518 5%,
-    #1e1314 14%,
-    #141414 26%,
-    #111111 100%
-  );
+  background: linear-gradient(90deg,
+      #5b1c1f 0%,
+      #3f1518 5%,
+      #1e1314 14%,
+      #141414 26%,
+      #111111 100%);
   padding: clamp(72px, 10svh, 104px) clamp(56px, 7vw, 120px) clamp(44px, 6svh, 72px) clamp(64px, 8vw, 136px);
   gap: clamp(44px, 5.5vw, 96px);
 }
@@ -1946,21 +2106,17 @@ body.is-editing .eb-caption.editable-field:focus {
   padding: clamp(26px, 3.2svh, 40px) clamp(24px, 2.5vw, 36px);
   border-radius: 6px;
   border: 1px solid rgba(255, 255, 255, 0.11);
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.032) 0%,
-    rgba(255, 255, 255, 0.012) 100%
-  );
+  background: linear-gradient(180deg,
+      rgba(255, 255, 255, 0.032) 0%,
+      rgba(255, 255, 255, 0.012) 100%);
   transition: border-color 0.3s ease, background-color 0.3s ease, transform 0.3s ease;
 }
 
 .chapter-card:hover {
   border-color: rgba(155, 58, 64, 0.72);
-  background: linear-gradient(
-    180deg,
-    rgba(138, 37, 45, 0.12) 0%,
-    rgba(255, 255, 255, 0.02) 100%
-  );
+  background: linear-gradient(180deg,
+      rgba(138, 37, 45, 0.12) 0%,
+      rgba(255, 255, 255, 0.02) 100%);
   transform: translateY(-4px);
 }
 
@@ -2335,13 +2491,11 @@ body.is-editing .editable-field:focus {
   inset: 3px;
   border-radius: 50%;
   overflow: hidden;
-  background: radial-gradient(
-    circle at 30% 26%,
-    rgba(255, 255, 255, 0.14) 0%,
-    rgba(255, 255, 255, 0.02) 44%,
-    rgba(255, 255, 255, 0) 74%,
-    rgba(255, 255, 255, 0.08) 100%
-  );
+  background: radial-gradient(circle at 30% 26%,
+      rgba(255, 255, 255, 0.14) 0%,
+      rgba(255, 255, 255, 0.02) 44%,
+      rgba(255, 255, 255, 0) 74%,
+      rgba(255, 255, 255, 0.08) 100%);
   box-shadow:
     inset 0 0 9px rgba(255, 255, 255, 0.12),
     inset 1.5px -1.5px 6px rgba(145, 205, 255, 0.1),
@@ -2371,6 +2525,7 @@ body.is-editing .editable-field:focus {
    Responsive Adjustments (Tablet & Mobile Portrait)
    ========================================================================== */
 @media (max-aspect-ratio: 1/1) {
+
   .hero-stage-shell,
   .film-layer {
     align-items: center;
@@ -2584,6 +2739,7 @@ body.is-editing .editable-field:focus {
   html {
     scroll-behavior: auto;
   }
+
   .scroll-cue-line,
   .hero-scroll-arrow svg,
   .h-scroll-arrow-svg,
