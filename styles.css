@@ -1117,6 +1117,11 @@ body.is-editing .folder-tab:hover .tab-label {
   color: var(--ink-white);
 }
 
+/* Work-Profiling default red outline signaling interactive burgundy reveal */
+.wha-folder-card.has-hover-reveal .wha-folder-outline {
+  color: rgba(164, 44, 50, 0.88);
+}
+
 /* Work-Profiling Hover Transformation (matches Work-Profiling_click.png + 3D Coming Soon Orbit Ring) */
 .wha-folder-card.has-hover-reveal:focus-visible {
   outline: none;
