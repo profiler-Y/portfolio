@@ -768,71 +768,35 @@
   }
 
   // ------------------------------------------------------------------------
-  // 5b. Silver Plated Magnifying Glass Cursor with Real-Time Fisheye Distortion
-  //     Active from "Profiling why we work" onward on fine-pointer devices
+  // 5b. Physical Convex Lens Cursor (SVG <feDisplacementMap> Snell's Law Refraction)
+  //     Active from Self-Profiling cards onward on fine-pointer desktop devices
   // ------------------------------------------------------------------------
   const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-  const MAG_HALF = 49; // half of 98px circular magnifying glass cursor
+  const convexLensFilter = document.getElementById("convex-lens-filter");
+  const convexLensMap = document.getElementById("convex-lens-map");
+  const convexLensDisp = document.getElementById("convex-lens-disp");
+  const MAG_HALF = 55;     // half of 110px mouse_cursor_001.png frame
+  const LENS_BASE_D = 104; // inner glass diameter matching silver rim
 
-  // Generate 128x128 radial spherical fisheye displacement PNG inline for SVG <feDisplacementMap>
-  (function initFisheyeMap() {
-    const feImg = document.getElementById("fisheye-map-img");
-    if (!feImg || !finePointer) return;
-    try {
-      const M = 128;
-      const c = document.createElement("canvas");
-      c.width = M;
-      c.height = M;
-      const g = c.getContext("2d");
-      const imgData = g.createImageData(M, M);
-      const data = imgData.data;
-
-      // Peak normalize spherical dome refraction: f(r) = r * (1 - r^2)^0.42
-      let maxMag = 0;
-      for (let s = 0; s <= 1000; s++) {
-        const r = s / 1000;
-        const v = r * Math.pow(Math.max(0, 1 - r * r), 0.42);
-        if (v > maxMag) maxMag = v;
-      }
-
-      for (let y = 0; y < M; y++) {
-        for (let x = 0; x < M; x++) {
-          const nx = ((x + 0.5) / M) * 2 - 1;
-          const ny = ((y + 0.5) / M) * 2 - 1;
-          const r = Math.hypot(nx, ny);
-          let dx = 0;
-          let dy = 0;
-          if (r > 1e-6 && r < 0.995) {
-            const strength = (r * Math.pow(Math.max(0, 1 - r * r), 0.42)) / maxMag;
-            dx = -(nx / r) * strength;
-            dy = -(ny / r) * strength;
-          }
-          const idx = (y * M + x) * 4;
-          data[idx] = Math.max(0, Math.min(255, Math.round(128 + dx * 127)));
-          data[idx + 1] = Math.max(0, Math.min(255, Math.round(128 + dy * 127)));
-          data[idx + 2] = 128;
-          data[idx + 3] = 255;
-        }
-      }
-
-      g.putImageData(imgData, 0, 0);
-      const dataUrl = c.toDataURL("image/png");
-      feImg.setAttribute("href", dataUrl);
-      feImg.setAttributeNS("http://www.w3.org/1999/xlink", "xlink:href", dataUrl);
-    } catch {
-      // Fallback gracefully to optical glass sheen if canvas dataURL fails
-    }
-  })();
+  function syncConvexFilterBounds() {
+    if (!convexLensFilter || !stickyStage) return;
+    const w = stickyStage.offsetWidth || window.innerWidth || 1280;
+    const h = stickyStage.offsetHeight || window.innerHeight || 800;
+    convexLensFilter.setAttribute("width", String(w));
+    convexLensFilter.setAttribute("height", String(h));
+  }
 
   const magState = {
     inHorizontal: false,
     zoneActive: false,
     hasPointer: false,
     overDock: false,
-    tx: -200,
-    ty: -200,
-    cx: -200,
-    cy: -200,
+    hovering: false,
+    tx: -300,
+    ty: -300,
+    cx: -300,
+    cy: -300,
+    lensD: LENS_BASE_D,
     raf: null
   };
 
@@ -844,19 +808,46 @@
     return magState.hasPointer && magState.tx >= gridLeft - 12;
   }
 
+  function updateConvexFilterPosition() {
+    if (!convexLensMap) return;
+    const d = magState.lensD;
+    const r = d * 0.5;
+    convexLensMap.setAttribute("x", (magState.cx - r).toFixed(1));
+    convexLensMap.setAttribute("y", (magState.cy - r).toFixed(1));
+    convexLensMap.setAttribute("width", d.toFixed(1));
+    convexLensMap.setAttribute("height", d.toFixed(1));
+    if (convexLensDisp) {
+      const dispScale = magState.hovering ? 54 : 46;
+      convexLensDisp.setAttribute("scale", String(dispScale));
+    }
+  }
+
   function syncMagnifierVisibility() {
     if (!magnifierCursor || !finePointer) return;
     magState.zoneActive = computeMagnifierZoneActive();
     const show = magState.zoneActive && magState.hasPointer && !magState.overDock && !isEditing;
     document.body.classList.toggle("is-magnifier-cursor", magState.zoneActive && !isEditing);
     magnifierCursor.classList.toggle("is-visible", show);
+    if (stickyStage) {
+      stickyStage.classList.toggle("has-convex-lens", show && !reducedMotion);
+    }
+    if (show) {
+      updateConvexFilterPosition();
+    } else if (convexLensMap) {
+      convexLensMap.setAttribute("x", "-300");
+      convexLensMap.setAttribute("y", "-300");
+    }
   }
 
   function animateMagnifier() {
     const dx = magState.tx - magState.cx;
     const dy = magState.ty - magState.cy;
-    magState.cx += dx * 0.38;
-    magState.cy += dy * 0.38;
+    const targetD = magState.hovering ? LENS_BASE_D * 1.14 : LENS_BASE_D;
+    const dd = targetD - magState.lensD;
+
+    magState.cx += dx * 0.42;
+    magState.cy += dy * 0.42;
+    magState.lensD += dd * 0.25;
 
     if (magnifierCursor) {
       const lx = magState.cx - MAG_HALF;
@@ -864,19 +855,28 @@
       magnifierCursor.style.transform = `translate3d(${lx.toFixed(2)}px, ${ly.toFixed(2)}px, 0)`;
     }
 
-    if (Math.abs(dx) > 0.15 || Math.abs(dy) > 0.15) {
+    if (magState.zoneActive && magState.hasPointer && !magState.overDock && !isEditing && !reducedMotion) {
+      updateConvexFilterPosition();
+    }
+
+    if (Math.abs(dx) > 0.15 || Math.abs(dy) > 0.15 || Math.abs(dd) > 0.2) {
       magState.raf = requestAnimationFrame(animateMagnifier);
     } else {
       magState.cx = magState.tx;
       magState.cy = magState.ty;
+      magState.lensD = targetD;
       if (magnifierCursor) {
         magnifierCursor.style.transform = `translate3d(${(magState.cx - MAG_HALF).toFixed(2)}px, ${(magState.cy - MAG_HALF).toFixed(2)}px, 0)`;
+      }
+      if (magState.zoneActive && magState.hasPointer && !magState.overDock && !isEditing && !reducedMotion) {
+        updateConvexFilterPosition();
       }
       magState.raf = null;
     }
   }
 
   if (finePointer && magnifierCursor) {
+    syncConvexFilterBounds();
     window.addEventListener("pointermove", (e) => {
       if (!magState.hasPointer) {
         magState.cx = e.clientX;
@@ -893,6 +893,7 @@
           target.closest &&
           target.closest("a, button, .wha-folder-card.has-hover-reveal, .profile-card, .chapter-card, .js-card")
       );
+      magState.hovering = hoveringInteractive;
       magnifierCursor.classList.toggle("is-hovering", hoveringInteractive);
       syncMagnifierVisibility();
 
@@ -1229,6 +1230,7 @@
   function onResize() {
     measureTabFallMetrics();
     updateRunwayLayout();
+    syncConvexFilterBounds();
     onScroll();
   }
 

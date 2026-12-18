@@ -144,6 +144,11 @@ button {
   background-color: var(--bg-studio);
 }
 
+/* Physical SVG <feDisplacementMap> convex lens refraction across viewport when magnifier is active */
+.sticky-stage.has-convex-lens {
+  filter: url(#convex-lens-filter);
+}
+
 /* --------------------------------------------------------------------------
    Layer 1: Scroll-Controlled Film Canvas (1:1 aligned with hero_page_1218)
    -------------------------------------------------------------------------- */
@@ -1808,13 +1813,13 @@ body.is-editing .editable-field:focus {
   position: fixed;
   top: 0;
   left: 0;
-  width: 98px;
-  height: 98px;
+  width: 110px;
+  height: 110px;
   z-index: 120;
   pointer-events: none;
   opacity: 0;
   transform-origin: center center;
-  transition: opacity 0.24s ease;
+  transition: opacity 0.22s ease;
   will-change: transform, opacity;
   display: none;
 }
@@ -1845,19 +1850,23 @@ body.is-editing .editable-field:focus {
   opacity: 1;
 }
 
-/* Circular Fisheye Optical Glass Dome inside the Silver Bezel */
+/* Optical Glass Specular Sheen & Subtle Chromatic Rim inside the Silver Bezel */
 .magnifier-lens-glass {
   position: absolute;
   inset: 3px;
   border-radius: 50%;
   overflow: hidden;
-  backdrop-filter: url(#fisheye-lens) brightness(1.06) contrast(1.05);
-  -webkit-backdrop-filter: url(#fisheye-lens) brightness(1.06) contrast(1.05);
-  background: transparent;
+  background: radial-gradient(
+    circle at 30% 26%,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(255, 255, 255, 0.02) 44%,
+    rgba(255, 255, 255, 0) 74%,
+    rgba(255, 255, 255, 0.08) 100%
+  );
   box-shadow:
-    inset 0 0 8px rgba(255, 255, 255, 0.1),
-    inset 1.5px -1.5px 6px rgba(145, 205, 255, 0.09),
-    inset -1.5px 1.5px 6px rgba(255, 165, 155, 0.07);
+    inset 0 0 9px rgba(255, 255, 255, 0.12),
+    inset 1.5px -1.5px 6px rgba(145, 205, 255, 0.1),
+    inset -1.5px 1.5px 6px rgba(255, 165, 155, 0.08);
   transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
