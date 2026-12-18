@@ -151,6 +151,11 @@ window.PORTFOLIO_CONTENT = {
       }
     ]
   },
+  wallOverlay: {
+    line1: "지기구조 전문가",
+    line2: "브랜드 & 그래픽 디자이너",
+    line3: "AI 전문 디자이너로의 도약"
+  },
   chapters: [
     {
       id: "performance",

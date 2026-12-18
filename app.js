@@ -91,6 +91,7 @@
   const horizontalHud = document.getElementById("horizontal-hud");
   const hHudFill = document.getElementById("h-hud-fill");
   const wallEvidenceLayer = document.getElementById("wall-evidence-layer");
+  const wallKoLines = Array.from(document.querySelectorAll(".wall-ko-line"));
   const seniorSlide = document.getElementById("junior-senior");
   const seniorRedBg = document.getElementById("senior-red-bg");
   const fallingPaperCard = document.getElementById("falling-paper-card");
@@ -1164,6 +1165,22 @@
       const wallY = vh - panY;
       wallEvidenceLayer.style.transform = `translate3d(0, ${wallY.toFixed(2)}px, 0)`;
       wallEvidenceLayer.classList.toggle("is-active", panProg > 0.35);
+    }
+
+    // Staggered #90adc1 Korean typography reveal on wall.png (matches wall_002.png)
+    if (wallKoLines.length) {
+      const revealRanges = [
+        [0.36, 0.46], // 지기구조 전문가
+        [0.43, 0.53], // 브랜드 & 그래픽 디자이너
+        [0.50, 0.60]  // AI 전문 디자이너로의 도약
+      ];
+      wallKoLines.forEach((line, idx) => {
+        const [s, e] = revealRanges[idx] || [0.36, 0.48];
+        const t = reducedMotion ? (dProg >= s ? 1 : 0) : smoothstep(s, e, dProg);
+        const liftY = (1 - t) * 12;
+        line.style.opacity = t.toFixed(4);
+        line.style.transform = `translate(-50%, -50%) translateY(${liftY.toFixed(2)}px)`;
+      });
     }
 
     // Horizontal progress bar visible only during horizontal pan (hides once red_paper transition starts)

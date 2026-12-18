@@ -1550,6 +1550,13 @@ body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-touched .wha-orbit-ch
   overflow: hidden;
 }
 
+.wall-stage-box {
+  position: relative;
+  width: min(100vw, calc(100svh * 5692 / 3200));
+  aspect-ratio: 5692 / 3200;
+  container-type: inline-size;
+}
+
 .wall-panel-img {
   width: 100%;
   height: 100%;
@@ -1557,6 +1564,38 @@ body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-touched .wha-orbit-ch
   object-fit: cover;
   pointer-events: none;
 }
+
+/* Scroll-revealed #90adc1 Korean overlay text (exact coordinates from wall_002.png) */
+.wall-ko-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.wall-ko-line {
+  position: absolute;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 1.08cqw;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: #90adc1;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(-50%, -50%) translateY(10px);
+  will-change: transform, opacity;
+  text-shadow: 0 1px 6px rgba(25, 6, 8, 0.36);
+}
+
+body.is-editing .wall-ko-line {
+  pointer-events: auto;
+}
+
+/* Exact measured centers over Specialist / Brand / Workflows from wall_002.png */
+.wall-ko-1 { left: 71.34%; top: 41.49%; }
+.wall-ko-2 { left: 33.30%; top: 50.00%; }
+.wall-ko-3 { left: 64.33%; top: 58.60%; }
 
 .evidence-panel {
   position: relative;
