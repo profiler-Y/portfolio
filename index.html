@@ -378,33 +378,34 @@
           </div>
         </div>
 
-        <!-- #1a1a1a Blocking Mask Surface (wipes cleanly behind red_file_motion_001 -> 002) -->
+        <!-- #1a1a1a Blocking Mask Surface (wipes right -> left directly behind red_file_motion_001.png) -->
         <div class="blocking-black-backdrop" id="blocking-black-backdrop" aria-hidden="true"></div>
 
-        <!-- Red File Blocking Mask Transition (red_file_motion_001.png -> red_file_motion_002.png over #1a1a1a) -->
+        <!-- Red File Blocking Mask Transition (red_file_motion_001.png sweeps across -> #1a1a1a) -->
         <div class="red-file-blocking-layer" id="red-file-blocking-layer" aria-hidden="true">
-          <div class="red-file-motion-stage" id="red-file-motion-stage">
-            <img
-              src="assets/red_file_motion_001.png"
-              alt=""
-              class="red-file-motion-img red-file-motion-001"
-              id="red-file-motion-001"
-              width="991"
-              height="1400"
-              loading="lazy"
-              decoding="async"
-            />
-            <img
-              src="assets/red_file_motion_002.png"
-              alt=""
-              class="red-file-motion-img red-file-motion-002"
-              id="red-file-motion-002"
-              width="778"
-              height="1400"
-              loading="lazy"
-              decoding="async"
-            />
-          </div>
+          <img
+            src="assets/red_file_motion_001.png"
+            alt=""
+            class="red-file-motion-img red-file-motion-001"
+            id="red-file-motion-001"
+            width="991"
+            height="1400"
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
+
+        <!-- page_001.png Left-to-Right Slide-In Stage (fills viewport like page_full.png, then hands off seamlessly to vertical scroll) -->
+        <div class="page-001-slide-layer" id="page-001-slide-layer" aria-hidden="true">
+          <img
+            src="assets/page_001.jpg"
+            alt=""
+            class="page-001-img"
+            width="2025"
+            height="2800"
+            loading="lazy"
+            decoding="async"
+          />
         </div>
 
         <!-- Floating Falling Paper Card (detaches from Senior card #1 and flutters past wall.png) -->

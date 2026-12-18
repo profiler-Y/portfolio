@@ -2039,7 +2039,7 @@ body.is-editing .eb-caption.editable-field:focus {
 
 /* ==========================================================================
    Red File Blocking Mask Transition
-   (001 Close-Up -> Camera pans right -> red_file_motion_001.png -> red_file_motion_002.png over #1a1a1a)
+   (001 Close-Up -> Camera pans right -> red_file_motion_001.png wipes to #1a1a1a -> page_001.png slides in from left -> vertical scroll)
    ========================================================================== */
 .blocking-black-backdrop {
   position: absolute;
@@ -2055,42 +2055,36 @@ body.is-editing .eb-caption.editable-field:focus {
 .red-file-blocking-layer {
   position: absolute;
   inset: 0;
-  z-index: 21;
+  z-index: 22;
   pointer-events: none;
   overflow: hidden;
   visibility: hidden;
-}
-
-.red-file-motion-stage {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  perspective: 1650px;
-  perspective-origin: 28% 50%;
 }
 
 .red-file-motion-img {
   position: absolute;
   left: 0;
   top: 50%;
-  height: min(104svh, 146vw);
+  height: max(108svh, calc(76vw * 1400 / 991));
   width: auto;
   max-width: none;
   display: block;
   object-fit: contain;
   pointer-events: none;
-  transform-origin: 0% 50%;
-  will-change: transform, opacity;
-  filter: drop-shadow(18px 24px 48px rgba(0, 0, 0, 0.56));
+  will-change: transform;
+  filter: drop-shadow(22px 0 54px rgba(0, 0, 0, 0.58));
 }
 
-.red-file-motion-001 {
-  z-index: 2;
-}
-
-.red-file-motion-002 {
-  z-index: 3;
-  opacity: 0;
+.page-001-slide-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 21;
+  background-color: transparent;
+  overflow: hidden;
+  pointer-events: none;
+  visibility: hidden;
+  transform: translate3d(-100vw, 0, 0);
+  will-change: transform;
 }
 
 /* ==========================================================================
@@ -2098,10 +2092,16 @@ body.is-editing .eb-caption.editable-field:focus {
    ========================================================================== */
 .page-001-section {
   position: relative;
-  z-index: 25;
+  z-index: 26;
   width: 100%;
   background-color: #1a1a1a;
-  margin-top: -1px;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.page-001-section.is-handed-off {
+  visibility: visible;
+  pointer-events: auto;
 }
 
 .page-001-img {

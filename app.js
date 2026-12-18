@@ -97,7 +97,8 @@
   const blockingBlackBackdrop = document.getElementById("blocking-black-backdrop");
   const redFileBlockingLayer = document.getElementById("red-file-blocking-layer");
   const redFileMotion001 = document.getElementById("red-file-motion-001");
-  const redFileMotion002 = document.getElementById("red-file-motion-002");
+  const page001SlideLayer = document.getElementById("page-001-slide-layer");
+  const page001Section = document.getElementById("page-001-section");
   const seniorSlide = document.getElementById("junior-senior");
   const seniorRedBg = document.getElementById("senior-red-bg");
   const fallingPaperCard = document.getElementById("falling-paper-card");
@@ -1255,8 +1256,12 @@
     dropDist = Math.round(vh * (vw <= 640 ? 3.2 : 3.9));
     stringDist = Math.round(vh * (vw <= 640 ? 1.65 : 1.95));
     zoomDist = Math.round(vh * (vw <= 640 ? 1.45 : 1.75));
-    blockDist = Math.round(vh * (vw <= 640 ? 2.15 : 2.55));
+    blockDist = Math.round(vh * (vw <= 640 ? 2.25 : 2.65));
     runway.style.height = `${Math.round(vh + verticalDist + horizontalDist + dropDist + stringDist + zoomDist + blockDist)}px`;
+    if (page001Section) {
+      // Exact pixel-locked overlap so page_001.jpg sits at y=0 the instant sticky-stage hands off to vertical scroll
+      page001Section.style.marginTop = `${-vh}px`;
+    }
     measureCardPackMetrics();
     measureFallingPaperOrigin();
   }
@@ -1274,61 +1279,70 @@
     return `${String(mins).padStart(2, "0")}:${secs}`;
   }
 
-  function updateRedFileBlocking(blockProg, vw) {
+  function updateRedFileBlocking(blockProg, vw, handedOff) {
     if (!redFileBlockingLayer || !blockingBlackBackdrop) return;
 
     if (blockProg <= 0.001) {
       redFileBlockingLayer.style.visibility = "hidden";
       blockingBlackBackdrop.style.visibility = "hidden";
+      if (page001SlideLayer) {
+        page001SlideLayer.style.visibility = "hidden";
+        page001SlideLayer.style.transform = `translate3d(${(-vw).toFixed(2)}px, 0, 0)`;
+      }
+      if (page001Section) {
+        page001Section.classList.remove("is-handed-off");
+      }
       return;
     }
 
-    redFileBlockingLayer.style.visibility = "visible";
+    // Beat 1 (0.00 -> 0.48): Camera pans RIGHT -> red_file_motion_001.png sweeps across RIGHT -> LEFT (Blocking Mask Transition -> #1a1a1a)
+    const wipeRaw = clamp01(blockProg / 0.48);
+    const wipeEase = wipeRaw < 0.5
+      ? 4 * wipeRaw * wipeRaw * wipeRaw
+      : 1 - Math.pow(-2 * wipeRaw + 2, 3) / 2;
 
-    // Beat 1 (0.00 -> 0.44): Camera pans RIGHT -> red_file_motion_001.png sweeps in from RIGHT to LEFT (Blocking Mask Transition)
-    const enterRaw = clamp01(blockProg / 0.44);
-    const enterEase = 1 - Math.pow(1 - enterRaw, 3);
-
-    // Beat 2 (0.44 -> 0.84): red_file_motion_001.png transitions into red_file_motion_002.png while background becomes #1a1a1a black
-    const morphRaw = clamp01((blockProg - 0.44) / 0.40);
-    const morphEase = morphRaw < 0.5
-      ? 4 * morphRaw * morphRaw * morphRaw
-      : 1 - Math.pow(-2 * morphRaw + 2, 3) / 2;
-
-    // 1. #1a1a1a Black Blocking Mask sweeps right -> left directly behind the passing red file, reaching 100% solid black
+    // 1. #1a1a1a Black Blocking Mask wipes cleanly right -> left directly behind the passing red_file_motion_001.png
     blockingBlackBackdrop.style.visibility = "visible";
-    if (blockProg >= 0.72) {
+    if (wipeRaw >= 0.88) {
       blockingBlackBackdrop.style.clipPath = "inset(0 0 0 0%)";
     } else {
-      // Sweeps left edge from 100% -> 26% behind incoming red_file_motion_001, then finishes 26% -> 0% during motion_002 morph
-      const revealFrac = blockProg <= 0.44
-        ? enterEase * 0.74
-        : 0.74 + smoothstep(0.44, 0.72, blockProg) * 0.26;
-      const leftInset = Math.max(0, (1 - revealFrac) * 100);
+      // Mask edge stays strictly tucked inside the moving burgundy folder body (0% -> 100% revealed as folder clears left edge)
+      const maskReveal = clamp01((wipeEase - 0.08) / 0.78);
+      const leftInset = Math.max(0, (1 - maskReveal) * 100);
       blockingBlackBackdrop.style.clipPath = `inset(0 0 0 ${leftInset.toFixed(2)}%)`;
     }
 
-    // 2. red_file_motion_001.png: sweeps in from +102vw -> 0px, then pivots smoothly into red_file_motion_002.png
-    const slideX = (1 - enterEase) * (vw * 1.04);
-    if (redFileMotion001) {
-      const m1Opacity = 1 - smoothstep(0.18, 0.78, morphRaw);
-      const m1RotY = reducedMotion ? 0 : -morphEase * 12;
-      const m1ScaleX = 1 - morphEase * 0.08;
-      redFileMotion001.style.opacity = m1Opacity.toFixed(4);
-      redFileMotion001.style.visibility = m1Opacity <= 0.002 ? "hidden" : "visible";
-      redFileMotion001.style.transform =
-        `translate3d(${slideX.toFixed(2)}px, -50%, 0) rotateY(${m1RotY.toFixed(2)}deg) scaleX(${m1ScaleX.toFixed(4)})`;
+    // 2. red_file_motion_001.png sweeps from +104vw right across the full viewport and exits cleanly off the left edge
+    if (wipeRaw >= 0.995) {
+      redFileBlockingLayer.style.visibility = "hidden";
+    } else {
+      redFileBlockingLayer.style.visibility = "visible";
+      if (redFileMotion001) {
+        const fileW = redFileMotion001.offsetWidth || (vw * 0.82);
+        const startX = vw + 24;
+        const endX = -fileW - 40;
+        const curX = startX + (endX - startX) * wipeEase;
+        redFileMotion001.style.transform = `translate3d(${curX.toFixed(2)}px, -50%, 0)`;
+      }
     }
 
-    // 3. red_file_motion_002.png: smoothly fans into 3D perspective over #1a1a1a black, ready to hand off to vertical page_001.png
-    if (redFileMotion002) {
-      const m2Opacity = smoothstep(0.12, 0.74, morphRaw);
-      const m2RotY = reducedMotion ? 0 : (1 - morphEase) * 14;
-      const m2ScaleX = 1.08 - morphEase * 0.08;
-      redFileMotion002.style.opacity = m2Opacity.toFixed(4);
-      redFileMotion002.style.visibility = m2Opacity <= 0.002 ? "hidden" : "visible";
-      redFileMotion002.style.transform =
-        `translate3d(${slideX.toFixed(2)}px, -50%, 0) rotateY(${m2RotY.toFixed(2)}deg) scaleX(${m2ScaleX.toFixed(4)})`;
+    // 3. Beat 2 (0.48 -> 0.92): page_001.png slides cleanly in from LEFT (-100vw -> 0px) over #1a1a1a until filling screen like page_full.png
+    //    Then at scrollY >= maxStickyScroll (handedOff), hands off 0-seam to native vertical #page-001-section!
+    const slideRaw = clamp01((blockProg - 0.48) / 0.44);
+    const slideEase = reducedMotion ? slideRaw : (1 - Math.pow(1 - slideRaw, 3));
+
+    if (page001Section) {
+      page001Section.classList.toggle("is-handed-off", handedOff);
+    }
+
+    if (page001SlideLayer) {
+      if (slideRaw <= 0.001 || handedOff) {
+        page001SlideLayer.style.visibility = "hidden";
+      } else {
+        page001SlideLayer.style.visibility = "visible";
+        const slideX = -(1 - slideEase) * vw;
+        page001SlideLayer.style.transform = `translate3d(${slideX.toFixed(2)}px, 0, 0)`;
+      }
     }
   }
 
@@ -1362,18 +1376,22 @@
       horizontalLayer.classList.toggle("is-active", hOffset > 20 && panProg < 0.55);
     }
 
-    // Seamless vertical wall.png -> Evidence_Board-001.png, then camera pans RIGHT (board glides LEFT) as red_file_motion_001 enters
+    // Seamless vertical wall.png -> Evidence_Board-001.png, then camera pans RIGHT (board glides LEFT) as red_file_motion_001 sweeps across
+    const maxStickyScroll = verticalDist + horizontalDist + dropDist + stringDist + zoomDist + blockDist;
+    const runwayTopOffset = runway ? Math.max(0, -(runway.getBoundingClientRect().top)) : window.scrollY;
+    const handedOffToVertical = runwayTopOffset >= maxStickyScroll - 1;
+
     if (wallEvidenceLayer) {
       const wallY = vh - panY;
-      const ebExitEase = smoothstep(0.0, 0.56, blockProg);
-      const ebPanX = -ebExitEase * (vw * 0.72);
+      const ebExitEase = smoothstep(0.0, 0.44, blockProg);
+      const ebPanX = -ebExitEase * (vw * 0.80);
       wallEvidenceLayer.style.transform = `translate3d(${ebPanX.toFixed(2)}px, ${wallY.toFixed(2)}px, 0)`;
-      wallEvidenceLayer.style.visibility = blockProg >= 0.74 ? "hidden" : "visible";
-      wallEvidenceLayer.classList.toggle("is-active", panProg > 0.35 && blockProg < 0.25);
+      wallEvidenceLayer.style.visibility = blockProg >= 0.46 ? "hidden" : "visible";
+      wallEvidenceLayer.classList.toggle("is-active", panProg > 0.35 && blockProg < 0.18);
     }
 
-    // Blocking Mask Transition: red_file_motion_001.png -> red_file_motion_002.png over #1a1a1a
-    updateRedFileBlocking(blockProg, vw);
+    // Blocking Mask Transition (red_file_motion_001.png -> #1a1a1a -> page_001.png slides in from left -> vertical scroll)
+    updateRedFileBlocking(handedOffToVertical ? 1 : blockProg, vw, handedOffToVertical);
 
     // Draw the 7 black investigation strings sequentially across Evidence Board polaroids
     updateEvidenceStrings(stringProg);
@@ -1430,8 +1448,7 @@
     }
 
     // Activate Silver Plated Fisheye Magnifying Glass from cards onward, releasing cleanly once vertical page_001 begins
-    const maxStickyScroll = verticalDist + horizontalDist + dropDist + stringDist + zoomDist + blockDist;
-    magState.inHorizontal = hOffset > 20 && window.scrollY < maxStickyScroll + vh * 0.12;
+    magState.inHorizontal = hOffset > 20 && !handedOffToVertical;
     syncMagnifierVisibility();
 
     // Animate the 8 Self-Profiling cards arcing & tucking into the Self-Profiling folder
@@ -1596,6 +1613,12 @@
     const vTarget = verticalDist > 0 ? clamp01(targetScrollPx / verticalDist) : 0;
     const videoActive = (window.scrollY > 2 || vTarget > 0.001) && (!isEditing || vTarget >= 0.78);
     stickyStage.classList.toggle("is-video-active", videoActive);
+    const maxStickyScroll = verticalDist + horizontalDist + dropDist + stringDist + zoomDist + blockDist;
+    const runwayTopOffset = runway ? Math.max(0, -(runway.getBoundingClientRect().top)) : window.scrollY;
+    if (runwayTopOffset >= maxStickyScroll - 1) {
+      if (page001Section) page001Section.classList.add("is-handed-off");
+      if (page001SlideLayer) page001SlideLayer.style.visibility = "hidden";
+    }
     if (rafId === null) {
       rafId = requestAnimationFrame(tick);
     }
