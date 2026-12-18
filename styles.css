@@ -1664,6 +1664,40 @@ body.is-editing .evidence-hotspots {
 .eh-004 { left: 47.2%; top: 57.9%; width: 11.9%; height: 32.5%; }
 .eh-005 { left: 77.7%; top: 61.7%; width: 11.6%; height: 31.8%; }
 
+/* Scroll-drawn Black Investigation Strings (exact pin-to-pin geometry from Evidence_Board-002.png) */
+.evidence-strings-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 5;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.eb-string-shadow {
+  fill: none;
+  stroke: rgba(12, 4, 5, 0.34);
+  stroke-width: 2.3;
+  stroke-linecap: round;
+}
+
+.eb-string-line {
+  fill: none;
+  stroke: #110d0e;
+  stroke-width: 1.85;
+  stroke-linecap: round;
+}
+
+.eb-pin-ring {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.65);
+  stroke-width: 1.6;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center center;
+}
+
 /* Coordinate-locked Editable Typography Overlay on Evidence Board */
 .evidence-text-overlay {
   position: absolute;
@@ -1831,126 +1865,202 @@ body.is-editing .eb-caption.editable-field:focus {
 }
 
 /* ==========================================================================
-   Vertical Portfolio Chapters Section (Below Evidence Board)
+   Horizontal Portfolio Chapters Section (Seamless Right After Evidence Board)
    ========================================================================== */
-.chapters-section {
-  position: relative;
-  z-index: 25;
-  background: linear-gradient(to bottom, #4b1619 0%, #1d1415 8%, #141414 20%, #111111 100%);
-  padding: clamp(72px, 11vh, 130px) var(--header-pad-x) 48px;
+.post-evidence-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  z-index: 19;
+  pointer-events: none;
+  transform: translate3d(100vw, 0, 0);
+  will-change: transform;
 }
 
-.chapters-inner {
-  max-width: 1120px;
-  margin: 0 auto;
+.post-evidence-layer.is-active {
+  pointer-events: auto;
 }
 
-.chapters-header {
-  margin-bottom: clamp(40px, 6vh, 72px);
+.post-evidence-track {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  height: 100%;
+  width: max-content;
+  background: linear-gradient(
+    90deg,
+    #5b1c1f 0%,
+    #3f1518 5%,
+    #1e1314 14%,
+    #141414 26%,
+    #111111 100%
+  );
+  padding: clamp(72px, 10svh, 104px) clamp(56px, 7vw, 120px) clamp(44px, 6svh, 72px) clamp(64px, 8vw, 136px);
+  gap: clamp(44px, 5.5vw, 96px);
+}
+
+.post-eb-intro {
+  flex: 0 0 auto;
+  width: clamp(290px, 31vw, 440px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 14px;
+}
+
+.post-eb-note {
+  margin: 4px 0 0;
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: clamp(13px, 1.05vw, 15px);
+  line-height: 1.65;
+  letter-spacing: -0.02em;
+  color: rgba(235, 224, 225, 0.66);
+  word-break: keep-all;
 }
 
 .chapters-list {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
+  align-items: stretch;
+  gap: clamp(24px, 3vw, 44px);
 }
 
 .chapter-card {
-  display: grid;
-  grid-template-columns: 76px minmax(220px, 1fr) minmax(260px, 1.35fr);
-  align-items: baseline;
-  gap: clamp(16px, 3vw, 44px);
-  padding: clamp(28px, 4.5vh, 46px) 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.09);
-  scroll-margin-top: 96px;
-  transition: border-color 0.3s ease;
-}
-
-.chapter-card:last-child {
-  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+  flex: 0 0 auto;
+  width: clamp(320px, 33vw, 460px);
+  min-height: clamp(340px, 52svh, 490px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(18px, 2.5svh, 30px);
+  padding: clamp(26px, 3.2svh, 40px) clamp(24px, 2.5vw, 36px);
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.032) 0%,
+    rgba(255, 255, 255, 0.012) 100%
+  );
+  transition: border-color 0.3s ease, background-color 0.3s ease, transform 0.3s ease;
 }
 
 .chapter-card:hover {
-  border-top-color: rgba(155, 58, 64, 0.65);
+  border-color: rgba(155, 58, 64, 0.72);
+  background: linear-gradient(
+    180deg,
+    rgba(138, 37, 45, 0.12) 0%,
+    rgba(255, 255, 255, 0.02) 100%
+  );
+  transform: translateY(-4px);
 }
 
 .chapter-top-meta {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
 }
 
 .chapter-num {
   font-family: var(--font-serif);
-  font-size: clamp(22px, 2.2vw, 30px);
+  font-size: clamp(24px, 2.3vw, 32px);
   line-height: 1;
-  color: #a94c51;
+  color: #b85359;
 }
 
 .chapter-file-tag {
   font-family: var(--font-sans);
   font-weight: 500;
-  font-size: 9.5px;
+  font-size: 10px;
   letter-spacing: 0.18em;
-  color: rgba(207, 211, 216, 0.42);
+  color: rgba(207, 211, 216, 0.45);
 }
 
 .chapter-title {
   margin: 0;
   font-family: var(--font-serif);
   font-weight: 400;
-  font-size: clamp(32px, 3.6vw, 48px);
-  line-height: 1.05;
-  letter-spacing: -0.01em;
+  font-size: clamp(34px, 3.4vw, 50px);
+  line-height: 1.04;
+  letter-spacing: -0.012em;
   color: var(--ink-white);
 }
 
 .chapter-body {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
+  margin-top: auto;
 }
 
 .chapter-subtitle {
   margin: 0;
   font-family: var(--font-sans);
   font-weight: 500;
-  font-size: clamp(14px, 1.2vw, 16px);
+  font-size: clamp(14px, 1.15vw, 16px);
+  line-height: 1.45;
   color: var(--ink-silver);
+  word-break: keep-all;
 }
 
 .chapter-summary {
   margin: 0;
   font-family: var(--font-sans);
-  font-weight: 500;
-  font-size: clamp(13px, 1.05vw, 14.5px);
+  font-weight: 400;
+  font-size: clamp(12.5px, 0.98vw, 14px);
   line-height: 1.72;
   color: rgba(207, 211, 216, 0.64);
+  word-break: keep-all;
 }
 
-.site-footer {
-  max-width: 1120px;
-  margin: clamp(64px, 9vh, 108px) auto 0;
-  padding-top: 24px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+.post-eb-outro.site-footer {
+  flex: 0 0 auto;
+  width: clamp(280px, 28vw, 380px);
+  margin: 0;
+  padding: 0 0 0 clamp(24px, 3vw, 48px);
+  border-top: none;
+  border-left: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .footer-inner {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 14px;
   font-family: var(--font-sans);
   font-weight: 500;
-  font-size: 12.5px;
+  font-size: 13px;
   color: rgba(207, 211, 216, 0.56);
 }
 
+.outro-kicker {
+  margin: 0 0 4px;
+  font-family: var(--font-sans);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  color: rgba(184, 83, 89, 0.85);
+}
+
+.footer-brand {
+  font-family: var(--font-serif);
+  font-size: clamp(28px, 2.6vw, 38px);
+  font-weight: 400;
+  line-height: 1.05;
+  color: var(--ink-white);
+}
+
 .back-to-top {
+  margin-top: 10px;
   background: none;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.22);
   border-radius: 999px;
-  padding: 9px 18px;
+  padding: 10px 20px;
   font-size: 12px;
   cursor: pointer;
   color: var(--ink-white);
@@ -2192,6 +2302,8 @@ body.is-editing .editable-field:focus {
   body.is-magnifier-cursor .horizontal-layer *,
   body.is-magnifier-cursor .wall-evidence-layer,
   body.is-magnifier-cursor .wall-evidence-layer *,
+  body.is-magnifier-cursor .post-evidence-layer,
+  body.is-magnifier-cursor .post-evidence-layer *,
   body.is-magnifier-cursor .site-header,
   body.is-magnifier-cursor .site-header *,
   body.is-magnifier-cursor .horizontal-hud,
@@ -2292,9 +2404,19 @@ body.is-editing .editable-field:focus {
   }
 
   .h-intro-slide,
+  .post-eb-intro,
   .chapter-card {
     width: 82vw;
-    min-height: 52svh;
+    min-height: 48svh;
+  }
+
+  .post-evidence-track {
+    padding: 72px 24px 44px 28px;
+    gap: 24px;
+  }
+
+  .post-eb-outro.site-footer {
+    width: 76vw;
   }
 
   .self-profiling-grid {
@@ -2384,11 +2506,6 @@ body.is-editing .editable-field:focus {
 
   .js-card-en {
     font-size: 9px;
-  }
-
-  .chapter-card {
-    grid-template-columns: 1fr;
-    gap: 10px;
   }
 
   .horizontal-hud {

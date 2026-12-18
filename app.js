@@ -92,6 +92,9 @@
   const hHudFill = document.getElementById("h-hud-fill");
   const wallEvidenceLayer = document.getElementById("wall-evidence-layer");
   const wallKoLines = Array.from(document.querySelectorAll(".wall-ko-line"));
+  const evidenceStringsSvg = document.getElementById("evidence-strings-svg");
+  const postEvidenceLayer = document.getElementById("post-evidence-layer");
+  const postEvidenceTrack = document.getElementById("post-evidence-track");
   const seniorSlide = document.getElementById("junior-senior");
   const seniorRedBg = document.getElementById("senior-red-bg");
   const fallingPaperCard = document.getElementById("falling-paper-card");
@@ -444,6 +447,19 @@
   function scrollToChapterById(chapterId) {
     const targetCard = document.getElementById(chapterId);
     if (!targetCard) return;
+
+    if (postEvidenceTrack && runway && postEvidenceTrack.contains(targetCard)) {
+      const vw = window.innerWidth || 1280;
+      const trackRect = postEvidenceTrack.getBoundingClientRect();
+      const cardRect = targetCard.getBoundingClientRect();
+      const cardCenterInTrack = (cardRect.left - trackRect.left) + cardRect.width * 0.5;
+      const desiredH2 = Math.max(0, Math.min(postHorizDist, cardCenterInTrack + vw * 0.5));
+      const runwayTop = runway.getBoundingClientRect().top + window.scrollY;
+      const targetY = runwayTop + verticalDist + horizontalDist + dropDist + stringDist + desiredH2;
+      window.scrollTo({ top: Math.round(targetY), behavior: "smooth" });
+      return;
+    }
+
     targetCard.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
@@ -916,15 +932,107 @@
   }
 
   // ------------------------------------------------------------------------
-  // 6. Unified Sequence: Vertical (Hero->Film->Crime) -> Horizontal (Cards->Senior)
-  //    -> Vertical Paper Drop (wall.png -> Evidence_Board-001.png) -> Chapters
+  // 6. Unified Sequence: Vertical (Hero->Film->Crime) -> Horizontal #1 (Cards->Senior)
+  //    -> Vertical Paper Drop (wall.png -> Evidence_Board-001.png)
+  //    -> Evidence Board Black String Connections (Evidence_Board-002.png)
+  //    -> Horizontal #2 (Evidence Board -> Profiling Chapters -> Outro)
   // ------------------------------------------------------------------------
   let verticalDist = 3600;
   let horizontalDist = 2400;
   let dropDist = 2600;
+  let stringDist = 1600;
+  let postHorizDist = 2400;
   let targetScrollPx = 0;
   let currentScrollPx = 0;
   let currentFilmProgress = 0;
+
+  // Precomputed SVG black investigation strings (exact pin-to-pin layout from Evidence_Board-002.png)
+  const STRING_SCHEDULE = [
+    { start: 0.03, end: 0.24, destPin: "p2a" }, // 001 -> 002 (top)
+    { start: 0.14, end: 0.35, destPin: "p3"  }, // 001 -> 003
+    { start: 0.27, end: 0.49, destPin: "p3"  }, // 002 (top) -> 003
+    { start: 0.41, end: 0.62, destPin: "p2b" }, // 003 -> 002 (wrist)
+    { start: 0.54, end: 0.75, destPin: "p4"  }, // 002 (wrist) -> 004
+    { start: 0.66, end: 0.85, destPin: "p5"  }, // 004 -> 005
+    { start: 0.75, end: 0.95, destPin: "p5"  }  // 003 -> 005
+  ];
+
+  const evidenceStrings = (() => {
+    if (!evidenceStringsSvg) return { segs: [], pinRings: new Map() };
+    const mainLines = Array.from(evidenceStringsSvg.querySelectorAll(".eb-string-line"));
+    const shadowLines = Array.from(evidenceStringsSvg.querySelectorAll(".eb-string-shadow"));
+    const segs = mainLines.map((line, i) => {
+      const shadow = shadowLines[i] || null;
+      const x1 = parseFloat(line.getAttribute("x1") || "0");
+      const y1 = parseFloat(line.getAttribute("y1") || "0");
+      const x2 = parseFloat(line.getAttribute("x2") || "0");
+      const y2 = parseFloat(line.getAttribute("y2") || "0");
+      const len = Math.hypot(x2 - x1, y2 - y1) + 2;
+
+      line.style.strokeDasharray = `${len.toFixed(2)}`;
+      line.style.strokeDashoffset = `${len.toFixed(2)}`;
+      line.style.opacity = "0";
+      if (shadow) {
+        shadow.style.strokeDasharray = `${len.toFixed(2)}`;
+        shadow.style.strokeDashoffset = `${len.toFixed(2)}`;
+        shadow.style.opacity = "0";
+      }
+
+      const sched = STRING_SCHEDULE[i] || { start: 0, end: 1, destPin: "" };
+      return { line, shadow, len, start: sched.start, end: sched.end, destPin: sched.destPin };
+    });
+
+    const pinRings = new Map();
+    evidenceStringsSvg.querySelectorAll(".eb-pin-ring").forEach((ring) => {
+      pinRings.set(ring.dataset.pin, ring);
+    });
+    return { segs, pinRings };
+  })();
+
+  function updateEvidenceStrings(stringProg) {
+    if (!evidenceStrings.segs.length) return;
+
+    const pinPulse = new Map();
+    // Subtle pulse at origin pin p1 right as the very first string shoots out
+    if (stringProg > 0.01 && stringProg < 0.14) {
+      const p1t = clamp01((stringProg - 0.01) / 0.13);
+      pinPulse.set("p1", Math.sin(p1t * Math.PI));
+    }
+
+    evidenceStrings.segs.forEach((seg) => {
+      const raw = clamp01((stringProg - seg.start) / Math.max(0.01, seg.end - seg.start));
+      // Ease-out cubic so each string pulls cleanly from pin A and snaps taut onto pin B
+      const eased = reducedMotion ? (raw > 0 ? 1 : 0) : 1 - Math.pow(1 - raw, 3);
+      const offset = seg.len * (1 - eased);
+      const visible = raw > 0.001 ? "1" : "0";
+
+      seg.line.style.strokeDashoffset = offset.toFixed(2);
+      seg.line.style.opacity = visible;
+      if (seg.shadow) {
+        seg.shadow.style.strokeDashoffset = offset.toFixed(2);
+        seg.shadow.style.opacity = visible;
+      }
+
+      // Crisp arrival ring pulse when the thread locks onto its destination pin
+      if (!reducedMotion && seg.destPin && stringProg >= seg.end - 0.03 && stringProg <= seg.end + 0.11) {
+        const pt = clamp01((stringProg - (seg.end - 0.03)) / 0.14);
+        const pulse = Math.sin(pt * Math.PI);
+        const prev = pinPulse.get(seg.destPin) || 0;
+        if (pulse > prev) pinPulse.set(seg.destPin, pulse);
+      }
+    });
+
+    evidenceStrings.pinRings.forEach((ring, key) => {
+      const p = pinPulse.get(key) || 0;
+      if (p <= 0.005) {
+        ring.style.opacity = "0";
+        ring.style.transform = "scale(0.8)";
+      } else {
+        ring.style.opacity = (p * 0.72).toFixed(3);
+        ring.style.transform = `scale(${(0.85 + p * 1.15).toFixed(3)})`;
+      }
+    });
+  }
 
   // Measured resting position of Senior Card #1 ("조직이 더 잘 일할 수 있도록 만드는 사람")
   let paperMetrics = {
@@ -1118,14 +1226,16 @@
     verticalDist = Math.round(vh * (vw <= 640 ? 4.3 : 5.2));
     horizontalDist = horizontalTrack ? Math.max(vw, horizontalTrack.scrollWidth) : vw;
     dropDist = Math.round(vh * (vw <= 640 ? 3.2 : 3.9));
-    runway.style.height = `${Math.round(vh + verticalDist + horizontalDist + dropDist)}px`;
+    stringDist = Math.round(vh * (vw <= 640 ? 1.65 : 1.95));
+    postHorizDist = postEvidenceTrack ? Math.max(vw, postEvidenceTrack.scrollWidth) : vw;
+    runway.style.height = `${Math.round(vh + verticalDist + horizontalDist + dropDist + stringDist + postHorizDist)}px`;
     measureCardPackMetrics();
     measureFallingPaperOrigin();
   }
 
   function computeScrollPx() {
     const rect = runway.getBoundingClientRect();
-    const maxScroll = verticalDist + horizontalDist + dropDist;
+    const maxScroll = verticalDist + horizontalDist + dropDist + stringDist + postHorizDist;
     return Math.max(0, Math.min(maxScroll, -rect.top));
   }
 
@@ -1136,7 +1246,7 @@
     return `${String(mins).padStart(2, "0")}:${secs}`;
   }
 
-  function updateHorizontalAndDropStages(hOffset, dProg) {
+  function updateHorizontalAndDropStages(hOffset, dProg, stringProg, h2Offset) {
     const vw = window.innerWidth || 1280;
     const vh = window.innerHeight || 800;
 
@@ -1166,12 +1276,22 @@
       horizontalLayer.classList.toggle("is-active", hOffset > 20 && panProg < 0.55);
     }
 
-    // Seamless vertical wall.png -> Evidence_Board-001.png rises directly under Junior/Senior
+    // Seamless vertical wall.png -> Evidence_Board-001.png, then horizontal exit to the left after strings connect
     if (wallEvidenceLayer) {
       const wallY = vh - panY;
-      wallEvidenceLayer.style.transform = `translate3d(0, ${wallY.toFixed(2)}px, 0)`;
-      wallEvidenceLayer.classList.toggle("is-active", panProg > 0.35);
+      wallEvidenceLayer.style.transform = `translate3d(${(-h2Offset).toFixed(2)}px, ${wallY.toFixed(2)}px, 0)`;
+      wallEvidenceLayer.classList.toggle("is-active", panProg > 0.35 && h2Offset < vw * 0.94);
     }
+
+    // Post-Evidence Board Horizontal Chapters Track enters seamlessly from the right
+    if (postEvidenceLayer) {
+      const postX = vw - h2Offset;
+      postEvidenceLayer.style.transform = `translate3d(${postX.toFixed(2)}px, 0, 0)`;
+      postEvidenceLayer.classList.toggle("is-active", h2Offset > 12);
+    }
+
+    // Draw the 7 black investigation strings sequentially across Evidence Board polaroids
+    updateEvidenceStrings(stringProg);
 
     // Staggered #90adc1 Korean typography reveal on wall.png (matches wall_002.png)
     if (wallKoLines.length) {
@@ -1189,14 +1309,16 @@
       });
     }
 
-    // Horizontal progress bar visible only during horizontal pan (hides once red_paper transition starts)
+    // Horizontal progress bar visible during Horizontal #1 AND Horizontal #2 (post-Evidence Board)
     const hProg = horizontalDist > 0 ? clamp01(hOffset / horizontalDist) : 0;
-    const showHorizHud = hOffset > 40 && dProg < 0.03;
+    const h2Prog = postHorizDist > 0 ? clamp01(h2Offset / postHorizDist) : 0;
+    const inHoriz1 = hOffset > 40 && dProg < 0.03;
+    const inHoriz2 = h2Offset > 40;
     if (horizontalHud) {
-      horizontalHud.classList.toggle("is-visible", showHorizHud);
+      horizontalHud.classList.toggle("is-visible", inHoriz1 || inHoriz2);
     }
     if (hHudFill) {
-      hHudFill.style.width = `${(hProg * 100).toFixed(2)}%`;
+      hHudFill.style.width = `${((inHoriz2 ? h2Prog : hProg) * 100).toFixed(2)}%`;
     }
 
     // Activate Silver Plated Fisheye Magnifying Glass once past "Profiling why we work" title into the cards
@@ -1295,6 +1417,8 @@
     const vProg = verticalDist > 0 ? clamp01(scrollPx / verticalDist) : 0;
     const hOffset = Math.max(0, Math.min(horizontalDist, scrollPx - verticalDist));
     const dProg = dropDist > 0 ? clamp01((scrollPx - verticalDist - horizontalDist) / dropDist) : 0;
+    const stringProg = stringDist > 0 ? clamp01((scrollPx - verticalDist - horizontalDist - dropDist) / stringDist) : 0;
+    const h2Offset = Math.max(0, Math.min(postHorizDist, scrollPx - verticalDist - horizontalDist - dropDist - stringDist));
 
     // Instant one-scroll switch: as soon as user scrolls down even once (scrollY > 2px),
     // hide hero still image & logo immediately, reveal active film, and drop the 5 words fast off-screen!
@@ -1327,8 +1451,8 @@
     // Phase B (vProg 0.555 -> 0.960): Crime Scene Police Lines (001 -> 002) & Image Tracking (003)
     updateCrimeScene(vProg);
 
-    // Phase C & D: Seamless Horizontal Scroll -> Vertical Paper Drop (wall.png -> Evidence_Board-001.png)
-    updateHorizontalAndDropStages(hOffset, dProg);
+    // Phase C, D, E & F: Horizontal #1 -> Vertical Drop -> Black Strings -> Horizontal #2 (Chapters)
+    updateHorizontalAndDropStages(hOffset, dProg, stringProg, h2Offset);
   }
 
   let rafId = null;
@@ -1374,12 +1498,16 @@
     onScroll();
   }
 
-  // Forward horizontal trackpad swipes ONLY while inside the horizontal zone (before vertical wall/evidence drop)
+  // Forward horizontal trackpad swipes during BOTH horizontal zones (Horizontal #1 and Post-Evidence Horizontal #2)
   window.addEventListener(
     "wheel",
     (e) => {
       if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 2) {
-        if (window.scrollY >= verticalDist - 40 && window.scrollY <= verticalDist + horizontalDist + 20) {
+        const y = window.scrollY;
+        const inZone1 = y >= verticalDist - 40 && y <= verticalDist + horizontalDist + 20;
+        const zone2Start = verticalDist + horizontalDist + dropDist + stringDist;
+        const inZone2 = y >= zone2Start - 40;
+        if (inZone1 || inZone2) {
           e.preventDefault();
           window.scrollBy(0, e.deltaX);
         }
