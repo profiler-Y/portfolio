@@ -846,7 +846,15 @@ body.is-editing .folder-tab:hover .tab-label {
   left: 0;
   height: 100%;
   z-index: 16;
-  background: linear-gradient(to right, #141414 0%, #121212 45%, #101010 100%);
+  background: linear-gradient(
+    to right,
+    rgba(20, 20, 20, 0) 0px,
+    rgba(20, 20, 20, 0.54) calc(var(--cards-start-x, 460px) * 0.45),
+    rgba(20, 20, 20, 0.94) calc(var(--cards-start-x, 460px) - 24px),
+    #141414 var(--cards-start-x, 460px),
+    #121212 45%,
+    #101010 100%
+  );
   transform: translate3d(100vw, 0, 0);
   pointer-events: none;
   will-change: transform;

@@ -1094,6 +1094,7 @@
     folderCenterX: 0,
     orbitFolder: null,
     orbitCenterX: 0,
+    cardsStartX: 460,
     cards: []
   };
 
@@ -1108,6 +1109,10 @@
     folderEl.style.transform = "none";
 
     const trackRect = horizontalTrack.getBoundingClientRect();
+    const cardsStartX = Math.max(120, selfProfilingGrid.getBoundingClientRect().left - trackRect.left);
+    if (horizontalLayer) {
+      horizontalLayer.style.setProperty("--cards-start-x", `${Math.round(cardsStartX)}px`);
+    }
     const folderRect = folderEl.getBoundingClientRect();
     const folderCenterX = (folderRect.left - trackRect.left) + folderRect.width * 0.5;
     const folderCenterY = (folderRect.top - trackRect.top) + folderRect.height * 0.56;
@@ -1149,6 +1154,7 @@
       folderCenterX,
       orbitFolder,
       orbitCenterX,
+      cardsStartX,
       cards
     };
   }
@@ -1357,10 +1363,21 @@
     const panProg = clamp01((dProg - 0.145) / (0.920 - 0.145));
     const panY = panProg * (vh * 2);
 
-    // Crime Scene itself pans smoothly off to the left as Horizontal track enters from the right
+    // Keep Crime Scene & Forensic Image Tracking following cleanly alongside "Profiling why we work"
+    // right up until the Self-Profiling cards begin entering from the right!
     if (crimeLayer) {
-      const crimeShift = Math.min(hOffset, vw + 40);
+      const cardsStartX = packMetrics.cardsStartX || vw * 0.36;
+      const cardsScreenX = (vw - hOffset) + cardsStartX;
+      const followRange = Math.max(140, cardsStartX + vw * 0.14);
+      const followProg = clamp01(hOffset / followRange);
+      const followShift = followProg * (vw * 0.21);
+      const exitShift = Math.max(0, vw * 0.86 - cardsScreenX) * 1.18;
+      const crimeShift = Math.min(vw + 60, followShift + exitShift);
       crimeLayer.style.transform = hOffset > 0.5 ? `translate3d(${(-crimeShift).toFixed(2)}px, 0, 0)` : "none";
+      crimeLayer.style.visibility = crimeShift >= vw + 40 ? "hidden" : "visible";
+      if (hOffset > 10 && crimeShift >= vw * 0.58) {
+        crimeInteractiveActive = false;
+      }
     }
 
     if (horizontalLayer) {
