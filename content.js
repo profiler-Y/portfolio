@@ -139,6 +139,7 @@ window.PORTFOLIO_CONTENT = {
         juniorKo: "주어진 과제의 완성도 높은 실행\n개인의 전문성으로 팀의 업무 성과에 기여",
         juniorEn: "Execute assigned tasks with high craft;\ndrive team output through individual expertise.",
         seniorKo: "방향 설정 · 과제 발굴과 후배 리딩 ·\n문화 개선으로 조직 성장 기여",
+        seniorHighlight: "문화 개선으로 조직 성장 기여",
         seniorEn: "Set project direction or uncover new initiatives;\ngrow the org through mentorship and culture."
       },
       {

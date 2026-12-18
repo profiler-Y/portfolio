@@ -156,7 +156,23 @@
       wrap.querySelector(".js-cat").textContent = row.category;
       wrap.querySelector(".js-card-junior .js-card-ko").textContent = row.juniorKo;
       wrap.querySelector(".js-card-junior .js-card-en").textContent = row.juniorEn;
-      wrap.querySelector(".js-card-senior .js-card-ko").textContent = row.seniorKo;
+
+      const seniorKoEl = wrap.querySelector(".js-card-senior .js-card-ko");
+      if (row.seniorHighlight && row.seniorKo.includes(row.seniorHighlight)) {
+        const parts = row.seniorKo.split(row.seniorHighlight);
+        seniorKoEl.textContent = "";
+        seniorKoEl.appendChild(document.createTextNode(parts[0]));
+        const mark = document.createElement("span");
+        mark.className = "js-red-highlight";
+        mark.textContent = row.seniorHighlight;
+        seniorKoEl.appendChild(mark);
+        if (parts[1]) {
+          seniorKoEl.appendChild(document.createTextNode(parts[1]));
+        }
+      } else {
+        seniorKoEl.textContent = row.seniorKo;
+      }
+
       wrap.querySelector(".js-card-senior .js-card-en").textContent = row.seniorEn;
       jsRows.appendChild(wrap);
     });
@@ -1008,6 +1024,23 @@
 
     // Animate the 8 Self-Profiling cards arcing & tucking into the Self-Profiling folder
     updateCardsIntoFolder(hOffset);
+
+    // Scroll-driven crimson highlighter sweep under "문화 개선으로 조직 성장 기여"
+    if (jsRows) {
+      const hlEls = jsRows.querySelectorAll(".js-red-highlight");
+      const vw = window.innerWidth || 1280;
+      hlEls.forEach((el) => {
+        if (reducedMotion) {
+          el.style.setProperty("--hl-progress", "1");
+          return;
+        }
+        const rect = el.getBoundingClientRect();
+        const centerX = rect.left + rect.width * 0.5;
+        // Sweeps left -> right as the Senior card glides from right side (0.90*vw) into view (0.58*vw)
+        const hlProg = smoothstep(vw * 0.90, vw * 0.56, centerX);
+        el.style.setProperty("--hl-progress", hlProg.toFixed(4));
+      });
+    }
   }
 
   let rafId = null;
