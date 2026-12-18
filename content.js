@@ -156,6 +156,17 @@ window.PORTFOLIO_CONTENT = {
     line2: "브랜드 & 그래픽 디자이너",
     line3: "AI 전문 디자이너로의 도약"
   },
+  evidenceBoard: {
+    title: "Evidence Board",
+    subtitle: "적합한 인재인지 검증하는 과정",
+    items: [
+      { num: "001", title: "Performance", caption: "경력 및 업무 성과" },
+      { num: "002", title: "Proactive", caption: "업무 주도성" },
+      { num: "003", title: "Role Expansion", caption: "조직 기여 사례" },
+      { num: "004", title: "Future Vision", caption: "책임 직급 수행 계획" },
+      { num: "005", title: "Q&A", caption: "셀프 인터뷰" }
+    ]
+  },
   chapters: [
     {
       id: "performance",

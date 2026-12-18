@@ -1621,6 +1621,7 @@ body.is-editing .wall-ko-line {
   position: relative;
   width: min(100vw, calc(100svh * 5692 / 3200));
   aspect-ratio: 5692 / 3200;
+  container-type: inline-size;
 }
 
 .evidence-panel-img {
@@ -1635,6 +1636,10 @@ body.is-editing .wall-ko-line {
   position: absolute;
   inset: 0;
   z-index: 4;
+}
+
+body.is-editing .evidence-hotspots {
+  pointer-events: none;
 }
 
 .evidence-hotspot {
@@ -1653,11 +1658,123 @@ body.is-editing .wall-ko-line {
 }
 
 /* Measured polaroid bounds on Evidence_Board-001.png (5692x3200) */
-.eh-001 { left: 12.8%; top: 15.8%; width: 12.6%; height: 33.8%; }
-.eh-002 { left: 69.8%; top: 14.8%; width: 13.4%; height: 38.6%; }
-.eh-003 { left: 31.6%; top: 46.8%; width: 12.5%; height: 33.4%; }
-.eh-004 { left: 46.8%; top: 57.2%; width: 12.6%; height: 34.0%; }
-.eh-005 { left: 77.2%; top: 60.4%; width: 12.6%; height: 33.4%; }
+.eh-001 { left: 13.4%; top: 17.3%; width: 11.6%; height: 31.8%; }
+.eh-002 { left: 70.5%; top: 16.0%; width: 12.2%; height: 37.0%; }
+.eh-003 { left: 32.0%; top: 47.8%; width: 11.6%; height: 31.8%; }
+.eh-004 { left: 47.2%; top: 57.9%; width: 11.9%; height: 32.5%; }
+.eh-005 { left: 77.7%; top: 61.7%; width: 11.6%; height: 31.8%; }
+
+/* Coordinate-locked Editable Typography Overlay on Evidence Board */
+.evidence-text-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+
+body.is-editing .evidence-text-overlay .editable-field {
+  pointer-events: auto;
+  cursor: text;
+}
+
+.eb-header {
+  position: absolute;
+  left: 50%;
+  top: 7.45%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.78cqw;
+  white-space: nowrap;
+}
+
+.eb-header-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 3.58cqw;
+  line-height: 0.96;
+  letter-spacing: -0.014em;
+  color: #ffffff;
+}
+
+.eb-header-sub {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 1.08cqw;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: rgba(235, 224, 225, 0.56);
+}
+
+.eb-item-head {
+  position: absolute;
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 1.02cqw;
+  white-space: nowrap;
+}
+
+.eb-num {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 0.78cqw;
+  line-height: 1;
+  letter-spacing: 0.015em;
+  color: #f3f3f3;
+  margin-top: 0.32cqw;
+}
+
+.eb-title {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 2.30cqw;
+  line-height: 0.98;
+  letter-spacing: -0.012em;
+  color: #ffffff;
+}
+
+/* Exact measured positions matching Evidence_Board-001.png (2048x1151) */
+.eb-head-001 { left: 11.28%; top: 12.68%; }
+.eb-head-002 { left: 68.46%; top: 11.62%; }
+.eb-head-003 { left: 29.93%; top: 43.28%; }
+.eb-head-004 { left: 44.97%; top: 53.48%; }
+.eb-head-005 { left: 75.63%; top: 56.92%; }
+
+.eb-caption {
+  position: absolute;
+  margin: 0;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 0.85cqw;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: #161616;
+  text-align: right;
+  white-space: nowrap;
+  transform: translateY(-50%);
+}
+
+.eb-cap-001 { left: 14.00%; width: 10.16%; top: 45.66%; }
+.eb-cap-002 { left: 71.10%; width: 11.00%; top: 50.13%; }
+.eb-cap-003 { left: 32.65%; width: 10.10%; top: 75.93%; }
+.eb-cap-004 { left: 47.85%; width: 10.48%; top: 87.58%; }
+.eb-cap-005 { left: 78.35%; width: 10.34%; top: 90.27%; }
+
+body.is-editing .eb-caption.editable-field {
+  outline: 1.5px dashed rgba(150, 18, 44, 0.72);
+  outline-offset: 2px;
+  border-radius: 3px;
+  background-color: rgba(150, 18, 44, 0.08);
+}
+
+body.is-editing .eb-caption.editable-field:focus {
+  outline: 2px solid #96122c;
+  background-color: rgba(150, 18, 44, 0.14);
+}
 
 /* Floating Paper Card detached from Senior #1 fluttering down across wall.png */
 .falling-paper-stage {

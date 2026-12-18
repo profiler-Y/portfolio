@@ -463,6 +463,10 @@
 
   document.querySelectorAll(".evidence-hotspot").forEach((link) => {
     link.addEventListener("click", (e) => {
+      if (isEditing) {
+        e.preventDefault();
+        return;
+      }
       const href = link.getAttribute("href") || "";
       if (href.startsWith("#")) {
         e.preventDefault();
