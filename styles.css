@@ -542,14 +542,14 @@ button {
   overflow: visible;
 }
 
-/* Seamless upward extension of hero_page_1218's textured dark studio backdrop (zero top seam on 16:10 / tall screens) */
+/* Seamless upward extension of hero_page_1218's exact dark studio surface (zero top seam on tall screens) */
 .hero-plate-stage::before {
   content: "";
   position: absolute;
   left: 0;
   right: 0;
-  bottom: calc(100% - 2px);
-  height: 22.6%;
+  bottom: calc(100% - 1px);
+  height: 60%;
   background: url("assets/hero_top_extend.jpg") bottom center / 100% 100% no-repeat;
   pointer-events: none;
   opacity: 1;
@@ -566,8 +566,6 @@ button {
   object-fit: cover;
   pointer-events: none;
   opacity: 1;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 2.2%, #000 100%);
-  mask-image: linear-gradient(to bottom, transparent 0%, #000 2.2%, #000 100%);
   transition: opacity 0.16s ease-out;
   will-change: opacity;
 }
