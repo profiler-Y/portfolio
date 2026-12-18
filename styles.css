@@ -213,7 +213,7 @@ button {
   width: min(100vw, calc(100svh * 1677 / 938));
   aspect-ratio: 1677 / 938;
   container-type: inline-size;
-  overflow: hidden;
+  overflow: visible;
   will-change: transform;
 }
 
@@ -251,8 +251,23 @@ button {
   z-index: 4;
   pointer-events: none;
   background:
-    linear-gradient(to right, #141414 0%, transparent 4%, transparent 96%, #141414 100%),
+    linear-gradient(to right, #141414 0%, transparent 4%, transparent 76%, rgba(20, 20, 20, 0.72) 91%, #141414 99.5%),
     linear-gradient(to bottom, #141414 0%, transparent 5%, transparent 95%, #141414 100%);
+}
+
+/* Extended Police Line continuing smoothly beyond the right edge with progressive DoF blur & fade */
+.crime-tape-extend {
+  position: absolute;
+  left: 90.638%;
+  top: 0;
+  width: 72.749%;
+  height: 100%;
+  z-index: 5;
+  display: block;
+  object-fit: fill;
+  pointer-events: none;
+  opacity: 0;
+  will-change: opacity;
 }
 
 /* Forensic Image Tracking HUD Overlay (exact coordinates from crime_scene_003.png) */
@@ -849,8 +864,8 @@ body.is-editing .folder-tab:hover .tab-label {
   background: linear-gradient(
     to right,
     rgba(20, 20, 20, 0) 0px,
-    rgba(20, 20, 20, 0.54) calc(var(--cards-start-x, 460px) * 0.45),
-    rgba(20, 20, 20, 0.94) calc(var(--cards-start-x, 460px) - 24px),
+    rgba(20, 20, 20, 0.14) calc(var(--cards-start-x, 460px) * 0.55),
+    rgba(20, 20, 20, 0.88) calc(var(--cards-start-x, 460px) - 24px),
     #141414 var(--cards-start-x, 460px),
     #121212 45%,
     #101010 100%

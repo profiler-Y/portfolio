@@ -69,6 +69,7 @@
   const crimeStageBox = document.getElementById("crime-stage-box");
   const crimeTape1 = document.getElementById("crime-tape-1");
   const crimeTape2 = document.getElementById("crime-tape-2");
+  const crimeTapeExtend = document.getElementById("crime-tape-extend");
   const trackBox1 = document.getElementById("track-box-1");
   const trackBox2 = document.getElementById("track-box-2");
   const trackCoords1 = document.getElementById("track-coords-1");
@@ -761,8 +762,9 @@
 
     // 2. Police Line Tape #1 soft feathered dissolve left -> right (crime_scene_001.jpg, p: 0.630 -> 0.745)
     const tape1 = smoothstep(0.630, 0.745, p);
+    const tape1Op = clamp01(Math.pow(tape1, 0.75)).toFixed(4);
     if (crimeTape1) {
-      crimeTape1.style.opacity = clamp01(Math.pow(tape1, 0.75)).toFixed(4);
+      crimeTape1.style.opacity = tape1Op;
       if (reducedMotion || tape1 <= 0.001 || tape1 >= 0.999) {
         crimeTape1.style.maskImage = "none";
         crimeTape1.style.webkitMaskImage = "none";
@@ -773,6 +775,10 @@
         crimeTape1.style.maskImage = mask1;
         crimeTape1.style.webkitMaskImage = mask1;
       }
+    }
+    if (crimeTapeExtend) {
+      // Fade in the blurred right-side police line tail cleanly as Tape #1 finishes arriving
+      crimeTapeExtend.style.opacity = smoothstep(0.55, 1.0, tape1).toFixed(4);
     }
 
     // 3. Police Line Tape #2 soft diagonal dissolve across foreground over Tape #1 (crime_scene_002.jpg, p: 0.735 -> 0.840)
