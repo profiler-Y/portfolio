@@ -88,6 +88,34 @@ window.PORTFOLIO_CONTENT = {
       avatar: "assets/avatars/avatar_06.png"
     }
   ],
+  whyHowArchive: {
+    step1: "Why",
+    step2: "How",
+    step3: "Archive",
+    subtitlePrefix: "일하는 이유를 이해하고, 더 나은 방법을 배우고, ",
+    subtitleHighlight: "조직의 자산",
+    subtitleSuffix: "으로 축적하고자 합니다.",
+    cards: [
+      {
+        title: "Self-Profiling",
+        koLines: "내가 직접 겪은\n문제를 출발점으로",
+        enLines: "Starting from a problem\nI personally experienced,",
+        accent: "neutral"
+      },
+      {
+        title: "Case Study",
+        koLines: "관련된 심리학·조직행동학·\n리더십 이론을 공부",
+        enLines: "Studying relevant theories\nin psychology,\norganizational behavior,\nand leadership,",
+        accent: "burgundy"
+      },
+      {
+        title: "Work-Profiling",
+        koLines: "실제 조직생활에서\n변화를 실험하고 공유하는 방식",
+        enLines: "Experimenting with and sharing\nreal-world changes in\norganizational life.",
+        accent: "neutral"
+      }
+    ]
+  },
   chapters: [
     {
       id: "performance",

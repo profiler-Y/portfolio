@@ -83,6 +83,7 @@
   const canvas = document.getElementById("film-canvas");
   const ctx = canvas.getContext("2d", { alpha: false });
   const selfProfilingGrid = document.getElementById("self-profiling-grid");
+  const whaFolders = document.getElementById("wha-folders");
   const chaptersList = document.getElementById("chapters-list");
   const horizontalLayer = document.getElementById("horizontal-layer");
   const horizontalTrack = document.getElementById("horizontal-track");
@@ -119,7 +120,46 @@
     });
 
     renderSelfProfiling();
+    renderWhyHowArchive();
     renderChapters();
+  }
+
+  function renderWhyHowArchive() {
+    if (!whaFolders || !content.whyHowArchive || !Array.isArray(content.whyHowArchive.cards)) return;
+    whaFolders.innerHTML = "";
+
+    content.whyHowArchive.cards.forEach((card, idx) => {
+      const article = document.createElement("article");
+      article.className = "wha-folder-card" + (card.accent === "burgundy" ? " is-burgundy" : "");
+
+      article.innerHTML = `
+        <svg class="wha-folder-outline" viewBox="0 0 280 410" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path
+            d="M 1 32 L 16 4 Q 18 1 22 1 L 106 1 Q 110 1 112 5 L 122 29 Q 123.5 32 127 32 L 273 32 Q 279 32 279 38 L 279 403 Q 279 409 273 409 L 7 409 Q 1 409 1 403 Z"
+            stroke="currentColor"
+            stroke-width="1.15"
+            vector-effect="non-scaling-stroke"
+          />
+        </svg>
+        <h3 class="wha-card-title editable-field" data-path="whyHowArchive.cards.${idx}.title"></h3>
+        <svg class="wha-card-arrow" viewBox="0 0 46 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <line x1="1" y1="12" x2="44.5" y2="12" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" />
+          <path d="M 33 2 C 33 7.8 38.2 12 44.5 12" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" />
+          <path d="M 33 22 C 33 16.2 38.2 12 44.5 12" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" />
+        </svg>
+        <p class="wha-card-ko editable-field" data-path="whyHowArchive.cards.${idx}.koLines"></p>
+        <p class="wha-card-en editable-field" data-path="whyHowArchive.cards.${idx}.enLines"></p>
+      `;
+
+      article.querySelector(".wha-card-title").textContent = card.title;
+      article.querySelector(".wha-card-ko").textContent = card.koLines;
+      article.querySelector(".wha-card-en").textContent = card.enLines;
+      whaFolders.appendChild(article);
+    });
+
+    if (isEditing) {
+      applyEditableAttributes(true);
+    }
   }
 
   function renderSelfProfiling() {

@@ -865,8 +865,7 @@ body.is-editing .folder-tab:hover .tab-label {
   grid-template-columns: repeat(4, clamp(205px, 15.8vw, 262px));
   grid-template-rows: repeat(2, clamp(248px, 34svh, 326px));
   gap: clamp(12px, 1.2vw, 18px);
-  padding-right: clamp(24px, 3.5vw, 56px);
-  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  padding-right: clamp(48px, 6.5vw, 110px);
 }
 
 .profile-card {
@@ -930,6 +929,166 @@ body.is-editing .folder-tab:hover .tab-label {
 .profile-card:hover .profile-card-avatar {
   opacity: 1;
   transform: scale(1.04);
+}
+
+/* ==========================================================================
+   Why -> How -> Archive Folder Methodology Slide (matches why_how-archive.png)
+   ========================================================================== */
+.why-how-slide {
+  width: clamp(820px, 78vw, 1120px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(32px, 5svh, 54px);
+  padding: 0 clamp(24px, 3.5vw, 60px);
+}
+
+.wha-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: clamp(14px, 2svh, 22px);
+}
+
+.wha-title {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(14px, 1.8vw, 28px);
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(48px, 5.4vw, 84px);
+  line-height: 0.96;
+  letter-spacing: -0.015em;
+  color: var(--ink-white);
+  white-space: nowrap;
+}
+
+.wha-word-accent {
+  color: #8ca7bc;
+}
+
+.wha-title-arrow {
+  width: clamp(46px, 5.2vw, 80px);
+  height: auto;
+  color: rgba(242, 241, 239, 0.72);
+  flex-shrink: 0;
+  transform: translateY(4%);
+}
+
+.wha-subtitle {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: clamp(13.5px, 1.18vw, 18px);
+  line-height: 1.55;
+  letter-spacing: -0.02em;
+  color: var(--ink-white);
+  word-break: keep-all;
+}
+
+.wha-highlight {
+  color: #8ca7bc;
+}
+
+.wha-folders {
+  display: grid;
+  grid-template-columns: repeat(3, clamp(210px, 18.2vw, 276px));
+  gap: clamp(24px, 3.8vw, 64px);
+  align-items: stretch;
+}
+
+.wha-folder-card {
+  position: relative;
+  height: clamp(296px, 44svh, 396px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: center;
+  padding: clamp(68px, 9.5svh, 96px) clamp(18px, 1.8vw, 28px) clamp(28px, 3.5svh, 40px);
+  color: var(--ink-white);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wha-folder-card:hover {
+  transform: translateY(-4px);
+}
+
+.wha-folder-outline {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  color: rgba(242, 241, 239, 0.44);
+  transition: color 0.25s ease, filter 0.25s ease;
+}
+
+.wha-folder-card:hover .wha-folder-outline {
+  color: rgba(242, 241, 239, 0.78);
+}
+
+.wha-folder-card.is-burgundy .wha-folder-outline {
+  color: rgba(164, 44, 50, 0.86);
+}
+
+.wha-folder-card.is-burgundy:hover .wha-folder-outline {
+  color: rgba(202, 62, 68, 1);
+  filter: drop-shadow(0 0 14px rgba(145, 36, 42, 0.28));
+}
+
+.wha-card-title {
+  margin: 0 0 clamp(14px, 2svh, 20px);
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(22px, 1.85vw, 29px);
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  color: var(--ink-white);
+  white-space: nowrap;
+}
+
+.wha-card-arrow {
+  width: clamp(24px, 2.2vw, 32px);
+  height: auto;
+  margin-bottom: clamp(18px, 2.6svh, 28px);
+  color: rgba(242, 241, 239, 0.86);
+  transition: transform 0.28s ease;
+}
+
+.wha-folder-card:hover .wha-card-arrow {
+  transform: translateX(4px);
+}
+
+.wha-card-ko {
+  margin: 0 0 clamp(16px, 2.2svh, 24px);
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: clamp(12.5px, 0.96vw, 15px);
+  line-height: 1.54;
+  letter-spacing: -0.02em;
+  color: var(--ink-white);
+  white-space: pre-line;
+  word-break: keep-all;
+}
+
+.wha-card-en {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: clamp(10.5px, 0.78vw, 12.5px);
+  line-height: 1.48;
+  letter-spacing: -0.005em;
+  color: rgba(182, 186, 192, 0.62);
+  white-space: pre-line;
+}
+
+.wha-folder-card.is-burgundy .wha-card-en {
+  color: #849eb3;
 }
 
 .chapters-list {
@@ -1342,6 +1501,36 @@ body.is-editing .editable-field:focus {
   .profile-card-avatar {
     width: 56px;
     height: 56px;
+  }
+
+  .why-how-slide {
+    width: auto;
+    padding: 0 24px;
+    gap: 24px;
+  }
+
+  .wha-title {
+    font-size: 36px;
+    gap: 10px;
+  }
+
+  .wha-title-arrow {
+    width: 34px;
+  }
+
+  .wha-subtitle {
+    font-size: 12.5px;
+    max-width: 82vw;
+  }
+
+  .wha-folders {
+    grid-template-columns: repeat(3, 66vw);
+    gap: 16px;
+  }
+
+  .wha-folder-card {
+    height: clamp(270px, 44svh, 330px);
+    padding: 58px 18px 24px;
   }
 
   .h-outro-slide {
