@@ -149,29 +149,46 @@
         `
         : "";
 
-      article.innerHTML = `
-        <svg class="wha-folder-outline" viewBox="0 0 280 410" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <path
-            class="wha-folder-shape"
-            d="M 1 32 L 16 4 Q 18 1 22 1 L 106 1 Q 110 1 112 5 L 122 29 Q 123.5 32 127 32 L 273 32 Q 279 32 279 38 L 279 403 Q 279 409 273 409 L 7 409 Q 1 409 1 403 Z"
-            stroke="currentColor"
-            stroke-width="1.15"
-            vector-effect="non-scaling-stroke"
-          />
-        </svg>
-        <h3 class="wha-card-title editable-field" data-path="whyHowArchive.cards.${idx}.title"></h3>
-        <div class="wha-card-body-stack">
-          <div class="wha-card-face wha-card-default">
-            <svg class="wha-card-arrow" viewBox="0 0 46 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <line x1="1" y1="12" x2="44.5" y2="12" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" />
-              <path d="M 33 2 C 33 7.8 38.2 12 44.5 12" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" />
-              <path d="M 33 22 C 33 16.2 38.2 12 44.5 12" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" />
-            </svg>
-            <p class="wha-card-ko editable-field" data-path="whyHowArchive.cards.${idx}.koLines"></p>
-            <p class="wha-card-en editable-field" data-path="whyHowArchive.cards.${idx}.enLines"></p>
+      const orbitChars = "COMING SOON · COMING SOON · COMING SOON · ";
+      const orbitStep = (360 / orbitChars.length).toFixed(4);
+      const orbitMarkup = hasHover
+        ? `
+          <div class="wha-orbit-ring" style="--orbit-step: ${orbitStep}deg;" aria-hidden="true">
+            <div class="wha-orbit-spinner">
+              ${Array.from(orbitChars)
+                .map((ch, ci) => `<span class="wha-orbit-char" style="--i: ${ci};">${ch === " " ? "&nbsp;" : ch}</span>`)
+                .join("")}
+            </div>
           </div>
-          ${hoverMarkup}
+        `
+        : "";
+
+      article.innerHTML = `
+        <div class="wha-folder-plane">
+          <svg class="wha-folder-outline" viewBox="0 0 280 410" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path
+              class="wha-folder-shape"
+              d="M 1 32 L 16 4 Q 18 1 22 1 L 106 1 Q 110 1 112 5 L 122 29 Q 123.5 32 127 32 L 273 32 Q 279 32 279 38 L 279 403 Q 279 409 273 409 L 7 409 Q 1 409 1 403 Z"
+              stroke="currentColor"
+              stroke-width="1.15"
+              vector-effect="non-scaling-stroke"
+            />
+          </svg>
+          <h3 class="wha-card-title editable-field" data-path="whyHowArchive.cards.${idx}.title"></h3>
+          <div class="wha-card-body-stack">
+            <div class="wha-card-face wha-card-default">
+              <svg class="wha-card-arrow" viewBox="0 0 46 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <line x1="1" y1="12" x2="44.5" y2="12" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" />
+                <path d="M 33 2 C 33 7.8 38.2 12 44.5 12" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" />
+                <path d="M 33 22 C 33 16.2 38.2 12 44.5 12" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" />
+              </svg>
+              <p class="wha-card-ko editable-field" data-path="whyHowArchive.cards.${idx}.koLines"></p>
+              <p class="wha-card-en editable-field" data-path="whyHowArchive.cards.${idx}.enLines"></p>
+            </div>
+            ${hoverMarkup}
+          </div>
         </div>
+        ${orbitMarkup}
       `;
 
       article.querySelector(".wha-card-title").textContent = card.title;
@@ -720,6 +737,13 @@
     const folderRect = folderEl.getBoundingClientRect();
     const folderCenterX = (folderRect.left - trackRect.left) + folderRect.width * 0.5;
     const folderCenterY = (folderRect.top - trackRect.top) + folderRect.height * 0.56;
+
+    // Keep 3D orbital ring radius proportional to the Work-Profiling folder width at every screen size
+    const orbitFolder = whaFolders.querySelector(".wha-folder-card.has-hover-reveal");
+    if (orbitFolder) {
+      const ow = orbitFolder.getBoundingClientRect().width || folderRect.width;
+      orbitFolder.style.setProperty("--orbit-r", `${Math.round(ow * 0.67)}px`);
+    }
 
     const cards = cardEls.map((el, idx) => {
       const r = el.getBoundingClientRect();
