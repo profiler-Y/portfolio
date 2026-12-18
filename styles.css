@@ -1729,8 +1729,6 @@ body.is-editing .wall-ko-line {
   display: block;
   object-fit: cover;
   pointer-events: none;
-  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 3.2%, #000 96.8%, transparent 100%);
-  mask-image: linear-gradient(to right, transparent 0%, #000 3.2%, #000 96.8%, transparent 100%);
 }
 
 .evidence-hotspots {
@@ -2062,15 +2060,15 @@ body.is-editing .eb-caption.editable-field:focus {
   will-change: transform;
 }
 
-/* Seamless burgundy left extension while zoomed in on 001 Performance (slides cleanly off-left on zoom-out) */
+/* Seamless per-row color-matched burgundy left bleed while zoomed in on 001 Performance */
 .zoom-in-stage-box::before {
   content: "";
   position: absolute;
-  left: -100%;
-  width: 100.3%;
+  left: -58%;
+  width: 61.5%;
   top: 15.36%;
-  bottom: -100%;
-  background: #5b1c1f url("assets/red_paper.jpg") center / cover no-repeat;
+  bottom: 0;
+  background: #541b1e url("assets/zoom_in_left_bleed.jpg") 0 0 / 100% 100% no-repeat;
   pointer-events: none;
 }
 
@@ -2082,6 +2080,8 @@ body.is-editing .eb-caption.editable-field:focus {
   display: block;
   object-fit: cover;
   pointer-events: none;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 3.4%, #000 100%);
+  mask-image: linear-gradient(to right, transparent 0%, #000 3.4%, #000 100%);
 }
 
 .chapters-section {
