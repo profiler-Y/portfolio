@@ -1074,6 +1074,15 @@ body.is-editing .folder-tab:hover .tab-label {
   filter: drop-shadow(0 0 16px rgba(242, 241, 239, 0.22));
 }
 
+/* Frosted translucent grey interior fill once all 8 Self-Profiling cards are tucked inside */
+.wha-folder-card.is-filled .wha-folder-shape {
+  fill: rgba(176, 182, 190, 0.16);
+}
+
+.wha-folder-card.is-filled .wha-folder-outline {
+  color: rgba(242, 241, 239, 0.62);
+}
+
 .wha-card-title {
   position: relative;
   z-index: 2;

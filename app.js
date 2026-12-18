@@ -1036,7 +1036,7 @@
       });
       if (folderEl) {
         folderEl.style.transform = "";
-        folderEl.classList.remove("is-receiving");
+        folderEl.classList.remove("is-receiving", "is-filled");
       }
       return;
     }
@@ -1084,10 +1084,12 @@
       c.el.style.pointerEvents = u > 0.15 ? "none" : "auto";
     });
 
-    // Subtle breathing glow & micro-scale on the Self-Profiling folder while catching the cards
+    // Subtle breathing glow while catching cards, then translucent grey fill once all 8 cards are packed inside
     if (folderEl) {
-      const receiving = packProg > 0.08 && packProg < 0.96;
+      const receiving = packProg > 0.08 && packProg < 0.90;
+      const filled = packProg >= 0.90;
       folderEl.classList.toggle("is-receiving", receiving);
+      folderEl.classList.toggle("is-filled", filled);
       if (receiving) {
         const pulse = Math.sin(packProg * Math.PI) * 0.032;
         folderEl.style.transform = `scale(${(1 + pulse).toFixed(4)})`;
