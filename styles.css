@@ -1049,15 +1049,6 @@ body.is-editing .folder-tab:hover .tab-label {
   filter: drop-shadow(0 0 16px rgba(242, 241, 239, 0.22));
 }
 
-.wha-folder-card.is-burgundy .wha-folder-outline {
-  color: rgba(164, 44, 50, 0.86);
-}
-
-.wha-folder-card.is-burgundy:hover .wha-folder-outline {
-  color: rgba(202, 62, 68, 1);
-  filter: drop-shadow(0 0 14px rgba(145, 36, 42, 0.28));
-}
-
 .wha-card-title {
   position: relative;
   z-index: 2;
