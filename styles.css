@@ -510,6 +510,29 @@ button {
   pointer-events: none;
 }
 
+/* Smooth black top header gradient seamlessly blending the top edge of hero_image.png */
+.hero-layer::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: clamp(132px, 22svh, 240px);
+  z-index: 6;
+  background: linear-gradient(
+    to bottom,
+    #141414 0%,
+    #141414 38%,
+    rgba(20, 20, 20, 0.9) 58%,
+    rgba(20, 20, 20, 0.48) 78%,
+    rgba(20, 20, 20, 0) 100%
+  );
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 0.16s ease-out;
+  will-change: opacity;
+}
+
 /* Studio backdrop behind hero_page_1218 that hides immediately on first scroll */
 .hero-bg-curtain {
   position: absolute;
@@ -542,21 +565,6 @@ button {
   overflow: visible;
 }
 
-/* Seamless upward extension of hero_page_1218's exact dark studio surface (zero top seam on tall screens) */
-.hero-plate-stage::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: calc(100% - 1px);
-  height: 60%;
-  background: url("assets/hero_top_extend.jpg") bottom center / 100% 100% no-repeat;
-  pointer-events: none;
-  opacity: 1;
-  transition: opacity 0.16s ease-out;
-  will-change: opacity;
-}
-
 .hero-plate-img {
   position: relative;
   z-index: 1;
@@ -587,7 +595,7 @@ button {
 
 /* Instant one-scroll switch: hide still hero, logo & arrow immediately, exposing live video underneath */
 .sticky-stage.is-video-active .hero-bg-curtain,
-.sticky-stage.is-video-active .hero-plate-stage::before,
+.sticky-stage.is-video-active .hero-layer::before,
 .sticky-stage.is-video-active .hero-plate-img,
 .sticky-stage.is-video-active .hero-logo-overlay,
 .sticky-stage.is-video-active .hero-scroll-arrow {
