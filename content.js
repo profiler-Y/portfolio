@@ -41,6 +41,12 @@ window.PORTFOLIO_CONTENT = {
     box1Label: "Face of the Future",
     box2Label: "Enneagram"
   },
+  chaptersIntro: {
+    kicker: "DOSSIER INDEX — 01 TO 05",
+    headingLine1: "Profiling",
+    headingLine2: "why we work",
+    noteKo: "일하는 마음을 프로파일링 하다."
+  },
   chapters: [
     {
       id: "performance",
