@@ -378,59 +378,29 @@
           </div>
         </div>
 
-        <!-- #1a1a1a Blocking Mask Surface (reveals from inside the opening Red File) -->
+        <!-- #1a1a1a Blocking Mask Surface (wipes cleanly behind red_file_motion_001 -> 002) -->
         <div class="blocking-black-backdrop" id="blocking-black-backdrop" aria-hidden="true"></div>
 
-        <!-- Horizontal Portfolio Chapters Track (Seamless #1a1a1a Right After Red File Blocking Transition) -->
-        <div class="post-evidence-layer" id="post-evidence-layer" aria-label="Portfolio chapters">
-          <div class="post-evidence-track" id="post-evidence-track">
-            <section class="post-eb-intro" id="chapters">
-              <p class="chapters-kicker">DOSSIER INDEX — 01 TO 05</p>
-              <h2 class="chapters-heading">Profiling<br />Chapters</h2>
-              <p class="post-eb-note">블랙 스트링으로 연결된 다섯 가지 기록을 가로로 펼쳐 확인하세요.</p>
-              <div class="h-scroll-cue" aria-hidden="true">
-                <span class="h-scroll-cue-text">SCROLL</span>
-                <svg class="h-scroll-arrow-svg" viewBox="0 0 56 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <line x1="1" y1="7" x2="53" y2="7" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" />
-                  <path d="M 47 2 L 54 7 L 47 12" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"
-                    stroke-linejoin="round" />
-                </svg>
-              </div>
-            </section>
-
-            <div class="chapters-list" id="chapters-list"></div>
-
-            <footer class="post-eb-outro site-footer">
-              <div class="footer-inner">
-                <p class="outro-kicker">ARCHIVE 027 — END OF FILE</p>
-                <span class="footer-brand" data-mirror="header.leftLine1">Jiyeon Kim</span>
-                <span class="footer-copy" data-mirror="header.rightLine1">2027 © paper.jiyeon@lghnh.com</span>
-                <button type="button" class="back-to-top" id="back-to-top">Back to Top ↑</button>
-              </div>
-            </footer>
-          </div>
-        </div>
-
-        <!-- 3D Red File Blocking Mask Transition (red_file_blocking.png: cover opens -> #1a1a1a reveal) -->
+        <!-- Red File Blocking Mask Transition (red_file_motion_001.png -> red_file_motion_002.png over #1a1a1a) -->
         <div class="red-file-blocking-layer" id="red-file-blocking-layer" aria-hidden="true">
-          <div class="red-file-rig" id="red-file-rig">
+          <div class="red-file-motion-stage" id="red-file-motion-stage">
             <img
-              src="assets/red_file_stack.png"
+              src="assets/red_file_motion_001.png"
               alt=""
-              class="red-file-part red-file-stack"
-              id="red-file-stack"
-              width="880"
-              height="1593"
+              class="red-file-motion-img red-file-motion-001"
+              id="red-file-motion-001"
+              width="991"
+              height="1400"
               loading="lazy"
               decoding="async"
             />
             <img
-              src="assets/red_file_cover.png"
+              src="assets/red_file_motion_002.png"
               alt=""
-              class="red-file-part red-file-cover"
-              id="red-file-cover"
-              width="880"
-              height="1593"
+              class="red-file-motion-img red-file-motion-002"
+              id="red-file-motion-002"
+              width="778"
+              height="1400"
               loading="lazy"
               decoding="async"
             />
@@ -469,6 +439,39 @@
           <div class="preload-fill" id="preload-fill"></div>
         </div>
       </div>
+    </section>
+
+    <!-- Vertical Scroll Section: page_001.png on #1a1a1a Matte Black -->
+    <section class="page-001-section" id="page-001-section" aria-label="001 Performance dossier page">
+      <img
+        src="assets/page_001.jpg"
+        alt="001 Performance — Burgundy Dossier Page"
+        class="page-001-img"
+        width="2025"
+        height="2800"
+        loading="lazy"
+        decoding="async"
+      />
+    </section>
+
+    <!-- Vertical Editorial Portfolio Chapters (Linked to Hero Tabs & Evidence Board Polaroids) -->
+    <section class="chapters-section" id="chapters" aria-label="Portfolio chapters">
+      <div class="chapters-inner">
+        <div class="chapters-header">
+          <p class="chapters-kicker">DOSSIER INDEX — 01 TO 05</p>
+          <h2 class="chapters-heading">Profiling Chapters</h2>
+        </div>
+
+        <div class="chapters-list" id="chapters-list"></div>
+      </div>
+
+      <footer class="site-footer">
+        <div class="footer-inner">
+          <span class="footer-brand" data-mirror="header.leftLine1">Jiyeon Kim</span>
+          <span class="footer-copy" data-mirror="header.rightLine1">2027 © paper.jiyeon@lghnh.com</span>
+          <button type="button" class="back-to-top" id="back-to-top">Back to Top ↑</button>
+        </div>
+      </footer>
     </section>
   </main>
 

@@ -2038,7 +2038,8 @@ body.is-editing .eb-caption.editable-field:focus {
 }
 
 /* ==========================================================================
-   Red File Blocking Mask Transition (001 Close-Up -> red_file_blocking.png -> #1a1a1a)
+   Red File Blocking Mask Transition
+   (001 Close-Up -> Camera pans right -> red_file_motion_001.png -> red_file_motion_002.png over #1a1a1a)
    ========================================================================== */
 .blocking-black-backdrop {
   position: absolute;
@@ -2047,240 +2048,186 @@ body.is-editing .eb-caption.editable-field:focus {
   background-color: #1a1a1a;
   pointer-events: none;
   visibility: hidden;
-  clip-path: inset(0 56% 0 44%);
-  will-change: clip-path, opacity;
+  clip-path: inset(0 0 0 100%);
+  will-change: clip-path;
 }
 
 .red-file-blocking-layer {
   position: absolute;
   inset: 0;
   z-index: 21;
-  display: grid;
-  place-items: center;
-  perspective: 1450px;
-  perspective-origin: 50% 50%;
   pointer-events: none;
   overflow: hidden;
   visibility: hidden;
 }
 
-.red-file-rig {
+.red-file-motion-stage {
   position: relative;
-  height: min(104svh, 152vw);
-  aspect-ratio: 880 / 1593;
-  transform-style: preserve-3d;
-  will-change: transform, opacity;
-  filter: drop-shadow(0 28px 60px rgba(0, 0, 0, 0.58));
-}
-
-.red-file-part {
-  position: absolute;
-  inset: 0;
   width: 100%;
   height: 100%;
+  perspective: 1650px;
+  perspective-origin: 28% 50%;
+}
+
+.red-file-motion-img {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  height: min(104svh, 146vw);
+  width: auto;
+  max-width: none;
   display: block;
   object-fit: contain;
   pointer-events: none;
-  backface-visibility: visible;
+  transform-origin: 0% 50%;
   will-change: transform, opacity;
+  filter: drop-shadow(18px 24px 48px rgba(0, 0, 0, 0.56));
 }
 
-.red-file-stack {
-  z-index: 1;
-  transform-origin: 43% 50%;
-}
-
-.red-file-cover {
+.red-file-motion-001 {
   z-index: 2;
-  transform-origin: 6.4% 50%;
+}
+
+.red-file-motion-002 {
+  z-index: 3;
+  opacity: 0;
 }
 
 /* ==========================================================================
-   Horizontal Portfolio Chapters Section (Seamless #1a1a1a Right After Blocking Mask)
+   Vertical Page 001 Section & Vertical Portfolio Chapters (on #1a1a1a)
    ========================================================================== */
-.post-evidence-layer {
-  position: absolute;
-  top: 0;
-  left: 0;
-  height: 100%;
-  z-index: 20;
-  pointer-events: none;
-  transform: translate3d(100vw, 0, 0);
-  will-change: transform;
-}
-
-.post-evidence-layer.is-active {
-  pointer-events: auto;
-}
-
-.post-evidence-track {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  height: 100%;
-  width: max-content;
+.page-001-section {
+  position: relative;
+  z-index: 25;
+  width: 100%;
   background-color: #1a1a1a;
-  padding: clamp(72px, 10svh, 104px) clamp(56px, 7vw, 120px) clamp(44px, 6svh, 72px) clamp(64px, 8vw, 136px);
-  gap: clamp(44px, 5.5vw, 96px);
+  margin-top: -1px;
 }
 
-.post-eb-intro {
-  flex: 0 0 auto;
-  width: clamp(290px, 31vw, 440px);
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 14px;
+.page-001-img {
+  width: 100%;
+  height: auto;
+  display: block;
 }
 
-.post-eb-note {
-  margin: 4px 0 0;
-  font-family: var(--font-sans);
-  font-weight: 400;
-  font-size: clamp(13px, 1.05vw, 15px);
-  line-height: 1.65;
-  letter-spacing: -0.02em;
-  color: rgba(235, 224, 225, 0.66);
-  word-break: keep-all;
+.chapters-section {
+  position: relative;
+  z-index: 25;
+  background-color: #1a1a1a;
+  padding: clamp(72px, 11vh, 130px) var(--header-pad-x) 48px;
+}
+
+.chapters-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+.chapters-header {
+  margin-bottom: clamp(40px, 6vh, 72px);
 }
 
 .chapters-list {
   display: flex;
-  flex-direction: row;
-  align-items: stretch;
-  gap: clamp(24px, 3vw, 44px);
+  flex-direction: column;
 }
 
 .chapter-card {
-  flex: 0 0 auto;
-  width: clamp(320px, 33vw, 460px);
-  min-height: clamp(340px, 52svh, 490px);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: clamp(18px, 2.5svh, 30px);
-  padding: clamp(26px, 3.2svh, 40px) clamp(24px, 2.5vw, 36px);
-  border-radius: 6px;
-  border: 1px solid rgba(255, 255, 255, 0.11);
-  background: linear-gradient(180deg,
-      rgba(255, 255, 255, 0.032) 0%,
-      rgba(255, 255, 255, 0.012) 100%);
-  transition: border-color 0.3s ease, background-color 0.3s ease, transform 0.3s ease;
+  display: grid;
+  grid-template-columns: 76px minmax(220px, 1fr) minmax(260px, 1.35fr);
+  align-items: baseline;
+  gap: clamp(16px, 3vw, 44px);
+  padding: clamp(28px, 4.5vh, 46px) 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
+  scroll-margin-top: 96px;
+  transition: border-color 0.3s ease;
+}
+
+.chapter-card:last-child {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
 }
 
 .chapter-card:hover {
-  border-color: rgba(155, 58, 64, 0.72);
-  background: linear-gradient(180deg,
-      rgba(138, 37, 45, 0.12) 0%,
-      rgba(255, 255, 255, 0.02) 100%);
-  transform: translateY(-4px);
+  border-top-color: rgba(155, 58, 64, 0.65);
 }
 
 .chapter-top-meta {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+  flex-direction: column;
+  gap: 4px;
 }
 
 .chapter-num {
   font-family: var(--font-serif);
-  font-size: clamp(24px, 2.3vw, 32px);
+  font-size: clamp(22px, 2.2vw, 30px);
   line-height: 1;
-  color: #b85359;
+  color: #a94c51;
 }
 
 .chapter-file-tag {
   font-family: var(--font-sans);
   font-weight: 500;
-  font-size: 10px;
+  font-size: 9.5px;
   letter-spacing: 0.18em;
-  color: rgba(207, 211, 216, 0.45);
+  color: rgba(207, 211, 216, 0.42);
 }
 
 .chapter-title {
   margin: 0;
   font-family: var(--font-serif);
   font-weight: 400;
-  font-size: clamp(34px, 3.4vw, 50px);
-  line-height: 1.04;
-  letter-spacing: -0.012em;
+  font-size: clamp(32px, 3.6vw, 48px);
+  line-height: 1.05;
+  letter-spacing: -0.01em;
   color: var(--ink-white);
 }
 
 .chapter-body {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  margin-top: auto;
+  gap: 8px;
 }
 
 .chapter-subtitle {
   margin: 0;
   font-family: var(--font-sans);
   font-weight: 500;
-  font-size: clamp(14px, 1.15vw, 16px);
-  line-height: 1.45;
+  font-size: clamp(14px, 1.2vw, 16px);
   color: var(--ink-silver);
-  word-break: keep-all;
 }
 
 .chapter-summary {
   margin: 0;
   font-family: var(--font-sans);
-  font-weight: 400;
-  font-size: clamp(12.5px, 0.98vw, 14px);
+  font-weight: 500;
+  font-size: clamp(13px, 1.05vw, 14.5px);
   line-height: 1.72;
   color: rgba(207, 211, 216, 0.64);
-  word-break: keep-all;
 }
 
-.post-eb-outro.site-footer {
-  flex: 0 0 auto;
-  width: clamp(280px, 28vw, 380px);
-  margin: 0;
-  padding: 0 0 0 clamp(24px, 3vw, 48px);
-  border-top: none;
-  border-left: 1px solid rgba(255, 255, 255, 0.1);
+.site-footer {
+  max-width: 1120px;
+  margin: clamp(64px, 9vh, 108px) auto 0;
+  padding-top: 24px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .footer-inner {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 14px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
   font-family: var(--font-sans);
   font-weight: 500;
-  font-size: 13px;
+  font-size: 12.5px;
   color: rgba(207, 211, 216, 0.56);
 }
 
-.outro-kicker {
-  margin: 0 0 4px;
-  font-family: var(--font-sans);
-  font-size: 10px;
-  letter-spacing: 0.2em;
-  color: rgba(184, 83, 89, 0.85);
-}
-
-.footer-brand {
-  font-family: var(--font-serif);
-  font-size: clamp(28px, 2.6vw, 38px);
-  font-weight: 400;
-  line-height: 1.05;
-  color: var(--ink-white);
-}
-
 .back-to-top {
-  margin-top: 10px;
   background: none;
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 999px;
-  padding: 10px 20px;
+  padding: 9px 18px;
   font-size: 12px;
   cursor: pointer;
   color: var(--ink-white);
@@ -2622,20 +2569,14 @@ body.is-editing .editable-field:focus {
     width: 100vw;
   }
 
-  .h-intro-slide,
-  .post-eb-intro,
-  .chapter-card {
+  .h-intro-slide {
     width: 82vw;
     min-height: 48svh;
   }
 
-  .post-evidence-track {
-    padding: 72px 24px 44px 28px;
-    gap: 24px;
-  }
-
-  .post-eb-outro.site-footer {
-    width: 76vw;
+  .chapter-card {
+    grid-template-columns: 1fr;
+    gap: 10px;
   }
 
   .self-profiling-grid {
