@@ -96,10 +96,9 @@
   const evidenceStringsSvg = document.getElementById("evidence-strings-svg");
   const blockingBlackBackdrop = document.getElementById("blocking-black-backdrop");
   const redFileBlockingLayer = document.getElementById("red-file-blocking-layer");
-  const redFileClosedWrap = document.getElementById("red-file-closed-wrap");
-  const redFileOpenRig = document.getElementById("red-file-open-rig");
-  const redFileOpenLeft = document.getElementById("red-file-open-left");
-  const redFileOpenRight = document.getElementById("red-file-open-right");
+  const redFileRig = document.getElementById("red-file-rig");
+  const redFileCover = document.getElementById("red-file-cover");
+  const redFileStack = document.getElementById("red-file-stack");
   const postEvidenceLayer = document.getElementById("post-evidence-layer");
   const postEvidenceTrack = document.getElementById("post-evidence-track");
   const seniorSlide = document.getElementById("junior-senior");
@@ -1292,7 +1291,7 @@
     return `${String(mins).padStart(2, "0")}:${secs}`;
   }
 
-  function updateRedFileBlocking(blockProg, h2Offset, vw) {
+  function updateRedFileBlocking(blockProg, vw) {
     if (!redFileBlockingLayer || !blockingBlackBackdrop) return;
 
     if (blockProg <= 0.001) {
@@ -1301,82 +1300,71 @@
       return;
     }
 
-    // Beat 1 (0.00 -> 0.36): Camera pans LEFT -> red_file_blocking.png enters from the LEFT edge, sweeping #1a1a1a behind it
-    const enterRaw = clamp01(blockProg / 0.36);
+    // Beat 1 (0.00 -> 0.42): Red file enters horizontally from the right moving leftward across 001 Performance
+    const enterRaw = clamp01(blockProg / 0.42);
     const enterEase = 1 - Math.pow(1 - enterRaw, 3);
 
-    // Beat 2 (0.36 -> 0.80): Closed red file opens in 3D right into red_file_open_001.png while #1a1a1a finishes filling viewport
-    const openRaw = clamp01((blockProg - 0.36) / 0.44);
+    // Beat 2 (0.42 -> 0.90): First sheet (front cover) opens in 3D while #1a1a1a Blocking Mask fills the viewport
+    const openRaw = clamp01((blockProg - 0.42) / 0.48);
     const openEase = openRaw < 0.5
       ? 4 * openRaw * openRaw * openRaw
       : 1 - Math.pow(-2 * openRaw + 2, 3) / 2;
 
-    // 1. #1a1a1a Black Blocking Mask sweeping from LEFT right behind the passing red file -> 100% solid black
-    blockingBlackBackdrop.style.visibility = "visible";
-    if (blockProg >= 0.70) {
-      blockingBlackBackdrop.style.clipPath = "inset(0 0% 0 0)";
+    // 1. #1a1a1a Black Blocking Mask expanding out from the opening crease between cover (left) and stack (right)
+    if (openRaw <= 0.001) {
+      blockingBlackBackdrop.style.visibility = "hidden";
     } else {
-      // Tracks directly behind the moving closed red file (100% -> 46% during Beat 1, then 46% -> 0% as file opens)
-      const maskProg = blockProg <= 0.36
-        ? enterEase * 0.54
-        : 0.54 + smoothstep(0.36, 0.70, blockProg) * 0.46;
-      const rightClip = Math.max(0, (1 - maskProg) * 100);
-      blockingBlackBackdrop.style.clipPath = `inset(0 ${rightClip.toFixed(2)}% 0 0)`;
+      blockingBlackBackdrop.style.visibility = "visible";
+      if (openRaw >= 0.98) {
+        blockingBlackBackdrop.style.clipPath = "inset(0 0% 0 0%)";
+      } else {
+        // Left edge tracks pixel-synced behind the swinging front cover; right edge tracks behind the parting tabbed stack
+        const leftInset = Math.max(0, 48 * (1 - Math.min(1, openEase * 1.12)));
+        const rightInset = Math.max(0, 52 * (1 - Math.min(1, openEase * 1.06)));
+        blockingBlackBackdrop.style.clipPath = `inset(0 ${rightInset.toFixed(2)}% 0 ${leftInset.toFixed(2)}%)`;
+      }
     }
 
-    // Hide folder layer cleanly once it has scrolled completely off the left edge into Chapters
-    if (h2Offset > vw * 1.18) {
+    // 2. 3D Red File Rig & Split First-Sheet Opening Motion
+    if (blockProg >= 0.96) {
       redFileBlockingLayer.style.visibility = "hidden";
       return;
     }
     redFileBlockingLayer.style.visibility = "visible";
 
-    // 2. Standing Closed Red File (red_file_blocking.png): sweeps in from LEFT -> hands off smoothly into open spread
-    if (redFileClosedWrap) {
-      const closedFadeOut = smoothstep(0.06, 0.34, openRaw);
-      const closedOpacity = 1 - closedFadeOut;
-      if (closedOpacity <= 0.002) {
-        redFileClosedWrap.style.visibility = "hidden";
+    // Horizontal arrival from right (+76vw -> 0vw), then subtle camera push-in scale as cover throws open
+    const rigX = (1 - enterEase) * (vw * 0.78);
+    const rigScale = 0.86 + enterEase * 0.22 + (reducedMotion ? 0 : openEase * 0.58);
+    const rigRotY = reducedMotion ? 0 : (1 - enterEase) * 14;
+    if (redFileRig) {
+      redFileRig.style.transform = `translate3d(${rigX.toFixed(2)}px, 0, 0) scale(${rigScale.toFixed(4)}) rotateY(${rigRotY.toFixed(2)}deg)`;
+    }
+
+    // First sheet (front cover) hinges open dramatically toward the left
+    if (redFileCover) {
+      if (openRaw <= 0.001) {
+        redFileCover.style.transform = "none";
+        redFileCover.style.opacity = "1";
       } else {
-        redFileClosedWrap.style.visibility = "visible";
-        redFileClosedWrap.style.opacity = closedOpacity.toFixed(4);
-        const startX = -vw * 0.68;
-        const settleX = vw * 0.04;
-        const closedX = startX + (settleX - startX) * enterEase + openEase * (vw * 0.06);
-        const closedScale = 0.86 + enterEase * 0.16 - closedFadeOut * 0.14;
-        const closedRotY = reducedMotion ? 0 : (-14 * (1 - enterEase) - closedFadeOut * 24);
-        redFileClosedWrap.style.transform =
-          `translate3d(${closedX.toFixed(2)}px, 0, 0) scale(${closedScale.toFixed(4)}) rotateY(${closedRotY.toFixed(2)}deg)`;
+        const coverRotY = reducedMotion ? 0 : -openEase * 108;
+        const coverShiftX = -openEase * (vw * 0.42);
+        const coverOpacity = 1 - smoothstep(0.70, 0.96, openRaw);
+        redFileCover.style.transform = `translate3d(${coverShiftX.toFixed(2)}px, 0, ${(openEase * 80).toFixed(1)}px) rotateY(${coverRotY.toFixed(2)}deg)`;
+        redFileCover.style.opacity = coverOpacity.toFixed(4);
       }
     }
 
-    // 3. 3D Unfolding Open Spread (red_file_open_001.png): left cover swings open from spine (168deg -> 0deg) over #1a1a1a!
-    if (redFileOpenRig) {
-      if (openRaw <= 0.005) {
-        redFileOpenRig.style.visibility = "hidden";
-        redFileOpenRig.style.opacity = "0";
+    // Fanned 5-tab stack parts smoothly to the right behind the opening #1a1a1a black mask
+    if (redFileStack) {
+      if (openRaw <= 0.001) {
+        redFileStack.style.transform = "translate3d(-0.5px, 0, 0)";
+        redFileStack.style.opacity = "1";
       } else {
-        redFileOpenRig.style.visibility = "visible";
-        const openFadeIn = smoothstep(0.02, 0.26, openRaw);
-        redFileOpenRig.style.opacity = openFadeIn.toFixed(4);
-
-        // Glide gently to dead center while unfolding, then pan smoothly left when h2Offset begins
-        const rigOffsetX = (1 - openEase) * (vw * 0.06) - h2Offset;
-        const rigScale = 0.90 + openEase * 0.10;
-        redFileOpenRig.style.transform = `translate3d(${rigOffsetX.toFixed(2)}px, 0, 0) scale(${rigScale.toFixed(4)})`;
-
-        if (redFileOpenRight) {
-          const rightRotY = reducedMotion ? 0 : -18 * (1 - openEase);
-          redFileOpenRight.style.transform = `rotateY(${rightRotY.toFixed(2)}deg)`;
-        }
-
-        if (redFileOpenLeft) {
-          // Swings physically open from folded over right pages (+168deg) -> upright (90deg) -> flat open (0deg)
-          const leftRotY = reducedMotion ? 0 : 168 * (1 - openEase);
-          const shade = 0.56 + 0.44 * openEase;
-          redFileOpenLeft.style.transform = `rotateY(${leftRotY.toFixed(2)}deg)`;
-          redFileOpenLeft.style.filter = `brightness(${shade.toFixed(3)})`;
-        }
+        const stackRotY = reducedMotion ? 0 : openEase * 24;
+        const stackShiftX = openEase * (vw * 0.58);
+        const stackOpacity = 1 - smoothstep(0.76, 0.98, openRaw);
+        redFileStack.style.transform = `translate3d(${stackShiftX.toFixed(2)}px, 0, 0) rotateY(${stackRotY.toFixed(2)}deg)`;
+        redFileStack.style.opacity = stackOpacity.toFixed(4);
       }
     }
   }
@@ -1411,18 +1399,18 @@
       horizontalLayer.classList.toggle("is-active", hOffset > 20 && panProg < 0.55);
     }
 
-    // Seamless vertical wall.png -> Evidence_Board-001.png, then camera pans LEFT (board glides RIGHT) as Red File enters from LEFT
+    // Seamless vertical wall.png -> Evidence_Board-001.png, then horizontal leftward pan as Red File sweeps in
     if (wallEvidenceLayer) {
       const wallY = vh - panY;
-      const ebExitEase = smoothstep(0.0, 0.60, blockProg);
-      const ebPanX = ebExitEase * (vw * 0.80);
+      const ebExitEase = smoothstep(0.0, 0.62, blockProg);
+      const ebPanX = -ebExitEase * (vw * 0.58) - h2Offset;
       wallEvidenceLayer.style.transform = `translate3d(${ebPanX.toFixed(2)}px, ${wallY.toFixed(2)}px, 0)`;
-      wallEvidenceLayer.style.visibility = blockProg >= 0.72 ? "hidden" : "visible";
+      wallEvidenceLayer.style.visibility = blockProg >= 0.88 ? "hidden" : "visible";
       wallEvidenceLayer.classList.toggle("is-active", panProg > 0.35 && blockProg < 0.25);
     }
 
-    // 3D Red File Blocking Mask Transition (red_file_blocking.png -> opens into red_file_open_001.png over #1a1a1a)
-    updateRedFileBlocking(blockProg, h2Offset, vw);
+    // 3D Red File Blocking Mask Transition (red_file_blocking.png -> cover opens -> #1a1a1a reveal)
+    updateRedFileBlocking(blockProg, vw);
 
     // Post-Evidence Board Horizontal Chapters Track enters seamlessly from the right over #1a1a1a
     if (postEvidenceLayer) {

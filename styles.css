@@ -2038,8 +2038,7 @@ body.is-editing .eb-caption.editable-field:focus {
 }
 
 /* ==========================================================================
-   Red File Blocking Mask Transition
-   (001 Close-Up -> Camera pans left -> red_file_blocking.png -> opens into red_file_open_001.png over #1a1a1a)
+   Red File Blocking Mask Transition (001 Close-Up -> red_file_blocking.png -> #1a1a1a)
    ========================================================================== */
 .blocking-black-backdrop {
   position: absolute;
@@ -2048,8 +2047,8 @@ body.is-editing .eb-caption.editable-field:focus {
   background-color: #1a1a1a;
   pointer-events: none;
   visibility: hidden;
-  clip-path: inset(0 100% 0 0);
-  will-change: clip-path;
+  clip-path: inset(0 56% 0 44%);
+  will-change: clip-path, opacity;
 }
 
 .red-file-blocking-layer {
@@ -2058,64 +2057,42 @@ body.is-editing .eb-caption.editable-field:focus {
   z-index: 21;
   display: grid;
   place-items: center;
-  perspective: 1650px;
+  perspective: 1450px;
   perspective-origin: 50% 50%;
   pointer-events: none;
   overflow: hidden;
   visibility: hidden;
 }
 
-.red-file-closed-wrap {
-  position: absolute;
-  height: min(100svh, 148vw);
-  aspect-ratio: 720 / 1303;
+.red-file-rig {
+  position: relative;
+  height: min(104svh, 152vw);
+  aspect-ratio: 880 / 1593;
   transform-style: preserve-3d;
   will-change: transform, opacity;
-  filter: drop-shadow(0 30px 64px rgba(0, 0, 0, 0.56));
+  filter: drop-shadow(0 28px 60px rgba(0, 0, 0, 0.58));
 }
 
-.red-file-blocking-img {
+.red-file-part {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   display: block;
   object-fit: contain;
   pointer-events: none;
-}
-
-/* 3D Hinged Open Spread (exact proportions of red_file_open_001.png: 700 + 740 = 1440 x 935) */
-.red-file-open-rig {
-  position: absolute;
-  width: min(82vw, calc(76svh * 1440 / 935));
-  aspect-ratio: 1440 / 935;
-  transform-style: preserve-3d;
-  opacity: 0;
-  will-change: transform, opacity;
-  filter: drop-shadow(0 34px 68px rgba(0, 0, 0, 0.62));
-}
-
-.red-file-open-half {
-  position: absolute;
-  top: 0;
-  height: 100%;
-  display: block;
-  object-fit: fill;
-  pointer-events: none;
   backface-visibility: visible;
-  will-change: transform, filter;
+  will-change: transform, opacity;
 }
 
-.red-file-open-left {
-  left: 0;
-  width: 48.611%;
-  z-index: 2;
-  transform-origin: 100% 50%;
-}
-
-.red-file-open-right {
-  left: calc(48.611% - 1px);
-  width: calc(51.389% + 1px);
+.red-file-stack {
   z-index: 1;
-  transform-origin: 0% 50%;
+  transform-origin: 43% 50%;
+}
+
+.red-file-cover {
+  z-index: 2;
+  transform-origin: 6.4% 50%;
 }
 
 /* ==========================================================================
