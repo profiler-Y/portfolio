@@ -115,7 +115,7 @@ window.PORTFOLIO_CONTENT = {
         accent: "neutral",
         hoverState: {
           index: "(001)",
-          koLines: "일하는 사람들을 위한\n“카드뉴스 발행”",
+          koLines: "일하는 마음을 위한\n“카드뉴스 발행”",
           enLines: "Content Publishing\n(Carousel Post)"
         }
       }
