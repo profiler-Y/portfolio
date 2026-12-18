@@ -1710,7 +1710,7 @@ body.is-editing .wall-ko-line {
   height: 100svh;
   display: grid;
   place-items: center;
-  background-color: #5b1c1f;
+  background: #5b1c1f url("assets/red_paper.jpg") center / cover no-repeat;
   overflow: hidden;
 }
 
@@ -1719,6 +1719,8 @@ body.is-editing .wall-ko-line {
   width: min(100vw, calc(100svh * 5692 / 3200));
   aspect-ratio: 5692 / 3200;
   container-type: inline-size;
+  transform-origin: 50% 50%;
+  will-change: transform;
 }
 
 .evidence-panel-img {
@@ -1727,6 +1729,8 @@ body.is-editing .wall-ko-line {
   display: block;
   object-fit: cover;
   pointer-events: none;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 3.2%, #000 96.8%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, #000 3.2%, #000 96.8%, transparent 100%);
 }
 
 .evidence-hotspots {

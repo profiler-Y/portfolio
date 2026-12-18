@@ -1,17 +1,20 @@
 <!DOCTYPE html>
 <html lang="ko">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Jiyeon Kim — Pro-filer (027) Creative Portfolio</title>
   <meta name="description" content="LG H&H Junior Designer's Portfolio for Promotion — 2027 CNP Creative Unit." />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%235c1a1d'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%23e2e4e6' stroke-width='2'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='Georgia,serif' font-size='26' fill='%23e2e4e6'%3EY%3C/text%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%235c1a1d'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%23e2e4e6' stroke-width='2'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='Georgia,serif' font-size='26' fill='%23e2e4e6'%3EY%3C/text%3E%3C/svg%3E" />
 
   <!-- Fonts: Instrument Serif (Regular 400 for Tab Words & Display) & Pretendard Variable (Small EN / KO Medium) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="stylesheet" as="style" crossorigin
+    href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
 
   <link rel="preload" as="image" href="assets/hero_page_1218.jpg" />
   <link rel="preload" as="image" href="assets/logo_icon.png" />
@@ -19,25 +22,28 @@
 
   <link rel="stylesheet" href="styles.css" />
 </head>
+
 <body>
   <!-- Exact sRGB Color Matrix matching film burgundy & charcoal shadows to hero_page_1218 -->
-  <svg aria-hidden="true" width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden;pointer-events:none;">
+  <svg aria-hidden="true" width="0" height="0"
+    style="position:absolute;width:0;height:0;overflow:hidden;pointer-events:none;">
     <defs>
       <filter id="film-hero-grade" color-interpolation-filters="sRGB">
-        <feColorMatrix
-          type="matrix"
-          values="1.0094 -0.0971  0.1528  0 -0.0286
+        <feColorMatrix type="matrix" values="1.0094 -0.0971  0.1528  0 -0.0286
                  -0.1875  0.9849  0.2966  0 -0.0326
                  -0.1977  0.5556  0.7091  0 -0.0296
-                  0       0       0       1  0"
-        />
+                  0       0       0       1  0" />
       </filter>
       <!-- Physical Snell Law Convex Lens Refraction Filter (applied directly to stage at pointer coords) -->
-      <filter id="convex-lens-filter" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" x="0" y="0" width="1920" height="1080" color-interpolation-filters="sRGB">
+      <filter id="convex-lens-filter" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" x="0" y="0"
+        width="1920" height="1080" color-interpolation-filters="sRGB">
         <feFlood flood-color="rgb(128,128,128)" flood-opacity="1" result="neutral" />
-        <feImage id="convex-lens-map" x="-300" y="-300" width="104" height="104" preserveAspectRatio="none" href="data:image/png;base64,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" result="lensMap" />
+        <feImage id="convex-lens-map" x="-300" y="-300" width="104" height="104" preserveAspectRatio="none"
+          href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimHc4AAAAAXNSR0IArs4c6QAAADhlWElmTU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAAqACAAQAAAABAAAAYKADAAQAAAABAAAAYAAAAACK+310AAAdZElEQVR4Ae2dCXPdNrKFtctaLC81P3deYif+vZPNsZM4tt75mn1aTZDULsdTNShBvQIkTzdAXl5eYnfnv6C8efPmcmc3dxTaedSXaYM2Xu3smQ7fHvnmdjDA3hPGqjv7ogcThXe9xKY9v8y9v0zgL79I/3led/+e5F1sqt9aUL6JALx5++ZyF7APd3b2VHePVI8FmGhU6XYUiEuq/KJmAMCVAEQV+JdUQKd+Uv1rqrt/qk/xe9LtUuX35vt/foT8YwEg08nuPYG8L7D3nqmeCBiqeOqO9JeyXyoAUeX/RQH4ohEQVS6Z2DtfxETNAFwK5KgEAPD/yPpR26FK3pd+T3ZGyT81Mr56AN4q2wN0AbwvsPfPVE8FhOieKAHYMfgEQOB/AfgE/zPga68/ZyUAnzUCqF+gBEJB+CJQqREEAU0QdggC4H9Q/V3bFd2HSrcvG8F4+5VHxVcLwNsf3lzuK5sPBPDB+c7OoSp0XxXwdxv4znpA/5wZD/ABOoADPlQ1ApB8BALegZDxcwajRkMGYddBeK/9UD1MekAwCMR3X2d6evIAkPFMMYcC+Ajgn6teTLTAz6yPbCfjAZu6Bqx1SWcBsM0BMkXPyKDm1FSjgRFAAH5T/XWiR8iMDo2apx4RTxYA5vh9gXkk4I8F+pFAP36hAxM9kBzgA7ynGWV6ZXZOKbOMNrjYzIsuAtBBNw91pa36YJpiVDA1cU4gCAcZhONftL8KxrHkIwIhv6c6R2i3Hr/8oOnmUOAeK+NPBPrxS1VRgsC0E3M9wDPFkOkGVfRv+CYH2JIDaOu1yw7CIgDYdFShB/SUTf/ugYCXI1dNXCVxbmA6CvAVhOOftf9QRoSC9MMTTEvahccrZP2Bsv5YczrAnwr4Z1Qyn6znRKsTbADPwQvQAhxwDfDIA2LWONF2ufH4xAm669gOMnTkJVdAtE0CEVdHmpaYkp4J/GcKwqkDIf3BI48G7cLjFOb6I4F7ogwH+LNX4kVj2pGOK54dBSdA0MF24DsfYLVArGV+1wWvrivr4V11dGHvwKcv/gV+57VtPj9wZcSJmenoRAE4+ykDwQjRifyxzg3a9MMLU86x5vozTTHngP96CsKxZE6+fKiKE2sDfga69dqVyvAWhMhs2TxCCnT80WctXkfV+bBLF/0k7eD3YFjPCZtpiZPxsc4HjIKz/+j4oJwfpH+MKenBAfjxxzeXJ5pazjXNPFfWnwO+eE68XHJG1ifAHfTOG9iRVjAMcAalwJV+jR+noZIT/BiF9Imc1cA7GJYZDVyackI+1Wg4VxCeazScMzI0Jf34fw+7XH1QAN69e3N5KvCfK+tfCPhzBeAM8JlyNB2R9QG0UIJ20IMHBEBNYKEB6Cjjp9oDYuBH2rM8eNo24MO/ybYZ8FkA2H/5Mhr4oMbJ+IwgKAAvCIRGw6mC8O7f9w/CvQPwTuCfCegXgC/gLxQAwD9SQPjAFQeiHe/A9wAAtoNQwI7Ap2yQexCsW1CDS8AAPwMQvG1JPTI6+A6AKba/80qND2hHApwgXCgALwgEU5ICc98gqPu7l3cC/1xAA/4rAX+hADAFcfXDDTXA/QR4qn/ryA28AUdfVZsPPmkAhV3ygrfuDhQgox/6Ny/qwBRFl3oHpMCX/lPauZF3rCAwBV0oAK8IhIJwfs+RoG7vVpjzAf9Vgv/S4HOy1XU9IEcdgU/QdaW3BF+2Ask8/vK1Pqhto36UdVSzdmzTOoC0P3zKQcXH/qV+DEQERDZu3nESJggvMwivMgh3PSeou9sXrnbOBfQrZftrZf4rgX9B5m+AP8t8AE1Qr81+7Q72GYCjLJ+ZfUvW0c38ANa+yY8B6CNiFgD5MxWNQbhQEF4pCK81El6JP7/j1ZG6vV3hOv9MJ1bA/5fAf53gn1wD/iIA2tQa+HUOkH2N7yB2vsCkHX0n7XzoDDb2Nd46aOMXAZBtDMKJACcIrxWEf2UQzu7wOUExvbnwCfeZTqwXTD26vHzFyVf8ma7vD7RTfIKkcqMrbgGnbD3I+IuSoMjyCcTwTTvjH976oJaThp22K5UvWdbaTPOKpg7sagc1jz9TinXmS48t655ofKGTMgH6XRj8Iix+EiY/CZtfxf8hrMBMW7uxaNa+uRzK61zX9C+1kdcGn1vLZIR2hm+jyFy+Eqxvp5DVteX+XW1ssdlrD2igEiTtk6b9T5+mmbPap14s7prBmDyk9LbbJootavpZ3lPamufk/Luw2BXwBIdbFYfC5IBg36LcOAKY98n0l5pqXmsjL0TPJR/x1aA2EplPEKjIrUZGd7150cjUpM7qoOz4UGd6zy+DT7RptsjwFR9nftlzH5z5RdUWvo+YPkoYDfb9S1i8ZyQIm/8Io59FGRnfCbubYnBtABhGJ7qsfKHsf6WOCcJzdfxMG2RnuJ27NuV46ing8iA7sNjK3oBa0/V2BTRgj7X1s2gjW4He/Azqwt+BoZ3BHmgEQRiwz38Ik9+EDeD/JKx+EWYfhd1NU9G1U9ChOiXbAf6lOrwQf6IWezpwrvNjehHvaQbK/BFhtx1V6jqNzLBv+oQu/7mPha7bk89ZI6TOuy3TRS8h6l+pk59NN2pgGUf3EbqUg1cKBx7SfQQbYXQkrI51H+kZH9wI5DVlcwRw1XOquY3sf6mrnxfq+FQR1d803ajjyH5F39lcVLabMjnsZHC2J5sXbdZ08l9k64YuMj634TbW1WiQvfhr+vF0g2+vNRXpmDUYdj4IoF+E1c/CjFHwQRh+LyxlWi2bI+BY2c9081L1hTo7V8fHinJ84U3mAg60VbaA7FHQMz7U+IYT/+b8pJmU4VOKxmwamg+s9nMspSpm8nBmI0VGb1DbYzTYR315RPjE/Kd078FKmJ3ocvRU+B0TmY2yOgJ+IPvVyQUjQB08F3+igDDU+vxeGa+sCD4zf5HJQ2b1B6jMVxsylpp9OnOD2nYTbdur7HYb2ayLh7XSt/Ozbdqe7bZGgs8T3Lj7yPlAmDESfhWGjIrvNkbB6gjgCuc8wScIZ5LVRzxhsMh86SvrM0O3Mj/85E/p/KSI/9MImdir/+r3tslPo0ryYqauZmITgk0ZsjUSnP1B5Tjzs6yUJuF/F2aAzzn0XOeD041RsBgBzP2caMn6C9Vz8c/kRdaMl5qRKcp6qDPYdC2LZvN8y8jwtQzNrCvabXfhr+vHNvcnOUbG2vbTt0aO2+axo6+as8Afwuy9sPtVGDIaOEGvnQuknpcjNQR0wH8ueir5QOnH8zWR2WTjWNWFdfQWfKeh5N9UsFOS1HnBcreVU7S4xz8yszUzT/ZSSu4CehmwRU0eoeSRR26V2HwQdr8JQ4JwAZYro0AuV4VrVq7xOeEyAs7Fc+IlujX3E+GMMtnuSrYW7ywyxSa+Rgf6ZpuNAPlW5sPTzv53oH4Yd9ZX9nfdtiOT+76ZF3WW06f5osLE5wEoxxonZGHICODEzGeF8XOB4nJVuLXAyZYRAPgnmf3xDE3LerLSWe4MdVaHTV2Wne57aqdsVVAL2FQG8RrlZFr9r2PpZRDDNI6CSO+hEe2iugPRYFP2SEHZRwC84rDzURi+F5ZMR5ycz7KdNzMLANMPJ1zAPxOv88fOniLJHUxACVDhQ5i6KKCbjzuvYKCgzRVZCGme9AvHK/WWaTiueQOk5tDYyS8VXV/AtrbY0YdKNNguo3OVE3dedf7d+T2DwIn5QnwvJb7V9MO1/2mCf6LGh4CqAEQdpx0NSdsYkr6cnA1vD1/bkW/Q1ZSRvveZfmIbal/TUNvm2P/s8jO3udBp/6Nd9mN7TT9sSz5VmY5S5o7BR2FJED4I2z9Vv293SmsE7MuJqx0y/xRe29xXx2x7lvmSnc2mMSKanmyOyj8X8RZNw9T0yDOb215r6E6N1zGMpauKT8ayqUcM8mw00KmU4WfnRmE9CnACP30e2/kgniBwdcR3Di4VgEMpmfO56nH2E0UAcQAQSk69OyobioZiBacc5/auLr61L91jMO3AV7sb7CE23SwQqYdYD6U4AFAOxaOAqyLOCdzCdpE4nZkPE3jAJ/sPc7hxxeNhu5hm5MM0hL1syNk22uGDvKUbbW5v/WPS3Ffv12Kqsl3brOmr6YxDn4LquNhP+doWfGL3STZGAVMR9ZOw9tVQjACicATwCf6RwsZtB/qM7E8qMpOdqLMstxJnl6ZrrDqzw0QHcTTPnW8p6ZBmZZTDmMqFbaGQd/cVjxg1eYQuMwrA8S8dHEH4Q/JfqZO4MwVACq73CQBXPpx84+oHD/EBTKOoo1iHkDy+rlPD8Oxsdriin1Tr/+n0LkXHclNZuKRi1MeUos7Ql01M570tfCmdEgCmIa6ICACfD7hCokQAdGKO38IB/rEcDyL1E8g8cGc5okeF2AIz3UpupnCbR2BSbf6vzjY97mfIg75V4/RdNJFipksZXYHOBqxPZx5Q+JMqk74miNkMtwgAH8B032iHqYfs32fey4YAp78oDsIkXOktT17z/7M2aXJ/5blQlGXBXOfqXV402lK0Bo0t79CtGfBIfZm7LH7U81mKUcBURAD4Qp9ywMmAEaBPygE+2b8nIwcalX/JVyQmVUUgXawt/ZVi4mZ+M2H0/AfkBKSAW9uFZmxsQ3tq1EcCPL5MKjwlSBC4JUSOgz3JH79/ZiiQ/REA8TSo0sHqfDmI2dJf49ObdJ4mo9y7uSs/A0uNu9z56ndVWdaJ2fLp+sb3APjCkmOscwB3PKl8+NoVxUgJmgLE1Q5pCt/Fv9ZuYfvGFQ27ecTafncfZ/qowx0dUDANxWOboowASo2AfSkBPz4YZC80ogS1MKmMf0pXysFtbr+P9NAOOyL32X5rU10VMxkHMZR9GnIX8dSfMI6nA6Xk0CIAe+IIANf+dLbWoTsJugGK1aazNlvCnZy3OnmA/saDnfq2m+nqFq8xcphUvrIkAPEgm+SYgmjHtBMBwGulbKhXPJvqXo1a+2+FvQbYtV3ccgeOAF6MoYkRAPjRyHSt1//pHoyAQYf6s1SMgOhZQ+N/5SsikMOEC58pGsFM/KPtxtZYfLQNfKWOnLoP3FzAoX91xSQ+RoCDwAki7lyubGiG5UxYcb6L6jH7ust27ftI4EZ32ddWlxxqPMClS01fJcUIiMsjtXIA1m4f3HxpdNXpo2L60M620HAAbkndTVAL17UdfDgMQOcyny+/uPJEjgDwoSCuTTUC+ALep2gaURytSZr+r+nCd+bUhf9iPsEcMK0DCv1gtK6rucXDbZ99RQEKvjEFgXl9QstpqMCXzdmPDuBta6a5EkMr5V9MM36LrFDrwK3u4uCDf9TW0DMJKg4d4A+oUhAASo0A7k9wo4gbRjEKwqx/HbTOYx/ltTbWjVRte/PO4zrKY/O7yA2TaNbl4ou5puctn1Hf5eSZesj2uN8m6hGwpztyfPUbd+gqAAqCv9UPoxxM4yYGDeRjPmzIrthdrROtr/nQ2e6+ml/189S6lX2or0+97RUf9s9fxcZx4Nv8bPNTI1A+5HKjkwBw55kAgH1MQdyb5h4196oJAo8hcmsiimyRjaYoQ3Glnxzzf9qsK7GYam6XJW2+o/Ea062mjbE/yz5cy3S20GEclJ5mol1rU/r058TL9+5858J3L/EJGEpDgkcA+LaGb22Yho5UOVifbDsNvWwORLAryLgN9llZ8Z3Z14S7tskDX+tqU7fSJlSDftQBNjrrO3UgmPv5tpFvHQlAnQPYmXiCSwcY31dKZhRwHohj1r+R0sbg22aVT9KhD8fJdybfpLf9iWkAxTaKmTZYYjKQqmWUrvHuw7pOmf957Afw43t38VwRUWIEKNnjm3oCwDf3TEV8Joh7RNLh62wugFOPEXuUYiR1Ps0zX+tMez+pW+vC7relHSPalFzMVU+lKubKdtVw6sQuAA1vitBl9IDN1MPjPgSAJ1AICiUoJwOeVfFzKwSBZ1mYm3jS1yeYeuYlbZyMfHIuG/OZ7cnXyRd51OHb/d3e+sek3v6wjTrx2q5trumMQ9jkGydb73tS2/D1M1U8YwX4PHMVD70JazCXahoBMDytxVNb8fSWeKahQ3WCV2R9ME1OPW2d7R4doUs9zaIUY8UN+sHN2xjVmzJpeJuy5Sd9mZKBBGuDaOgaZZMxGtCpctjx1KGYeOpQGCO7xBSEwPOKPLcYD5HCS3dMVOlEcoFLYyoleYvW2zf0ZWzNms7dVNvo+Gn+6VCqAE4vIerfoK6pxfZo0/0wuBH6tEX/4uOZW7nwvC3P3fL8LToXiVPRE7u7PLnLE7wEIR6hUwdMMVE1FRWPTsGxzHCrKSiHoqcaD9uahpp9TWf/mJbYBv73rDWNtG2O/fcpw9tZ6HR8/Xhsr+t89V+8fPsPWLjuZ9qJh56FLU+g60n0CkGNAMLwl4DnGXZ+UEAQ9FqIeOcB3jUKJMBXxiJL5F+oQ2h2WOusbrJU1Tb4rX+tTWPLW8c5LwvFlblMxUy2PiowdZks7zpnurM/ZHxaJbsBHPDjNxfi+Q1GL7MA8IGMX3Hwaw6CwI8JuHaNJyVkcxBmYCcas6BoC+HLljpajQ9W/5pq2q813WR50H/Ai1LMBCi6GdChCM/4Z6C7T/DZT9gH3jqu/XniHPD51RG/PvIHMG9hFg/OzPyOid8zxe+axPMcI8Or//4peHStMkQt11VNG/pMJdhrKDfbpg5/2uF7x1rTj7dp6n4s5za8zzGV4GO7eVFPM9jMF9UUHVNPUo6V520BP35vJ0z5/Z2vfrSFKLMRgIZpyD+v5Jd9DB/msfjCnuxcq2pnPX04+ztFH4X2V2wIMxlb80nXB5FKejHmiyZj2Q7IkcmNYiv9yCO3SvZz1cMvTf1z33H64aDkMi/6Lesuv2llBPDzSoLB1RGRHjM/siQ/Jzi7TSuDnElQZVHZySxnV9oqy3ub0eZ2t6HX9WOb+5HMMc72yT5Jw24/dHnsNQqwSccxcrVTP/cVjvz2Wr/Bdq6p8VSkXpZ4/41uWPBTe34x/0zXpDjy0G5MJWToUCNrs/ue+ai67K2hq9L4YouZvAaxmq4xZOmiZMbO9OkYpPFj5lv2CAhKfxuVt8zwY0e/6gEMefvAWlmMAJz0XoNd3m/AT+0JQvzSWx3E7QkinFEm0rPa9KsjQP7oY04f+LWRUbr0rRHirN2i9hd11lbbpvPlJPvU+bV9ryzXMRaffYWMXpWpmpMt8z7v2SAIvHdD799YzaHVEUAQ+EwQLyBSJyf6HM37b1jQgPffcG9jbSTUKMCuPnrmdzmM2NlQ/INRSb6rrJsc7vG/ZXa1Th0yWeziTF+j+ITvRtb7gatjgc0P3XnDDG+a4Y0zXIpuldURgDPnAt51wztv4t036ohRwaPVviKKd+UoC2ajAFlBWmSv9D2zwk4GZ3sydNFmTTf00/sc+cj+3IZt1gWlL9mL3+gbe/9wFTI61f7GMMET2U7mxzuWhB3vXFqb++UaZXMEYP2kyPEuNF7DxQg4UmWhmxNFIb7VV/jGkUDGxvwOVR8xCjqfOvoP32CyTfJhovFQuqrzLYnjKmVoNumaU7Bksh2TX8v8yHr5XZv9CiKzwomw4q1ivF2Mt4zxphTOB9eVzRFAI65Zee8Zo4D3oBEIpiU+KxB9XuPb3xjlkVFUPpF5GhHOQFOPGsumi1HgPjolq9dq91nh2Wdvx9TZbLlo7nPYxfdrfPOR/cKAfeYaP15wJYx4vx5vGuN9e+N1v/ZgVq4NAJ56898ubwAEfN4IyJsBGRVcKQWI2rkKgnbEwAaQsnk6sq9pHGgeZPmuAIRf2G0DePMjbbY1sGkXegB129yHmmLSZuDjzY/ZLnTw8qmpR3K8X0mY8EZJ3ixJ9vOmSb1xsg/UGfAWrp2C7PRJXu8V0XgfJllP1FV5/UqAr83EiZkpSfyi0hG74t1JPoh19rGb9N2EucqWoeaU8qxpxlNJWNIPUvoQsp149LYHb51oPMCWMu9UjXfrCXjeqcq7VXnHKvrblBtHAJ0wjHgbLG+F5e2wvCWWt8UyMrh/5CmHwNRoUJZY7yweR0NkMn7KosUokH4t0+0XH4LwabWyWv3N2mZfYRfvTK4PUk3nkUB7TzWmZH0sg4W/Kvd1yHTeIszbhHmrMG8X5i3DN0092sMoW7lk+4xqyY5LXk7NS6rjZdV6XzLvTeZN4oBLMKIqrOb5ngE+3skMVY8LPnU1g8jPfNBRlv/MviWTrfRtu+SR969VgqbdfH/3dTy4ps78ABvPk/DScl5ezkvM42Xm4nm5+W2mHu1SFB3a3Ypez37Ju/J5XTvvzuf17bzGfSsIYwAUp2UAGsD4G/QCS22smwFq/UhH4NmmdWMQRtDTF/9ZAFbAZ80EXt/PGgq8zp/X+uv1/nfC9E7O2rco7/49BYGFCwgCCxlEEBQYzg2A6AUP/LbxCoR6gK9qOamBLvDxle1WwK/4FfD0PwQBmb6Dwqc8Ao8+npcSZYEKFqoAfBauAHwWsgD8d+/uBr42vX2ew3hdIQgs3UEQWMqDJT1Y2oMlPljqg502+J6CTA1+yNpIvVI+wca+CIT8IhA3BSRB7EFjX6I/25LGU+Hq14BHAGSzDI2qxuwTS7OwRAtLtbBkC0u3AD5Luby7B/ja9P0DQGOCwCI2LGbDojYsbkMQWOyGRW+4WgiQh3MCB2PwHYzIxAH4CoS21cHv4AawspuGzUBbb1k0/JocoMvPoEfiyB4y+08b7T+LErE4EeCfA7wCwOJFLGL07p7ga7MPCwAdcE5gOSemoFjeSYFguSeWfWL5J+5dGPA+AjofQZDrSGtkYFO1PAM7bbOgGGC3s7xG0amuBkB6HuRkOS6W5WJ5LpbpiuW6xLN8113nfPU4K8q5hxeujjgJs8BZLHRGEDQqWACNhdBYEI3R4EB0GqC3EWGQF8HQblp3UwAAtHwAmLZJbzPtRHtlPQvQsRAdC9LF6oACPxaqk8wV0F2udrZQfpQA0LmW9rtkib8TTT+x6pymI5YAZClAlgRkacAYDQBhwEVHPsBCL3dsAaRldKpd14EuPv0qEEMQIhjSjVkfem2LrGfpRdY8ZilGlmQ807RDEFiqkSUbr7vBph5uXdjcoxV9+LhkBQmWeWIVUgLxjEoQNCWxejWLZfIhxge7ORUZdFPtZYA/yqmPgIl3hluO7eBDEHogUq4gqF8WGWWxURYdZfFRFiF9JtADePFc/bBY6W0/ZGmzNxZt9vELUxLLv3IyjuVgFQSv0ctysSwby7QUgVDaemqZjQbtVtf3rC9w5bPIetoJ3NB3wFNfgKfMcroAz3TDMrsst+u1j1mGN5bjlY7leR9jytFmZ+VJAsAWGA0shMyCyLEwss4HMR2JsnAyCyizkDLPxMdKHEK1MpQsd5VLBWLkJS8CYNDxNQ91zT6+cEdX2cwjy3sClwWmWWiaBae99nEsRK2gsDD1Y2a9tlrlyQLgLXBu4Js0TsaxVLjA99LhEQRNS7sEgqlJAYuVmIQqCy1XphMMucwCgay6CAD6Dnz6kelcTn4RmAG8pppdAc969oDfl1qPpdcBXsF5rLleu7FanjwA3upbTUt8QOPSlGmIEzO0gsC05EDIz+vT8GuduIIiICvAzgLQA5WAf1amf9EUA+iX+iDFY8oAvyuADT7TDidcKJecfOB6e4tbyT62h9CvFgDvJCOCb9X4oMaVESfmfYG/xwm6BSGmJk9POmnHnUgFg5ERJ9qcUiIAAK8al7AAn6AX8Mrk6dcRmfUGnyxnBAC6ArMH8Btfnnv/H5t+9QD4ADhHcAc1giGguTrinMAo2BVPjSDkaGBEcNLmlzuMiKhyIQBRPcUwtzvjnfUKwC6Z72mHqUc8Uwygc2fzqeZ4H+8W/ccC0HfojUZFfCcgkOPLHoHOVdL0y0FR6eObKQXA9/L9JQngX+ooogJ+BmBHoMbPEZl2AJkgiO4pKNxQ25Xfm6+c7dqTRfkmAtD3ipFBSvvZIUbJ1dl44uMZHk1B/jYL8LmpcqlREL9+E7im8TtQybvYVP+pTNfWV8s3F4C1vYygCPAo0M6j9FFkIMJP/LcGduzX8O//ATrNfEAA5/CFAAAAAElFTkSuQmCC"
+          result="lensMap" />
         <feComposite in="lensMap" in2="neutral" operator="over" result="fullMap" />
-        <feDisplacementMap id="convex-lens-disp" in="SourceGraphic" in2="fullMap" scale="48" xChannelSelector="R" yChannelSelector="G" />
+        <feDisplacementMap id="convex-lens-disp" in="SourceGraphic" in2="fullMap" scale="48" xChannelSelector="R"
+          yChannelSelector="G" />
       </filter>
     </defs>
   </svg>
@@ -49,7 +55,8 @@
       <div class="header-line editable-field" data-path="header.leftLine2">Creative Portfolio</div>
     </div>
     <div class="header-col header-center">
-      <div class="header-line editable-field" data-path="header.centerLine1">LG H&amp;H Junior Designer's Portfolio for Promotion</div>
+      <div class="header-line editable-field" data-path="header.centerLine1">LG H&amp;H Junior Designer's Portfolio for
+        Promotion</div>
       <div class="header-line editable-field" data-path="header.centerLine2">2027 CNP Creative Unit.</div>
     </div>
     <div class="header-col header-right">
@@ -75,37 +82,16 @@
         <div class="crime-layer" id="crime-layer" aria-hidden="true">
           <div class="crime-stage-box" id="crime-stage-box">
             <!-- Base Close-up (Charm + Evidence Marker 2) -->
-            <img
-              src="assets/crime_scene_base.jpg"
-              alt="Silver LG medallion and star charm with forensic evidence marker 2"
-              class="crime-img crime-base"
-              width="1677"
-              height="938"
-              loading="eager"
-              decoding="async"
-            />
+            <img src="assets/crime_scene_base.jpg"
+              alt="Silver LG medallion and star charm with forensic evidence marker 2" class="crime-img crime-base"
+              width="1677" height="938" loading="eager" decoding="async" />
             <!-- Police Line Tape #1 (rolls left to right) -->
-            <img
-              src="assets/crime_scene_001.jpg"
-              alt="Crime scene police line tape 1"
-              class="crime-img crime-tape-1"
-              id="crime-tape-1"
-              width="1677"
-              height="938"
-              loading="eager"
-              decoding="async"
-            />
+            <img src="assets/crime_scene_001.jpg" alt="Crime scene police line tape 1" class="crime-img crime-tape-1"
+              id="crime-tape-1" width="1677" height="938" loading="eager" decoding="async" />
             <!-- Police Line Tape #2 (sweeps diagonally across foreground) -->
-            <img
-              src="assets/crime_scene_002.jpg"
-              alt="Crossed crime scene police line tape 2"
-              class="crime-img crime-tape-2"
-              id="crime-tape-2"
-              width="1677"
-              height="938"
-              loading="eager"
-              decoding="async"
-            />
+            <img src="assets/crime_scene_002.jpg" alt="Crossed crime scene police line tape 2"
+              class="crime-img crime-tape-2" id="crime-tape-2" width="1677" height="938" loading="eager"
+              decoding="async" />
             <div class="crime-vignette"></div>
 
             <!-- Forensic Image Tracking HUD (matches crime_scene_003.png) -->
@@ -148,33 +134,23 @@
           <div class="hero-bg-curtain" id="hero-bg-curtain" aria-hidden="true"></div>
           <div class="hero-stage-shell">
             <div class="hero-plate-stage" id="hero-plate-stage">
-              <img
-                src="assets/hero_page_1218.jpg"
-                alt="Burgundy accordion portfolio folder with silver LG and star charm"
-                class="hero-plate-img"
-                id="hero-plate-img"
-                width="2048"
-                height="1151"
-                decoding="sync"
-              />
+              <img src="assets/hero_page_1218.jpg"
+                alt="Burgundy accordion portfolio folder with silver LG and star charm" class="hero-plate-img"
+                id="hero-plate-img" width="2048" height="1151" decoding="sync" />
 
               <!-- Logo & Icon Overlay from logo_icon_new.png (matches hero_page_new.png) -->
-              <img
-                src="assets/logo_icon.png"
-                alt="(027) Pro-filer Y — Profiling Why We Work 로고 및 아이콘"
-                class="hero-logo-overlay"
-                id="hero-logo-overlay"
-                width="2560"
-                height="1439"
-                decoding="sync"
-              />
+              <img src="assets/logo_icon.png" alt="(027) Pro-filer Y — Profiling Why We Work 로고 및 아이콘"
+                class="hero-logo-overlay" id="hero-logo-overlay" width="2560" height="1439" decoding="sync" />
 
               <!-- Editorial Downward Scroll Arrow (matches hero_page_re.png) -->
               <button type="button" class="hero-scroll-arrow" id="hero-scroll-arrow" aria-label="아래로 스크롤하여 영상 보기">
                 <svg viewBox="0 0 68 128" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                  <line x1="34" y1="1.5" x2="34" y2="126.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-                  <path d="M 1.5 94 C 19 94 34 109 34 126.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-                  <path d="M 66.5 94 C 49 94 34 109 34 126.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                  <line x1="34" y1="1.5" x2="34" y2="126.5" stroke="currentColor" stroke-width="1.5"
+                    stroke-linecap="round" />
+                  <path d="M 1.5 94 C 19 94 34 109 34 126.5" stroke="currentColor" stroke-width="1.5"
+                    stroke-linecap="round" />
+                  <path d="M 66.5 94 C 49 94 34 109 34 126.5" stroke="currentColor" stroke-width="1.5"
+                    stroke-linecap="round" />
                 </svg>
               </button>
 
@@ -200,110 +176,120 @@
           </div>
         </div>
 
-          <!-- Horizontal Chapters Track (slides seamlessly from the right as soon as Image Tracking finishes) -->
-          <div class="horizontal-layer" id="horizontal-layer" aria-label="Portfolio chapters horizontal gallery">
-            <div class="horizontal-track" id="horizontal-track">
-              <!-- Intro Cover Slide -->
-              <div class="h-slide h-intro-slide">
-                <h2 class="chapters-heading">
-                  <span class="editable-field" data-path="chaptersIntro.headingLine1">Profiling</span><br />
-                  <span class="editable-field" data-path="chaptersIntro.headingLine2">why we work</span>
-                </h2>
-                <p class="h-intro-note editable-field" data-path="chaptersIntro.noteKo">일하는 마음을 프로파일링 하다.</p>
-                <div class="h-scroll-hint" aria-hidden="true">
-                  <span class="h-scroll-hint-label">SCROLL</span>
-                  <svg class="h-scroll-arrow-svg" viewBox="0 0 128 68" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <line x1="1.5" y1="34" x2="126.5" y2="34" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-                    <path d="M 94 1.5 C 94 19 109 34 126.5 34" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-                    <path d="M 94 66.5 C 94 49 109 34 126.5 34" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-                  </svg>
-                </div>
+        <!-- Horizontal Chapters Track (slides seamlessly from the right as soon as Image Tracking finishes) -->
+        <div class="horizontal-layer" id="horizontal-layer" aria-label="Portfolio chapters horizontal gallery">
+          <div class="horizontal-track" id="horizontal-track">
+            <!-- Intro Cover Slide -->
+            <div class="h-slide h-intro-slide">
+              <h2 class="chapters-heading">
+                <span class="editable-field" data-path="chaptersIntro.headingLine1">Profiling</span><br />
+                <span class="editable-field" data-path="chaptersIntro.headingLine2">why we work</span>
+              </h2>
+              <p class="h-intro-note editable-field" data-path="chaptersIntro.noteKo">일하는 마음을 프로파일링 하다.</p>
+              <div class="h-scroll-hint" aria-hidden="true">
+                <span class="h-scroll-hint-label">SCROLL</span>
+                <svg class="h-scroll-arrow-svg" viewBox="0 0 128 68" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <line x1="1.5" y1="34" x2="126.5" y2="34" stroke="currentColor" stroke-width="1.5"
+                    stroke-linecap="round" />
+                  <path d="M 94 1.5 C 94 19 109 34 126.5 34" stroke="currentColor" stroke-width="1.5"
+                    stroke-linecap="round" />
+                  <path d="M 94 66.5 C 94 49 109 34 126.5 34" stroke="currentColor" stroke-width="1.5"
+                    stroke-linecap="round" />
+                </svg>
               </div>
+            </div>
 
-              <!-- 8-Card Self-Profiling 4x2 Grid (matches self_profiling_001.png & self_profiling_002.png) -->
-              <div class="h-slide self-profiling-grid" id="self-profiling-grid" aria-label="Self profiling reflections"></div>
+            <!-- 8-Card Self-Profiling 4x2 Grid (matches self_profiling_001.png & self_profiling_002.png) -->
+            <div class="h-slide self-profiling-grid" id="self-profiling-grid" aria-label="Self profiling reflections">
+            </div>
 
-              <!-- Why -> How -> Archive Folder Methodology Slide (matches why_how-archive.png) -->
-              <section class="h-slide why-how-slide" id="why-how-archive" aria-label="Why, How, Archive methodology">
-                <header class="wha-header">
-                  <h2 class="wha-title">
-                    <span class="wha-word editable-field" data-path="whyHowArchive.step1">Why</span>
-                    <svg class="wha-title-arrow" viewBox="0 0 116 56" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                      <line x1="1.5" y1="28" x2="114.5" y2="28" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
-                      <path d="M 86 2 C 86 16.5 99 28 114.5 28" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
-                      <path d="M 86 54 C 86 39.5 99 28 114.5 28" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
-                    </svg>
-                    <span class="wha-word editable-field" data-path="whyHowArchive.step2">How</span>
-                    <svg class="wha-title-arrow" viewBox="0 0 116 56" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                      <line x1="1.5" y1="28" x2="114.5" y2="28" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
-                      <path d="M 86 2 C 86 16.5 99 28 114.5 28" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
-                      <path d="M 86 54 C 86 39.5 99 28 114.5 28" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
-                    </svg>
-                    <span class="wha-word wha-word-accent editable-field" data-path="whyHowArchive.step3">Archive</span>
-                  </h2>
-                  <p class="wha-subtitle">
-                    <span class="editable-field" data-path="whyHowArchive.subtitlePrefix">일하는 이유를 이해하고, 더 나은 방법을 배우고, </span><span class="wha-highlight editable-field" data-path="whyHowArchive.subtitleHighlight">조직의 자산</span><span class="editable-field" data-path="whyHowArchive.subtitleSuffix">으로 축적하고자 합니다.</span>
-                  </p>
-                </header>
+            <!-- Why -> How -> Archive Folder Methodology Slide (matches why_how-archive.png) -->
+            <section class="h-slide why-how-slide" id="why-how-archive" aria-label="Why, How, Archive methodology">
+              <header class="wha-header">
+                <h2 class="wha-title">
+                  <span class="wha-word editable-field" data-path="whyHowArchive.step1">Why</span>
+                  <svg class="wha-title-arrow" viewBox="0 0 116 56" fill="none" xmlns="http://www.w3.org/2000/svg"
+                    aria-hidden="true">
+                    <line x1="1.5" y1="28" x2="114.5" y2="28" stroke="currentColor" stroke-width="1.35"
+                      stroke-linecap="round" />
+                    <path d="M 86 2 C 86 16.5 99 28 114.5 28" stroke="currentColor" stroke-width="1.35"
+                      stroke-linecap="round" />
+                    <path d="M 86 54 C 86 39.5 99 28 114.5 28" stroke="currentColor" stroke-width="1.35"
+                      stroke-linecap="round" />
+                  </svg>
+                  <span class="wha-word editable-field" data-path="whyHowArchive.step2">How</span>
+                  <svg class="wha-title-arrow" viewBox="0 0 116 56" fill="none" xmlns="http://www.w3.org/2000/svg"
+                    aria-hidden="true">
+                    <line x1="1.5" y1="28" x2="114.5" y2="28" stroke="currentColor" stroke-width="1.35"
+                      stroke-linecap="round" />
+                    <path d="M 86 2 C 86 16.5 99 28 114.5 28" stroke="currentColor" stroke-width="1.35"
+                      stroke-linecap="round" />
+                    <path d="M 86 54 C 86 39.5 99 28 114.5 28" stroke="currentColor" stroke-width="1.35"
+                      stroke-linecap="round" />
+                  </svg>
+                  <span class="wha-word wha-word-accent editable-field" data-path="whyHowArchive.step3">Archive</span>
+                </h2>
+                <p class="wha-subtitle">
+                  <span class="editable-field" data-path="whyHowArchive.subtitlePrefix">일하는 이유를 이해하고, 더 나은 방법을 배우고,
+                  </span><span class="wha-highlight editable-field" data-path="whyHowArchive.subtitleHighlight">조직의
+                    자산</span><span class="editable-field" data-path="whyHowArchive.subtitleSuffix">으로 축적하고자 합니다.</span>
+                </p>
+              </header>
 
-                <div class="wha-folders" id="wha-folders">
-                  <!-- Populated from content.js -->
+              <div class="wha-folders" id="wha-folders">
+                <!-- Populated from content.js -->
+              </div>
+            </section>
+
+            <!-- Junior -> Senior Comparison Slide (matches Senior.png; horizontal scroll ends cleanly here) -->
+            <section class="h-slide senior-slide" id="junior-senior"
+              aria-label="Junior to Senior designer growth comparison">
+              <div class="senior-red-bg" id="senior-red-bg" aria-hidden="true"></div>
+              <div class="js-grid">
+                <!-- Top Column Headers -->
+                <div class="js-col-spacer" aria-hidden="true"></div>
+                <div class="js-col-header js-header-junior">
+                  <span class="js-en editable-field" data-path="juniorSenior.juniorEn">Junior</span>
+                  <span class="js-ko editable-field" data-path="juniorSenior.juniorKo">선임 디자이너</span>
                 </div>
-              </section>
-
-              <!-- Junior -> Senior Comparison Slide (matches Senior.png; horizontal scroll ends cleanly here) -->
-              <section class="h-slide senior-slide" id="junior-senior" aria-label="Junior to Senior designer growth comparison">
-                <div class="senior-red-bg" id="senior-red-bg" aria-hidden="true"></div>
-                <div class="js-grid">
-                  <!-- Top Column Headers -->
-                  <div class="js-col-spacer" aria-hidden="true"></div>
-                  <div class="js-col-header js-header-junior">
-                    <span class="js-en editable-field" data-path="juniorSenior.juniorEn">Junior</span>
-                    <span class="js-ko editable-field" data-path="juniorSenior.juniorKo">선임 디자이너</span>
-                  </div>
-                  <div class="js-col-spacer" aria-hidden="true"></div>
-                  <div class="js-col-header js-header-senior">
-                    <span class="js-en editable-field" data-path="juniorSenior.seniorEn">Senior</span>
-                    <span class="js-ko js-ko-senior editable-field" data-path="juniorSenior.seniorKo">책임 디자이너</span>
-                  </div>
-
-                  <!-- 3 Comparison Rows (populated from content.js) -->
-                  <div class="js-rows" id="js-rows"></div>
+                <div class="js-col-spacer" aria-hidden="true"></div>
+                <div class="js-col-header js-header-senior">
+                  <span class="js-en editable-field" data-path="juniorSenior.seniorEn">Senior</span>
+                  <span class="js-ko js-ko-senior editable-field" data-path="juniorSenior.seniorKo">책임 디자이너</span>
                 </div>
-              </section>
+
+                <!-- 3 Comparison Rows (populated from content.js) -->
+                <div class="js-rows" id="js-rows"></div>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <!-- Vertical Post-Senior Sequence: wall.png -> Evidence_Board-001.png -->
+        <div class="wall-evidence-layer" id="wall-evidence-layer" aria-label="Wall transition and Evidence Board">
+          <div class="wall-panel">
+            <div class="wall-stage-box">
+              <img src="assets/wall.jpg"
+                alt="Structural Packaging Specialist, Brand & Graphic Designer, Exploring Digital & AI Workflows"
+                class="wall-panel-img" width="2048" height="1151" loading="lazy" decoding="async" />
+              <!-- Scroll-revealed #90adc1 Korean overlay lines (exact placement from wall_002.png) -->
+              <div class="wall-ko-overlay" id="wall-ko-overlay">
+                <span class="wall-ko-line wall-ko-1 editable-field" data-path="wallOverlay.line1">지기구조 전문가</span>
+                <span class="wall-ko-line wall-ko-2 editable-field" data-path="wallOverlay.line2">브랜드 &amp; 그래픽
+                  디자이너</span>
+                <span class="wall-ko-line wall-ko-3 editable-field" data-path="wallOverlay.line3">AI 전문 디자이너로의 도약</span>
+              </div>
             </div>
           </div>
 
-          <!-- Vertical Post-Senior Sequence: wall.png -> Evidence_Board-001.png -->
-          <div class="wall-evidence-layer" id="wall-evidence-layer" aria-label="Wall transition and Evidence Board">
-            <div class="wall-panel">
-              <div class="wall-stage-box">
-                <img
-                  src="assets/wall.jpg"
-                  alt="Structural Packaging Specialist, Brand & Graphic Designer, Exploring Digital & AI Workflows"
-                  class="wall-panel-img"
-                  width="2048"
-                  height="1151"
-                  loading="lazy"
-                  decoding="async"
-                />
-                <!-- Scroll-revealed #90adc1 Korean overlay lines (exact placement from wall_002.png) -->
-                <div class="wall-ko-overlay" id="wall-ko-overlay">
-                  <span class="wall-ko-line wall-ko-1 editable-field" data-path="wallOverlay.line1">지기구조 전문가</span>
-                  <span class="wall-ko-line wall-ko-2 editable-field" data-path="wallOverlay.line2">브랜드 &amp; 그래픽 디자이너</span>
-                  <span class="wall-ko-line wall-ko-3 editable-field" data-path="wallOverlay.line3">AI 전문 디자이너로의 도약</span>
-                </div>
-              </div>
-            </div>
-
             <div class="evidence-panel" id="evidence-board">
-              <div class="evidence-stage-box">
+              <div class="evidence-stage-box" id="evidence-stage-box">
                 <img
                   src="assets/evidence_board_001.jpg"
                   alt="Evidence Board — 001 Performance, 002 Proactive, 003 Role Expansion, 004 Future Vision, 005 Q&A"
                   class="evidence-panel-img"
-                  width="2048"
-                  height="1151"
+                  width="3200"
+                  height="1799"
                   loading="lazy"
                   decoding="async"
                 />
@@ -357,39 +343,40 @@
                     <p class="eb-header-sub editable-field" data-path="evidenceBoard.subtitle">적합한 인재인지 검증하는 과정</p>
                   </header>
 
-                  <div class="eb-item-head eb-head-001">
-                    <span class="eb-num editable-field" data-path="evidenceBoard.items.0.num">001</span>
-                    <span class="eb-title editable-field" data-path="evidenceBoard.items.0.title">Performance</span>
-                  </div>
-                  <p class="eb-caption eb-cap-001 editable-field" data-path="evidenceBoard.items.0.caption">경력 및 업무 성과</p>
-
-                  <div class="eb-item-head eb-head-002">
-                    <span class="eb-num editable-field" data-path="evidenceBoard.items.1.num">002</span>
-                    <span class="eb-title editable-field" data-path="evidenceBoard.items.1.title">Proactive</span>
-                  </div>
-                  <p class="eb-caption eb-cap-002 editable-field" data-path="evidenceBoard.items.1.caption">업무 주도성</p>
-
-                  <div class="eb-item-head eb-head-003">
-                    <span class="eb-num editable-field" data-path="evidenceBoard.items.2.num">003</span>
-                    <span class="eb-title editable-field" data-path="evidenceBoard.items.2.title">Role Expansion</span>
-                  </div>
-                  <p class="eb-caption eb-cap-003 editable-field" data-path="evidenceBoard.items.2.caption">조직 기여 사례</p>
-
-                  <div class="eb-item-head eb-head-004">
-                    <span class="eb-num editable-field" data-path="evidenceBoard.items.3.num">004</span>
-                    <span class="eb-title editable-field" data-path="evidenceBoard.items.3.title">Future Vision</span>
-                  </div>
-                  <p class="eb-caption eb-cap-004 editable-field" data-path="evidenceBoard.items.3.caption">책임 직급 수행 계획</p>
-
-                  <div class="eb-item-head eb-head-005">
-                    <span class="eb-num editable-field" data-path="evidenceBoard.items.4.num">005</span>
-                    <span class="eb-title editable-field" data-path="evidenceBoard.items.4.title">Q&amp;A</span>
-                  </div>
-                  <p class="eb-caption eb-cap-005 editable-field" data-path="evidenceBoard.items.4.caption">셀프 인터뷰</p>
+                <div class="eb-item-head eb-head-001">
+                  <span class="eb-num editable-field" data-path="evidenceBoard.items.0.num">001</span>
+                  <span class="eb-title editable-field" data-path="evidenceBoard.items.0.title">Performance</span>
                 </div>
+                <p class="eb-caption eb-cap-001 editable-field" data-path="evidenceBoard.items.0.caption">경력 및 업무 성과</p>
+
+                <div class="eb-item-head eb-head-002">
+                  <span class="eb-num editable-field" data-path="evidenceBoard.items.1.num">002</span>
+                  <span class="eb-title editable-field" data-path="evidenceBoard.items.1.title">Proactive</span>
+                </div>
+                <p class="eb-caption eb-cap-002 editable-field" data-path="evidenceBoard.items.1.caption">업무 주도성</p>
+
+                <div class="eb-item-head eb-head-003">
+                  <span class="eb-num editable-field" data-path="evidenceBoard.items.2.num">003</span>
+                  <span class="eb-title editable-field" data-path="evidenceBoard.items.2.title">Role Expansion</span>
+                </div>
+                <p class="eb-caption eb-cap-003 editable-field" data-path="evidenceBoard.items.2.caption">조직 기여 사례</p>
+
+                <div class="eb-item-head eb-head-004">
+                  <span class="eb-num editable-field" data-path="evidenceBoard.items.3.num">004</span>
+                  <span class="eb-title editable-field" data-path="evidenceBoard.items.3.title">Future Vision</span>
+                </div>
+                <p class="eb-caption eb-cap-004 editable-field" data-path="evidenceBoard.items.3.caption">책임 직급 수행 계획
+                </p>
+
+                <div class="eb-item-head eb-head-005">
+                  <span class="eb-num editable-field" data-path="evidenceBoard.items.4.num">005</span>
+                  <span class="eb-title editable-field" data-path="evidenceBoard.items.4.title">Q&amp;A</span>
+                </div>
+                <p class="eb-caption eb-cap-005 editable-field" data-path="evidenceBoard.items.4.caption">셀프 인터뷰</p>
               </div>
             </div>
           </div>
+        </div>
 
           <!-- Horizontal Portfolio Chapters Track (Seamless Horizontal Scroll Right After Evidence Board) -->
           <div class="post-evidence-layer" id="post-evidence-layer" aria-label="Portfolio chapters">
@@ -420,13 +407,14 @@
             </div>
           </div>
 
-          <!-- Floating Falling Paper Card (detaches from Senior card #1 and flutters past wall.png) -->
-          <div class="falling-paper-stage" id="falling-paper-stage" aria-hidden="true">
-            <article class="falling-paper-card" id="falling-paper-card">
-              <p class="fp-ko" id="fp-ko">“조직이 더 잘 일할 수 있도록 만드는 사람”</p>
-              <p class="fp-en" id="fp-en">A Senior Designer focuses on enabling&#10;the organization to do better work.</p>
-            </article>
-          </div>
+        <!-- Floating Falling Paper Card (detaches from Senior card #1 and flutters past wall.png) -->
+        <div class="falling-paper-stage" id="falling-paper-stage" aria-hidden="true">
+          <article class="falling-paper-card" id="falling-paper-card">
+            <p class="fp-ko" id="fp-ko">“조직이 더 잘 일할 수 있도록 만드는 사람”</p>
+            <p class="fp-en" id="fp-en">A Senior Designer focuses on enabling&#10;the organization to do better work.
+            </p>
+          </article>
+        </div>
 
         <!-- Subtle Horizontal Progress Bar (visible during horizontal scroll) -->
         <nav class="horizontal-hud" id="horizontal-hud" aria-label="Horizontal section progress">
@@ -456,8 +444,10 @@
 
   <!-- Unobtrusive Live Text Editor Controls (Always available so tab words & text can be edited anytime) -->
   <div class="editor-dock" id="editor-dock" role="region" aria-label="Text editing controls">
-    <button type="button" class="editor-btn editor-toggle" id="btn-edit-toggle" aria-pressed="false" title="히어로 단어 및 페이지 텍스트 직접 편집 (단축키 E)">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <button type="button" class="editor-btn editor-toggle" id="btn-edit-toggle" aria-pressed="false"
+      title="히어로 단어 및 페이지 텍스트 직접 편집 (단축키 E)">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M12 20h9"></path>
         <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
       </svg>
@@ -466,7 +456,8 @@
 
     <div class="editor-actions" id="editor-actions" hidden>
       <span class="editor-hint">단어를 클릭해서 바로 수정하세요 (자동 저장)</span>
-      <button type="button" class="editor-btn" id="btn-export-config" title="수정된 content.js 파일 다운로드">Export content.js</button>
+      <button type="button" class="editor-btn" id="btn-export-config" title="수정된 content.js 파일 다운로드">Export
+        content.js</button>
       <button type="button" class="editor-btn editor-btn-danger" id="btn-reset-text" title="원본 텍스트로 복원">Reset</button>
     </div>
   </div>
@@ -477,17 +468,12 @@
   <!-- Custom Silver Plated Magnifying Glass with Real-Time Fisheye Lens Distortion -->
   <div class="magnifier-cursor" id="magnifier-cursor" aria-hidden="true">
     <div class="magnifier-lens-glass"></div>
-    <img
-      src="assets/mouse_cursor_001.png"
-      alt=""
-      class="magnifier-ring-img"
-      width="320"
-      height="320"
-      decoding="async"
-    />
+    <img src="assets/mouse_cursor_001.png" alt="" class="magnifier-ring-img" width="320" height="320"
+      decoding="async" />
   </div>
 
   <script src="content.js"></script>
   <script src="app.js"></script>
 </body>
+
 </html>

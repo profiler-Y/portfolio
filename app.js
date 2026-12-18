@@ -92,6 +92,7 @@
   const hHudFill = document.getElementById("h-hud-fill");
   const wallEvidenceLayer = document.getElementById("wall-evidence-layer");
   const wallKoLines = Array.from(document.querySelectorAll(".wall-ko-line"));
+  const evidenceStageBox = document.getElementById("evidence-stage-box");
   const evidenceStringsSvg = document.getElementById("evidence-strings-svg");
   const postEvidenceLayer = document.getElementById("post-evidence-layer");
   const postEvidenceTrack = document.getElementById("post-evidence-track");
@@ -455,7 +456,7 @@
       const cardCenterInTrack = (cardRect.left - trackRect.left) + cardRect.width * 0.5;
       const desiredH2 = Math.max(0, Math.min(postHorizDist, cardCenterInTrack + vw * 0.5));
       const runwayTop = runway.getBoundingClientRect().top + window.scrollY;
-      const targetY = runwayTop + verticalDist + horizontalDist + dropDist + stringDist + desiredH2;
+      const targetY = runwayTop + verticalDist + horizontalDist + dropDist + stringDist + zoomDist + desiredH2;
       window.scrollTo({ top: Math.round(targetY), behavior: "smooth" });
       return;
     }
@@ -952,12 +953,14 @@
   // 6. Unified Sequence: Vertical (Hero->Film->Crime) -> Horizontal #1 (Cards->Senior)
   //    -> Vertical Paper Drop (wall.png -> Evidence_Board-001.png)
   //    -> Evidence Board Black String Connections (Evidence_Board-002.png)
+  //    -> Cinematic Camera Push-In Close-Up on 001 Performance
   //    -> Horizontal #2 (Evidence Board -> Profiling Chapters -> Outro)
   // ------------------------------------------------------------------------
   let verticalDist = 3600;
   let horizontalDist = 2400;
   let dropDist = 2600;
   let stringDist = 1600;
+  let zoomDist = 1500;
   let postHorizDist = 2400;
   let targetScrollPx = 0;
   let currentScrollPx = 0;
@@ -1261,15 +1264,16 @@
     horizontalDist = horizontalTrack ? Math.max(vw, horizontalTrack.scrollWidth) : vw;
     dropDist = Math.round(vh * (vw <= 640 ? 3.2 : 3.9));
     stringDist = Math.round(vh * (vw <= 640 ? 1.65 : 1.95));
+    zoomDist = Math.round(vh * (vw <= 640 ? 1.45 : 1.75));
     postHorizDist = postEvidenceTrack ? Math.max(vw, postEvidenceTrack.scrollWidth) : vw;
-    runway.style.height = `${Math.round(vh + verticalDist + horizontalDist + dropDist + stringDist + postHorizDist)}px`;
+    runway.style.height = `${Math.round(vh + verticalDist + horizontalDist + dropDist + stringDist + zoomDist + postHorizDist)}px`;
     measureCardPackMetrics();
     measureFallingPaperOrigin();
   }
 
   function computeScrollPx() {
     const rect = runway.getBoundingClientRect();
-    const maxScroll = verticalDist + horizontalDist + dropDist + stringDist + postHorizDist;
+    const maxScroll = verticalDist + horizontalDist + dropDist + stringDist + zoomDist + postHorizDist;
     return Math.max(0, Math.min(maxScroll, -rect.top));
   }
 
@@ -1280,7 +1284,7 @@
     return `${String(mins).padStart(2, "0")}:${secs}`;
   }
 
-  function updateHorizontalAndDropStages(hOffset, dProg, stringProg, h2Offset) {
+  function updateHorizontalAndDropStages(hOffset, dProg, stringProg, zoomProg, h2Offset) {
     const vw = window.innerWidth || 1280;
     const vh = window.innerHeight || 800;
 
@@ -1326,6 +1330,31 @@
 
     // Draw the 7 black investigation strings sequentially across Evidence Board polaroids
     updateEvidenceStrings(stringProg);
+
+    // Cinematic camera dolly push-in onto "001 Performance" (zooms 0..0.78, holds cleanly 0.78..1.00)
+    if (evidenceStageBox) {
+      const zRaw = clamp01(zoomProg / 0.78);
+      if (zRaw <= 0.0005) {
+        evidenceStageBox.style.transform = "none";
+      } else {
+        // Smooth ease-in-out cubic dolly curve
+        const z = reducedMotion
+          ? zRaw
+          : (zRaw < 0.5 ? 4 * zRaw * zRaw * zRaw : 1 - Math.pow(-2 * zRaw + 2, 3) / 2);
+        const targetScale = vw <= 640 ? 2.55 : 2.18;
+        const s = 1 + (targetScale - 1) * z;
+
+        // Straight optical camera vector from center (50%, 50%) directly onto 001 Performance (18.4%, 30.6%)
+        const camX = 50 + (18.4 - 50) * z;
+        const camY = 50 + (30.6 - 50) * z;
+        const dstX = 50 + (48.2 - 50) * z;
+        const dstY = 50 + (52.2 - 50) * z;
+
+        const tx = (dstX - 50) + (50 - camX) * s;
+        const ty = (dstY - 50) + (50 - camY) * s;
+        evidenceStageBox.style.transform = `translate3d(${tx.toFixed(3)}%, ${ty.toFixed(3)}%, 0) scale(${s.toFixed(4)})`;
+      }
+    }
 
     // Staggered #90adc1 Korean typography reveal on wall.png (matches wall_002.png)
     if (wallKoLines.length) {
@@ -1452,7 +1481,8 @@
     const hOffset = Math.max(0, Math.min(horizontalDist, scrollPx - verticalDist));
     const dProg = dropDist > 0 ? clamp01((scrollPx - verticalDist - horizontalDist) / dropDist) : 0;
     const stringProg = stringDist > 0 ? clamp01((scrollPx - verticalDist - horizontalDist - dropDist) / stringDist) : 0;
-    const h2Offset = Math.max(0, Math.min(postHorizDist, scrollPx - verticalDist - horizontalDist - dropDist - stringDist));
+    const zoomProg = zoomDist > 0 ? clamp01((scrollPx - verticalDist - horizontalDist - dropDist - stringDist) / zoomDist) : 0;
+    const h2Offset = Math.max(0, Math.min(postHorizDist, scrollPx - verticalDist - horizontalDist - dropDist - stringDist - zoomDist));
 
     // Instant one-scroll switch: as soon as user scrolls down even once (scrollY > 2px),
     // hide hero still image & logo immediately, reveal active film, and drop the 5 words fast off-screen!
@@ -1485,8 +1515,8 @@
     // Phase B (vProg 0.555 -> 0.960): Crime Scene Police Lines (001 -> 002) & Image Tracking (003)
     updateCrimeScene(vProg);
 
-    // Phase C, D, E & F: Horizontal #1 -> Vertical Drop -> Black Strings -> Horizontal #2 (Chapters)
-    updateHorizontalAndDropStages(hOffset, dProg, stringProg, h2Offset);
+    // Phase C, D, E & F: Horizontal #1 -> Vertical Drop -> Black Strings -> 001 Close-Up -> Horizontal #2
+    updateHorizontalAndDropStages(hOffset, dProg, stringProg, zoomProg, h2Offset);
   }
 
   let rafId = null;
@@ -1539,7 +1569,7 @@
       if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 2) {
         const y = window.scrollY;
         const inZone1 = y >= verticalDist - 40 && y <= verticalDist + horizontalDist + 20;
-        const zone2Start = verticalDist + horizontalDist + dropDist + stringDist;
+        const zone2Start = verticalDist + horizontalDist + dropDist + stringDist + zoomDist;
         const inZone2 = y >= zone2Start - 40;
         if (inZone1 || inZone2) {
           e.preventDefault();
