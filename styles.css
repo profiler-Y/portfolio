@@ -1848,22 +1848,16 @@ body.is-editing .editable-field:focus {
 /* Circular Fisheye Optical Glass Dome inside the Silver Bezel */
 .magnifier-lens-glass {
   position: absolute;
-  inset: 7px;
+  inset: 3px;
   border-radius: 50%;
   overflow: hidden;
-  backdrop-filter: url(#fisheye-lens) brightness(1.08) contrast(1.06);
-  -webkit-backdrop-filter: url(#fisheye-lens) brightness(1.08) contrast(1.06);
-  background: radial-gradient(
-    circle at 30% 26%,
-    rgba(255, 255, 255, 0.22) 0%,
-    rgba(255, 255, 255, 0.04) 40%,
-    rgba(255, 255, 255, 0) 68%,
-    rgba(255, 255, 255, 0.1) 100%
-  );
+  backdrop-filter: url(#fisheye-lens) brightness(1.06) contrast(1.05);
+  -webkit-backdrop-filter: url(#fisheye-lens) brightness(1.06) contrast(1.05);
+  background: transparent;
   box-shadow:
-    inset 0 0 11px rgba(255, 255, 255, 0.16),
-    inset 2px -2px 7px rgba(145, 195, 255, 0.12),
-    inset -2px 2px 7px rgba(255, 155, 145, 0.1);
+    inset 0 0 8px rgba(255, 255, 255, 0.1),
+    inset 1.5px -1.5px 6px rgba(145, 205, 255, 0.09),
+    inset -1.5px 1.5px 6px rgba(255, 165, 155, 0.07);
   transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
