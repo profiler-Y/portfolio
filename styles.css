@@ -2038,53 +2038,58 @@ body.is-editing .eb-caption.editable-field:focus {
 }
 
 /* ==========================================================================
-   Red File Blocking Mask Transition
-   (001 Close-Up -> Camera pans right -> red_file_motion_001.png wipes to #1a1a1a -> page_001.png slides in from left -> vertical scroll)
+   Match-Cut Zoom Transition: 001 Performance Zoom-In -> zoom_in_001.png -> Zoom-Out
    ========================================================================== */
-.blocking-black-backdrop {
-  position: absolute;
-  inset: 0;
-  z-index: 19;
-  background-color: #1a1a1a;
-  pointer-events: none;
-  visibility: hidden;
-  clip-path: inset(0 0 0 100%);
-  will-change: clip-path;
-}
-
-.red-file-blocking-layer {
-  position: absolute;
-  inset: 0;
-  z-index: 22;
-  pointer-events: none;
-  overflow: hidden;
-  visibility: hidden;
-}
-
-.red-file-motion-img {
-  position: absolute;
-  left: 0;
-  top: 50%;
-  height: max(108svh, calc(76vw * 1400 / 991));
-  width: auto;
-  max-width: none;
-  display: block;
-  object-fit: contain;
-  pointer-events: none;
-  will-change: transform;
-  filter: drop-shadow(22px 0 54px rgba(0, 0, 0, 0.58));
-}
-
-.page-001-slide-layer {
+.zoom-in-layer {
   position: absolute;
   inset: 0;
   z-index: 21;
-  background-color: transparent;
+  background-color: #1a1a1a;
   overflow: hidden;
   pointer-events: none;
   visibility: hidden;
-  transform: translate3d(-100vw, 0, 0);
+  opacity: 0;
+  will-change: opacity;
+}
+
+.zoom-in-stage-box {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  height: 100svh;
+  transform-origin: 0 0;
   will-change: transform;
+}
+
+/* Seamless burgundy left extension so zoomed-in match-cut fills left viewport edge with zero seam */
+.zoom-in-stage-box::before {
+  content: "";
+  position: absolute;
+  left: -100vw;
+  width: 100.3vw;
+  top: 8.594vw;
+  bottom: -100vh;
+  background: #5b1c1f url("assets/red_paper.jpg") center / cover no-repeat;
+  pointer-events: none;
+}
+
+.zoom-in-base-img,
+.zoom-in-hi-img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: auto;
+  display: block;
+  pointer-events: none;
+}
+
+.zoom-in-base-img {
+  z-index: 1;
+}
+
+.zoom-in-hi-img {
+  z-index: 2;
 }
 
 /* ==========================================================================
