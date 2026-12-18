@@ -121,6 +121,35 @@ window.PORTFOLIO_CONTENT = {
       }
     ]
   },
+  juniorSenior: {
+    juniorEn: "Junior",
+    juniorKo: "선임 디자이너",
+    seniorEn: "Senior",
+    seniorKo: "책임 디자이너",
+    rows: [
+      {
+        category: "조직기여",
+        juniorKo: "“내 업무를 잘 하는 사람”",
+        juniorEn: "A Junior Designer focuses on delivering\nhigh-quality work on their own tasks.",
+        seniorKo: "“조직이 더 잘 일할 수 있도록 만드는 사람”",
+        seniorEn: "A Senior Designer focuses on enabling\nthe organization to do better work."
+      },
+      {
+        category: "업무주도",
+        juniorKo: "주어진 과제의 완성도 높은 실행\n개인의 전문성으로 팀의 업무 성과에 기여",
+        juniorEn: "Execute assigned tasks with high craft;\ndrive team output through individual expertise.",
+        seniorKo: "방향 설정 · 과제 발굴과 후배 리딩 ·\n문화 개선으로 조직 성장 기여",
+        seniorEn: "Set project direction or uncover new initiatives;\ngrow the org through mentorship and culture."
+      },
+      {
+        category: "협업방식",
+        juniorKo: "원활한 업무 협조\n이슈 발생 시 상급자 신속 공유 및 조율",
+        juniorEn: "Supports smooth collaboration and\nquickly flags and aligns on issues with leadership.",
+        seniorKo: "선제적 이슈 발굴 · 유관부서 협업 개선\n근거 기반 직접 설득 및 조율",
+        seniorEn: "Spots issues early, improves cross-team work,\nand aligns directly on clear criteria."
+      }
+    ]
+  },
   chapters: [
     {
       id: "performance",

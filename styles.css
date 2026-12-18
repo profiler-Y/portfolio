@@ -1250,6 +1250,177 @@ body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-touched .wha-orbit-ch
   color: #849eb3;
 }
 
+/* ==========================================================================
+   Junior -> Senior Designer Comparison Slide (matches Senior.png)
+   ========================================================================== */
+.senior-slide {
+  position: relative;
+  z-index: 5;
+  width: clamp(920px, 84vw, 1260px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 clamp(36px, 5vw, 84px);
+}
+
+.js-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: clamp(54px, 4.8vw, 72px) minmax(0, 1fr) clamp(110px, 13vw, 210px) minmax(0, 1fr);
+  column-gap: clamp(14px, 1.5vw, 24px);
+  row-gap: clamp(16px, 2.4svh, 28px);
+  align-items: center;
+}
+
+.js-col-header {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: clamp(8px, 0.8vw, 12px);
+  padding-bottom: clamp(2px, 0.4svh, 6px);
+}
+
+.js-en {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(36px, 3.6vw, 54px);
+  line-height: 0.96;
+  letter-spacing: -0.015em;
+}
+
+.js-header-junior .js-en {
+  color: #6b6b6b;
+}
+
+.js-header-senior .js-en {
+  color: var(--ink-white);
+}
+
+.js-ko {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: clamp(12px, 1.02vw, 15px);
+  letter-spacing: -0.02em;
+  color: rgba(242, 241, 239, 0.84);
+  white-space: nowrap;
+}
+
+.js-ko-senior {
+  color: #96122c;
+  font-weight: 600;
+}
+
+.js-rows {
+  display: contents;
+}
+
+.js-row {
+  display: contents;
+}
+
+.js-cat {
+  align-self: start;
+  padding-top: 6px;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: clamp(11px, 0.9vw, 13.5px);
+  letter-spacing: -0.02em;
+  color: #6f6f6f;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.js-card {
+  min-height: clamp(124px, 19svh, 178px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: clamp(10px, 1.3svh, 15px);
+  padding: clamp(18px, 2.4svh, 28px) clamp(18px, 2.2vw, 34px);
+  border-radius: 5px;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, background-color 0.25s ease, box-shadow 0.28s ease;
+}
+
+.js-card-junior {
+  background: rgba(255, 255, 255, 0.012);
+  border: 1px solid rgba(255, 255, 255, 0.36);
+}
+
+.js-card-senior {
+  background: #e8e8e8;
+  border: 1px solid #e8e8e8;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.26);
+}
+
+.js-card-ko {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: clamp(12.5px, 1.02vw, 15.5px);
+  line-height: 1.5;
+  letter-spacing: -0.025em;
+  white-space: pre-line;
+  word-break: keep-all;
+}
+
+.js-card-junior .js-card-ko {
+  color: var(--ink-white);
+}
+
+.js-card-senior .js-card-ko {
+  color: #141414;
+}
+
+.js-card-en {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: clamp(10px, 0.78vw, 12.2px);
+  line-height: 1.48;
+  letter-spacing: -0.005em;
+  white-space: pre-line;
+}
+
+.js-card-junior .js-card-en {
+  color: #777777;
+}
+
+.js-card-senior .js-card-en {
+  color: #787878;
+}
+
+.js-arrow-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 clamp(6px, 1vw, 16px);
+}
+
+.js-arrow-svg {
+  width: 100%;
+  max-width: 170px;
+  height: auto;
+  color: rgba(242, 241, 239, 0.72);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), color 0.25s ease;
+}
+
+.js-row:hover .js-card-junior {
+  border-color: rgba(255, 255, 255, 0.62);
+}
+
+.js-row:hover .js-card-senior {
+  background: #f0f0f0;
+  transform: translateY(-2px);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.36);
+}
+
+.js-row:hover .js-arrow-svg {
+  color: #ffffff;
+  transform: translateX(6px);
+}
+
 .chapters-list {
   display: inline-flex;
   flex-direction: row;
@@ -1697,6 +1868,38 @@ body.is-editing .editable-field:focus {
 
   .wha-orbit-char {
     font-size: 20px;
+  }
+
+  .senior-slide {
+    width: 148vw;
+    padding: 0 22px;
+  }
+
+  .js-grid {
+    grid-template-columns: 44px minmax(0, 1fr) 52px minmax(0, 1fr);
+    column-gap: 10px;
+    row-gap: 12px;
+  }
+
+  .js-en {
+    font-size: 26px;
+  }
+
+  .js-ko {
+    font-size: 11px;
+  }
+
+  .js-card {
+    min-height: 112px;
+    padding: 14px 12px;
+  }
+
+  .js-card-ko {
+    font-size: 11.5px;
+  }
+
+  .js-card-en {
+    font-size: 9.5px;
   }
 
   .h-outro-slide {

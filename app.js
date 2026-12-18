@@ -84,6 +84,7 @@
   const ctx = canvas.getContext("2d", { alpha: false });
   const selfProfilingGrid = document.getElementById("self-profiling-grid");
   const whaFolders = document.getElementById("wha-folders");
+  const jsRows = document.getElementById("js-rows");
   const chaptersList = document.getElementById("chapters-list");
   const horizontalLayer = document.getElementById("horizontal-layer");
   const horizontalTrack = document.getElementById("horizontal-track");
@@ -121,7 +122,48 @@
 
     renderSelfProfiling();
     renderWhyHowArchive();
+    renderJuniorSenior();
     renderChapters();
+  }
+
+  function renderJuniorSenior() {
+    if (!jsRows || !content.juniorSenior || !Array.isArray(content.juniorSenior.rows)) return;
+    jsRows.innerHTML = "";
+
+    content.juniorSenior.rows.forEach((row, idx) => {
+      const wrap = document.createElement("div");
+      wrap.className = "js-row";
+
+      wrap.innerHTML = `
+        <div class="js-cat editable-field" data-path="juniorSenior.rows.${idx}.category"></div>
+        <article class="js-card js-card-junior">
+          <p class="js-card-ko editable-field" data-path="juniorSenior.rows.${idx}.juniorKo"></p>
+          <p class="js-card-en editable-field" data-path="juniorSenior.rows.${idx}.juniorEn"></p>
+        </article>
+        <div class="js-arrow-cell" aria-hidden="true">
+          <svg class="js-arrow-svg" viewBox="0 0 180 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <line x1="2" y1="28" x2="178" y2="28" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
+            <path d="M 150 3 C 150 17 163 28 178 28" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
+            <path d="M 150 53 C 150 39 163 28 178 28" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
+          </svg>
+        </div>
+        <article class="js-card js-card-senior">
+          <p class="js-card-ko editable-field" data-path="juniorSenior.rows.${idx}.seniorKo"></p>
+          <p class="js-card-en editable-field" data-path="juniorSenior.rows.${idx}.seniorEn"></p>
+        </article>
+      `;
+
+      wrap.querySelector(".js-cat").textContent = row.category;
+      wrap.querySelector(".js-card-junior .js-card-ko").textContent = row.juniorKo;
+      wrap.querySelector(".js-card-junior .js-card-en").textContent = row.juniorEn;
+      wrap.querySelector(".js-card-senior .js-card-ko").textContent = row.seniorKo;
+      wrap.querySelector(".js-card-senior .js-card-en").textContent = row.seniorEn;
+      jsRows.appendChild(wrap);
+    });
+
+    if (isEditing) {
+      applyEditableAttributes(true);
+    }
   }
 
   function renderWhyHowArchive() {
