@@ -1273,7 +1273,23 @@ body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-touched .wha-orbit-ch
   padding: 0 clamp(36px, 5.5vw, 96px);
 }
 
+/* Seamless red_paper.png burgundy wall crossfade right before Senior card #1 detaches */
+.senior-red-bg {
+  position: absolute;
+  top: -24svh;
+  bottom: -24svh;
+  left: -2px;
+  right: -2px;
+  z-index: 0;
+  background: #5b1c1f url("assets/red_paper.jpg") center / cover no-repeat;
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity;
+}
+
 .js-grid {
+  position: relative;
+  z-index: 2;
   width: 100%;
   max-width: 1180px;
   display: grid;
@@ -1281,6 +1297,28 @@ body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-touched .wha-orbit-ch
   column-gap: clamp(14px, 1.5vw, 24px);
   row-gap: clamp(16px, 2.4svh, 28px);
   align-items: center;
+}
+
+/* Keep muted labels & crimson subtitle crisp and legible once red_paper.png fades in */
+.senior-slide.is-red-bg .js-header-junior .js-en {
+  color: rgba(242, 241, 239, 0.56);
+}
+
+.senior-slide.is-red-bg .js-ko-senior {
+  color: rgba(242, 241, 239, 0.92);
+}
+
+.senior-slide.is-red-bg .js-cat {
+  color: rgba(242, 241, 239, 0.64);
+}
+
+.senior-slide.is-red-bg .js-card-junior {
+  background: rgba(20, 8, 9, 0.22);
+  border-color: rgba(242, 241, 239, 0.42);
+}
+
+.senior-slide.is-red-bg .js-card-junior .js-card-en {
+  color: rgba(232, 224, 224, 0.72);
 }
 
 .js-col-header {

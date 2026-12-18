@@ -91,6 +91,8 @@
   const horizontalHud = document.getElementById("horizontal-hud");
   const hHudFill = document.getElementById("h-hud-fill");
   const wallEvidenceLayer = document.getElementById("wall-evidence-layer");
+  const seniorSlide = document.getElementById("junior-senior");
+  const seniorRedBg = document.getElementById("senior-red-bg");
   const fallingPaperCard = document.getElementById("falling-paper-card");
   const fpKo = document.getElementById("fp-ko");
   const fpEn = document.getElementById("fp-en");
@@ -1108,7 +1110,7 @@
     const vw = window.innerWidth || 1280;
     verticalDist = Math.round(vh * (vw <= 640 ? 4.3 : 5.2));
     horizontalDist = horizontalTrack ? Math.max(vw, horizontalTrack.scrollWidth) : vw;
-    dropDist = Math.round(vh * (vw <= 640 ? 2.8 : 3.4));
+    dropDist = Math.round(vh * (vw <= 640 ? 3.2 : 3.9));
     runway.style.height = `${Math.round(vh + verticalDist + horizontalDist + dropDist)}px`;
     measureCardPackMetrics();
     measureFallingPaperOrigin();
@@ -1131,8 +1133,17 @@
     const vw = window.innerWidth || 1280;
     const vh = window.innerHeight || 800;
 
-    // Vertical pan distance during post-Senior phase (0 -> 2*vh: Senior -> wall.png -> Evidence_Board-001.png)
-    const panProg = clamp01(dProg / 0.90);
+    // Beat 0 (dProg: 0.000 -> 0.145): Smoothly crossfade Junior->Senior background into red_paper.png right before paper drops
+    const redBgOpacity = smoothstep(0.000, 0.140, dProg);
+    if (seniorRedBg) {
+      seniorRedBg.style.opacity = redBgOpacity.toFixed(4);
+    }
+    if (seniorSlide) {
+      seniorSlide.classList.toggle("is-red-bg", redBgOpacity > 0.35);
+    }
+
+    // Beat 1+ (dProg: 0.145 -> 0.920): Vertical pan from red_paper Junior/Senior -> wall.png -> Evidence_Board-001.png
+    const panProg = clamp01((dProg - 0.145) / (0.920 - 0.145));
     const panY = panProg * (vh * 2);
 
     // Crime Scene itself pans smoothly off to the left as Horizontal track enters from the right
@@ -1155,9 +1166,9 @@
       wallEvidenceLayer.classList.toggle("is-active", panProg > 0.35);
     }
 
-    // Horizontal progress bar visible only during horizontal pan (hides once vertical paper drop starts)
+    // Horizontal progress bar visible only during horizontal pan (hides once red_paper transition starts)
     const hProg = horizontalDist > 0 ? clamp01(hOffset / horizontalDist) : 0;
-    const showHorizHud = hOffset > 40 && dProg < 0.04;
+    const showHorizHud = hOffset > 40 && dProg < 0.03;
     if (horizontalHud) {
       horizontalHud.classList.toggle("is-visible", showHorizHud);
     }
@@ -1173,7 +1184,7 @@
     updateCardsIntoFolder(hOffset);
 
     // Scroll-driven crimson highlighter sweep under "문화 개선으로 조직 성장 기여"
-    // Completes 100% by the time Junior -> Senior centers on screen (right before paper detaches!)
+    // Completes 100% by the time Junior -> Senior centers on screen (right before red_paper & paper detach!)
     if (jsRows) {
       const hlEls = jsRows.querySelectorAll(".js-red-highlight");
       hlEls.forEach((el) => {
@@ -1189,16 +1200,17 @@
     }
 
     // Detached Falling Paper Card ("조직이 더 잘 일할 수 있도록 만드는 사람")
-    // Peels off Senior wall -> flutters past wall.png -> exits bottom as Evidence_Board-001.png arrives
+    // Starts detaching right after red_paper.png completes (dProg: 0.145 -> 0.880), flutters past wall.png -> exits bottom
     if (paperMetrics.ready && fallingPaperCard && paperMetrics.sourceCard) {
-      if (dProg <= 0.001 || isEditing) {
+      const fallT = clamp01((dProg - 0.145) / (0.880 - 0.145));
+
+      if (fallT <= 0.001 || isEditing) {
         paperMetrics.sourceCard.classList.remove("is-detached");
         fallingPaperCard.style.visibility = "hidden";
         fallingPaperCard.style.opacity = "0";
       } else {
         paperMetrics.sourceCard.classList.add("is-detached");
 
-        const fallT = clamp01(dProg / 0.86);
         const startLeft = paperMetrics.startLeft;
         const startTop = paperMetrics.startTop;
         const cardW = paperMetrics.width;
@@ -1220,7 +1232,7 @@
           const swayX = Math.sin(fallT * Math.PI * 2.35) * swayAmp * Math.sin(fallT * Math.PI);
           const curX = startLeft + (centerLeft - startLeft) * driftX + swayX;
 
-          // Natural paper drop curve: slow peel (0..0.18), steady float across wall.png (0.18..0.68), final plunge off bottom (0.68..1.0)
+          // Natural paper drop curve: slow peel (0..0.22), steady float across wall.png (0.22..0.66), final plunge off bottom (0.66..1.0)
           const endY = vh + cardH + 110;
           const midY = vh * 0.44 - cardH * 0.5;
           let curY;
