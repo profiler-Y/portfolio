@@ -149,7 +149,7 @@
         `
         : "";
 
-      const orbitChars = "COMING SOON · COMING SOON · COMING SOON · ";
+      const orbitChars = "Coming Soon · Coming Soon · Coming Soon · ";
       const orbitStep = (360 / orbitChars.length).toFixed(4);
       const orbitMarkup = hasHover
         ? `
