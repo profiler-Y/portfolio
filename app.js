@@ -768,9 +768,62 @@
   }
 
   // ------------------------------------------------------------------------
-  // 5b. Sterling Silver Magnifying Glass Necklace Cursor (from Profiling why we work onward)
+  // 5b. Silver Plated Magnifying Glass Cursor with Real-Time Fisheye Distortion
+  //     Active from "Profiling why we work" onward on fine-pointer devices
   // ------------------------------------------------------------------------
   const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const MAG_HALF = 49; // half of 98px circular magnifying glass cursor
+
+  // Generate 128x128 radial spherical fisheye displacement PNG inline for SVG <feDisplacementMap>
+  (function initFisheyeMap() {
+    const feImg = document.getElementById("fisheye-map-img");
+    if (!feImg || !finePointer) return;
+    try {
+      const M = 128;
+      const c = document.createElement("canvas");
+      c.width = M;
+      c.height = M;
+      const g = c.getContext("2d");
+      const imgData = g.createImageData(M, M);
+      const data = imgData.data;
+
+      // Peak normalize spherical dome refraction: f(r) = r * (1 - r^2)^0.42
+      let maxMag = 0;
+      for (let s = 0; s <= 1000; s++) {
+        const r = s / 1000;
+        const v = r * Math.pow(Math.max(0, 1 - r * r), 0.42);
+        if (v > maxMag) maxMag = v;
+      }
+
+      for (let y = 0; y < M; y++) {
+        for (let x = 0; x < M; x++) {
+          const nx = ((x + 0.5) / M) * 2 - 1;
+          const ny = ((y + 0.5) / M) * 2 - 1;
+          const r = Math.hypot(nx, ny);
+          let dx = 0;
+          let dy = 0;
+          if (r > 1e-6 && r < 0.995) {
+            const strength = (r * Math.pow(Math.max(0, 1 - r * r), 0.42)) / maxMag;
+            dx = -(nx / r) * strength;
+            dy = -(ny / r) * strength;
+          }
+          const idx = (y * M + x) * 4;
+          data[idx] = Math.max(0, Math.min(255, Math.round(128 + dx * 127)));
+          data[idx + 1] = Math.max(0, Math.min(255, Math.round(128 + dy * 127)));
+          data[idx + 2] = 128;
+          data[idx + 3] = 255;
+        }
+      }
+
+      g.putImageData(imgData, 0, 0);
+      const dataUrl = c.toDataURL("image/png");
+      feImg.setAttribute("href", dataUrl);
+      feImg.setAttributeNS("http://www.w3.org/1999/xlink", "xlink:href", dataUrl);
+    } catch {
+      // Fallback gracefully to optical glass sheen if canvas dataURL fails
+    }
+  })();
+
   const magState = {
     zoneActive: false,
     hasPointer: false,
@@ -779,7 +832,6 @@
     ty: -200,
     cx: -200,
     cy: -200,
-    rot: 0,
     raf: null
   };
 
@@ -793,28 +845,22 @@
   function animateMagnifier() {
     const dx = magState.tx - magState.cx;
     const dy = magState.ty - magState.cy;
-    magState.cx += dx * 0.34;
-    magState.cy += dy * 0.34;
-
-    // Gentle physical pendulum sway on the silver chain based on horizontal velocity
-    const targetRot = Math.max(-14, Math.min(14, dx * -0.26));
-    magState.rot += (targetRot - magState.rot) * 0.16;
+    magState.cx += dx * 0.38;
+    magState.cy += dy * 0.38;
 
     if (magnifierCursor) {
-      // Lens center inside 220x176 SVG is (40, 126)
-      const lx = magState.cx - 40;
-      const ly = magState.cy - 126;
-      magnifierCursor.style.transform = `translate3d(${lx.toFixed(2)}px, ${ly.toFixed(2)}px, 0) rotate(${magState.rot.toFixed(2)}deg)`;
+      const lx = magState.cx - MAG_HALF;
+      const ly = magState.cy - MAG_HALF;
+      magnifierCursor.style.transform = `translate3d(${lx.toFixed(2)}px, ${ly.toFixed(2)}px, 0)`;
     }
 
-    if (Math.abs(dx) > 0.15 || Math.abs(dy) > 0.15 || Math.abs(magState.rot) > 0.08) {
+    if (Math.abs(dx) > 0.15 || Math.abs(dy) > 0.15) {
       magState.raf = requestAnimationFrame(animateMagnifier);
     } else {
       magState.cx = magState.tx;
       magState.cy = magState.ty;
-      magState.rot = 0;
       if (magnifierCursor) {
-        magnifierCursor.style.transform = `translate3d(${(magState.cx - 40).toFixed(2)}px, ${(magState.cy - 126).toFixed(2)}px, 0) rotate(0deg)`;
+        magnifierCursor.style.transform = `translate3d(${(magState.cx - MAG_HALF).toFixed(2)}px, ${(magState.cy - MAG_HALF).toFixed(2)}px, 0)`;
       }
       magState.raf = null;
     }
