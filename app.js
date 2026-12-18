@@ -82,6 +82,7 @@
   const preloadFill = document.getElementById("preload-fill");
   const canvas = document.getElementById("film-canvas");
   const ctx = canvas.getContext("2d", { alpha: false });
+  const selfProfilingGrid = document.getElementById("self-profiling-grid");
   const chaptersList = document.getElementById("chapters-list");
   const horizontalLayer = document.getElementById("horizontal-layer");
   const horizontalTrack = document.getElementById("horizontal-track");
@@ -117,7 +118,43 @@
       }
     });
 
+    renderSelfProfiling();
     renderChapters();
+  }
+
+  function renderSelfProfiling() {
+    if (!selfProfilingGrid || !Array.isArray(content.selfProfiling)) return;
+    selfProfilingGrid.innerHTML = "";
+
+    content.selfProfiling.forEach((item, idx) => {
+      const card = document.createElement("article");
+      card.className = "profile-card";
+
+      card.innerHTML = `
+        <div class="profile-card-copy">
+          <h3 class="profile-card-title editable-field" data-path="selfProfiling.${idx}.title"></h3>
+          <p class="profile-card-body editable-field" data-path="selfProfiling.${idx}.body"></p>
+        </div>
+        <img
+          src="${item.avatar}"
+          alt=""
+          class="profile-card-avatar"
+          width="240"
+          height="240"
+          loading="lazy"
+          decoding="async"
+          aria-hidden="true"
+        />
+      `;
+
+      card.querySelector(".profile-card-title").textContent = item.title;
+      card.querySelector(".profile-card-body").textContent = item.body;
+      selfProfilingGrid.appendChild(card);
+    });
+
+    if (isEditing) {
+      applyEditableAttributes(true);
+    }
   }
 
   function renderChapters() {

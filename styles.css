@@ -798,11 +798,11 @@ body.is-editing .folder-tab:hover .tab-label {
 }
 
 .h-intro-slide {
-  width: clamp(280px, 34vw, 460px);
+  width: clamp(260px, 27vw, 390px);
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding-right: clamp(10px, 2vw, 28px);
+  padding-right: clamp(8px, 1.4vw, 20px);
 }
 
 .chapters-kicker {
@@ -858,6 +858,79 @@ body.is-editing .folder-tab:hover .tab-label {
 @keyframes hArrowFloat {
   0%, 100% { transform: translateX(0); }
   50% { transform: translateX(7px); }
+}
+
+/* 8-Card Self-Profiling 4x2 Grid (matches self_profiling_001.png & self_profiling_002.png) */
+.self-profiling-grid {
+  display: grid;
+  grid-template-columns: repeat(4, clamp(205px, 15.8vw, 262px));
+  grid-template-rows: repeat(2, clamp(248px, 34svh, 326px));
+  gap: clamp(12px, 1.2vw, 18px);
+  padding-right: clamp(24px, 3.5vw, 56px);
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.profile-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(20px, 2.7vh, 30px) clamp(16px, 1.45vw, 22px) clamp(14px, 1.8vh, 20px);
+  background: rgba(255, 255, 255, 0.015);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 5px;
+  transition: border-color 0.25s ease, background-color 0.25s ease, transform 0.25s ease;
+}
+
+.profile-card:hover {
+  border-color: rgba(255, 255, 255, 0.5);
+  background: rgba(255, 255, 255, 0.036);
+  transform: translateY(-2px);
+}
+
+.profile-card-copy {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(10px, 1.4vh, 14px);
+}
+
+.profile-card-title {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: clamp(14px, 1.08vw, 16.5px);
+  line-height: 1.42;
+  letter-spacing: -0.025em;
+  color: var(--ink-white);
+  word-break: keep-all;
+}
+
+.profile-card-body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: clamp(11px, 0.76vw, 12.5px);
+  line-height: 1.58;
+  letter-spacing: -0.015em;
+  color: rgba(207, 211, 216, 0.72);
+  word-break: keep-all;
+}
+
+.profile-card-avatar {
+  align-self: flex-end;
+  width: clamp(62px, 5.4vw, 86px);
+  height: clamp(62px, 5.4vw, 86px);
+  display: block;
+  object-fit: contain;
+  opacity: 0.92;
+  pointer-events: none;
+  user-select: none;
+  transition: opacity 0.25s ease, transform 0.3s ease;
+}
+
+.profile-card:hover .profile-card-avatar {
+  opacity: 1;
+  transform: scale(1.04);
 }
 
 .chapters-list {
@@ -1250,6 +1323,26 @@ body.is-editing .editable-field:focus {
   .chapter-card {
     width: 82vw;
     min-height: 52svh;
+  }
+
+  .self-profiling-grid {
+    grid-template-columns: repeat(4, 68vw);
+    grid-template-rows: repeat(2, clamp(205px, 29svh, 248px));
+    gap: 12px;
+    padding-right: 24px;
+  }
+
+  .profile-card-title {
+    font-size: 13.5px;
+  }
+
+  .profile-card-body {
+    font-size: 11px;
+  }
+
+  .profile-card-avatar {
+    width: 56px;
+    height: 56px;
   }
 
   .h-outro-slide {

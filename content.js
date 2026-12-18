@@ -42,11 +42,52 @@ window.PORTFOLIO_CONTENT = {
     box2Label: "Enneagram"
   },
   chaptersIntro: {
-    kicker: "DOSSIER INDEX — 01 TO 05",
     headingLine1: "Profiling",
     headingLine2: "why we work",
     noteKo: "일하는 마음을 프로파일링 하다."
   },
+  selfProfiling: [
+    {
+      title: "잘 해내고 있는데, 왜 제대로 인정 받지 못할까?",
+      body: "한때는 야근을 감수하면서까지 일에 매달렸다. 그러나 성과를 내고도 기대한 만큼 인정받지 못하는 시기가 계속되었다.",
+      avatar: "assets/avatars/avatar_01.png"
+    },
+    {
+      title: "그리고 언제부터 함께 일하는 사람들과 거리를 두기 시작했을까?",
+      body: "열정은 회의감으로, 몰입은 방어적인 태도로 바뀌어 갔다.",
+      avatar: "assets/avatars/avatar_02.png"
+    },
+    {
+      title: "나는 언제부터 일을 열심히, 잘하는 것만으로 충분하다고 생각했을까?",
+      body: "승진을 앞둔 시점에서, 내가 생각했던 나의 가치와 조직이 평가하는 나의 가치 사이에 간극이 있음을 알게 되었다.",
+      avatar: "assets/avatars/avatar_03.png"
+    },
+    {
+      title: "혼자 성과를 내는 것과 함께 성과를 만드는 것은 다른 역량이라는 것.",
+      body: "조직에서의 성장은 개인의 성과만으로 완성되지 않는다는 것을 느끼기 시작했다.",
+      avatar: "assets/avatars/avatar_04.png"
+    },
+    {
+      title: "지금보다 더 성숙한 방식으로 일할 수 있게 된다면.",
+      body: "상황을 개선하기보다 뒷담화하는 데 에너지를 쓰기도 했다. 내가 싫어했던 직장인의 모습에 가까워지고 있는 나를 발견했다.",
+      avatar: "assets/avatars/avatar_05.png"
+    },
+    {
+      title: "나는 어떤 사람들과 함께, 어떤 태도로, 무엇을 위해 일하고 싶은가?",
+      body: "일하는 이유를 잃어버린 순간, 다시 찾는 방법에 대하여",
+      avatar: "assets/avatars/avatar_06.png"
+    },
+    {
+      title: "나와 다른 방식으로 일하는 사람에게서도 배울 점을 발견할 수 있다면.",
+      body: "서로의 생각을 나누고 이해하려 할 때, 함께 일하는 방식도 관계도 더 깊어진다.",
+      avatar: "assets/avatars/avatar_07.png"
+    },
+    {
+      title: "모든 일을 잘해내야만 가치 있는 사람이 되는 것은 아니었다.",
+      body: "나를 분석하는 일은 나를 비난하기 위해서가 아니라, 앞으로의 나를 선택하기 위해서다.",
+      avatar: "assets/avatars/avatar_08.png"
+    }
+  ],
   chapters: [
     {
       id: "performance",
