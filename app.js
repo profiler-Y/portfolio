@@ -1080,6 +1080,8 @@
     ready: false,
     folderEl: null,
     folderCenterX: 0,
+    orbitFolder: null,
+    orbitCenterX: 0,
     cards: []
   };
 
@@ -1100,8 +1102,11 @@
 
     // Keep 3D orbital ring radius proportional to the Work-Profiling folder width at every screen size
     const orbitFolder = whaFolders.querySelector(".wha-folder-card.has-hover-reveal");
+    let orbitCenterX = 0;
     if (orbitFolder) {
-      const ow = orbitFolder.getBoundingClientRect().width || folderRect.width;
+      const orbitRect = orbitFolder.getBoundingClientRect();
+      const ow = orbitRect.width || folderRect.width;
+      orbitCenterX = (orbitRect.left - trackRect.left) + ow * 0.5;
       orbitFolder.style.setProperty("--orbit-r", `${Math.round(ow * 0.67)}px`);
     }
 
@@ -1130,6 +1135,8 @@
       ready: true,
       folderEl,
       folderCenterX,
+      orbitFolder,
+      orbitCenterX,
       cards
     };
   }
@@ -1137,7 +1144,17 @@
   function updateCardsIntoFolder(hOffset) {
     if (!packMetrics.ready) return;
     const vw = window.innerWidth || 1280;
-    const { folderEl, folderCenterX, cards } = packMetrics;
+    const { folderEl, folderCenterX, orbitFolder, orbitCenterX, cards } = packMetrics;
+
+    // Auto-reveal Work-Profiling burgundy fill & 3D Coming Soon orbit ring as soon as it scrolls into view
+    if (orbitFolder) {
+      if (isEditing) {
+        orbitFolder.classList.remove("is-scroll-revealed");
+      } else {
+        const orbitScreenX = (vw - hOffset) + orbitCenterX;
+        orbitFolder.classList.toggle("is-scroll-revealed", orbitScreenX <= vw * 0.80);
+      }
+    }
 
     // Keep all 8 cards upright and stationary while in Edit Text mode
     if (isEditing || reducedMotion) {

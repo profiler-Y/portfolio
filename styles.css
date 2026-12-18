@@ -1045,7 +1045,8 @@ body.is-editing .folder-tab:hover .tab-label {
   --orbit-r: 174px;
 }
 
-.wha-folder-card.has-hover-reveal:hover {
+.wha-folder-card.has-hover-reveal:hover,
+.wha-folder-card.has-hover-reveal.is-scroll-revealed {
   z-index: 8;
 }
 
@@ -1143,25 +1144,29 @@ body.is-editing .folder-tab:hover .tab-label {
 
 body:not(.is-editing) .wha-folder-card.has-hover-reveal:hover .wha-folder-outline,
 body:not(.is-editing) .wha-folder-card.has-hover-reveal:focus-visible .wha-folder-outline,
-body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-touched .wha-folder-outline {
+body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-touched .wha-folder-outline,
+body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-scroll-revealed .wha-folder-outline {
   color: #5d1f22;
 }
 
 body:not(.is-editing) .wha-folder-card.has-hover-reveal:hover .wha-folder-shape,
 body:not(.is-editing) .wha-folder-card.has-hover-reveal:focus-visible .wha-folder-shape,
-body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-touched .wha-folder-shape {
+body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-touched .wha-folder-shape,
+body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-scroll-revealed .wha-folder-shape {
   fill: #5d1f22;
 }
 
 body:not(.is-editing) .wha-folder-card.has-hover-reveal:hover .wha-card-title,
 body:not(.is-editing) .wha-folder-card.has-hover-reveal:focus-visible .wha-card-title,
-body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-touched .wha-card-title {
+body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-touched .wha-card-title,
+body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-scroll-revealed .wha-card-title {
   color: #7c6f70;
 }
 
 body:not(.is-editing) .wha-folder-card.has-hover-reveal:hover .wha-card-default,
 body:not(.is-editing) .wha-folder-card.has-hover-reveal:focus-visible .wha-card-default,
-body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-touched .wha-card-default {
+body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-touched .wha-card-default,
+body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-scroll-revealed .wha-card-default {
   opacity: 0;
   transform: translateY(-6px);
   pointer-events: none;
@@ -1169,7 +1174,8 @@ body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-touched .wha-card-def
 
 body:not(.is-editing) .wha-folder-card.has-hover-reveal:hover .wha-card-hover,
 body:not(.is-editing) .wha-folder-card.has-hover-reveal:focus-visible .wha-card-hover,
-body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-touched .wha-card-hover {
+body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-touched .wha-card-hover,
+body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-scroll-revealed .wha-card-hover {
   opacity: 1;
   transform: translateY(0);
   pointer-events: auto;
@@ -1220,7 +1226,8 @@ body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-touched .wha-card-hov
 
 body:not(.is-editing) .wha-folder-card.has-hover-reveal:hover .wha-orbit-char,
 body:not(.is-editing) .wha-folder-card.has-hover-reveal:focus-visible .wha-orbit-char,
-body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-touched .wha-orbit-char {
+body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-touched .wha-orbit-char,
+body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-scroll-revealed .wha-orbit-char {
   opacity: 1;
   transform: translate(-50%, -50%) rotateY(calc(var(--i) * var(--orbit-step, 8.5714deg))) translateZ(var(--orbit-r, 174px));
 }
