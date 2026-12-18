@@ -508,7 +508,7 @@ button {
   position: absolute;
   inset: 0;
   z-index: 1;
-  background-color: var(--bg-studio);
+  background-color: #1a1a1a;
   pointer-events: none;
   opacity: 1;
   transition: opacity 0.16s ease-out;
@@ -533,6 +533,28 @@ button {
   container-type: inline-size;
   user-select: none;
   overflow: visible;
+}
+
+/* #1a1a1a top header gradient ending strictly ABOVE the red folder tab (3.06% < 3.13% topTabY) */
+.hero-plate-stage::after {
+  content: "";
+  position: absolute;
+  left: -50vw;
+  right: -50vw;
+  bottom: calc(100% - 1.72cqw);
+  height: 60vh;
+  z-index: 2;
+  background: linear-gradient(
+    to top,
+    rgba(26, 26, 26, 0) 0cqw,
+    rgba(26, 26, 26, 0.56) 0.85cqw,
+    #1a1a1a 1.85cqw,
+    #1a1a1a 100%
+  );
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 0.16s ease-out;
+  will-change: opacity;
 }
 
 .hero-plate-img {
@@ -565,6 +587,7 @@ button {
 
 /* Instant one-scroll switch: hide still hero, logo & arrow immediately, exposing live video underneath */
 .sticky-stage.is-video-active .hero-bg-curtain,
+.sticky-stage.is-video-active .hero-plate-stage::after,
 .sticky-stage.is-video-active .hero-plate-img,
 .sticky-stage.is-video-active .hero-logo-overlay,
 .sticky-stage.is-video-active .hero-scroll-arrow {
