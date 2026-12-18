@@ -1414,6 +1414,10 @@ body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-touched .wha-orbit-ch
   color: #141414;
 }
 
+.js-row:first-child .js-card-senior .js-card-ko {
+  color: #96122c;
+}
+
 .js-card-en {
   margin: 0;
   font-family: var(--font-sans);
