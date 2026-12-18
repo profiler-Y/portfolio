@@ -84,7 +84,6 @@
   const canvas = document.getElementById("film-canvas");
   const ctx = canvas.getContext("2d", { alpha: false });
   const selfProfilingGrid = document.getElementById("self-profiling-grid");
-  const introWhyLine = document.getElementById("intro-why-line");
   const whaFolders = document.getElementById("wha-folders");
   const jsRows = document.getElementById("js-rows");
   const chaptersList = document.getElementById("chapters-list");
@@ -137,36 +136,6 @@
     renderWhyHowArchive();
     renderJuniorSenior();
     renderChapters();
-    decorateIntroWhyLine();
-  }
-
-  let introWhyWordEl = null;
-
-  function decorateIntroWhyLine() {
-    if (!introWhyLine) return;
-    const text = (content.chaptersIntro && content.chaptersIntro.headingLine2) || "why we work";
-    if (isEditing) {
-      introWhyLine.textContent = text;
-      introWhyWordEl = null;
-      return;
-    }
-    const match = /\bwhy\b/i.exec(text);
-    if (!match) {
-      introWhyLine.textContent = text;
-      introWhyWordEl = null;
-      return;
-    }
-    introWhyLine.textContent = "";
-    const before = text.slice(0, match.index);
-    const word = match[0];
-    const after = text.slice(match.index + word.length);
-    if (before) introWhyLine.appendChild(document.createTextNode(before));
-    const span = document.createElement("span");
-    span.className = "intro-why-accent";
-    span.textContent = word;
-    introWhyLine.appendChild(span);
-    if (after) introWhyLine.appendChild(document.createTextNode(after));
-    introWhyWordEl = span;
   }
 
   function renderJuniorSenior() {
@@ -456,7 +425,6 @@
     btnEditToggle.setAttribute("aria-pressed", String(isEditing));
     btnEditLabel.textContent = isEditing ? "Done Editing" : "Edit Text";
     editorActions.hidden = !isEditing;
-    decorateIntroWhyLine();
     applyEditableAttributes(isEditing);
 
     if (isEditing) {
@@ -1471,19 +1439,6 @@
 
     // Animate the 8 Self-Profiling cards arcing & tucking into the Self-Profiling folder
     updateCardsIntoFolder(hOffset);
-
-    // Scroll-driven burgundy (#96122c) color reveal on "why" in "Profiling why we work"
-    if (introWhyWordEl) {
-      const rect = introWhyWordEl.getBoundingClientRect();
-      const centerX = rect.left + rect.width * 0.5;
-      const whyProg = reducedMotion
-        ? (centerX <= vw * 0.78 ? 1 : 0)
-        : smoothstep(vw * 0.86, vw * 0.56, centerX);
-      const r = Math.round(242 + (150 - 242) * whyProg);
-      const g = Math.round(241 + (18 - 241) * whyProg);
-      const b = Math.round(239 + (44 - 239) * whyProg);
-      introWhyWordEl.style.color = `rgb(${r}, ${g}, ${b})`;
-    }
 
     // Scroll-driven crimson highlighter sweep under "문화 개선으로 조직 성장 기여"
     // Completes 100% by the time Junior -> Senior centers on screen (right before red_paper & paper detach!)
