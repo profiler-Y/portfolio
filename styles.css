@@ -2038,12 +2038,14 @@ body.is-editing .eb-caption.editable-field:focus {
 }
 
 /* ==========================================================================
-   Match-Cut Zoom Transition: 001 Performance Zoom-In -> zoom_in_001.png -> Zoom-Out
+   Match-Cut Zoom Transition: 1. 001 Zoom-In -> 2. zoom_in_001.png -> 3. Zoom-Out
    ========================================================================== */
 .zoom-in-layer {
   position: absolute;
   inset: 0;
   z-index: 21;
+  display: grid;
+  place-items: center;
   background-color: #1a1a1a;
   overflow: hidden;
   pointer-events: none;
@@ -2054,65 +2056,32 @@ body.is-editing .eb-caption.editable-field:focus {
 
 .zoom-in-stage-box {
   position: relative;
-  width: 100vw;
-  height: 100vh;
-  height: 100svh;
-  transform-origin: 0 0;
+  width: min(100vw, calc(100svh * 6988 / 3909));
+  aspect-ratio: 6988 / 3909;
+  transform-origin: 50% 50%;
   will-change: transform;
 }
 
-/* Seamless burgundy left extension so zoomed-in match-cut fills left viewport edge with zero seam */
+/* Seamless burgundy left extension while zoomed in on 001 Performance (slides cleanly off-left on zoom-out) */
 .zoom-in-stage-box::before {
   content: "";
   position: absolute;
-  left: -100vw;
-  width: 100.3vw;
-  top: 8.594vw;
-  bottom: -100vh;
+  left: -100%;
+  width: 100.3%;
+  top: 15.36%;
+  bottom: -100%;
   background: #5b1c1f url("assets/red_paper.jpg") center / cover no-repeat;
   pointer-events: none;
 }
 
-.zoom-in-base-img,
-.zoom-in-hi-img {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: auto;
-  display: block;
-  pointer-events: none;
-}
-
-.zoom-in-base-img {
-  z-index: 1;
-}
-
-.zoom-in-hi-img {
-  z-index: 2;
-}
-
-/* ==========================================================================
-   Vertical Page 001 Section & Vertical Portfolio Chapters (on #1a1a1a)
-   ========================================================================== */
-.page-001-section {
+.zoom-in-img {
   position: relative;
-  z-index: 26;
+  z-index: 2;
   width: 100%;
-  background-color: #1a1a1a;
-  visibility: hidden;
-  pointer-events: none;
-}
-
-.page-001-section.is-handed-off {
-  visibility: visible;
-  pointer-events: auto;
-}
-
-.page-001-img {
-  width: 100%;
-  height: auto;
+  height: 100%;
   display: block;
+  object-fit: cover;
+  pointer-events: none;
 }
 
 .chapters-section {

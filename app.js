@@ -96,7 +96,6 @@
   const evidenceStringsSvg = document.getElementById("evidence-strings-svg");
   const zoomInLayer = document.getElementById("zoom-in-layer");
   const zoomInStageBox = document.getElementById("zoom-in-stage-box");
-  const page001Section = document.getElementById("page-001-section");
   const seniorSlide = document.getElementById("junior-senior");
   const seniorRedBg = document.getElementById("senior-red-bg");
   const fallingPaperCard = document.getElementById("falling-paper-card");
@@ -448,8 +447,15 @@
 
   function scrollToChapterById(chapterId) {
     const targetCard = document.getElementById(chapterId);
-    if (!targetCard) return;
-    targetCard.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (targetCard) {
+      targetCard.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
+    if (chapterId === "performance" && runway) {
+      const runwayTop = runway.getBoundingClientRect().top + window.scrollY;
+      const targetY = runwayTop + verticalDist + horizontalDist + dropDist + stringDist + zoomDist;
+      window.scrollTo({ top: Math.round(targetY), behavior: "smooth" });
+    }
   }
 
   folderTabs.forEach((tab) => {
@@ -941,14 +947,13 @@
   // 6. Unified Sequence: Vertical (Hero->Film->Crime) -> Horizontal #1 (Cards->Senior)
   //    -> Vertical Paper Drop (wall.png -> Evidence_Board-001.png)
   //    -> Evidence Board Black String Connections (Evidence_Board-002.png)
-  //    -> 001 Performance Zoom-In -> Match-Cut into zoom_in_001.png -> Zoom-Out
-  //    -> Vertical Scroll (page_001.png -> Profiling Chapters -> Footer)
+  //    -> 1. 001 Performance Zoom-In -> 2. zoom_in_001.png Match-Cut -> 3. Zoom-Out
   // ------------------------------------------------------------------------
   let verticalDist = 3600;
   let horizontalDist = 2400;
   let dropDist = 2600;
   let stringDist = 1600;
-  let zoomDist = 3000;
+  let zoomDist = 3200;
   let targetScrollPx = 0;
   let currentScrollPx = 0;
   let currentFilmProgress = 0;
@@ -1251,12 +1256,8 @@
     horizontalDist = horizontalTrack ? Math.max(vw, horizontalTrack.scrollWidth) : vw;
     dropDist = Math.round(vh * (vw <= 640 ? 3.2 : 3.9));
     stringDist = Math.round(vh * (vw <= 640 ? 1.65 : 1.95));
-    zoomDist = Math.round(vh * (vw <= 640 ? 3.1 : 3.7));
+    zoomDist = Math.round(vh * (vw <= 640 ? 3.2 : 3.8));
     runway.style.height = `${Math.round(vh + verticalDist + horizontalDist + dropDist + stringDist + zoomDist)}px`;
-    if (page001Section) {
-      // Exact pixel-locked overlap so page_001.jpg sits at y=0 the instant zoom-out hands off to vertical scroll
-      page001Section.style.marginTop = `${-vh}px`;
-    }
     measureCardPackMetrics();
     measureFallingPaperOrigin();
   }
@@ -1278,62 +1279,52 @@
     return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
   }
 
-  function updateZoomMatchCut(zoomProg, vw, vh, handedOff) {
+  function updateZoomMatchCut(zoomProg, vw, vh) {
     if (!evidenceStageBox || !zoomInLayer || !zoomInStageBox) return;
 
-    // 1. Measured polaroid geometry (exact sub-pixel match across ANY viewport aspect ratio)
+    // Exact centered 16:9 artboard dimensions for both Evidence_Board-002 and zoom_in_001
     const ebW = evidenceStageBox.offsetWidth || Math.min(vw, vh * 5692 / 3200);
     const ebH = evidenceStageBox.offsetHeight || (ebW * 3200 / 5692);
-    const ebPolaroidW = ebW * 0.11377;
+    const ziW = zoomInStageBox.offsetWidth || Math.min(vw, vh * 6988 / 3909);
+    const ziH = zoomInStageBox.offsetHeight || (ziW * 3909 / 6988);
+
+    // Measured 001 Performance polaroid offsets from each artboard's center (50%, 50%)
     const ebRelX = (0.19165 - 0.5) * ebW;
     const ebRelY = (0.33150 - 0.5) * ebH;
+    const ziRelX = (0.11984 - 0.5) * ziW;
+    const ziRelY = (0.46536 - 0.5) * ziH;
 
-    const ziH = vw * (3909 / 6988);
-    const ziPolaroidW = vw * 0.15625;
-    const ziCx = vw * 0.11984;
-    const ziCy = ziH * 0.46536;
+    // Slight downward center offset (+2.5% vh) so "001 Performance" header clears the top nav cleanly
+    const offX = 0;
+    const offY = vh * 0.025;
 
-    const dstX = vw * 0.50;
-    const dstY = vh * 0.535;
+    // Deep dramatic zoom-in on 001 Performance, with exact pixel-locked polaroid scale match into zoom_in_001
+    const peakEbScale = vw <= 640 ? 2.85 : 2.65;
+    const peakZiScale = (ebW * 0.11377 * peakEbScale) / Math.max(1, ziW * 0.15593);
 
-    const peakEbScale = vw <= 640 ? 2.45 : 2.20;
-    // Exact scale so zoom_in_001's 001 Performance polaroid matches Evidence Board's zoomed polaroid to 0.0px!
-    const peakZiScale = (ebPolaroidW * peakEbScale) / Math.max(1, ziPolaroidW);
-
-    // Phase 1 (0.00 -> 0.36): Scroll Zoom-In onto 001 Performance on Evidence Board
+    // 1. Scroll Zoom-In (0.00 -> 0.36): Evidence_Board-002 zooms into 001 Performance polaroid
     const inRaw = clamp01(zoomProg / 0.36);
     const inEase = reducedMotion ? inRaw : easeInOutCubic(inRaw);
 
-    // Phase 2 (0.34 -> 0.54): Pixel-locked Match-Cut cross-dissolve into zoom_in_001.png
-    const cutRaw = clamp01((zoomProg - 0.34) / 0.20);
+    // 2. Match-Cut Transition (0.34 -> 0.56): Pixel-locked dissolve from Evidence Board into zoom_in_001.png
+    const cutRaw = clamp01((zoomProg - 0.34) / 0.22);
     const cutOpacity = smoothstep(0.0, 1.0, cutRaw);
-    // Subtle continuous optical breath through the match-cut so motion never feels stiff
-    const breath = reducedMotion ? 1 : (1 + Math.sin(cutRaw * Math.PI) * 0.035);
+    const breath = reducedMotion ? 1 : (1 + Math.sin(cutRaw * Math.PI) * 0.032);
 
-    // Phase 3 (0.54 -> 0.92): Scroll Zoom-Out from zoom_in_001.png polaroid back to 1.0 full page framing
-    const outRaw = clamp01((zoomProg - 0.54) / 0.38);
+    // 3. Scroll Zoom-Out (0.56 -> 0.94): Pulls smoothly back from 001 Performance to full zoom_in_001.png (scale 1.0)
+    const outRaw = clamp01((zoomProg - 0.56) / 0.38);
     const outEase = reducedMotion ? outRaw : easeInOutCubic(outRaw);
 
-    // Apply Evidence Board Zoom-In transform (stays pixel-aligned during match-cut, hides once fully swapped)
     if (inRaw <= 0.0005) {
       evidenceStageBox.style.transform = "none";
     } else {
       const sEb = (1 + (peakEbScale - 1) * inEase) * breath;
-      const camRelX = ebRelX * inEase;
-      const camRelY = ebRelY * inEase;
-      const curDstX = vw * 0.5 + (dstX - vw * 0.5) * inEase;
-      const curDstY = vh * 0.5 + (dstY - vh * 0.5) * inEase;
-      const txEb = (curDstX - vw * 0.5) - camRelX * sEb;
-      const tyEb = (curDstY - vh * 0.5) - camRelY * sEb;
+      const txEb = (offX - ebRelX * sEb) * inEase;
+      const tyEb = (offY - ebRelY * sEb) * inEase;
       evidenceStageBox.style.transform = `translate3d(${txEb.toFixed(2)}px, ${tyEb.toFixed(2)}px, 0) scale(${sEb.toFixed(4)})`;
     }
 
-    // Hand off seamlessly to vertical #page-001-section at exact scrollY >= maxStickyScroll
-    if (page001Section) {
-      page001Section.classList.toggle("is-handed-off", handedOff);
-    }
-
-    if (cutRaw <= 0.001 || handedOff) {
+    if (cutRaw <= 0.001) {
       zoomInLayer.style.visibility = "hidden";
       zoomInLayer.style.opacity = "0";
       return;
@@ -1342,14 +1333,10 @@
     zoomInLayer.style.visibility = "visible";
     zoomInLayer.style.opacity = cutOpacity.toFixed(4);
 
-    // Zoom-Out from matched peakZiScale (centered on 001 Performance) smoothly back to (0px, 0px, scale=1.0)
     const invOut = 1 - outEase;
     const sZi = (1 + (peakZiScale - 1) * invOut) * (outRaw <= 0.001 ? breath : 1);
-    const txFull = dstX - ziCx * sZi;
-    const tyFull = dstY - ziCy * sZi;
-    const txZi = txFull * invOut;
-    const tyZi = tyFull * invOut;
-
+    const txZi = (offX - ziRelX * sZi) * invOut;
+    const tyZi = (offY - ziRelY * sZi) * invOut;
     zoomInStageBox.style.transform = `translate3d(${txZi.toFixed(2)}px, ${tyZi.toFixed(2)}px, 0) scale(${sZi.toFixed(4)})`;
   }
 
@@ -1384,22 +1371,18 @@
     }
 
     // Seamless vertical wall.png -> Evidence_Board-001.png
-    const maxStickyScroll = verticalDist + horizontalDist + dropDist + stringDist + zoomDist;
-    const runwayTopOffset = runway ? Math.max(0, -(runway.getBoundingClientRect().top)) : window.scrollY;
-    const handedOffToVertical = runwayTopOffset >= maxStickyScroll - 1;
-
     if (wallEvidenceLayer) {
       const wallY = vh - panY;
       wallEvidenceLayer.style.transform = `translate3d(0, ${wallY.toFixed(2)}px, 0)`;
-      wallEvidenceLayer.style.visibility = zoomProg >= 0.56 ? "hidden" : "visible";
+      wallEvidenceLayer.style.visibility = zoomProg >= 0.58 ? "hidden" : "visible";
       wallEvidenceLayer.classList.toggle("is-active", panProg > 0.35 && zoomProg < 0.40);
     }
 
-    // Draw the 7 black investigation strings sequentially across Evidence Board polaroids
+    // Draw the 7 black investigation strings sequentially across Evidence Board polaroids (Evidence_Board-002.png)
     updateEvidenceStrings(stringProg);
 
-    // 1. 001 Performance Zoom-In -> 2. Match-Cut into zoom_in_001.png -> 3. Zoom-Out -> Vertical page_001
-    updateZoomMatchCut(handedOffToVertical ? 1 : zoomProg, vw, vh, handedOffToVertical);
+    // 1. 001 Performance Zoom-In -> 2. Match-Cut into zoom_in_001.png -> 3. Zoom-Out
+    updateZoomMatchCut(zoomProg, vw, vh);
 
     // Staggered #90adc1 Korean typography reveal on wall.png (matches wall_002.png)
     if (wallKoLines.length) {
@@ -1427,8 +1410,8 @@
       hHudFill.style.width = `${(hProg * 100).toFixed(2)}%`;
     }
 
-    // Activate Silver Plated Fisheye Magnifying Glass from cards onward, releasing cleanly once vertical page_001 begins
-    magState.inHorizontal = hOffset > 20 && !handedOffToVertical;
+    // Activate Silver Plated Fisheye Magnifying Glass from cards onward
+    magState.inHorizontal = hOffset > 20;
     syncMagnifierVisibility();
 
     // Animate the 8 Self-Profiling cards arcing & tucking into the Self-Profiling folder
@@ -1592,12 +1575,6 @@
     const vTarget = verticalDist > 0 ? clamp01(targetScrollPx / verticalDist) : 0;
     const videoActive = (window.scrollY > 2 || vTarget > 0.001) && (!isEditing || vTarget >= 0.78);
     stickyStage.classList.toggle("is-video-active", videoActive);
-    const maxStickyScroll = verticalDist + horizontalDist + dropDist + stringDist + zoomDist;
-    const runwayTopOffset = runway ? Math.max(0, -(runway.getBoundingClientRect().top)) : window.scrollY;
-    if (runwayTopOffset >= maxStickyScroll - 1) {
-      if (page001Section) page001Section.classList.add("is-handed-off");
-      if (zoomInLayer) zoomInLayer.style.visibility = "hidden";
-    }
     if (rafId === null) {
       rafId = requestAnimationFrame(tick);
     }
