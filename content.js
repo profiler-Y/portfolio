@@ -68,14 +68,14 @@ window.PORTFOLIO_CONTENT = {
       avatar: "assets/avatars/avatar_04.png"
     },
     {
+      title: "모든 일을 잘해내야만 가치 있는 사람이 되는 것은 아니었다.",
+      body: "나를 분석하는 일은 나를 비난하기 위해서가 아니라, 앞으로의 나를 선택하기 위해서다.",
+      avatar: "assets/avatars/avatar_08.png"
+    },
+    {
       title: "지금보다 더 성숙한 방식으로 일할 수 있게 된다면.",
       body: "상황을 개선하기보다 뒷담화하는 데 에너지를 쓰기도 했다. 내가 싫어했던 직장인의 모습에 가까워지고 있는 나를 발견했다.",
       avatar: "assets/avatars/avatar_05.png"
-    },
-    {
-      title: "나는 어떤 사람들과 함께, 어떤 태도로, 무엇을 위해 일하고 싶은가?",
-      body: "일하는 이유를 잃어버린 순간, 다시 찾는 방법에 대하여",
-      avatar: "assets/avatars/avatar_06.png"
     },
     {
       title: "나와 다른 방식으로 일하는 사람에게서도 배울 점을 발견할 수 있다면.",
@@ -83,9 +83,9 @@ window.PORTFOLIO_CONTENT = {
       avatar: "assets/avatars/avatar_07.png"
     },
     {
-      title: "모든 일을 잘해내야만 가치 있는 사람이 되는 것은 아니었다.",
-      body: "나를 분석하는 일은 나를 비난하기 위해서가 아니라, 앞으로의 나를 선택하기 위해서다.",
-      avatar: "assets/avatars/avatar_08.png"
+      title: "나는 어떤 사람들과 함께, 어떤 태도로, 무엇을 위해 일하고 싶은가?",
+      body: "일하는 이유를 잃어버린 순간, 다시 찾는 방법에 대하여",
+      avatar: "assets/avatars/avatar_06.png"
     }
   ],
   chapters: [
