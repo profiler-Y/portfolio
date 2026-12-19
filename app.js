@@ -971,13 +971,13 @@
 
   // Precomputed SVG black investigation strings (exact pin-to-pin layout from Evidence_Board-002.png)
   const STRING_SCHEDULE = [
-    { start: 0.03, end: 0.24, destPin: "p2a" }, // 001 -> 002 (top)
-    { start: 0.14, end: 0.35, destPin: "p3"  }, // 001 -> 003
-    { start: 0.27, end: 0.49, destPin: "p3"  }, // 002 (top) -> 003
-    { start: 0.41, end: 0.62, destPin: "p2b" }, // 003 -> 002 (wrist)
-    { start: 0.54, end: 0.75, destPin: "p4"  }, // 002 (wrist) -> 004
-    { start: 0.66, end: 0.85, destPin: "p5"  }, // 004 -> 005
-    { start: 0.75, end: 0.95, destPin: "p5"  }  // 003 -> 005
+    { start: 0.00, end: 0.16, destPin: "p2a" }, // 001 -> 002 (top)
+    { start: 0.09, end: 0.26, destPin: "p3"  }, // 001 -> 003
+    { start: 0.19, end: 0.37, destPin: "p3"  }, // 002 (top) -> 003
+    { start: 0.30, end: 0.48, destPin: "p2b" }, // 003 -> 002 (wrist)
+    { start: 0.41, end: 0.60, destPin: "p4"  }, // 002 (wrist) -> 004
+    { start: 0.53, end: 0.72, destPin: "p5"  }, // 004 -> 005
+    { start: 0.64, end: 0.85, destPin: "p5"  }  // 003 -> 005
   ];
 
   const evidenceStrings = (() => {
@@ -1272,7 +1272,7 @@
     verticalDist = Math.round(vh * (vw <= 640 ? 4.3 : 5.2));
     horizontalDist = horizontalTrack ? Math.max(vw, horizontalTrack.scrollWidth) : vw;
     dropDist = Math.round(vh * (vw <= 640 ? 3.2 : 3.9));
-    stringDist = Math.round(vh * (vw <= 640 ? 1.65 : 1.95));
+    stringDist = Math.round(vh * (vw <= 640 ? 0.65 : 0.78));
     zoomDist = Math.round(vh * (vw <= 640 ? 3.2 : 3.8));
     runway.style.height = `${Math.round(vh + verticalDist + horizontalDist + dropDist + stringDist + zoomDist)}px`;
     measureCardPackMetrics();

@@ -1924,22 +1924,25 @@ body.is-editing .evidence-hotspots {
 
 .eb-string-shadow {
   fill: none;
-  stroke: rgba(12, 4, 5, 0.34);
-  stroke-width: 2.3;
+  stroke: rgba(12, 4, 5, 0.24);
+  stroke-width: 0.65;
+  vector-effect: non-scaling-stroke;
   stroke-linecap: round;
 }
 
 .eb-string-line {
   fill: none;
-  stroke: #110d0e;
-  stroke-width: 1.85;
+  stroke: rgba(14, 10, 11, 0.9);
+  stroke-width: 0.45;
+  vector-effect: non-scaling-stroke;
   stroke-linecap: round;
 }
 
 .eb-pin-ring {
   fill: none;
   stroke: rgba(255, 255, 255, 0.65);
-  stroke-width: 1.6;
+  stroke-width: 0.6;
+  vector-effect: non-scaling-stroke;
   opacity: 0;
   transform-box: fill-box;
   transform-origin: center center;
