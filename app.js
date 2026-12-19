@@ -688,29 +688,31 @@
   // ------------------------------------------------------------------------
   const pointerOffset = { tx: 0, ty: 0, cx: 0, cy: 0 };
   let crimeInteractiveActive = false;
+  let raysInteractiveActive = false;
 
-  if (crimeStageBox) {
-    crimeStageBox.addEventListener("pointermove", (e) => {
-      if (!crimeInteractiveActive || reducedMotion) return;
-      const rect = crimeStageBox.getBoundingClientRect();
-      if (rect.width <= 0 || rect.height <= 0) return;
-      const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2; // -1..1
-      const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2; // -1..1
-      pointerOffset.tx = Math.max(-1, Math.min(1, nx));
-      pointerOffset.ty = Math.max(-1, Math.min(1, ny));
-      if (rafId === null) {
-        rafId = requestAnimationFrame(tick);
-      }
-    });
+  window.addEventListener("pointermove", (e) => {
+    if ((!crimeInteractiveActive && !raysInteractiveActive) || reducedMotion) return;
+    const refEl = (crimeInteractiveActive && crimeStageBox) ? crimeStageBox : stickyStage;
+    if (!refEl) return;
+    const rect = refEl.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+    const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2; // -1..1
+    const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2; // -1..1
+    pointerOffset.tx = Math.max(-1, Math.min(1, nx));
+    pointerOffset.ty = Math.max(-1, Math.min(1, ny));
+    if (rafId === null) {
+      rafId = requestAnimationFrame(tick);
+    }
+  }, { passive: true });
 
-    crimeStageBox.addEventListener("pointerleave", () => {
-      pointerOffset.tx = 0;
-      pointerOffset.ty = 0;
-      if (rafId === null) {
-        rafId = requestAnimationFrame(tick);
-      }
-    });
-  }
+  document.addEventListener("pointerleave", () => {
+    if (!crimeInteractiveActive && !raysInteractiveActive) return;
+    pointerOffset.tx = 0;
+    pointerOffset.ty = 0;
+    if (rafId === null) {
+      rafId = requestAnimationFrame(tick);
+    }
+  });
 
   function updateTrackBox(boxEl, coordsEl, lockT, searchDx, searchDy, pointerScale) {
     if (!boxEl || !coordsEl) return;
@@ -1360,8 +1362,9 @@
   function updateProfilingRays(hOffset, vw) {
     if (!profilingRays || !profilingRaysSvg || !trackBox2 || !introHeading || !stickyStage) return;
 
-    if (hOffset <= 8 || !crimeLayer || crimeLayer.style.visibility === "hidden") {
+    if (hOffset <= 8 || !crimeLayer) {
       profilingRaysSvg.style.opacity = "0";
+      raysInteractiveActive = false;
       return;
     }
 
@@ -1371,33 +1374,38 @@
 
     const ox = boxRect.right - stageRect.left;
     const headLeft = headRect.left - stageRect.left;
-    const gap = headLeft - ox;
+    const headRight = headRect.right - stageRect.left;
 
-    // Hide cleanly once tracking box scrolls off left or before Profiling why we work enters right edge
-    if (ox < -8 || headLeft > vw * 0.99 || gap < 18) {
+    // Keep tracking continuously alive while "Profiling why we work" is anywhere on screen
+    // (never cut off when the left square box exits off-screen; only fade once the heading itself exits left)
+    if (headLeft > vw * 0.99 || headRight <= 0) {
       profilingRaysSvg.style.opacity = "0";
+      raysInteractiveActive = false;
       return;
     }
 
     // Shoot radially out as "Profiling why we work" glides in from right (vw*0.96 -> vw*0.56)
     const masterProg = clamp01((vw * 0.96 - headLeft) / Math.max(120, vw * 0.40));
-    // Fade out cleanly right as the left tracking box exits left when Self-Profiling cards take over
-    const exitFade = smoothstep(10, 96, ox) * smoothstep(28, 86, gap);
+    const exitFade = smoothstep(0, 90, headRight);
     const layerOpacity = clamp01(masterProg * 2.2) * exitFade;
 
     if (layerOpacity <= 0.002) {
       profilingRaysSvg.style.opacity = "0";
+      raysInteractiveActive = false;
       return;
     }
 
+    raysInteractiveActive = !isEditing;
     profilingRaysSvg.style.opacity = layerOpacity.toFixed(4);
 
     const oy = (boxRect.top - stageRect.top) + boxRect.height * 0.50;
     profilingRays.originDot.setAttribute("cx", ox.toFixed(2));
     profilingRays.originDot.setAttribute("cy", oy.toFixed(2));
+    profilingRays.originDot.style.opacity = smoothstep(0, 14, ox).toFixed(3);
 
     const lineEls = introHeading.querySelectorAll(".editable-field");
-    const showTelemetry = gap >= 115;
+    const visLeft = Math.max(0, ox);
+    const visGap = headLeft - visLeft;
 
     profilingRays.rays.forEach(({ spec, line, dotEl, telEl }) => {
       const lineEl = lineEls[spec.lineIdx] || null;
@@ -1419,18 +1427,24 @@
       line.setAttribute("y1", oy.toFixed(2));
       line.setAttribute("x2", ex.toFixed(2));
       line.setAttribute("y2", ey.toFixed(2));
-      line.style.opacity = u > 0.005 ? "1" : "0";
+      line.style.opacity = (u > 0.005 && ex > -4) ? "1" : "0";
 
       dotEl.setAttribute("cx", tx.toFixed(2));
       dotEl.setAttribute("cy", ty.toFixed(2));
-      dotEl.style.opacity = smoothstep(0.84, 1.0, u).toFixed(3);
+      dotEl.style.opacity = (smoothstep(0.84, 1.0, u) * smoothstep(-4, 14, tx)).toFixed(3);
 
       if (telEl && spec.tel) {
-        if (!showTelemetry || u <= 0.08) {
+        const visRaySpan = ex - visLeft;
+        if (u <= 0.08 || visRaySpan < 110) {
           telEl.style.opacity = "0";
         } else {
-          // Anchor x/y/z readout cleanly in the dark gap between the square box and the typography
-          const desiredX = ox + gap * spec.tel.gapFrac;
+          // Anchor x/y/z readout cleanly inside the visible gap, and continue riding smoothly along the ray as text scrolls left
+          let desiredX;
+          if (visGap >= 150) {
+            desiredX = visLeft + visGap * spec.tel.gapFrac;
+          } else {
+            desiredX = Math.max(82, Math.min(ex - 26, visLeft + visRaySpan * 0.46));
+          }
           const tOnRay = clamp01((desiredX - ox) / Math.max(1, ex - ox));
           const lx = ox + (ex - ox) * tOnRay;
           const ly = oy + (ey - oy) * tOnRay + spec.tel.dy;
@@ -1443,7 +1457,7 @@
           telEl.setAttribute("x", lx.toFixed(2));
           telEl.setAttribute("y", ly.toFixed(2));
           telEl.textContent = `x : ${liveX}  y : ${liveY}  z : ${liveZ.toFixed(2)}`;
-          telEl.style.opacity = (smoothstep(0.08, 0.34, u) * smoothstep(115, 165, gap)).toFixed(3);
+          telEl.style.opacity = (smoothstep(0.08, 0.34, u) * smoothstep(110, 165, visRaySpan)).toFixed(3);
         }
       }
     });
