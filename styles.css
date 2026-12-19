@@ -912,23 +912,13 @@ body.is-editing .folder-tab:hover .tab-label {
 
 .p-ray-line {
   fill: none;
-  stroke: rgba(255, 255, 255, 0.36);
-  stroke-width: 0.65;
+  stroke: rgba(255, 255, 255, 0.44);
+  stroke-width: 0.36;
   stroke-linecap: round;
 }
 
-.p-ray-line.is-primary {
-  stroke: rgba(255, 255, 255, 0.52);
-  stroke-width: 0.72;
-}
-
-.p-ray-line.is-fine {
-  stroke: rgba(255, 255, 255, 0.22);
-  stroke-width: 0.5;
-}
-
 .p-ray-dot {
-  fill: rgba(255, 255, 255, 0.86);
+  fill: rgba(255, 255, 255, 0.88);
 }
 
 .p-ray-origin {

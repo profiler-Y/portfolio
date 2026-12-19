@@ -1294,33 +1294,50 @@
     return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
   }
 
-  // Build 6 clean ultra-thin radial forensic hairlines reaching all the way to the right end of "Profiling why we work"
+  // Measure exact live glyph bounding box of a character inside an element via DOM Range (preserves plain Edit Text DOM)
+  function getGlyphRect(el, matcher, charOffsetInMatch) {
+    if (!el || !el.firstChild || el.firstChild.nodeType !== Node.TEXT_NODE) return null;
+    const textNode = el.firstChild;
+    const txt = textNode.nodeValue || "";
+    const m = matcher.exec(txt);
+    if (!m) return null;
+    const idx = m.index + (charOffsetInMatch || 0);
+    if (idx < 0 || idx >= txt.length) return null;
+    const range = document.createRange();
+    range.setStart(textNode, idx);
+    range.setEnd(textNode, idx + 1);
+    const rect = range.getBoundingClientRect();
+    range.detach && range.detach();
+    return rect && rect.width > 0 ? rect : null;
+  }
+
+  // Build 4 razor-thin radial hairlines from left tracking box (#track-box-2) -> exact glyphs:
+  // Profiling 'P', Profiling 'g', we 'w', work 'o'
   const profilingRays = (() => {
     if (!profilingRaysSvg) return null;
     const SVG_NS = "http://www.w3.org/2000/svg";
     const specs = [
-      // 5 primary radial rays fanning from the right edge of the left square box to the right end of Profiling / why we work / subtitle
-      { originY: 0.50, target: "heading", txFrac: 0.80, ty: 0.04, stagger: 0.14, cls: "is-primary", dot: true,  tel: { gapFrac: 0.52, dy: -11, zBase: 0.18, zSpan: 0.72 } },
-      { originY: 0.50, target: "heading", txFrac: 0.96, ty: 0.34, stagger: 0.07, cls: "",           dot: true },
-      { originY: 0.50, target: "heading", txFrac: 1.03, ty: 0.62, stagger: 0.00, cls: "is-primary", dot: true,  tel: { gapFrac: 0.50, dy: -10, zBase: 0.24, zSpan: 0.76 } },
-      { originY: 0.50, target: "heading", txFrac: 1.02, ty: 0.92, stagger: 0.07, cls: "",           dot: true },
-      { originY: 0.50, target: "note",    txFrac: 1.03, ty: 0.52, stagger: 0.14, cls: "is-primary", dot: true },
-      // 1 ultra-fine upper corner projection ray framing the radial fan
-      { originY: 0.00, target: "heading", txFrac: 0.80, ty: 0.04, stagger: 0.11, cls: "is-fine",    dot: false }
+      // 1. Profiling -> 'P'
+      { lineIdx: 0, matcher: /P/i, charOffset: 0, fx: 0.14, fy: 0.24, fbX: 0.04, fbY: 0.14, stagger: 0.12, tel: null },
+      // 2. Profiling -> 'g'
+      { lineIdx: 0, matcher: /g(?=\s*$)|g/i, charOffset: 0, fx: 0.72, fy: 0.38, fbX: 0.76, fbY: 0.24, stagger: 0.04, tel: { gapFrac: 0.50, dy: -11, zBase: 0.18, zSpan: 0.74 } },
+      // 3. we -> 'w'
+      { lineIdx: 1, matcher: /\bwe\b/i, charOffset: 0, fx: 0.44, fy: 0.58, fbX: 0.42, fbY: 0.74, stagger: 0.00, tel: null },
+      // 4. work -> 'o'
+      { lineIdx: 1, matcher: /\bwork\b/i, charOffset: 1, fx: 0.54, fy: 0.66, fbX: 0.82, fbY: 0.78, stagger: 0.10, tel: { gapFrac: 0.52, dy: 15, zBase: 0.24, zSpan: 0.68 } }
     ];
 
     const rays = specs.map((spec) => {
       const line = document.createElementNS(SVG_NS, "line");
-      line.setAttribute("class", spec.cls ? `p-ray-line ${spec.cls}` : "p-ray-line");
+      line.setAttribute("class", "p-ray-line");
       profilingRaysSvg.appendChild(line);
-      let dotEl = null;
-      if (spec.dot) {
-        dotEl = document.createElementNS(SVG_NS, "circle");
-        dotEl.setAttribute("class", "p-ray-dot");
-        dotEl.setAttribute("r", "1.45");
-        dotEl.style.opacity = "0";
-        profilingRaysSvg.appendChild(dotEl);
-      }
+
+      const dotEl = document.createElementNS(SVG_NS, "circle");
+      dotEl.setAttribute("class", "p-ray-dot");
+      dotEl.setAttribute("r", "1.15");
+      dotEl.style.opacity = "0";
+      profilingRaysSvg.appendChild(dotEl);
+
       let telEl = null;
       if (spec.tel) {
         telEl = document.createElementNS(SVG_NS, "text");
@@ -1334,7 +1351,7 @@
 
     const originDot = document.createElementNS(SVG_NS, "circle");
     originDot.setAttribute("class", "p-ray-origin");
-    originDot.setAttribute("r", "2.1");
+    originDot.setAttribute("r", "1.7");
     profilingRaysSvg.appendChild(originDot);
 
     return { rays, originDot };
@@ -1351,7 +1368,6 @@
     const stageRect = stickyStage.getBoundingClientRect();
     const boxRect = trackBox2.getBoundingClientRect();
     const headRect = introHeading.getBoundingClientRect();
-    const noteRect = introNote ? introNote.getBoundingClientRect() : headRect;
 
     const ox = boxRect.right - stageRect.left;
     const headLeft = headRect.left - stageRect.left;
@@ -1376,19 +1392,24 @@
 
     profilingRaysSvg.style.opacity = layerOpacity.toFixed(4);
 
-    const originCenterY = (boxRect.top - stageRect.top) + boxRect.height * 0.50;
+    const oy = (boxRect.top - stageRect.top) + boxRect.height * 0.50;
     profilingRays.originDot.setAttribute("cx", ox.toFixed(2));
-    profilingRays.originDot.setAttribute("cy", originCenterY.toFixed(2));
+    profilingRays.originDot.setAttribute("cy", oy.toFixed(2));
 
+    const lineEls = introHeading.querySelectorAll(".editable-field");
     const showTelemetry = gap >= 115;
 
     profilingRays.rays.forEach(({ spec, line, dotEl, telEl }) => {
-      const oy = (boxRect.top - stageRect.top) + boxRect.height * spec.originY;
-      const targetRect = spec.target === "note" ? noteRect : headRect;
-      const tx = (targetRect.left - stageRect.left) + targetRect.width * spec.txFrac;
-      const ty = (targetRect.top - stageRect.top) + targetRect.height * spec.ty;
+      const lineEl = lineEls[spec.lineIdx] || null;
+      const gRect = getGlyphRect(lineEl, spec.matcher, spec.charOffset);
+      const tx = gRect
+        ? (gRect.left - stageRect.left) + gRect.width * spec.fx
+        : (headRect.left - stageRect.left) + headRect.width * spec.fbX;
+      const ty = gRect
+        ? (gRect.top - stageRect.top) + gRect.height * spec.fy
+        : (headRect.top - stageRect.top) + headRect.height * spec.fbY;
 
-      const raw = clamp01((masterProg - spec.stagger) / Math.max(0.18, 0.72 - spec.stagger * 0.4));
+      const raw = clamp01((masterProg - spec.stagger) / Math.max(0.20, 0.74 - spec.stagger * 0.4));
       const u = reducedMotion ? (raw > 0 ? 1 : 0) : (1 - Math.pow(1 - raw, 3));
 
       const ex = ox + (tx - ox) * u;
@@ -1400,11 +1421,9 @@
       line.setAttribute("y2", ey.toFixed(2));
       line.style.opacity = u > 0.005 ? "1" : "0";
 
-      if (dotEl) {
-        dotEl.setAttribute("cx", tx.toFixed(2));
-        dotEl.setAttribute("cy", ty.toFixed(2));
-        dotEl.style.opacity = smoothstep(0.84, 1.0, u).toFixed(3);
-      }
+      dotEl.setAttribute("cx", tx.toFixed(2));
+      dotEl.setAttribute("cy", ty.toFixed(2));
+      dotEl.style.opacity = smoothstep(0.84, 1.0, u).toFixed(3);
 
       if (telEl && spec.tel) {
         if (!showTelemetry || u <= 0.08) {
@@ -1419,7 +1438,7 @@
           const liveY = Math.round(ey + pointerOffset.cy * 5);
           const liveZ = Math.max(
             0.01,
-            spec.tel.zBase + u * spec.tel.zSpan + pointerOffset.cx * 0.09 + Math.sin(hOffset * 0.014 + spec.ty * 5) * 0.04
+            spec.tel.zBase + u * spec.tel.zSpan + pointerOffset.cx * 0.09 + Math.sin(hOffset * 0.014 + spec.fbY * 5) * 0.04
           );
           telEl.setAttribute("x", lx.toFixed(2));
           telEl.setAttribute("y", ly.toFixed(2));
