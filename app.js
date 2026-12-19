@@ -819,8 +819,8 @@
   const convexLensFilter = document.getElementById("convex-lens-filter");
   const convexLensMap = document.getElementById("convex-lens-map");
   const convexLensDisp = document.getElementById("convex-lens-disp");
-  const MAG_HALF = 55;     // half of 110px mouse_cursor_001.png frame
-  const LENS_BASE_D = 104; // inner glass diameter matching silver rim
+  const MAG_HALF = 55;     // half of 110px frameless convex lens cursor
+  const LENS_BASE_D = 110; // full frameless glass diameter matching .magnifier-lens-glass
 
   function syncConvexFilterBounds() {
     if (!convexLensFilter || !stickyStage) return;

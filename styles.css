@@ -2577,39 +2577,30 @@ body.is-editing .editable-field:focus {
   opacity: 1;
 }
 
-/* Optical Glass Specular Sheen & Subtle Chromatic Rim inside the Silver Bezel */
+/* Frameless Optical Convex Glass Lens (pure lens, no silver rim) */
 .magnifier-lens-glass {
   position: absolute;
-  inset: 3px;
+  inset: 0;
   border-radius: 50%;
   overflow: hidden;
-  background: radial-gradient(circle at 30% 26%,
-      rgba(255, 255, 255, 0.14) 0%,
-      rgba(255, 255, 255, 0.02) 44%,
-      rgba(255, 255, 255, 0) 74%,
-      rgba(255, 255, 255, 0.08) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background:
+    radial-gradient(circle at 28% 24%,
+      rgba(255, 255, 255, 0.22) 0%,
+      rgba(255, 255, 255, 0.06) 24%,
+      rgba(255, 255, 255, 0) 54%,
+      rgba(255, 255, 255, 0.03) 82%,
+      rgba(255, 255, 255, 0.16) 100%);
   box-shadow:
-    inset 0 0 9px rgba(255, 255, 255, 0.12),
-    inset 1.5px -1.5px 6px rgba(145, 205, 255, 0.1),
-    inset -1.5px 1.5px 6px rgba(255, 165, 155, 0.08);
+    inset 0 1px 2px rgba(255, 255, 255, 0.32),
+    inset 0 -2px 8px rgba(255, 255, 255, 0.10),
+    inset 2px -2px 8px rgba(145, 205, 255, 0.14),
+    inset -2px 2px 8px rgba(255, 165, 155, 0.11),
+    0 10px 26px rgba(0, 0, 0, 0.34);
   transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Photorealistic Silver Plated Magnifying Glass Frame */
-.magnifier-ring-img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-  object-fit: contain;
-  pointer-events: none;
-  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.48));
-  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.magnifier-cursor.is-hovering .magnifier-lens-glass,
-.magnifier-cursor.is-hovering .magnifier-ring-img {
+.magnifier-cursor.is-hovering .magnifier-lens-glass {
   transform: scale(1.14);
 }
 
