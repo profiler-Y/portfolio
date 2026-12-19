@@ -1461,7 +1461,7 @@ body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-scroll-revealed .wha-
   left: -2px;
   right: -2px;
   z-index: 0;
-  background: #5b1c1f url("assets/red_paper.jpg") center / cover no-repeat;
+  background-color: #5b1c1f;
   opacity: 0;
   pointer-events: none;
   will-change: opacity;
@@ -1735,12 +1735,17 @@ body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-scroll-revealed .wha-
   container-type: inline-size;
 }
 
-.wall-panel-img {
-  width: 100%;
-  height: 100%;
-  display: block;
-  object-fit: cover;
+.wall-arrows-svg {
+  position: absolute;
+  left: 50%;
+  top: 67.5%;
+  width: 11.7%;
+  height: auto;
+  transform: translateX(-50%);
+  z-index: 2;
+  color: #000000;
   pointer-events: none;
+  display: block;
 }
 
 /* Editable Instrument Serif English display typography (exact placement & scale from wall.png) */
@@ -1824,7 +1829,7 @@ body.is-editing .wall-ko-line {
   height: 100svh;
   display: grid;
   place-items: center;
-  background: #5b1c1f url("assets/red_paper.jpg") center / cover no-repeat;
+  background-color: #5b1c1f;
   overflow: hidden;
 }
 
