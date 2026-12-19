@@ -1300,15 +1300,15 @@
     const SVG_NS = "http://www.w3.org/2000/svg";
     const specs = [
       // 9 primary radial rays fanning from the right edge center of the left square box to Profiling / why we work / subtitle
-      { originY: 0.50, target: "heading", ty: 0.04, xOff: -12, stagger: 0.16, cls: "is-primary", dot: true },
+      { originY: 0.50, target: "heading", ty: 0.04, xOff: -12, stagger: 0.16, cls: "is-primary", dot: true,  tel: { frac: 0.54, dy: -10, zBase: 0.18, zSpan: 0.66 } },
       { originY: 0.50, target: "heading", ty: 0.15, xOff:  -8, stagger: 0.12, cls: "",           dot: false },
       { originY: 0.50, target: "heading", ty: 0.27, xOff: -10, stagger: 0.08, cls: "is-primary", dot: true },
       { originY: 0.50, target: "heading", ty: 0.39, xOff:  -6, stagger: 0.04, cls: "",           dot: false },
-      { originY: 0.50, target: "heading", ty: 0.52, xOff: -12, stagger: 0.00, cls: "is-primary", dot: true },
+      { originY: 0.50, target: "heading", ty: 0.52, xOff: -12, stagger: 0.00, cls: "is-primary", dot: true,  tel: { frac: 0.48, dy: -9,  zBase: 0.24, zSpan: 0.76 } },
       { originY: 0.50, target: "heading", ty: 0.65, xOff:  -8, stagger: 0.04, cls: "",           dot: false },
       { originY: 0.50, target: "heading", ty: 0.78, xOff: -10, stagger: 0.08, cls: "is-primary", dot: true },
       { originY: 0.50, target: "heading", ty: 0.92, xOff:  -6, stagger: 0.12, cls: "",           dot: false },
-      { originY: 0.50, target: "note",    ty: 0.50, xOff: -10, stagger: 0.18, cls: "is-primary", dot: true },
+      { originY: 0.50, target: "note",    ty: 0.50, xOff: -10, stagger: 0.18, cls: "is-primary", dot: true,  tel: { frac: 0.52, dy: 16,  zBase: 0.12, zSpan: 0.52 } },
       // 4 ultra-fine corner projection rays from top-right & bottom-right corners of the square box
       { originY: 0.00, target: "heading", ty: 0.04, xOff: -12, stagger: 0.14, cls: "is-fine",    dot: false },
       { originY: 0.00, target: "heading", ty: 0.48, xOff: -12, stagger: 0.10, cls: "is-fine",    dot: false },
@@ -1328,7 +1328,15 @@
         dotEl.style.opacity = "0";
         profilingRaysSvg.appendChild(dotEl);
       }
-      return { spec, line, dotEl };
+      let telEl = null;
+      if (spec.tel) {
+        telEl = document.createElementNS(SVG_NS, "text");
+        telEl.setAttribute("class", "p-ray-telemetry");
+        telEl.setAttribute("text-anchor", "middle");
+        telEl.style.opacity = "0";
+        profilingRaysSvg.appendChild(telEl);
+      }
+      return { spec, line, dotEl, telEl };
     });
 
     const originDot = document.createElementNS(SVG_NS, "circle");
@@ -1362,10 +1370,10 @@
       return;
     }
 
-    // Shoot radially out as "Profiling why we work" glides in from right (vw*0.95 -> vw*0.56)
-    const masterProg = clamp01((vw * 0.95 - headLeft) / Math.max(120, vw * 0.39));
+    // Shoot radially out as "Profiling why we work" glides in from right (vw*0.96 -> vw*0.58)
+    const masterProg = clamp01((vw * 0.96 - headLeft) / Math.max(120, vw * 0.38));
     // Fade out cleanly right as the left tracking box exits left when Self-Profiling cards take over
-    const exitFade = smoothstep(10, 96, ox) * smoothstep(22, 68, gap);
+    const exitFade = smoothstep(10, 96, ox) * smoothstep(28, 86, gap);
     const layerOpacity = clamp01(masterProg * 2.2) * exitFade;
 
     if (layerOpacity <= 0.002) {
@@ -1379,7 +1387,9 @@
     profilingRays.originDot.setAttribute("cx", ox.toFixed(2));
     profilingRays.originDot.setAttribute("cy", originCenterY.toFixed(2));
 
-    profilingRays.rays.forEach(({ spec, line, dotEl }) => {
+    const showTelemetry = gap >= 115;
+
+    profilingRays.rays.forEach(({ spec, line, dotEl, telEl }) => {
       const oy = (boxRect.top - stageRect.top) + boxRect.height * spec.originY;
       const targetRect = spec.target === "note" ? noteRect : headRect;
       const tx = (targetRect.left - stageRect.left) + spec.xOff;
@@ -1401,6 +1411,25 @@
         dotEl.setAttribute("cx", tx.toFixed(2));
         dotEl.setAttribute("cy", ty.toFixed(2));
         dotEl.style.opacity = smoothstep(0.84, 1.0, u).toFixed(3);
+      }
+
+      if (telEl && spec.tel) {
+        if (!showTelemetry || u <= 0.08) {
+          telEl.style.opacity = "0";
+        } else {
+          const lx = ox + (ex - ox) * spec.tel.frac;
+          const ly = oy + (ey - oy) * spec.tel.frac + spec.tel.dy;
+          const liveX = Math.round(ex + pointerOffset.cx * 6);
+          const liveY = Math.round(ey + pointerOffset.cy * 5);
+          const liveZ = Math.max(
+            0.01,
+            spec.tel.zBase + u * spec.tel.zSpan + pointerOffset.cx * 0.09 + Math.sin(hOffset * 0.014 + spec.ty * 5) * 0.04
+          );
+          telEl.setAttribute("x", lx.toFixed(2));
+          telEl.setAttribute("y", ly.toFixed(2));
+          telEl.textContent = `x : ${liveX}  y : ${liveY}  z : ${liveZ.toFixed(2)}`;
+          telEl.style.opacity = (smoothstep(0.08, 0.36, u) * smoothstep(115, 165, gap)).toFixed(3);
+        }
       }
     });
   }
@@ -1490,7 +1519,7 @@
       const cardsScreenX = (vw - hOffset) + cardsStartX;
       const followRange = Math.max(140, cardsStartX + vw * 0.14);
       const followProg = clamp01(hOffset / followRange);
-      const followShift = followProg * (vw * 0.21);
+      const followShift = followProg * (vw * 0.23);
       const exitShift = Math.max(0, vw * 0.86 - cardsScreenX) * 1.18;
       const crimeShift = Math.min(vw + 60, followShift + exitShift);
       crimeLayer.style.transform = hOffset > 0.5 ? `translate3d(${(-crimeShift).toFixed(2)}px, 0, 0)` : "none";

@@ -935,13 +935,27 @@ body.is-editing .folder-tab:hover .tab-label {
   fill: #ffffff;
 }
 
+.p-ray-telemetry {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: clamp(9.5px, 0.72vw, 11.5px);
+  letter-spacing: 0.05em;
+  font-variant-numeric: tabular-nums;
+  fill: rgba(242, 241, 239, 0.8);
+  paint-order: stroke;
+  stroke: rgba(16, 16, 16, 0.78);
+  stroke-width: 3.5px;
+  stroke-linejoin: round;
+  user-select: none;
+}
+
 .horizontal-track {
   display: inline-flex;
   flex-direction: row;
   flex-wrap: nowrap;
   align-items: center;
   height: 100%;
-  padding: clamp(90px, 12vh, 130px) 0 clamp(74px, 10vh, 112px) clamp(28px, 5.4vw, 84px);
+  padding: clamp(90px, 12vh, 130px) 0 clamp(74px, 10vh, 112px) clamp(84px, 14.5vw, 224px);
   gap: clamp(24px, 3vw, 44px);
 }
 
