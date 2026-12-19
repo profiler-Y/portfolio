@@ -897,6 +897,44 @@ body.is-editing .folder-tab:hover .tab-label {
   pointer-events: auto;
 }
 
+/* Ultra-thin Radial Forensic Hairlines: Left Square Tracking Box -> Profiling why we work */
+.profiling-rays-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 17;
+  pointer-events: none;
+  overflow: visible;
+  opacity: 0;
+  will-change: opacity;
+}
+
+.p-ray-line {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.36);
+  stroke-width: 0.65;
+  stroke-linecap: round;
+}
+
+.p-ray-line.is-primary {
+  stroke: rgba(255, 255, 255, 0.52);
+  stroke-width: 0.72;
+}
+
+.p-ray-line.is-fine {
+  stroke: rgba(255, 255, 255, 0.22);
+  stroke-width: 0.5;
+}
+
+.p-ray-dot {
+  fill: rgba(255, 255, 255, 0.86);
+}
+
+.p-ray-origin {
+  fill: #ffffff;
+}
+
 .horizontal-track {
   display: inline-flex;
   flex-direction: row;

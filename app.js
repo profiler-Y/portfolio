@@ -89,6 +89,9 @@
   const chaptersList = document.getElementById("chapters-list");
   const horizontalLayer = document.getElementById("horizontal-layer");
   const horizontalTrack = document.getElementById("horizontal-track");
+  const introHeading = document.getElementById("intro-heading");
+  const introNote = document.getElementById("intro-note");
+  const profilingRaysSvg = document.getElementById("profiling-rays-svg");
   const horizontalHud = document.getElementById("horizontal-hud");
   const hHudFill = document.getElementById("h-hud-fill");
   const wallEvidenceLayer = document.getElementById("wall-evidence-layer");
@@ -1291,6 +1294,117 @@
     return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
   }
 
+  // Build 13 ultra-thin radial forensic hairlines connecting left tracking square (#track-box-2) -> "Profiling why we work"
+  const profilingRays = (() => {
+    if (!profilingRaysSvg) return null;
+    const SVG_NS = "http://www.w3.org/2000/svg";
+    const specs = [
+      // 9 primary radial rays fanning from the right edge center of the left square box to Profiling / why we work / subtitle
+      { originY: 0.50, target: "heading", ty: 0.04, xOff: -12, stagger: 0.16, cls: "is-primary", dot: true },
+      { originY: 0.50, target: "heading", ty: 0.15, xOff:  -8, stagger: 0.12, cls: "",           dot: false },
+      { originY: 0.50, target: "heading", ty: 0.27, xOff: -10, stagger: 0.08, cls: "is-primary", dot: true },
+      { originY: 0.50, target: "heading", ty: 0.39, xOff:  -6, stagger: 0.04, cls: "",           dot: false },
+      { originY: 0.50, target: "heading", ty: 0.52, xOff: -12, stagger: 0.00, cls: "is-primary", dot: true },
+      { originY: 0.50, target: "heading", ty: 0.65, xOff:  -8, stagger: 0.04, cls: "",           dot: false },
+      { originY: 0.50, target: "heading", ty: 0.78, xOff: -10, stagger: 0.08, cls: "is-primary", dot: true },
+      { originY: 0.50, target: "heading", ty: 0.92, xOff:  -6, stagger: 0.12, cls: "",           dot: false },
+      { originY: 0.50, target: "note",    ty: 0.50, xOff: -10, stagger: 0.18, cls: "is-primary", dot: true },
+      // 4 ultra-fine corner projection rays from top-right & bottom-right corners of the square box
+      { originY: 0.00, target: "heading", ty: 0.04, xOff: -12, stagger: 0.14, cls: "is-fine",    dot: false },
+      { originY: 0.00, target: "heading", ty: 0.48, xOff: -12, stagger: 0.10, cls: "is-fine",    dot: false },
+      { originY: 1.00, target: "heading", ty: 0.56, xOff: -10, stagger: 0.10, cls: "is-fine",    dot: false },
+      { originY: 1.00, target: "note",    ty: 0.50, xOff: -10, stagger: 0.16, cls: "is-fine",    dot: false }
+    ];
+
+    const rays = specs.map((spec) => {
+      const line = document.createElementNS(SVG_NS, "line");
+      line.setAttribute("class", spec.cls ? `p-ray-line ${spec.cls}` : "p-ray-line");
+      profilingRaysSvg.appendChild(line);
+      let dotEl = null;
+      if (spec.dot) {
+        dotEl = document.createElementNS(SVG_NS, "circle");
+        dotEl.setAttribute("class", "p-ray-dot");
+        dotEl.setAttribute("r", "1.45");
+        dotEl.style.opacity = "0";
+        profilingRaysSvg.appendChild(dotEl);
+      }
+      return { spec, line, dotEl };
+    });
+
+    const originDot = document.createElementNS(SVG_NS, "circle");
+    originDot.setAttribute("class", "p-ray-origin");
+    originDot.setAttribute("r", "2.1");
+    profilingRaysSvg.appendChild(originDot);
+
+    return { rays, originDot };
+  })();
+
+  function updateProfilingRays(hOffset, vw) {
+    if (!profilingRays || !profilingRaysSvg || !trackBox2 || !introHeading || !stickyStage) return;
+
+    if (hOffset <= 8 || !crimeLayer || crimeLayer.style.visibility === "hidden") {
+      profilingRaysSvg.style.opacity = "0";
+      return;
+    }
+
+    const stageRect = stickyStage.getBoundingClientRect();
+    const boxRect = trackBox2.getBoundingClientRect();
+    const headRect = introHeading.getBoundingClientRect();
+    const noteRect = introNote ? introNote.getBoundingClientRect() : headRect;
+
+    const ox = boxRect.right - stageRect.left;
+    const headLeft = headRect.left - stageRect.left;
+    const gap = headLeft - ox;
+
+    // Hide cleanly once tracking box scrolls off left or before Profiling why we work enters right edge
+    if (ox < -8 || headLeft > vw * 0.99 || gap < 18) {
+      profilingRaysSvg.style.opacity = "0";
+      return;
+    }
+
+    // Shoot radially out as "Profiling why we work" glides in from right (vw*0.95 -> vw*0.56)
+    const masterProg = clamp01((vw * 0.95 - headLeft) / Math.max(120, vw * 0.39));
+    // Fade out cleanly right as the left tracking box exits left when Self-Profiling cards take over
+    const exitFade = smoothstep(10, 96, ox) * smoothstep(22, 68, gap);
+    const layerOpacity = clamp01(masterProg * 2.2) * exitFade;
+
+    if (layerOpacity <= 0.002) {
+      profilingRaysSvg.style.opacity = "0";
+      return;
+    }
+
+    profilingRaysSvg.style.opacity = layerOpacity.toFixed(4);
+
+    const originCenterY = (boxRect.top - stageRect.top) + boxRect.height * 0.50;
+    profilingRays.originDot.setAttribute("cx", ox.toFixed(2));
+    profilingRays.originDot.setAttribute("cy", originCenterY.toFixed(2));
+
+    profilingRays.rays.forEach(({ spec, line, dotEl }) => {
+      const oy = (boxRect.top - stageRect.top) + boxRect.height * spec.originY;
+      const targetRect = spec.target === "note" ? noteRect : headRect;
+      const tx = (targetRect.left - stageRect.left) + spec.xOff;
+      const ty = (targetRect.top - stageRect.top) + targetRect.height * spec.ty;
+
+      const raw = clamp01((masterProg - spec.stagger) / Math.max(0.18, 0.72 - spec.stagger * 0.4));
+      const u = reducedMotion ? (raw > 0 ? 1 : 0) : (1 - Math.pow(1 - raw, 3));
+
+      const ex = ox + (tx - ox) * u;
+      const ey = oy + (ty - oy) * u;
+
+      line.setAttribute("x1", ox.toFixed(2));
+      line.setAttribute("y1", oy.toFixed(2));
+      line.setAttribute("x2", ex.toFixed(2));
+      line.setAttribute("y2", ey.toFixed(2));
+      line.style.opacity = u > 0.005 ? "1" : "0";
+
+      if (dotEl) {
+        dotEl.setAttribute("cx", tx.toFixed(2));
+        dotEl.setAttribute("cy", ty.toFixed(2));
+        dotEl.style.opacity = smoothstep(0.84, 1.0, u).toFixed(3);
+      }
+    });
+  }
+
   function updateZoomMatchCut(zoomProg, vw, vh) {
     if (!evidenceStageBox || !zoomInLayer || !zoomInStageBox) return;
 
@@ -1392,6 +1506,9 @@
       horizontalLayer.style.transform = `translate3d(${x.toFixed(2)}px, ${(-panY).toFixed(2)}px, 0)`;
       horizontalLayer.classList.toggle("is-active", hOffset > 20 && panProg < 0.55);
     }
+
+    // Radiate ultra-thin forensic hairlines from the left tracking box onto "Profiling why we work"
+    updateProfilingRays(hOffset, vw);
 
     // Seamless vertical wall.png -> Evidence_Board-001.png
     if (wallEvidenceLayer) {

@@ -184,11 +184,11 @@
           <div class="horizontal-track" id="horizontal-track">
             <!-- Intro Cover Slide -->
             <div class="h-slide h-intro-slide">
-              <h2 class="chapters-heading">
+              <h2 class="chapters-heading" id="intro-heading">
                 <span class="editable-field" data-path="chaptersIntro.headingLine1">Profiling</span><br />
                 <span class="editable-field" data-path="chaptersIntro.headingLine2">why we work</span>
               </h2>
-              <p class="h-intro-note editable-field" data-path="chaptersIntro.noteKo">일하는 마음을 프로파일링 하다.</p>
+              <p class="h-intro-note editable-field" id="intro-note" data-path="chaptersIntro.noteKo">일하는 마음을 프로파일링 하다.</p>
               <div class="h-scroll-hint" aria-hidden="true">
                 <span class="h-scroll-hint-label">SCROLL</span>
                 <svg class="h-scroll-arrow-svg" viewBox="0 0 128 68" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -267,6 +267,9 @@
             </section>
           </div>
         </div>
+
+        <!-- Radial Forensic Hairlines connecting left tracking box (Enneagram) -> Profiling why we work -->
+        <svg class="profiling-rays-svg" id="profiling-rays-svg" aria-hidden="true"></svg>
 
         <!-- Vertical Post-Senior Sequence: wall.png -> Evidence_Board-001.png -->
         <div class="wall-evidence-layer" id="wall-evidence-layer" aria-label="Wall transition and Evidence Board">
