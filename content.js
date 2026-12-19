@@ -152,6 +152,9 @@ window.PORTFOLIO_CONTENT = {
     ]
   },
   wallOverlay: {
+    enLine1: "Structural Packaging Specialist",
+    enLine2: "Brand & Graphic Designer",
+    enLine3: "Exploring Digital & AI Workflow",
     line1: "지기구조 전문가",
     line2: "브랜드 & 그래픽 디자이너",
     line3: "AI 전문 디자이너로의 도약"

@@ -1559,7 +1559,7 @@
       const wallY = vh - panY;
       wallEvidenceLayer.style.transform = `translate3d(0, ${wallY.toFixed(2)}px, 0)`;
       wallEvidenceLayer.style.visibility = zoomProg >= 0.58 ? "hidden" : "visible";
-      wallEvidenceLayer.classList.toggle("is-active", panProg > 0.35 && zoomProg < 0.40);
+      wallEvidenceLayer.classList.toggle("is-active", panProg > 0.20 && zoomProg < 0.40);
     }
 
     // Draw the 7 black investigation strings sequentially across Evidence Board polaroids (Evidence_Board-002.png)

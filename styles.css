@@ -1743,6 +1743,37 @@ body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-scroll-revealed .wha-
   pointer-events: none;
 }
 
+/* Editable Instrument Serif English display typography (exact placement & scale from wall.png) */
+.wall-en-overlay {
+  position: absolute;
+  left: 50%;
+  top: 49.45%;
+  transform: translate(-50%, -50%);
+  width: 92%;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  pointer-events: none;
+}
+
+.wall-en-line {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 4.82cqw;
+  line-height: 0.96;
+  letter-spacing: -0.028em;
+  color: #000000;
+  white-space: nowrap;
+}
+
+body.is-editing .wall-en-line {
+  pointer-events: auto;
+  cursor: text;
+}
+
 /* Scroll-revealed #90adc1 Korean overlay text (exact coordinates from wall_002.png) */
 .wall-ko-overlay {
   position: absolute;
