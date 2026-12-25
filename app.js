@@ -81,6 +81,7 @@
   const crimeStageBox = document.getElementById("crime-stage-box");
   const crimeGlassShardTl = document.getElementById("crime-glass-shard-tl");
   const crimeGlassShardBr = document.getElementById("crime-glass-shard-br");
+  const crimeCharmStage = document.getElementById("crime-charm-stage");
   const crimeTape1 = document.getElementById("crime-tape-1");
   const crimeTape2 = document.getElementById("crime-tape-2");
   const trackBox1 = document.getElementById("track-box-1");
@@ -734,32 +735,34 @@
       //   2. Rises slightly on release, then camera-tracked high-speed drop lands at lower-center floor (-4.2 cqw from bottom-left -> y ≈ 76% -> dips to 82% on impact)
       // During top-view crane swing (craneEase 0 -> 1):
       //   3. Lifts cleanly to exact Crime Scene center (-18.74 cqw), scales up to exact 2.62x close-up, and pitches backward 48deg into overhead top-view!
-      const xDrop = 27.95 * easeInOutCubic(fallRaw);
+      const xDrop = 27.65 * easeInOutCubic(fallRaw);
       const yRelease = -2.2 * releaseT * (1 - fallRaw);
       // Front-on drop trajectory: rises into mid-frame as glass rushes up, then plunges fast to lower floor before crane centers it!
       const yAirPeak = -26.5 * Math.sin(fallRaw * Math.PI * 0.72) * (1 - fallGravity * 0.45);
       const yFloorRest = -4.2 * fallGravity;
       const yFrontDrop = yRelease + yAirPeak * (1 - craneEase) + yFloorRest * (1 - craneEase) + bounceOffset;
-      const yTopView = -18.74 * craneEase;
+      const yTopView = -19.02 * craneEase;
 
       const charmX = xDrop + px * (0.9 * (1 - fallRaw));
       const charmY = yFrontDrop + yTopView + py * (0.7 * (1 - fallRaw));
 
-      // Front-on camera stays strictly face-on (rotX = 0) during entire drop, then swings smoothly to Top-View (rotX = 48deg)!
-      const charmRotX = reducedMotion ? 0 : 48 * craneEase;
+      // Front-on camera stays strictly face-on (rotX = 0) during entire drop, then swings smoothly to exact Crime Scene Top-View (rotX = 46deg)!
+      const charmRotX = reducedMotion ? 0 : 46 * craneEase;
       const airTumbleZ = reducedMotion ? 0 : Math.sin(fallRaw * Math.PI) * 16 * (1 - craneEase);
-      const charmRotZ = airTumbleZ - 4.5 * craneEase;
+      const charmRotZ = airTumbleZ - 4.0 * craneEase;
 
-      // Slight depth pullback during high-speed fall (1.0 -> 0.90), then cinematic top-view zoom-in to Crime Scene close-up (2.62x)!
+      // Slight depth pullback during high-speed fall (1.0 -> 0.90), then exact 2.88x 1:1 lock onto Crime Scene Silver-Glass Charm!
       const dropScale = 1 - Math.sin(fallRaw * Math.PI) * 0.10;
-      const charmScale = dropScale * (1 - craneEase) + 2.62 * craneEase;
+      const charmScale = dropScale * (1 - craneEase) + 2.88 * craneEase;
 
       // Subtle vertical motion blur strictly at peak drop velocity, razor sharp before & on impact!
       const blurPx = reducedMotion ? 0 : Math.sin(clamp01((fallRaw - 0.14) / 0.76) * Math.PI) * 1.8;
-      const charmOpacity = 1 - smoothstep(0.550, 0.635, vProg);
+      const charmOpacity = 1 - smoothstep(0.550, 0.630, vProg);
 
       glassCharmWrap.style.opacity = charmOpacity.toFixed(4);
       glassCharmWrap.style.filter = blurPx > 0.08 ? `blur(${blurPx.toFixed(2)}px)` : "none";
+      glassCharmWrap.style.setProperty("--charm-sheen-x", `${(-10 + u * 42 + px * 18).toFixed(1)}%`);
+      glassCharmWrap.style.setProperty("--charm-sheen-y", `${(py * 14 - craneEase * 8).toFixed(1)}%`);
       glassCharmWrap.style.transform =
         `perspective(950px) translate3d(${charmX.toFixed(2)}cqw, ${charmY.toFixed(2)}cqw, 0) ` +
         `rotateX(${charmRotX.toFixed(2)}deg) rotateZ(${charmRotZ.toFixed(2)}deg) scale(${charmScale.toFixed(4)})`;
@@ -886,6 +889,10 @@
       const ty = 16 * (1 - shardIn) - spy * 9;
       crimeGlassShardBr.style.opacity = (0.62 * shardIn).toFixed(4);
       crimeGlassShardBr.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) rotate(9deg)`;
+    }
+    if (crimeCharmStage) {
+      crimeCharmStage.style.setProperty("--charm-sheen-x", `${(spx * 22 + (p - 0.6) * 28).toFixed(1)}%`);
+      crimeCharmStage.style.setProperty("--charm-sheen-y", `${(spy * 16).toFixed(1)}%`);
     }
 
     // 2. Translucent Frosted Burgundy Glass Police Line Ribbon #1 (extends softly across Profiling why we work)
