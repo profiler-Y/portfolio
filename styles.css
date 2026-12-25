@@ -449,8 +449,9 @@ button {
   width: 15.285%;
   z-index: 24;
   pointer-events: none;
-  transform-origin: 42% 14%;
-  will-change: transform, opacity;
+  transform-origin: 50% 50%;
+  transform-style: preserve-3d;
+  will-change: transform, opacity, filter;
 }
 
 .glass-charm-img {
@@ -473,9 +474,34 @@ button {
     linear-gradient(to bottom, #141414 0%, transparent 5%, transparent 96%, #141414 100%);
 }
 
+/* Optical Frosted Burgundy Glass Bridge Pane (glides softly across lens during Charm -> Crime Scene match-cut) */
+.glass-bridge-pane {
+  position: absolute;
+  top: -12vh;
+  bottom: -12vh;
+  left: -18vw;
+  width: 136vw;
+  z-index: 15;
+  pointer-events: none;
+  opacity: 0;
+  -webkit-backdrop-filter: blur(22px) saturate(148%) brightness(1.04);
+  backdrop-filter: blur(22px) saturate(148%) brightness(1.04);
+  background:
+    linear-gradient(108deg,
+      transparent 0%,
+      rgba(255, 228, 234, 0.08) 24%,
+      rgba(148, 38, 52, 0.24) 48%,
+      rgba(255, 236, 240, 0.14) 56%,
+      rgba(92, 22, 32, 0.18) 74%,
+      transparent 100%);
+  box-shadow:
+    inset 1.5px 0 0 rgba(255, 240, 244, 0.58),
+    inset -1.5px 0 0 rgba(255, 218, 226, 0.28);
+  will-change: transform, opacity;
+}
+
 /* --------------------------------------------------------------------------
-   Layer 1.5: Crime Scene Police Line Reveal & Forensic Image Tracking
-   Matches crime_scene_001.png -> crime_scene_002.png -> crime_scene_003.png
+   Layer 1.5: Glass-Noir Crime Scene (Frosted Glass Police Ribbons + Shards + HUD)
    -------------------------------------------------------------------------- */
 .crime-layer {
   position: absolute;
@@ -517,18 +543,143 @@ button {
   z-index: 1;
 }
 
-/* Police Line Tape #1 dissolves softly into view */
-.crime-tape-1 {
+/* Subtle Ambient Burgundy-Glass Glow & Studio Micro-Dot Cohesion Layer */
+.crime-glass-atmosphere {
+  position: absolute;
+  inset: 0;
   z-index: 2;
-  opacity: 0;
-  will-change: opacity, mask-image, -webkit-mask-image;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 56% 52% at 84% 22%, rgba(164, 40, 56, 0.24) 0%, transparent 66%),
+    radial-gradient(ellipse 46% 42% at 14% 78%, rgba(142, 34, 48, 0.22) 0%, transparent 68%),
+    radial-gradient(rgba(255, 255, 255, 0.032) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 18px 18px;
 }
 
-/* Police Line Tape #2 dissolves diagonally across foreground over Tape #1 */
-.crime-tape-2 {
+/* Floating Frosted Burgundy Glass Depth Shards echoing the 3D Hero Glass Folder */
+.crime-glass-shard {
+  position: absolute;
   z-index: 3;
+  border-radius: 1.1cqw;
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(18px) saturate(148%) brightness(1.06);
+  backdrop-filter: blur(18px) saturate(148%) brightness(1.06);
+  background:
+    linear-gradient(142deg,
+      rgba(255, 236, 240, 0.16) 0%,
+      rgba(154, 42, 56, 0.20) 34%,
+      rgba(78, 18, 26, 0.28) 74%,
+      rgba(26, 8, 12, 0.34) 100%);
+  border: 1px solid rgba(255, 232, 238, 0.34);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 244, 246, 0.52),
+    inset 1px 0 0 rgba(255, 228, 234, 0.28),
+    0 18px 42px rgba(0, 0, 0, 0.42);
+  will-change: transform, opacity;
+}
+
+.crime-glass-shard-tl {
+  left: -4.5%;
+  top: 6%;
+  width: 22%;
+  height: 36%;
+  transform: rotate(-11deg);
+  opacity: 0.72;
+}
+
+.crime-glass-shard-br {
+  right: -3%;
+  top: 46%;
+  width: 19%;
+  height: 32%;
+  transform: rotate(9deg);
+  opacity: 0.62;
+}
+
+/* Translucent Frosted Burgundy Glass Police Line Ribbons ("CRIME SCENE DO NOT CROSS") */
+.crime-glass-ribbon {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  pointer-events: none;
   opacity: 0;
-  will-change: opacity, mask-image, -webkit-mask-image;
+  -webkit-backdrop-filter: blur(10px) saturate(155%) brightness(1.08);
+  backdrop-filter: blur(10px) saturate(155%) brightness(1.08);
+  background:
+    linear-gradient(96deg,
+      rgba(164, 42, 56, 0.34) 0%,
+      rgba(104, 24, 34, 0.48) 38%,
+      rgba(148, 36, 48, 0.36) 72%,
+      rgba(92, 20, 28, 0.32) 100%);
+  border-top: 1px solid rgba(255, 228, 234, 0.56);
+  border-bottom: 1px solid rgba(255, 200, 210, 0.26);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 242, 245, 0.38),
+    inset 0 -1px 0 rgba(24, 4, 8, 0.45),
+    0 14px 30px rgba(0, 0, 0, 0.52);
+  will-change: opacity, mask-image, -webkit-mask-image, transform;
+}
+
+.crime-glass-ribbon-1 {
+  left: -6%;
+  top: 81.2%;
+  width: 174%;
+  height: 6.2cqw;
+  z-index: 5;
+  transform: rotate(-4.8deg);
+  transform-origin: 18% 50%;
+}
+
+.crime-glass-ribbon-2 {
+  left: -10%;
+  top: 83.4%;
+  width: 74%;
+  height: 7.0cqw;
+  z-index: 6;
+  transform: rotate(13.2deg);
+  transform-origin: 15% 50%;
+  -webkit-backdrop-filter: blur(13px) saturate(160%) brightness(1.1);
+  backdrop-filter: blur(13px) saturate(160%) brightness(1.1);
+  background:
+    linear-gradient(104deg,
+      rgba(176, 46, 60, 0.40) 0%,
+      rgba(112, 26, 36, 0.52) 52%,
+      rgba(82, 18, 26, 0.42) 100%);
+}
+
+.crime-ribbon-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(108deg,
+      transparent 10%,
+      rgba(255, 238, 242, 0.20) 28%,
+      rgba(255, 244, 246, 0.05) 42%,
+      transparent 56%,
+      rgba(255, 230, 236, 0.16) 74%,
+      transparent 90%);
+}
+
+.crime-ribbon-track {
+  display: flex;
+  align-items: center;
+  gap: 4.8cqw;
+  white-space: nowrap;
+  padding-left: 3cqw;
+  font-family: var(--font-sans);
+  font-weight: 800;
+  font-size: 3.15cqw;
+  line-height: 1;
+  letter-spacing: 0.05em;
+  color: rgba(14, 4, 6, 0.78);
+  text-shadow: 0 1px 0 rgba(255, 224, 230, 0.24);
+}
+
+.crime-glass-ribbon-2 .crime-ribbon-track {
+  font-size: 3.55cqw;
+  filter: blur(0.6px);
 }
 
 .crime-vignette {
@@ -537,30 +688,15 @@ button {
   z-index: 4;
   pointer-events: none;
   background:
-    linear-gradient(to right, #141414 0%, transparent 4%, transparent 76%, rgba(20, 20, 20, 0.72) 91%, #141414 99.5%),
-    linear-gradient(to bottom, #141414 0%, transparent 5%, transparent 95%, #141414 100%);
+    linear-gradient(to right, #141414 0%, transparent 5%, transparent 76%, rgba(20, 20, 20, 0.72) 91%, #141414 99.5%),
+    linear-gradient(to bottom, #141414 0%, transparent 6%, transparent 94%, #141414 100%);
 }
 
-/* Extended Police Line continuing smoothly beyond the right edge with progressive DoF blur & fade */
-.crime-tape-extend {
-  position: absolute;
-  left: 90.638%;
-  top: 0;
-  width: 72.749%;
-  height: 100%;
-  z-index: 5;
-  display: block;
-  object-fit: fill;
-  pointer-events: none;
-  opacity: 0;
-  will-change: opacity;
-}
-
-/* Forensic Image Tracking HUD Overlay (exact coordinates from crime_scene_003.png) */
+/* Frosted Crystal Glass Forensic Image Tracking HUD Overlay */
 .crime-tracking-layer {
   position: absolute;
   inset: 0;
-  z-index: 6;
+  z-index: 8;
   pointer-events: none;
 }
 
@@ -591,26 +727,37 @@ button {
   position: relative;
   width: 100%;
   height: 100%;
-  border: 1px solid rgba(255, 255, 255, 0.86);
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.22);
+  border-radius: 0.45cqw;
+  border: 1px solid rgba(255, 234, 238, 0.62);
+  background:
+    linear-gradient(142deg,
+      rgba(255, 238, 242, 0.09) 0%,
+      rgba(148, 36, 50, 0.05) 52%,
+      rgba(255, 224, 230, 0.03) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 246, 248, 0.36),
+    inset 1px 0 0 rgba(255, 232, 236, 0.22),
+    0 10px 28px rgba(0, 0, 0, 0.34);
   overflow: hidden;
-  transition: border-color 0.22s ease, box-shadow 0.22s ease;
+  transition: border-color 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
 }
 
 .track-box:hover .track-frame {
-  border-color: #ffffff;
-  box-shadow: 0 0 18px rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 244, 246, 0.92);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 248, 250, 0.56),
+    0 0 22px rgba(255, 214, 222, 0.18);
 }
 
-/* Subtle reinforced reticle corners on hover/lock */
+/* Luminous glass reticle corners on hover/lock */
 .track-corner {
   position: absolute;
-  width: 0.7cqw;
-  height: 0.7cqw;
-  border-color: #ffffff;
+  width: 0.8cqw;
+  height: 0.8cqw;
+  border-color: rgba(255, 244, 246, 0.92);
   border-style: solid;
   border-width: 0;
-  opacity: 0.75;
+  opacity: 0.82;
   transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
@@ -623,6 +770,7 @@ button {
   left: -1px;
   border-top-width: 2px;
   border-left-width: 2px;
+  border-top-left-radius: 0.4cqw;
 }
 
 .track-corner.tr {
@@ -630,6 +778,7 @@ button {
   right: -1px;
   border-top-width: 2px;
   border-right-width: 2px;
+  border-top-right-radius: 0.4cqw;
 }
 
 .track-corner.bl {
@@ -637,6 +786,7 @@ button {
   left: -1px;
   border-bottom-width: 2px;
   border-left-width: 2px;
+  border-bottom-left-radius: 0.4cqw;
 }
 
 .track-corner.br {
@@ -644,35 +794,37 @@ button {
   right: -1px;
   border-bottom-width: 2px;
   border-right-width: 2px;
+  border-bottom-right-radius: 0.4cqw;
 }
 
-/* Faint optical scan sweep inside box while acquiring lock */
+/* Silky frosted optical light sweep inside glass frame while acquiring lock */
 .track-scanline {
   position: absolute;
   left: 0;
   right: 0;
-  height: 1px;
-  top: -4%;
-  background: linear-gradient(to right,
+  height: 18%;
+  top: -20%;
+  background: linear-gradient(to bottom,
       transparent 0%,
-      rgba(255, 255, 255, 0.55) 50%,
+      rgba(255, 238, 242, 0.22) 50%,
+      rgba(255, 246, 248, 0.52) 52%,
       transparent 100%);
   opacity: 0;
   pointer-events: none;
 }
 
 .track-box.is-locked .track-scanline {
-  animation: trackScanSweep 1.15s cubic-bezier(0.22, 1, 0.36, 1) 1 forwards;
+  animation: trackScanSweep 1.25s cubic-bezier(0.22, 1, 0.36, 1) 1 forwards;
 }
 
 @keyframes trackScanSweep {
   0% {
-    top: 0%;
+    top: -18%;
     opacity: 0;
   }
 
   18% {
-    opacity: 0.85;
+    opacity: 0.9;
   }
 
   85% {
@@ -680,25 +832,34 @@ button {
   }
 
   100% {
-    top: 100%;
+    top: 102%;
     opacity: 0;
   }
 }
 
-/* White Tag Header ("Face of the Future" / "Enneagram") */
+/* Frosted Burgundy-Crystal Glass Tag Header ("Face of the Future" / "Enneagram") */
 .track-tag {
   position: absolute;
-  bottom: 100%;
-  background-color: #f4f4f4;
-  color: #111111;
+  bottom: calc(100% + 0.32cqw);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  backdrop-filter: blur(16px) saturate(150%);
+  background:
+    linear-gradient(135deg,
+      rgba(255, 240, 244, 0.24) 0%,
+      rgba(132, 32, 46, 0.36) 100%);
+  border: 1px solid rgba(255, 236, 240, 0.48);
+  border-radius: 0.38cqw;
+  color: rgba(252, 246, 247, 0.96);
   font-family: var(--font-sans);
   font-weight: 500;
-  font-size: 1.24cqw;
+  font-size: 1.20cqw;
   line-height: 1;
   letter-spacing: -0.015em;
-  padding: 0.42cqw 0.72cqw;
+  padding: 0.44cqw 0.78cqw;
   white-space: nowrap;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.32);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 248, 250, 0.52),
+    0 6px 18px rgba(0, 0, 0, 0.42);
 }
 
 .track-tag-left {
@@ -709,19 +870,26 @@ button {
   right: 0;
 }
 
-/* Live Coordinate Readout ("x : 469  y : 397" / "x : 376  y : 326") */
+/* Frosted Smoked-Glass Coordinate Readout Pill ("x : 469  y : 397" / "x : 376  y : 326") */
 .track-coords {
   position: absolute;
-  top: calc(100% + 0.55cqw);
+  top: calc(100% + 0.52cqw);
+  -webkit-backdrop-filter: blur(12px) saturate(135%);
+  backdrop-filter: blur(12px) saturate(135%);
+  background: rgba(24, 14, 16, 0.46);
+  border: 1px solid rgba(255, 232, 238, 0.22);
+  border-radius: 0.34cqw;
+  padding: 0.32cqw 0.68cqw;
   font-family: var(--font-sans);
   font-weight: 400;
-  font-size: 1.48cqw;
+  font-size: 1.32cqw;
   line-height: 1;
   letter-spacing: 0.015em;
   font-variant-numeric: tabular-nums;
-  color: rgba(255, 255, 255, 0.94);
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.72);
+  color: rgba(252, 244, 246, 0.94);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.65);
   white-space: nowrap;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.36);
 }
 
 .track-coords-left {

@@ -72,11 +72,13 @@
   const glassCordSvg = document.getElementById("glass-cord-svg");
   const glassCordPath = document.getElementById("glass-cord-path");
   const glassCharmWrap = document.getElementById("glass-charm-wrap");
+  const glassBridgePane = document.getElementById("glass-bridge-pane");
   const crimeLayer = document.getElementById("crime-layer");
   const crimeStageBox = document.getElementById("crime-stage-box");
+  const crimeGlassShardTl = document.getElementById("crime-glass-shard-tl");
+  const crimeGlassShardBr = document.getElementById("crime-glass-shard-br");
   const crimeTape1 = document.getElementById("crime-tape-1");
   const crimeTape2 = document.getElementById("crime-tape-2");
-  const crimeTapeExtend = document.getElementById("crime-tape-extend");
   const trackBox1 = document.getElementById("track-box-1");
   const trackBox2 = document.getElementById("track-box-2");
   const trackCoords1 = document.getElementById("track-coords-1");
@@ -671,21 +673,36 @@
       sheet.style.setProperty("--sheen-y", `${sheenY.toFixed(1)}%`);
     });
 
-    // Beat 3 (u: 0.05 -> 1.00): Silver LG + 8-Point Star Charm swings loose & bridges cleanly to Crime Scene
+    // Beat 3 (u: 0.05 -> 1.00): Silver LG + 8-Point Star Charm swings loose, scales up & lays flat in 3D
+    // pixel-locked onto the exact center, scale & perspective angle of crime_scene_base.jpg!
     if (glassCharmWrap) {
-      const swayT = smoothstep(0.05, 0.36, u);
-      const bridgeT = reducedMotion ? clamp01((u - 0.32) / 0.62) : easeInOutCubic(clamp01((u - 0.32) / 0.62));
-      const pendulum = reducedMotion ? 0 : Math.sin(u * Math.PI * 2.35) * 14 * swayT * (1 - bridgeT * 0.72);
-      const charmX = 27.5 * bridgeT + px * (0.9 * (1 - bridgeT));
-      const charmY = -20.5 * bridgeT + Math.sin(swayT * Math.PI) * 2.4 + py * (0.7 * (1 - bridgeT));
-      const charmScale = 1 + 0.36 * bridgeT;
-      const charmRot = pendulum - 6 * bridgeT;
-      const charmOpacity = 1 - smoothstep(0.555, 0.640, vProg);
+      const swayT = smoothstep(0.05, 0.34, u);
+      const bridgeT = reducedMotion ? clamp01((u - 0.28) / 0.68) : easeInOutCubic(clamp01((u - 0.28) / 0.68));
+      const pendulum = reducedMotion ? 0 : Math.sin(u * Math.PI * 2.1) * 12 * swayT * (1 - bridgeT);
+      const charmX = 27.95 * bridgeT + px * (0.9 * (1 - bridgeT));
+      const charmY = -18.74 * bridgeT + Math.sin(swayT * Math.PI) * 2.2 * (1 - bridgeT) + py * (0.7 * (1 - bridgeT));
+      const charmScale = 1 + 1.62 * bridgeT;
+      const charmRotX = reducedMotion ? 0 : 44 * bridgeT;
+      const charmRotZ = pendulum - 4.5 * bridgeT;
+      const charmOpacity = 1 - smoothstep(0.545, 0.635, vProg);
 
       glassCharmWrap.style.opacity = charmOpacity.toFixed(4);
       glassCharmWrap.style.transform =
-        `translate3d(${charmX.toFixed(2)}cqw, ${charmY.toFixed(2)}cqw, 0) ` +
-        `rotate(${charmRot.toFixed(2)}deg) scale(${charmScale.toFixed(4)})`;
+        `perspective(950px) translate3d(${charmX.toFixed(2)}cqw, ${charmY.toFixed(2)}cqw, 0) ` +
+        `rotateX(${charmRotX.toFixed(2)}deg) rotateZ(${charmRotZ.toFixed(2)}deg) scale(${charmScale.toFixed(4)})`;
+    }
+
+    // Optical Frosted Burgundy Glass Bridge Wipe (glides across lens right during the 3D charm -> Crime Scene handoff)
+    if (glassBridgePane) {
+      const wipeT = clamp01((vProg - 0.495) / 0.165);
+      if (reducedMotion || wipeT <= 0.002 || wipeT >= 0.998) {
+        glassBridgePane.style.opacity = "0";
+      } else {
+        const bell = Math.sin(wipeT * Math.PI);
+        const shiftX = (1 - wipeT * 2) * 72;
+        glassBridgePane.style.opacity = (bell * 0.72).toFixed(4);
+        glassBridgePane.style.transform = `translate3d(${shiftX.toFixed(2)}vw, 0, 0) skewX(-12deg)`;
+      }
     }
   }
 
@@ -756,63 +773,82 @@
   function updateCrimeScene(p) {
     if (!crimeLayer) return;
 
-    // 1. Seamless transition from film end (frame_0162) into Crime Scene close-up (p: 0.555 -> 0.640)
-    const crimeReveal = smoothstep(0.555, 0.640, p);
+    // 1. Optical match-cut transition from 3D Glass Silver Charm lay-down into Crime Scene (p: 0.545 -> 0.635)
+    const crimeReveal = smoothstep(0.545, 0.635, p);
     crimeLayer.style.opacity = crimeReveal.toFixed(4);
 
     if (crimeStageBox) {
-      const crimeScale = reducedMotion ? 1 : (0.96 + crimeReveal * 0.04);
+      const crimeScale = reducedMotion ? 1 : (0.97 + crimeReveal * 0.03);
       crimeStageBox.style.transform = `scale(${crimeScale.toFixed(4)})`;
     }
 
     // Subtle complementary push-in on the outgoing 3D glass stage so transition feels like one camera move
     if (glassDossierStage) {
-      const glassPush = reducedMotion ? 1 : (1 + smoothstep(0.54, 0.64, p) * 0.05);
+      const glassPush = reducedMotion ? 1 : (1 + smoothstep(0.53, 0.635, p) * 0.04);
       glassDossierStage.style.transform = `scale(${glassPush.toFixed(4)})`;
     }
 
-    // 2. Police Line Tape #1 soft feathered dissolve left -> right (crime_scene_001.jpg, p: 0.630 -> 0.745)
+    // Floating Frosted Burgundy Glass Depth Shards gently glide into frame & react to mouse parallax
+    const shardIn = smoothstep(0.56, 0.70, p);
+    const spx = reducedMotion ? 0 : pointerOffset.cx;
+    const spy = reducedMotion ? 0 : pointerOffset.cy;
+    if (crimeGlassShardTl) {
+      const tx = -28 * (1 - shardIn) + spx * 10;
+      const ty = -18 * (1 - shardIn) + spy * 8;
+      crimeGlassShardTl.style.opacity = (0.72 * shardIn).toFixed(4);
+      crimeGlassShardTl.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) rotate(-11deg)`;
+    }
+    if (crimeGlassShardBr) {
+      const tx = 28 * (1 - shardIn) - spx * 12;
+      const ty = 16 * (1 - shardIn) - spy * 9;
+      crimeGlassShardBr.style.opacity = (0.62 * shardIn).toFixed(4);
+      crimeGlassShardBr.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) rotate(9deg)`;
+    }
+
+    // 2. Translucent Frosted Burgundy Glass Police Line Ribbon #1 (extends softly across Profiling why we work)
     const tape1 = smoothstep(0.630, 0.745, p);
     const tape1Op = clamp01(Math.pow(tape1, 0.75)).toFixed(4);
     if (crimeTape1) {
       crimeTape1.style.opacity = tape1Op;
-      if (reducedMotion || tape1 <= 0.001 || tape1 >= 0.999) {
+      if (reducedMotion || tape1 >= 0.999) {
+        // Keep a smooth soft feather at the far right end so it dissolves naturally across "Profiling why we work"
+        const tailMask = "linear-gradient(to right, #000 0%, #000 66%, rgba(0,0,0,0.42) 84%, transparent 99%)";
+        crimeTape1.style.maskImage = tailMask;
+        crimeTape1.style.webkitMaskImage = tailMask;
+      } else if (tape1 <= 0.001) {
         crimeTape1.style.maskImage = "none";
         crimeTape1.style.webkitMaskImage = "none";
       } else {
-        const solid1 = (tape1 * 140 - 40).toFixed(2);
-        const fade1 = (tape1 * 140).toFixed(2);
-        const mask1 = `linear-gradient(96deg, #000 ${solid1}%, transparent ${fade1}%)`;
+        const solid1 = (tape1 * 102 - 28).toFixed(2);
+        const fade1 = (tape1 * 102).toFixed(2);
+        const mask1 = `linear-gradient(to right, #000 ${solid1}%, transparent ${fade1}%)`;
         crimeTape1.style.maskImage = mask1;
         crimeTape1.style.webkitMaskImage = mask1;
       }
     }
-    if (crimeTapeExtend) {
-      // Fade in the blurred right-side police line tail cleanly as Tape #1 finishes arriving
-      crimeTapeExtend.style.opacity = smoothstep(0.55, 1.0, tape1).toFixed(4);
-    }
 
-    // 3. Police Line Tape #2 soft diagonal dissolve across foreground over Tape #1 (crime_scene_002.jpg, p: 0.735 -> 0.840)
+    // 3. Translucent Frosted Burgundy Glass Police Line Ribbon #2 (sweeps diagonally across foreground)
     const tape2 = smoothstep(0.735, 0.840, p);
     if (crimeTape2) {
       crimeTape2.style.opacity = clamp01(Math.pow(tape2, 0.75)).toFixed(4);
       if (reducedMotion || tape2 <= 0.001 || tape2 >= 0.999) {
-        crimeTape2.style.maskImage = "none";
-        crimeTape2.style.webkitMaskImage = "none";
+        const soft2 = "linear-gradient(to right, transparent 0%, #000 10%, #000 84%, transparent 100%)";
+        crimeTape2.style.maskImage = tape2 >= 0.999 ? soft2 : "none";
+        crimeTape2.style.webkitMaskImage = tape2 >= 0.999 ? soft2 : "none";
       } else {
-        const solid2 = (tape2 * 100 - 38).toFixed(2);
-        const fade2 = (tape2 * 100 + 2).toFixed(2);
-        const mask2 = `linear-gradient(108deg, #000 ${solid2}%, transparent ${fade2}%)`;
+        const solid2 = (tape2 * 115 - 32).toFixed(2);
+        const fade2 = (tape2 * 115 + 2).toFixed(2);
+        const mask2 = `linear-gradient(to right, #000 ${solid2}%, transparent ${fade2}%)`;
         crimeTape2.style.maskImage = mask2;
         crimeTape2.style.webkitMaskImage = mask2;
       }
     }
 
-    // 4. Forensic Image Tracking HUD locks onto the two charms (crime_scene_003.png, p: 0.835 -> 0.955)
+    // 4. Frosted Crystal Glass Forensic Image Tracking HUD locks onto the two charms (p: 0.835 -> 0.955)
     const lock1 = clamp01((p - 0.835) / 0.080); // Face of the Future
     const lock2 = clamp01((p - 0.865) / 0.080); // Enneagram
 
-    crimeInteractiveActive = p >= 0.86 && !isEditing;
+    crimeInteractiveActive = p >= 0.62 && !isEditing;
     crimeLayer.classList.toggle("is-interactive", p >= 0.62);
 
     updateTrackBox(trackBox1, trackCoords1, lock1, -24, -18, 5.5);
