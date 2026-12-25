@@ -71,6 +71,10 @@
   const glassSheets = Array.from(document.querySelectorAll(".glass-sheet"));
   const glassCordSvg = document.getElementById("glass-cord-svg");
   const glassCordPath = document.getElementById("glass-cord-path");
+  const dropSpeedLines = document.getElementById("drop-speed-lines");
+  const charmImpactFloor = document.getElementById("charm-impact-floor");
+  const charmImpactShadow = document.getElementById("charm-impact-shadow");
+  const charmImpactRing = document.getElementById("charm-impact-ring");
   const glassCharmWrap = document.getElementById("glass-charm-wrap");
   const glassBridgePane = document.getElementById("glass-bridge-pane");
   const crimeLayer = document.getElementById("crime-layer");
@@ -612,96 +616,165 @@
     const px = reducedMotion ? 0 : pointerOffset.cx;
     const py = reducedMotion ? 0 : pointerOffset.cy;
 
-    // Beat 1 (u: 0.00 -> 0.24): Black elastic cord snaps loose & whips off left
+    // ----------------------------------------------------------------------
+    // ACT 1 (u: 0.00 -> 0.22): Front-on camera — black elastic cord snaps & whips left
+    // ----------------------------------------------------------------------
     if (glassCordPath && glassCordSvg) {
-      const cordT = smoothstep(0.0, 0.24, u);
+      const cordT = smoothstep(0.0, 0.22, u);
       const whip = cordT * cordT;
-      const x0 = 316 - whip * 280;
-      const y0 = 86 + cordT * 105;
-      const c1x = 314 - cordT * 460;
-      const c1y = 310 - Math.sin(cordT * Math.PI) * 115;
-      const c2x = 310 - cordT * 310;
+      const x0 = 316 - whip * 290;
+      const y0 = 86 + cordT * 95;
+      const c1x = 314 - cordT * 470;
+      const c1y = 310 - Math.sin(cordT * Math.PI) * 120;
+      const c2x = 310 - cordT * 320;
       const c2y = 610 + cordT * 70;
-      const x1 = 308 - whip * 130;
-      const y1 = 905 + cordT * 50;
+      const x1 = 308 - whip * 140;
+      const y1 = 905 + cordT * 45;
       glassCordPath.setAttribute(
         "d",
         `M ${x0.toFixed(1)} ${y0.toFixed(1)} C ${c1x.toFixed(1)} ${c1y.toFixed(1)}, ${c2x.toFixed(1)} ${c2y.toFixed(1)}, ${x1.toFixed(1)} ${y1.toFixed(1)}`
       );
-      const cordOpacity = 1 - smoothstep(0.14, 0.29, u);
+      const cordOpacity = 1 - smoothstep(0.12, 0.25, u);
       glassCordSvg.style.opacity = cordOpacity.toFixed(4);
     }
 
-    // Beat 2 (u: 0.03 -> 0.88): 3D Frosted Burgundy Glass Sheets fan out dynamically in perspective
-    const fanT = reducedMotion ? (u > 0.05 ? 1 : 0) : easeInOutCubic(clamp01((u - 0.03) / 0.65));
-    const exitT = reducedMotion ? clamp01((u - 0.72) / 0.28) : easeInOutCubic(clamp01((u - 0.66) / 0.34));
+    // ----------------------------------------------------------------------
+    // ACT 1-2 (u: 0.02 -> 0.56): 3D Frosted Burgundy Glass Sheets fan out & rush UPWARD
+    // as the front-on camera tracks straight down with the plummeting Silver Charm!
+    // ----------------------------------------------------------------------
+    const fanT = reducedMotion ? (u > 0.04 ? 1 : 0) : easeInOutCubic(clamp01((u - 0.02) / 0.34));
+    const rushUpRaw = clamp01((u - 0.14) / 0.42);
+    const rushUp = reducedMotion ? rushUpRaw : Math.pow(rushUpRaw, 1.95);
 
-    const mouseRotY = px * (3.2 * (1 - exitT));
-    const mouseRotX = -py * (2.2 * (1 - exitT));
+    const mouseRotY = px * (3.2 * (1 - rushUp));
+    const mouseRotX = -py * (2.2 * (1 - rushUp));
 
     if (glassStack3d) {
-      const stackShiftX = (-4.5 * fanT + 12 * exitT).toFixed(2);
-      const stackShiftY = (-2.2 * fanT - 4 * exitT).toFixed(2);
+      const stackShiftX = (-3.5 * fanT).toFixed(2);
+      // Camera tracks downward fast -> glass folder stack accelerates UPWARD off the top edge
+      const stackShiftY = (-2.0 * fanT - 78 * rushUp).toFixed(2);
       glassStack3d.style.transform = `translate3d(${stackShiftX}cqw, ${stackShiftY}cqw, 0)`;
     }
 
     glassSheets.forEach((sheet, idx) => {
-      const rel = idx - 2.5; // -2.5 (back) .. +2.5 (front)
-      // At Hero rest (u=0): crisp stacked 3D depth with subtle mouse-reactive parallax
+      const rel = idx - 2.5;
       const restZ = idx * 8;
       const restX = px * (idx * 0.16);
       const restY = py * (idx * 0.12);
 
-      // During 3D fan-out: angled frosted glass fan echoing the translucent layered card reference
-      const fanX = (rel * 6.4 + idx * 1.1) * fanT + exitT * (26 + idx * 6.5);
-      const fanY = (rel * -2.6 - 2.8) * fanT + exitT * (-9 - idx * 2.5);
-      const fanZ = rel * 62 * fanT - exitT * 150;
-      const rotY = (-23 - idx * 2.3) * fanT + mouseRotY * (0.65 + idx * 0.12);
-      const rotX = (9 + idx * 1.25) * fanT + mouseRotX * (0.65 + idx * 0.12);
-      const rotZ = (-4.8 + rel * 2.15) * fanT;
+      // Angled translucent frosted glass fan + staggered upward exit parallax during the drop
+      const fanX = (rel * 5.8 + idx * 0.9) * fanT;
+      const fanY = (rel * -2.4 - 2.2) * fanT - idx * 3.8 * rushUp;
+      const fanZ = rel * 56 * fanT - rushUp * 90;
+      const rotY = (-21 - idx * 2.1) * fanT + mouseRotY * (0.65 + idx * 0.12);
+      const rotX = (8 + idx * 1.1) * fanT + mouseRotX * (0.65 + idx * 0.12);
+      const rotZ = (-4.2 + rel * 1.9) * fanT;
 
-      const sheetOpacity = 1 - smoothstep(0.22, 0.96, exitT);
+      const sheetOpacity = 1 - smoothstep(0.55, 0.98, rushUpRaw);
       sheet.style.opacity = sheetOpacity.toFixed(4);
       sheet.style.transform =
         `translate3d(${(restX + fanX).toFixed(2)}cqw, ${(restY + fanY).toFixed(2)}cqw, ${(restZ + fanZ).toFixed(1)}px) ` +
         `rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) rotateZ(${rotZ.toFixed(2)}deg)`;
 
-      // Sweeping diagonal light sheen across every frosted glass sheet
-      const sheenX = -12 + u * 44 + idx * 4.5 + px * 11;
+      const sheenX = -12 + u * 48 + idx * 4.5 + px * 11;
       const sheenY = py * 7 - fanT * 6;
       sheet.style.setProperty("--sheen-x", `${sheenX.toFixed(1)}%`);
       sheet.style.setProperty("--sheen-y", `${sheenY.toFixed(1)}%`);
     });
 
-    // Beat 3 (u: 0.05 -> 1.00): Silver LG + 8-Point Star Charm swings loose, scales up & lays flat in 3D
-    // pixel-locked onto the exact center, scale & perspective angle of crime_scene_base.jpg!
+    // ----------------------------------------------------------------------
+    // ACT 2 (u: 0.12 -> 0.58): Front-On High-Speed Gravity Drop of Silver Charm -> Floor Impact Bounce
+    // ACT 3 (u: 0.58 -> 1.00): Camera swings from Front-On -> Top-View (Overhead) into Crime Scene!
+    // ----------------------------------------------------------------------
+    // Phase 2a: Micro-release hang (0.04 -> 0.14)
+    const releaseT = smoothstep(0.04, 0.14, u);
+    // Phase 2b: Accelerating front-on vertical freefall (0.12 -> 0.56) — gravity curve t^2.2
+    const fallRaw = clamp01((u - 0.12) / 0.44);
+    const fallGravity = reducedMotion ? fallRaw : Math.pow(fallRaw, 2.15);
+    // Phase 2c: Damped floor impact micro-bounce (0.54 -> 0.68)
+    const impactRaw = clamp01((u - 0.54) / 0.14);
+    const bounceOffset = reducedMotion
+      ? 0
+      : (impactRaw > 0 && impactRaw < 1 ? -Math.sin(impactRaw * Math.PI) * 3.1 * (1 - impactRaw * 0.45) : 0);
+    // Phase 3: Overhead Top-View Camera Crane Swing (0.58 -> 1.00)
+    const craneRaw = clamp01((u - 0.58) / 0.42);
+    const craneEase = reducedMotion ? craneRaw : easeInOutCubic(craneRaw);
+
+    // Vertical speed streaks peak right during fastest front-on gravity drop (fallRaw: 0.18 -> 0.88)
+    if (dropSpeedLines) {
+      const speedEnv = reducedMotion ? 0 : Math.sin(clamp01((fallRaw - 0.12) / 0.82) * Math.PI);
+      dropSpeedLines.style.opacity = (speedEnv * 0.78).toFixed(4);
+      dropSpeedLines.style.transform = `translate3d(0, ${(-fallRaw * 46).toFixed(2)}%, 0)`;
+    }
+
+    // Studio floor contact shadow & expanding frosted glass impact ring right when charm hits floor
+    if (charmImpactFloor) {
+      const floorAppear = smoothstep(0.46, 0.56, u) * (1 - smoothstep(0.555, 0.640, vProg));
+      charmImpactFloor.style.opacity = floorAppear.toFixed(4);
+      const floorShiftY = (1 - craneEase) * 14.5; // floor sits lower during front-on landing, centers on top-view crane!
+      const floorScale = 0.75 + craneEase * 0.65;
+      charmImpactFloor.style.transform =
+        `translate(-50%, -50%) translate3d(0, ${floorShiftY.toFixed(2)}cqw, 0) scale(${floorScale.toFixed(3)})`;
+      if (charmImpactShadow) {
+        const shadowScale = 0.65 + smoothstep(0.46, 0.56, u) * 0.45 - Math.abs(bounceOffset) * 0.04;
+        charmImpactShadow.style.transform = `scale(${shadowScale.toFixed(3)})`;
+      }
+      if (charmImpactRing) {
+        const ringT = clamp01((u - 0.54) / 0.24);
+        const ringOp = ringT > 0 && ringT < 1 ? Math.sin(ringT * Math.PI) * 0.72 : 0;
+        charmImpactRing.style.opacity = ringOp.toFixed(4);
+        charmImpactRing.style.transform = `scale(${(0.38 + ringT * 1.15).toFixed(3)})`;
+      }
+    }
+
     if (glassCharmWrap) {
-      const swayT = smoothstep(0.05, 0.34, u);
-      const bridgeT = reducedMotion ? clamp01((u - 0.28) / 0.68) : easeInOutCubic(clamp01((u - 0.28) / 0.68));
-      const pendulum = reducedMotion ? 0 : Math.sin(u * Math.PI * 2.1) * 12 * swayT * (1 - bridgeT);
-      const charmX = 27.95 * bridgeT + px * (0.9 * (1 - bridgeT));
-      const charmY = -18.74 * bridgeT + Math.sin(swayT * Math.PI) * 2.2 * (1 - bridgeT) + py * (0.7 * (1 - bridgeT));
-      const charmScale = 1 + 1.62 * bridgeT;
-      const charmRotX = reducedMotion ? 0 : 44 * bridgeT;
-      const charmRotZ = pendulum - 4.5 * bridgeT;
-      const charmOpacity = 1 - smoothstep(0.545, 0.635, vProg);
+      // Starting resting center in stage: (22.35%, 84.33%)
+      // During front-on drop (fallGravity 0 -> 1):
+      //   1. Drifts horizontally into exact center X (+27.95 cqw)
+      //   2. Rises slightly on release, then camera-tracked high-speed drop lands at lower-center floor (-4.2 cqw from bottom-left -> y ≈ 76% -> dips to 82% on impact)
+      // During top-view crane swing (craneEase 0 -> 1):
+      //   3. Lifts cleanly to exact Crime Scene center (-18.74 cqw), scales up to exact 2.62x close-up, and pitches backward 48deg into overhead top-view!
+      const xDrop = 27.95 * easeInOutCubic(fallRaw);
+      const yRelease = -2.2 * releaseT * (1 - fallRaw);
+      // Front-on drop trajectory: rises into mid-frame as glass rushes up, then plunges fast to lower floor before crane centers it!
+      const yAirPeak = -26.5 * Math.sin(fallRaw * Math.PI * 0.72) * (1 - fallGravity * 0.45);
+      const yFloorRest = -4.2 * fallGravity;
+      const yFrontDrop = yRelease + yAirPeak * (1 - craneEase) + yFloorRest * (1 - craneEase) + bounceOffset;
+      const yTopView = -18.74 * craneEase;
+
+      const charmX = xDrop + px * (0.9 * (1 - fallRaw));
+      const charmY = yFrontDrop + yTopView + py * (0.7 * (1 - fallRaw));
+
+      // Front-on camera stays strictly face-on (rotX = 0) during entire drop, then swings smoothly to Top-View (rotX = 48deg)!
+      const charmRotX = reducedMotion ? 0 : 48 * craneEase;
+      const airTumbleZ = reducedMotion ? 0 : Math.sin(fallRaw * Math.PI) * 16 * (1 - craneEase);
+      const charmRotZ = airTumbleZ - 4.5 * craneEase;
+
+      // Slight depth pullback during high-speed fall (1.0 -> 0.90), then cinematic top-view zoom-in to Crime Scene close-up (2.62x)!
+      const dropScale = 1 - Math.sin(fallRaw * Math.PI) * 0.10;
+      const charmScale = dropScale * (1 - craneEase) + 2.62 * craneEase;
+
+      // Subtle vertical motion blur strictly at peak drop velocity, razor sharp before & on impact!
+      const blurPx = reducedMotion ? 0 : Math.sin(clamp01((fallRaw - 0.14) / 0.76) * Math.PI) * 1.8;
+      const charmOpacity = 1 - smoothstep(0.550, 0.635, vProg);
 
       glassCharmWrap.style.opacity = charmOpacity.toFixed(4);
+      glassCharmWrap.style.filter = blurPx > 0.08 ? `blur(${blurPx.toFixed(2)}px)` : "none";
       glassCharmWrap.style.transform =
         `perspective(950px) translate3d(${charmX.toFixed(2)}cqw, ${charmY.toFixed(2)}cqw, 0) ` +
         `rotateX(${charmRotX.toFixed(2)}deg) rotateZ(${charmRotZ.toFixed(2)}deg) scale(${charmScale.toFixed(4)})`;
     }
 
-    // Optical Frosted Burgundy Glass Bridge Wipe (glides across lens right during the 3D charm -> Crime Scene handoff)
+    // Overhead Frosted Burgundy Glass Optical Bridge (sweeps top -> bottom in sync with the top-view camera crane swing!)
     if (glassBridgePane) {
-      const wipeT = clamp01((vProg - 0.495) / 0.165);
+      const wipeT = clamp01((vProg - 0.500) / 0.155);
       if (reducedMotion || wipeT <= 0.002 || wipeT >= 0.998) {
         glassBridgePane.style.opacity = "0";
       } else {
         const bell = Math.sin(wipeT * Math.PI);
-        const shiftX = (1 - wipeT * 2) * 72;
-        glassBridgePane.style.opacity = (bell * 0.72).toFixed(4);
-        glassBridgePane.style.transform = `translate3d(${shiftX.toFixed(2)}vw, 0, 0) skewX(-12deg)`;
+        const shiftY = (wipeT * 2 - 1) * 68;
+        glassBridgePane.style.opacity = (bell * 0.66).toFixed(4);
+        glassBridgePane.style.transform = `translate3d(0, ${shiftY.toFixed(2)}vh, 0)`;
       }
     }
   }
@@ -773,19 +846,29 @@
   function updateCrimeScene(p) {
     if (!crimeLayer) return;
 
-    // 1. Optical match-cut transition from 3D Glass Silver Charm lay-down into Crime Scene (p: 0.545 -> 0.635)
-    const crimeReveal = smoothstep(0.545, 0.635, p);
-    crimeLayer.style.opacity = crimeReveal.toFixed(4);
+    // 1. Top-view overhead camera crane arrival into Crime Scene (p: 0.515 -> 0.640)
+    const crimeReveal = smoothstep(0.515, 0.640, p);
+    const craneIn = reducedMotion ? 1 : easeInOutCubic(crimeReveal);
+    crimeLayer.style.opacity = smoothstep(0.530, 0.630, p).toFixed(4);
 
     if (crimeStageBox) {
-      const crimeScale = reducedMotion ? 1 : (0.97 + crimeReveal * 0.03);
-      crimeStageBox.style.transform = `scale(${crimeScale.toFixed(4)})`;
+      // Camera swings from front-angle pitch into crisp top-view lock over the obsidian table
+      const inv = 1 - craneIn;
+      const crimeScale = reducedMotion ? 1 : (0.86 + craneIn * 0.14);
+      const crimeRotX = reducedMotion ? 0 : -26 * inv;
+      const crimeTy = reducedMotion ? 0 : 7.5 * inv;
+      crimeStageBox.style.transform = inv > 0.001
+        ? `perspective(1150px) translate3d(0, ${crimeTy.toFixed(2)}vh, 0) rotateX(${crimeRotX.toFixed(2)}deg) scale(${crimeScale.toFixed(4)})`
+        : "none";
     }
 
-    // Subtle complementary push-in on the outgoing 3D glass stage so transition feels like one camera move
+    // Complementary upward crane pitch on outgoing glass stage
     if (glassDossierStage) {
-      const glassPush = reducedMotion ? 1 : (1 + smoothstep(0.53, 0.635, p) * 0.04);
-      glassDossierStage.style.transform = `scale(${glassPush.toFixed(4)})`;
+      const craneOut = smoothstep(0.50, 0.635, p);
+      const glassScale = reducedMotion ? 1 : (1 + craneOut * 0.06);
+      glassDossierStage.style.transform = craneOut > 0.001
+        ? `scale(${glassScale.toFixed(4)})`
+        : "none";
     }
 
     // Floating Frosted Burgundy Glass Depth Shards gently glide into frame & react to mouse parallax

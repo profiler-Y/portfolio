@@ -441,6 +441,70 @@ button {
   will-change: opacity, transform;
 }
 
+/* Subtle Vertical Speed Streaks during high-speed front-on silver charm gravity drop */
+.drop-speed-lines {
+  position: absolute;
+  inset: 0;
+  z-index: 21;
+  pointer-events: none;
+  opacity: 0;
+  overflow: hidden;
+  will-change: opacity, transform;
+}
+
+.drop-speed-lines span {
+  position: absolute;
+  top: -15%;
+  width: 1px;
+  height: 36%;
+  background: linear-gradient(to bottom,
+      transparent 0%,
+      rgba(255, 232, 238, 0.34) 48%,
+      rgba(255, 246, 248, 0.08) 78%,
+      transparent 100%);
+}
+
+.drop-speed-lines span:nth-child(1) { left: 18%; height: 28%; }
+.drop-speed-lines span:nth-child(2) { left: 32%; height: 42%; top: 10%; }
+.drop-speed-lines span:nth-child(3) { left: 46%; height: 34%; top: -5%; }
+.drop-speed-lines span:nth-child(4) { left: 57%; height: 46%; top: 16%; }
+.drop-speed-lines span:nth-child(5) { left: 71%; height: 30%; top: 4%; }
+.drop-speed-lines span:nth-child(6) { left: 84%; height: 38%; top: 18%; }
+
+/* Obsidian Studio Floor Contact Shadow & Frosted Impact Ring at Charm Landing */
+.charm-impact-floor {
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  width: 34cqw;
+  height: 14cqw;
+  transform: translate(-50%, -50%);
+  z-index: 23;
+  pointer-events: none;
+  opacity: 0;
+  will-change: opacity, transform;
+}
+
+.charm-impact-shadow {
+  position: absolute;
+  inset: 22% 16%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0.35) 52%, transparent 78%);
+  filter: blur(8px);
+  will-change: transform, opacity;
+}
+
+.charm-impact-ring {
+  position: absolute;
+  inset: 8% 8%;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 232, 238, 0.44);
+  box-shadow: 0 0 18px rgba(176, 48, 66, 0.28), inset 0 0 12px rgba(255, 232, 238, 0.14);
+  opacity: 0;
+  transform: scale(0.42);
+  will-change: transform, opacity;
+}
+
 /* Real Photorealistic Silver Charm (LG Medallion + 8-Point Enneagram Star) */
 .glass-charm-wrap {
   position: absolute;
@@ -474,29 +538,29 @@ button {
     linear-gradient(to bottom, #141414 0%, transparent 5%, transparent 96%, #141414 100%);
 }
 
-/* Optical Frosted Burgundy Glass Bridge Pane (glides softly across lens during Charm -> Crime Scene match-cut) */
+/* Optical Frosted Burgundy Glass Bridge Pane (sweeps vertically in sync with overhead top-view camera crane) */
 .glass-bridge-pane {
   position: absolute;
-  top: -12vh;
-  bottom: -12vh;
-  left: -18vw;
-  width: 136vw;
+  left: -12vw;
+  right: -12vw;
+  top: -18vh;
+  height: 136vh;
   z-index: 15;
   pointer-events: none;
   opacity: 0;
-  -webkit-backdrop-filter: blur(22px) saturate(148%) brightness(1.04);
-  backdrop-filter: blur(22px) saturate(148%) brightness(1.04);
+  -webkit-backdrop-filter: blur(20px) saturate(148%) brightness(1.04);
+  backdrop-filter: blur(20px) saturate(148%) brightness(1.04);
   background:
-    linear-gradient(108deg,
+    linear-gradient(180deg,
       transparent 0%,
       rgba(255, 228, 234, 0.08) 24%,
-      rgba(148, 38, 52, 0.24) 48%,
+      rgba(148, 38, 52, 0.22) 48%,
       rgba(255, 236, 240, 0.14) 56%,
-      rgba(92, 22, 32, 0.18) 74%,
+      rgba(92, 22, 32, 0.16) 74%,
       transparent 100%);
   box-shadow:
-    inset 1.5px 0 0 rgba(255, 240, 244, 0.58),
-    inset -1.5px 0 0 rgba(255, 218, 226, 0.28);
+    inset 0 1.5px 0 rgba(255, 240, 244, 0.56),
+    inset 0 -1.5px 0 rgba(255, 218, 226, 0.28);
   will-change: transform, opacity;
 }
 
