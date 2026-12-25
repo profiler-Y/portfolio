@@ -17,6 +17,8 @@
     href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
 
   <link rel="preload" as="image" href="assets/logo_icon.png" />
+  <link rel="preload" as="image" href="assets/magnifier_top.png" />
+  <link rel="preload" as="image" href="assets/magnifier_side.png" />
 
   <link rel="stylesheet" href="styles.css" />
 </head>
@@ -223,89 +225,93 @@
           </div>
         </div>
 
-        <!-- Layer 1.5: Winaid-Style 3D Studio Floor Impact -> 90° Overhead Top-View Magnifying Glass Stage -->
+        <!-- Layer 1.5: Winaid-Style Real Gravity Fall -> Low Eye-Level Floor Slam -> 90° Overhead Top-View Silver Magnifying Glass -->
         <div class="winaid-layer" id="winaid-layer" aria-hidden="true">
           <div class="winaid-stage-box" id="winaid-stage-box">
-            <!-- Minimalist Dark Studio Cyclorama Back Wall (visible during Eye-Level slam, sweeps up off-screen during 90° Top-View crane) -->
+            <!-- Beat 2 Continuous Upward-Rushing Vertical Fall Environment (sells real high-speed downward gravity!) -->
+            <div class="winaid-fall-env" id="winaid-fall-env" aria-hidden="true">
+              <div class="winaid-fall-track winaid-fall-columns" id="winaid-fall-columns"></div>
+              <div class="winaid-fall-track winaid-fall-streaks" id="winaid-fall-streaks"></div>
+              <div class="winaid-fall-track winaid-fall-bokeh" id="winaid-fall-bokeh"></div>
+            </div>
+
+            <!-- Beat 3 Minimalist Dark Studio Cyclorama Back Wall (Low Horizon at 64% down screen, sweeps up during 90° Top-View crane) -->
             <div class="winaid-cyclorama-wall" id="winaid-cyclorama-wall" aria-hidden="true"></div>
 
             <!-- Subtle Atmospheric Smoke / Soft Studio Key-Light Veil (matches Winaid record.mov) -->
             <div class="winaid-studio-veil" id="winaid-studio-veil" aria-hidden="true"></div>
 
-            <!-- Shared 3D Camera Rig (perspective 1180px) -> 1:1 sub-pixel handoff between Mid-Air Drop & 3D Floor Plane -->
+            <!-- Shared 3D Camera Rig (perspective 1180px) -> Low Eye-Level Horizon -> 90° Top-View Crane Orbit -->
             <div class="winaid-floor-camera" id="winaid-floor-camera">
               <div class="winaid-floor-plane" id="winaid-floor-plane">
                 <!-- Seamless Dark Studio Floor Surface -->
                 <div class="winaid-floor-surface" aria-hidden="true"></div>
 
-                <!-- Giant Sculptural Editorial Floor Typography (foreshortened at Eye-Level slam, unfolds in Top-View) -->
+                <!-- Giant Sculptural Editorial Floor Typography ("WHY" — foreshortened at low Eye-Level, unfolds in Top-View) -->
                 <div class="winaid-floor-typo" aria-hidden="true">
                   <span class="winaid-floor-eyebrow">027 · PRO-FILER</span>
                   <div class="winaid-floor-word">WHY</div>
                 </div>
 
-                <!-- Floor Contact Shadow & Crisp Optical Ripple on Landing -->
+                <!-- Floor Contact Shadow & Crisp Optical Ripple on Slam -->
                 <div class="winaid-floor-impact" id="winaid-floor-impact" aria-hidden="true">
                   <div class="winaid-impact-shadow" id="winaid-impact-shadow"></div>
                   <div class="winaid-impact-ripple" id="winaid-impact-ripple"></div>
                 </div>
 
-                <!-- Landed 3D Optical Magnifying Glass Resting Directly on the Studio Floor Plane -->
+                <!-- Overhead Top-View Photorealistic Brushed Silver Magnifying Glass Resting on Floor Plane -->
                 <div class="winaid-floor-mag-stage" id="winaid-floor-mag-stage" aria-hidden="true">
-                  <div class="winaid-floor-mag-shadow"></div>
-                  <div class="winaid-mag-object is-floor" id="winaid-floor-mag">
-                    <div class="winaid-mag-lens-3d" id="winaid-lens-rim-anchor">
-                      <span class="winaid-bezel-slice" style="--z: 0px;"></span>
-                      <span class="winaid-bezel-slice" style="--z: 2.4px;"></span>
-                      <span class="winaid-bezel-slice" style="--z: 4.8px;"></span>
-                      <span class="winaid-bezel-slice" style="--z: 7.2px;"></span>
-                      <span class="winaid-bezel-slice" style="--z: 9.6px;"></span>
-                      <span class="winaid-bezel-slice" style="--z: 12.0px;"></span>
-                      <span class="winaid-bezel-slice" style="--z: 14.4px;"></span>
-                      <span class="winaid-bezel-slice" style="--z: 16.8px;"></span>
-                      <span class="winaid-bezel-slice" style="--z: 19.2px;"></span>
-                      <span class="winaid-bezel-slice" style="--z: 21.6px;"></span>
-                      <div class="winaid-lens-glass is-refracting">
-                        <!-- Real Synchronized 1.24x Optically Magnified Floor Typography Refracted Inside the Lens -->
-                        <div class="winaid-lens-refract-wrap" id="winaid-lens-refract-wrap">
-                          <div class="winaid-lens-refract-word">WHY</div>
-                        </div>
-                        <div class="winaid-lens-caustic"></div>
-                        <div class="winaid-lens-sheen"></div>
+                  <div class="winaid-floor-mag-shadow" id="winaid-floor-mag-shadow"></div>
+                  <div class="winaid-top-mag-rig" id="winaid-top-mag-rig">
+                    <!-- Circular Inner Optical Lens Mask (exact measured 24.35%, 49.91%, r=20.59% of magnifier_top.png) -->
+                    <div class="winaid-lens-aperture" id="winaid-lens-rim-anchor">
+                      <div class="winaid-lens-refract-wrap" id="winaid-lens-refract-wrap">
+                        <div class="winaid-lens-refract-word">WHY</div>
                       </div>
-                      <div class="winaid-bezel-top"></div>
+                      <div class="winaid-lens-sheen"></div>
                     </div>
-                    <div class="winaid-mag-neck"></div>
-                    <div class="winaid-mag-handle"></div>
+                    <!-- Real Studio-Photographed Brushed Silver Overhead Magnifying Glass Cutout -->
+                    <img
+                      src="assets/magnifier_top.png"
+                      alt="Brushed sterling silver optical magnifying glass overhead view"
+                      class="winaid-mag-photo is-top"
+                      width="1115"
+                      height="544"
+                      decoding="sync"
+                    />
                   </div>
                 </div>
               </div>
 
-              <!-- Mid-Air Falling 3D Optical Magnifying Glass (shares exact 3D camera frustum with floor plane for 0px jump handoff!) -->
+              <!-- Beat 2 Mid-Air Falling & Tumbling Photorealistic Silver Magnifying Glass -->
               <div class="winaid-air-mag-wrap" id="winaid-air-mag-wrap" aria-hidden="true">
                 <div class="winaid-air-mag-slot">
-                  <div class="winaid-mag-object is-air" id="winaid-air-mag">
-                    <div class="winaid-mag-lens-3d">
-                      <span class="winaid-bezel-slice" style="--z: 0px;"></span>
-                      <span class="winaid-bezel-slice" style="--z: 2.4px;"></span>
-                      <span class="winaid-bezel-slice" style="--z: 4.8px;"></span>
-                      <span class="winaid-bezel-slice" style="--z: 7.2px;"></span>
-                      <span class="winaid-bezel-slice" style="--z: 9.6px;"></span>
-                      <span class="winaid-bezel-slice" style="--z: 12.0px;"></span>
-                      <span class="winaid-bezel-slice" style="--z: 14.4px;"></span>
-                      <span class="winaid-bezel-slice" style="--z: 16.8px;"></span>
-                      <span class="winaid-bezel-slice" style="--z: 19.2px;"></span>
-                      <span class="winaid-bezel-slice" style="--z: 21.6px;"></span>
-                      <div class="winaid-lens-glass">
-                        <div class="winaid-lens-caustic"></div>
-                        <div class="winaid-lens-sheen"></div>
-                      </div>
-                      <div class="winaid-bezel-top"></div>
-                    </div>
-                    <div class="winaid-mag-neck"></div>
-                    <div class="winaid-mag-handle"></div>
+                  <div class="winaid-air-mag-inner" id="winaid-air-mag">
+                    <img
+                      src="assets/magnifier_top.png"
+                      alt="Falling brushed sterling silver optical magnifying glass"
+                      class="winaid-mag-photo is-air"
+                      width="1115"
+                      height="544"
+                      decoding="sync"
+                    />
                   </div>
                 </div>
+              </div>
+            </div>
+
+            <!-- Beat 3 Low Eye-Level Floor Slam -> Metallic 2-Bounce -> Crisp Profile Silver Magnifying Glass -->
+            <div class="winaid-side-mag-wrap" id="winaid-side-mag-wrap" aria-hidden="true">
+              <div class="winaid-side-mag-shadow" id="winaid-side-mag-shadow"></div>
+              <div class="winaid-side-mag-body" id="winaid-side-mag-body">
+                <img
+                  src="assets/magnifier_side.png"
+                  alt="Brushed sterling silver optical magnifying glass resting on studio floor"
+                  class="winaid-mag-photo is-side"
+                  width="1184"
+                  height="268"
+                  decoding="sync"
+                />
               </div>
             </div>
           </div>

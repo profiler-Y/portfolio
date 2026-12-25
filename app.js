@@ -72,6 +72,10 @@
   const glassSheets = Array.from(document.querySelectorAll(".glass-sheet"));
   const dropSpeedLines = document.getElementById("drop-speed-lines");
   const winaidVBlurFe = document.getElementById("winaid-vblur-fe");
+  const winaidFallEnv = document.getElementById("winaid-fall-env");
+  const winaidFallColumns = document.getElementById("winaid-fall-columns");
+  const winaidFallStreaks = document.getElementById("winaid-fall-streaks");
+  const winaidFallBokeh = document.getElementById("winaid-fall-bokeh");
   const winaidAirMagWrap = document.getElementById("winaid-air-mag-wrap");
   const winaidAirMag = document.getElementById("winaid-air-mag");
   const winaidLayer = document.getElementById("winaid-layer");
@@ -82,9 +86,12 @@
   const winaidImpactShadow = document.getElementById("winaid-impact-shadow");
   const winaidImpactRipple = document.getElementById("winaid-impact-ripple");
   const winaidFloorMagStage = document.getElementById("winaid-floor-mag-stage");
-  const winaidFloorMag = document.getElementById("winaid-floor-mag");
+  const winaidTopMagRig = document.getElementById("winaid-top-mag-rig");
   const winaidLensRimAnchor = document.getElementById("winaid-lens-rim-anchor");
   const winaidLensRefractWrap = document.getElementById("winaid-lens-refract-wrap");
+  const winaidSideMagWrap = document.getElementById("winaid-side-mag-wrap");
+  const winaidSideMagShadow = document.getElementById("winaid-side-mag-shadow");
+  const winaidSideMagBody = document.getElementById("winaid-side-mag-body");
   const scrollCue = document.getElementById("scroll-cue");
   const heroScrollArrow = document.getElementById("hero-scroll-arrow");
   const filmHud = document.getElementById("film-hud");
@@ -669,59 +676,84 @@
     }
 
     if (glassStudioBackdrop) {
-      // Fade out Hero studio backdrop smoothly as Winaid Cyclorama & Obsidian Floor emerge underneath
-      glassStudioBackdrop.style.opacity = (1 - smoothstep(0.280, 0.355, vProg)).toFixed(4);
+      // Fade out Hero studio backdrop cleanly right as the upward-rushing fall environment takes over
+      glassStudioBackdrop.style.opacity = (1 - smoothstep(0.085, 0.145, vProg)).toFixed(4);
     }
 
     // ----------------------------------------------------------------------
-    // WINAID BEAT 2 (vProg: 0.065 -> 0.360): Mid-Air Center Tracking Slow-Mo (drop_1 -> drop_2)
-    // WINAID BEAT 3 (vProg: 0.360 -> 0.445): Eye-Level Floor Horizon Slam + Vertical Shutter Blur (drop_3)
-    // Exact 1:1 coordinate handoff to #winaid-floor-mag-stage right at impact (0.432 -> 0.448)!
+    // WINAID BEAT 2 (vProg: 0.085 -> 0.390): Real Freefall Gravity & 3D Tumble
+    // Matches record.mov 4.20s -> 5.05s:
+    //   - 3 layered studio parallax tracks rush rapidly UPWARD behind the lens
+    //   - Silver magnifying glass enters tumbling from above, drifts downward &
+    //     shrinks slightly as gravity accelerates it out the bottom of the frame!
     // ----------------------------------------------------------------------
-    if (winaidAirMagWrap && winaidAirMag) {
-      const enterT = reducedMotion ? (vProg > 0.06 ? 1 : 0) : easeInOutCubic(clamp01((vProg - 0.065) / 0.145));
-      const hoverT = clamp01((vProg - 0.210) / 0.150);
-      const slamRaw = clamp01((vProg - 0.360) / 0.080);
-      const slamEase = reducedMotion ? slamRaw : Math.pow(slamRaw, 2.25);
+    const fallEnvIn = smoothstep(0.065, 0.135, vProg);
+    const fallEnvOut = 1 - smoothstep(0.365, 0.415, vProg);
+    const fallEnvOp = fallEnvIn * fallEnvOut;
 
-      // Enters cleanly from top-center (-48cqw -> 0cqw), slow-mo aerial hover, then slams onto floor horizon (+12.5cqw)
-      const yEntry = -48 * (1 - enterT);
-      const yHover = Math.sin(hoverT * Math.PI) * -1.4;
-      const ySlam = 12.5 * slamEase;
-      const yPos = yEntry + yHover + ySlam + py * (0.8 * (1 - slamEase));
-      const xPos = px * (1.2 * (1 - slamEase));
-
-      // Front-on during entire Beat 2 (rotX = 0deg), then pitches rapidly flat onto floor during Slam (0 -> 76deg)!
-      const rotX = reducedMotion ? 0 : 76 * slamEase;
-      // Winaid drop_1 -> drop_2 slow aerial attitude rotation: -12deg -> +2deg -> 0deg flat landing
-      const rotZ = reducedMotion ? 0 : (-12 * (1 - enterT * 0.55) + 14 * hoverT) * (1 - slamEase);
-      const airScale = (0.88 + 0.14 * enterT) - 0.08 * slamEase;
-
-      // Authentic vertical-only directional shutter motion blur right on floor slam (matches Winaid drop_3!)
-      const entryBlur = Math.sin(clamp01((vProg - 0.065) / 0.11) * Math.PI) * 5.5;
-      const slamVBlur = Math.sin(clamp01((vProg - 0.365) / 0.078) * Math.PI) * 18.0;
-      const vBlurY = reducedMotion ? 0 : Math.max(entryBlur, slamVBlur);
-
-      if (winaidVBlurFe) {
-        winaidVBlurFe.setAttribute("stdDeviation", `0 ${vBlurY.toFixed(2)}`);
+    if (winaidFallEnv) {
+      winaidFallEnv.style.opacity = fallEnvOp.toFixed(4);
+      const fallT = clamp01((vProg - 0.065) / 0.350);
+      // Accelerating quadratic upward rush (v = g * t -> displacement ~ t^1.65) sells genuine freefall!
+      const accel = reducedMotion ? 0 : Math.pow(fallT, 1.55);
+      if (winaidFallColumns) {
+        winaidFallColumns.style.transform = `translate3d(0, ${(-accel * 240).toFixed(2)}vh, 0)`;
       }
-      winaidAirMag.style.filter = vBlurY > 0.25 ? "url(#winaid-vblur)" : "drop-shadow(0 22px 34px rgba(0, 0, 0, 0.56))";
+      if (winaidFallStreaks) {
+        winaidFallStreaks.style.transform = `translate3d(0, ${(-accel * 320).toFixed(2)}vh, 0)`;
+      }
+      if (winaidFallBokeh) {
+        winaidFallBokeh.style.transform = `translate3d(0, ${(-accel * 290).toFixed(2)}vh, 0)`;
+      }
+    }
 
-      const showAir = smoothstep(0.058, 0.115, vProg) * (1 - smoothstep(0.432, 0.448, vProg));
+    // Track single shared vertical shutter motion blur intensity across Beat 2 plunge & Beat 3 floor slam
+    let vBlurY = 0;
+
+    if (winaidAirMagWrap && winaidAirMag) {
+      const airWindow = clamp01((vProg - 0.095) / 0.295); // 0.095 -> 0.390
+      const enterT = reducedMotion ? (vProg > 0.10 ? 1 : 0) : (1 - Math.pow(1 - clamp01((vProg - 0.095) / 0.085), 3));
+      const tumbleT = clamp01((vProg - 0.160) / 0.165);   // 0.160 -> 0.325 slow-mo tracking tumble
+      const plungeRaw = clamp01((vProg - 0.315) / 0.075); // 0.315 -> 0.390 gravity wins -> plunges out bottom!
+      const plungeEase = reducedMotion ? plungeRaw : Math.pow(plungeRaw, 2.35);
+
+      // Enters fast from above (-46cqw -> -7cqw), drifts down (+13cqw) during fall, then plunges out bottom (+56cqw)!
+      const yPos = -46 * (1 - enterT) - 7 + tumbleT * 14 + plungeEase * 58 + py * (0.9 * (1 - plungeEase));
+      const xPos = -1.5 + Math.sin(tumbleT * Math.PI) * 2.2 + px * (1.2 * (1 - plungeEase));
+
+      // Real 3D mid-air aerodynamic tumble (just like record.mov f_09 -> f_12: tilted steep -> faces camera -> pitches forward into dive!)
+      const rotX = reducedMotion ? 0 : (54 * (1 - enterT) - Math.sin(tumbleT * Math.PI) * 16 + plungeEase * 44);
+      const rotY = reducedMotion ? 0 : (-14 * Math.cos(tumbleT * Math.PI) + 8 * plungeEase);
+      const rotZ = reducedMotion ? 0 : (-18 * (1 - enterT * 0.5) + tumbleT * 20 - plungeEase * 12);
+
+      // Slightly shrinks as gravity pulls it ahead of the camera downward (1.08 -> 0.96 -> 0.82)
+      const airScale = 1.08 - tumbleT * 0.11 - plungeEase * 0.15;
+
+      // Vertical shutter motion blur on rapid entry AND rapid bottom-exit plunge
+      const entryVBlur = Math.sin(clamp01((vProg - 0.095) / 0.080) * Math.PI) * 15;
+      const plungeVBlur = plungeEase * 24;
+      vBlurY = reducedMotion ? 0 : Math.max(entryVBlur, plungeVBlur);
+
+      const showAir = smoothstep(0.090, 0.125, vProg) * (1 - smoothstep(0.372, 0.398, vProg));
       winaidAirMagWrap.style.opacity = showAir.toFixed(4);
-      winaidAirMagWrap.style.setProperty("--lens-sheen-x", `${(-24 + vProg * 140 + px * 16).toFixed(1)}%`);
-      winaidAirMagWrap.style.setProperty("--lens-sheen-y", `${(py * 12).toFixed(1)}%`);
       winaidAirMagWrap.style.transform =
         `translate3d(${xPos.toFixed(2)}cqw, ${yPos.toFixed(2)}cqw, 0) ` +
-        `rotateX(${rotX.toFixed(2)}deg) scale(${airScale.toFixed(4)})`;
+        `rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) scale(${airScale.toFixed(4)})`;
       winaidAirMag.style.transform = `rotateZ(${rotZ.toFixed(2)}deg)`;
+      winaidAirMag.style.filter = vBlurY > 0.35
+        ? "url(#winaid-vblur)"
+        : "drop-shadow(0 28px 40px rgba(0, 0, 0, 0.62))";
     }
+
+    // Store Beat 2 vBlur so updateWinaidStage can merge Beat 3 floor-slam vBlur cleanly
+    winaidAirVBlur = vBlurY;
   }
 
+  let winaidAirVBlur = 0;
+
   // ------------------------------------------------------------------------
-  // 5. Winaid 3D Studio Floor Landing -> 90° Overhead Top-View Camera Crane
-  //    Beat 3: Eye-Level Floor Horizon Slam + Damped Bounce + Crisp Profile Hold
-  //    Beat 4: Smooth 90° Overhead Crane Orbit -> True Top-View Optical Magnification
+  // 5. Winaid Beat 3 (Low Eye-Level Floor Slam & 2-Bounce) -> Beat 4 (90° Top-View Crane)
+  //    Matches record.mov f_13 (5.20s) -> f_14 (5.40s) -> f_17..f_20 (6.00s..6.60s)
   // ------------------------------------------------------------------------
   const pointerOffset = { tx: 0, ty: 0, cx: 0, cy: 0 };
   let winaidInteractiveActive = false;
@@ -754,18 +786,18 @@
   function updateWinaidStage(p) {
     if (!winaidLayer) return;
 
-    // Reveal minimalist dark studio cyclorama & 3D obsidian floor as magnifying glass begins floor plunge
-    const worldReveal = smoothstep(0.285, 0.365, p);
+    // Beat 3 Floor Cut-In (p: 0.365 -> 0.410): Camera cuts sharply down to Low Eye-Level Studio Floor (horizon at 64%)
+    const floorReveal = smoothstep(0.365, 0.410, p);
 
-    // Beat 4 (p: 0.560 -> 0.880): Smooth 90° Overhead Camera Crane Orbit (0 = Eye-Level 76deg, 1 = True Top-View 0deg)
-    const craneRaw = clamp01((p - 0.560) / 0.320);
-    const craneT = reducedMotion ? (p >= 0.56 ? 1 : 0) : easeInOutCubic(craneRaw);
+    // Beat 4 Overhead Camera Crane (p: 0.600 -> 0.895): Smooth 90° arc from Low Eye-Level (78deg) -> Macro Top-View (0deg)
+    const craneRaw = clamp01((p - 0.600) / 0.295);
+    const craneT = reducedMotion ? (p >= 0.60 ? 1 : 0) : easeInOutCubic(craneRaw);
     const invCrane = 1 - craneT;
 
-    // Subtle mechanical camera impact micro-thump right on floor landing (p: 0.435 -> 0.485)
-    const shakeRaw = clamp01((p - 0.435) / 0.050);
+    // Camera impact shockwave right on metallic floor slam (p: 0.465 -> 0.520)
+    const shakeRaw = clamp01((p - 0.465) / 0.055);
     const impactShakeY = (!reducedMotion && shakeRaw > 0 && shakeRaw < 1)
-      ? Math.sin(shakeRaw * Math.PI * 2.5) * 3.8 * (1 - shakeRaw)
+      ? Math.sin(shakeRaw * Math.PI * 3.0) * 5.2 * (1 - shakeRaw)
       : 0;
 
     if (winaidStageBox) {
@@ -774,71 +806,133 @@
         : "none";
     }
 
-    // Minimalist Studio Cyclorama Back Wall sweeps smoothly UP off-screen as camera cranes 90° overhead
+    // Minimalist Studio Cyclorama Back Wall (sits cleanly above low 64% horizon, sweeps UP off-screen during 90° crane)
     if (winaidCycloramaWall) {
-      const wallY = -115 * craneT;
-      const wallOp = worldReveal * (1 - smoothstep(0.22, 0.86, craneT));
+      const wallY = -120 * craneT;
+      const wallOp = floorReveal * (1 - smoothstep(0.20, 0.82, craneT));
       winaidCycloramaWall.style.opacity = wallOp.toFixed(4);
       winaidCycloramaWall.style.transform = `translate3d(0, ${wallY.toFixed(2)}%, 0)`;
     }
 
-    // Subtle drifting volumetric studio light veil (echoes Winaid's delicate haze)
+    // Subtle drifting volumetric studio haze veil
     if (winaidStudioVeil) {
       const veilX = Math.sin(p * Math.PI * 1.4) * 3.5;
       const veilY = -craneT * 8;
-      winaidStudioVeil.style.opacity = (0.85 * worldReveal).toFixed(4);
+      winaidStudioVeil.style.opacity = (0.85 * floorReveal).toFixed(4);
       winaidStudioVeil.style.transform = `translate3d(${veilX.toFixed(2)}%, ${veilY.toFixed(2)}%, 0)`;
     }
 
-    // 3D Obsidian Studio Floor Plane + Giant "WHY" Serif Typography + Landed Magnifying Glass
-    // Unfolds continuously from Eye-Level (rotateX 76deg, +12.5cqw) -> Close-Up Top-View (rotateX 0deg, scale 1.16)
+    // 3D Obsidian Studio Floor Plane + Giant "WHY" Typography
+    // Low Eye-Level (rotateX 78deg, +14.5cqw -> sits at ~75% down viewport!) -> Macro Top-View (rotateX 0deg, scale 1.24!)
     if (winaidFloorPlane) {
-      const floorRotX = reducedMotion ? 0 : 76 * invCrane;
-      const floorY = reducedMotion ? 0 : 12.5 * invCrane;
-      const floorScale = reducedMotion ? 1.12 : (0.94 + craneT * 0.22);
-      winaidFloorPlane.style.opacity = worldReveal.toFixed(4);
+      const floorRotX = reducedMotion ? 0 : 78 * invCrane;
+      const floorY = reducedMotion ? 0 : 14.5 * invCrane;
+      const floorScale = reducedMotion ? 1.18 : (0.94 + craneT * 0.30);
+      winaidFloorPlane.style.opacity = floorReveal.toFixed(4);
       winaidFloorPlane.style.transform =
         `translate3d(0, ${floorY.toFixed(2)}cqw, 0) rotateX(${floorRotX.toFixed(2)}deg) scale(${floorScale.toFixed(4)})`;
     }
 
-    // Floor-landed 3D Magnifying Glass handoff at impact (p: 0.432 -> 0.448) + crisp damped micro-bounce (0.440 -> 0.505)
-    const landIn = smoothstep(0.432, 0.448, p);
+    // ----------------------------------------------------------------------
+    // BEAT 3: Terminal-Velocity Floor Slam + Real Metallic 2-Bounce + Handle Rock
+    // (p: 0.395 -> 0.465 slam, 0.465 -> 0.545 2-bounce metallic settle, 0.545 -> 0.600 crisp Eye-Level hold)
+    // ----------------------------------------------------------------------
+    let slamVBlur = 0;
+    if (winaidSideMagWrap && winaidSideMagBody) {
+      const dropRaw = clamp01((p - 0.395) / 0.070); // 0.395 -> 0.465 high-speed slam straight down from above!
+      const dropEase = reducedMotion ? dropRaw : Math.pow(dropRaw, 2.35);
+
+      // Authentic 2-bounce damped metallic recoil right after impact (0.465 -> 0.545)
+      let bounceY = 0;
+      let bounceRot = 0;
+      if (!reducedMotion && p > 0.465 && p < 0.545) {
+        if (p < 0.510) {
+          // Bounce 1: heavy silver lens hits first, handle kicks up slightly (+4.8deg) then slaps down!
+          const b1 = (p - 0.465) / 0.045;
+          bounceY = -Math.sin(b1 * Math.PI) * 2.8;
+          bounceRot = Math.sin(b1 * Math.PI) * 4.6;
+        } else {
+          // Bounce 2: quick micro-rebound (-1.8deg counter-rock) then dead-still metallic clink!
+          const b2 = (p - 0.510) / 0.035;
+          bounceY = -Math.sin(b2 * Math.PI) * 0.85;
+          bounceRot = -Math.sin(b2 * Math.PI) * 1.6;
+        }
+      }
+
+      // Drop from -52cqw high above floor -> 0cqw contact!
+      const sideY = -52 * (1 - dropEase) + bounceY;
+      // Subtle vertical stretch at terminal velocity right before impact (scaleY 1.18 -> 1.0), slight squash (0.96) at contact
+      const preImpactSpeed = Math.sin(dropRaw * Math.PI);
+      const scaleY = reducedMotion ? 1 : (dropRaw < 1 ? (1 + preImpactSpeed * 0.16) : 1);
+      // Slight tilt during crane rise before cross-morphing into overhead top-view photo
+      const craneRiseY = -craneT * 24.5;
+      const craneTiltRot = -3 * (1 - dropEase) + bounceRot + craneT * 6;
+
+      // HEAVY vertical-only shutter blur right during terminal-velocity slam (matches record.mov f_13 5.20s!), snapping to 0 on contact!
+      slamVBlur = (!reducedMotion && p >= 0.392 && p < 0.470)
+        ? Math.pow(clamp01((p - 0.392) / 0.068), 1.4) * (1 - smoothstep(0.456, 0.470, p)) * 30
+        : 0;
+
+      // Cross-morph smoothly out of Eye-Level side profile into Overhead Top-View silver photo during crane rise (craneT: 0.14 -> 0.48)
+      const sideIn = smoothstep(0.392, 0.412, p);
+      const sideOut = 1 - smoothstep(0.14, 0.48, craneT);
+      const sideOpacity = sideIn * sideOut;
+
+      winaidSideMagWrap.style.opacity = sideOpacity.toFixed(4);
+      winaidSideMagWrap.style.transform = `translate(-50%, calc(-50% + ${craneRiseY.toFixed(2)}cqw))`;
+      winaidSideMagBody.style.transform =
+        `translate3d(0, ${sideY.toFixed(2)}cqw, 0) rotateZ(${craneTiltRot.toFixed(2)}deg) scaleY(${scaleY.toFixed(4)})`;
+      winaidSideMagBody.style.filter = slamVBlur > 0.35 ? "url(#winaid-vblur)" : "none";
+
+      // Contact shadow starts faint & wide while falling high above, then snaps dark & razor-tight on floor hit!
+      if (winaidSideMagShadow) {
+        const proximity = Math.pow(dropEase, 1.8) * (1 - Math.abs(bounceY) * 0.12);
+        const shadowScale = 1.45 - proximity * 0.45;
+        winaidSideMagShadow.style.opacity = (proximity * sideOut).toFixed(4);
+        winaidSideMagShadow.style.transform = `scale(${shadowScale.toFixed(3)})`;
+      }
+    }
+
+    // Update shared SVG vertical directional shutter blur filter (0 horizontal, Y vertical!)
+    if (winaidVBlurFe) {
+      const activeVBlur = Math.max(winaidAirVBlur, slamVBlur);
+      winaidVBlurFe.setAttribute("stdDeviation", `0 ${activeVBlur.toFixed(2)}`);
+    }
+
+    // ----------------------------------------------------------------------
+    // BEAT 4: Overhead Top-View Brushed Silver Magnifying Glass + 1.26x Live Refraction
+    // Cross-morphs seamlessly into view as camera arcs from Eye-Level -> 90° Top-View!
+    // ----------------------------------------------------------------------
+    const topMagIn = smoothstep(0.12, 0.44, craneT);
     const spx = reducedMotion ? 0 : pointerOffset.cx;
     const spy = reducedMotion ? 0 : pointerOffset.cy;
 
-    // Stylish editorial diagonal angle & subtle interactive hover glide once Top-View settles (like Winaid drop_7!)
-    const magRotZ = reducedMotion ? 18 : (18 * craneT + spx * 2.2 * craneT);
-    const magDx = (-2.6 * craneT) + (spx * 3.2 * craneT);
-    const magDy = (1.4 * craneT) + (spy * 2.0 * craneT);
+    // Iconic Winaid diagonal resting attitude (rotateZ: 0 -> 21deg) + live subtle hover glide over "WHY"
+    const topBlend = smoothstep(0.25, 1.0, craneT);
+    const magRotZ = reducedMotion ? 20 : (21 * topBlend + spx * 2.2 * topBlend);
+    const magDx = (-2.2 * topBlend) + (spx * 3.4 * topBlend);
+    const magDy = (1.8 * topBlend) + (spy * 2.2 * topBlend);
 
     if (winaidFloorMagStage) {
-      winaidFloorMagStage.style.opacity = landIn.toFixed(4);
+      winaidFloorMagStage.style.opacity = topMagIn.toFixed(4);
       winaidFloorMagStage.style.transform =
         `translate(calc(-50% + ${magDx.toFixed(2)}cqw), calc(-50% + ${magDy.toFixed(2)}cqw))`;
-      winaidFloorMagStage.style.setProperty("--lens-sheen-x", `${(spx * 22 + (p - 0.5) * 48).toFixed(1)}%`);
+      winaidFloorMagStage.style.setProperty("--lens-sheen-x", `${(spx * 22 + (p - 0.55) * 48).toFixed(1)}%`);
       winaidFloorMagStage.style.setProperty("--lens-sheen-y", `${(spy * 16).toFixed(1)}%`);
     }
 
-    if (winaidFloorMag) {
-      const bounceRaw = clamp01((p - 0.440) / 0.068);
-      const bounceZ = (!reducedMotion && bounceRaw > 0 && bounceRaw < 1)
-        ? Math.sin(bounceRaw * Math.PI) * 28 * (1 - bounceRaw * 0.4)
-        : 0;
-      const postImpactBlur = (!reducedMotion && bounceRaw > 0 && bounceRaw < 0.35)
-        ? (1 - bounceRaw / 0.35) * 2.2
-        : 0;
-      winaidFloorMag.style.filter = postImpactBlur > 0.08 ? `blur(${postImpactBlur.toFixed(2)}px)` : "none";
-      winaidFloorMag.style.transform = `translateZ(${bounceZ.toFixed(1)}px) rotateZ(${magRotZ.toFixed(2)}deg)`;
+    if (winaidTopMagRig) {
+      winaidTopMagRig.style.transform = `rotateZ(${magRotZ.toFixed(2)}deg)`;
     }
 
-    // Real Synchronized 1.24x Optically Magnified "WHY" Typography Inside the Circular Glass Lens!
+    // Real Synchronized 1.26x Optically Magnified "WHY" Refracted Inside the Real Silver Glass Rim!
+    // Exact measured lens center offset inside 62cqw magnifier_top.png = -15.90cqw from center
     if (winaidLensRefractWrap) {
-      const refractOp = smoothstep(0.18, 0.85, craneT) * landIn;
+      const refractOp = smoothstep(0.26, 0.84, craneT);
       const rad = (magRotZ * Math.PI) / 180;
-      // Exact geometric vector from lens center (-13cqw inside mag object) to floor "WHY" center (50cqw, 27.97cqw)
-      const vx = 13.0 * Math.cos(rad) - magDx;
-      const vy = 13.0 * Math.sin(rad) - magDy;
-      const magPower = 1.24;
+      const vx = 15.90 * Math.cos(rad) - magDx;
+      const vy = 15.90 * Math.sin(rad) - magDy;
+      const magPower = 1.26;
       winaidLensRefractWrap.style.opacity = refractOp.toFixed(4);
       winaidLensRefractWrap.style.transform =
         `rotateZ(${(-magRotZ).toFixed(2)}deg) ` +
@@ -847,19 +941,20 @@
     }
 
     if (winaidImpactShadow) {
-      winaidImpactShadow.style.opacity = (landIn * (1 - craneT * 0.55)).toFixed(4);
+      const landDone = smoothstep(0.455, 0.472, p);
+      winaidImpactShadow.style.opacity = (landDone * (1 - craneT * 0.65)).toFixed(4);
     }
 
-    // Expanding crisp optical impact ripple ring right on landing
+    // Crisp expanding optical impact ripple right at metallic floor slam (p: 0.465 -> 0.585)
     if (winaidImpactRipple) {
-      const ripRaw = clamp01((p - 0.438) / 0.120);
+      const ripRaw = clamp01((p - 0.465) / 0.120);
       const ripOp = (!reducedMotion && ripRaw > 0 && ripRaw < 1) ? Math.sin(ripRaw * Math.PI) * 0.72 : 0;
       winaidImpactRipple.style.opacity = ripOp.toFixed(4);
-      winaidImpactRipple.style.transform = `scale(${(0.36 + ripRaw * 1.22).toFixed(3)})`;
+      winaidImpactRipple.style.transform = `scale(${(0.36 + ripRaw * 1.25).toFixed(3)})`;
     }
 
-    winaidInteractiveActive = p >= 0.65 && !isEditing;
-    winaidLayer.classList.toggle("is-interactive", p >= 0.65);
+    winaidInteractiveActive = p >= 0.72 && !isEditing;
+    winaidLayer.classList.toggle("is-interactive", p >= 0.72);
   }
 
   // ------------------------------------------------------------------------
@@ -1773,9 +1868,9 @@
     currentFilmProgress = filmProgress;
     updateGlassDossier(filmProgress, vProg);
 
-    // Hide outgoing Hero 3D glass layer cleanly once Magnifying Glass lands on floor (vProg >= 0.46)
+    // Hide outgoing Hero 3D glass layer cleanly once upward-rushing freefall environment takes over
     if (filmLayer) {
-      filmLayer.style.visibility = vProg >= 0.46 ? "hidden" : "visible";
+      filmLayer.style.visibility = vProg >= 0.22 ? "hidden" : "visible";
     }
 
     // Subtle progress HUD during Winaid drop & 90° top-view crane orbit
