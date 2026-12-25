@@ -344,88 +344,98 @@
         <!-- Optical Frosted Burgundy Glass Bridge Pane (sweeps vertically during Top-View Camera Crane) -->
         <div class="glass-bridge-pane" id="glass-bridge-pane" aria-hidden="true"></div>
 
-        <!-- Layer 1.5: Unified Silver-Glass & Burgundy-Glass Crime Scene (Obsidian Tabletop + Frosted Marker 2 + Silver-Glass Charm) -->
+        <!-- Layer 1.5: Winaid-Style 3D Eye-Level Floor Slam -> 90° Top-View Glass-Noir Crime Scene -->
         <div class="crime-layer" id="crime-layer" aria-hidden="true">
           <div class="crime-stage-box" id="crime-stage-box">
-            <!-- Reflective Dark Obsidian Studio Tabletop -->
-            <div class="crime-obsidian-table" aria-hidden="true"></div>
+            <!-- Studio Cyclorama Back Wall (visible above floor horizon during Eye-Level slam, sweeps up off-screen during 90° Top-View crane) -->
+            <div class="crime-cyclorama-wall" id="crime-cyclorama-wall" aria-hidden="true"></div>
+
+            <!-- 3D Camera Crane Rig -> Obsidian Glass Floor Plane (unfolds continuously from Eye-Level 76deg -> True Top-View 0deg) -->
+            <div class="crime-floor-camera" id="crime-floor-camera">
+              <div class="crime-floor-plane" id="crime-floor-plane">
+                <!-- Reflective Dark Obsidian Glass Floor Surface -->
+                <div class="crime-obsidian-surface" aria-hidden="true"></div>
+
+                <!-- Giant Editorial Floor Typography (foreshortened at Eye-Level slam, unfolds in Top-View & refracts through Silver-Glass Charm!) -->
+                <div class="crime-floor-typo" aria-hidden="true">
+                  <span class="crime-floor-eyebrow">CASE FILE · 027</span>
+                  <div class="crime-floor-word">PRO-FILER</div>
+                </div>
+
+                <!-- Frosted Burgundy-Glass Forensic Evidence Marker "2" -->
+                <div class="crime-marker-wrap" id="crime-marker-wrap" aria-hidden="true">
+                  <div class="crime-marker-tent">
+                    <div class="crime-marker-back"></div>
+                    <div class="crime-marker-front">
+                      <span class="crime-marker-num">2</span>
+                    </div>
+                  </div>
+                  <div class="crime-marker-reflection"><span>2</span></div>
+                </div>
+
+                <!-- Floor Contact Shadow & Frosted Impact Ripple Ring -->
+                <div class="crime-floor-impact" id="crime-floor-impact" aria-hidden="true">
+                  <div class="crime-impact-shadow"></div>
+                  <div class="crime-impact-ripple" id="crime-impact-ripple"></div>
+                </div>
+
+                <!-- Unified Silver Chrome-Glass Charm Resting Flat on Obsidian Floor Plane -->
+                <div class="crime-charm-stage" id="crime-charm-stage" aria-hidden="true">
+                  <div class="crime-charm-shadow"></div>
+                  <div class="crime-charm-main" id="crime-charm-main">
+                    <div class="silver-glass-charm">
+                      <div class="sg-medallion-glass">
+                        <div class="sg-glass-sheen"></div>
+                      </div>
+                      <div class="sg-star-glass">
+                        <div class="sg-glass-sheen is-star"></div>
+                      </div>
+                      <svg class="sg-charm-svg" viewBox="0 0 300 280" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="93" cy="54" r="19" stroke="url(#sg-bail-metal)" stroke-width="6.5" />
+                        <circle cx="93" cy="54" r="19" stroke="rgba(255,255,255,0.72)" stroke-width="1.2" />
+                        <circle cx="186" cy="60" r="15" stroke="url(#sg-bail-metal)" stroke-width="5.5" />
+                        <circle cx="186" cy="60" r="15" stroke="rgba(255,255,255,0.72)" stroke-width="1.1" />
+                        <path d="M 106 52 C 128 42, 156 44, 174 56" stroke="url(#sg-bail-metal)" stroke-width="7.5" stroke-linecap="round" />
+                        <path d="M 106 50 C 128 40, 156 42, 174 54" stroke="rgba(255,255,255,0.88)" stroke-width="1.6" stroke-linecap="round" />
+                        <circle cx="93" cy="145" r="76" stroke="url(#sg-chrome-rim)" stroke-width="4.2" />
+                        <circle cx="93" cy="145" r="71.5" stroke="rgba(255,255,255,0.42)" stroke-width="1.1" />
+                        <g class="sg-lg-engrave">
+                          <path d="M 93 90 A 55 55 0 1 0 148 145 L 116 145" stroke="rgba(16,20,28,0.52)" stroke-width="6.8" stroke-linecap="round" stroke-linejoin="round" />
+                          <path d="M 93 90 A 55 55 0 1 0 148 145 L 116 145" stroke="url(#sg-chrome-rim)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+                          <path d="M 92 108 L 92 174 L 112 174" stroke="rgba(16,20,28,0.52)" stroke-width="6.8" stroke-linecap="round" stroke-linejoin="round" />
+                          <path d="M 92 108 L 92 174 L 112 174" stroke="url(#sg-chrome-rim)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+                          <circle cx="70" cy="121" r="7.5" fill="rgba(16,20,28,0.46)" stroke="url(#sg-chrome-rim)" stroke-width="2.0" />
+                        </g>
+                        <g class="sg-star-facets">
+                          <polygon points="186,166 186,58 196.5,140.6" fill="url(#sg-facet-light)" />
+                          <polygon points="186,166 175.5,140.6 186,58" fill="url(#sg-facet-dark)" />
+                          <polygon points="186,166 251.1,100.9 211.4,155.5" fill="url(#sg-facet-light)" />
+                          <polygon points="186,166 196.5,140.6 251.1,100.9" fill="url(#sg-facet-dark)" />
+                          <polygon points="186,166 290,166 211.4,176.5" fill="url(#sg-facet-dark)" />
+                          <polygon points="186,166 211.4,155.5 290,166" fill="url(#sg-facet-light)" />
+                          <polygon points="186,166 251.1,231.1 196.5,191.4" fill="url(#sg-facet-dark)" />
+                          <polygon points="186,166 211.4,176.5 251.1,231.1" fill="url(#sg-facet-light)" />
+                          <polygon points="186,166 186,274 175.5,191.4" fill="url(#sg-facet-dark)" />
+                          <polygon points="186,166 196.5,191.4 186,274" fill="url(#sg-facet-light)" />
+                          <polygon points="186,166 120.9,231.1 160.6,176.5" fill="url(#sg-facet-light)" />
+                          <polygon points="186,166 175.5,191.4 120.9,231.1" fill="url(#sg-facet-dark)" />
+                          <polygon points="186,166 80,166 160.6,155.5" fill="url(#sg-facet-light)" />
+                          <polygon points="186,166 160.6,176.5 80,166" fill="url(#sg-facet-dark)" />
+                          <polygon points="186,166 120.9,100.9 175.5,140.6" fill="url(#sg-facet-light)" />
+                          <polygon points="186,166 160.6,155.5 120.9,100.9" fill="url(#sg-facet-dark)" />
+                          <path d="M 186 58 L 186 274 M 80 166 L 290 166 M 120.9 100.9 L 251.1 231.1 M 251.1 100.9 L 120.9 231.1" stroke="rgba(255,255,255,0.78)" stroke-width="1.25" stroke-linecap="round" />
+                          <polygon points="186,58 196.5,140.6 251.1,100.9 211.4,155.5 290,166 211.4,176.5 251.1,231.1 196.5,191.4 186,274 175.5,191.4 120.9,231.1 160.6,176.5 80,166 160.6,155.5 120.9,100.9 175.5,140.6" fill="none" stroke="url(#sg-chrome-rim)" stroke-width="2.1" stroke-linejoin="miter" />
+                          <circle cx="186" cy="166" r="14" fill="url(#sg-apex-gleam)" />
+                        </g>
+                      </svg>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
 
             <!-- Subtle Ambient Burgundy-Glass Light & Studio Dot Cohesion Layer -->
             <div class="crime-glass-atmosphere" aria-hidden="true"></div>
-
-            <!-- Frosted Burgundy-Glass Forensic Evidence Marker "2" + Tabletop Mirror Reflection -->
-            <div class="crime-marker-wrap" aria-hidden="true">
-              <div class="crime-marker-tent">
-                <div class="crime-marker-back"></div>
-                <div class="crime-marker-front">
-                  <span class="crime-marker-num">2</span>
-                </div>
-              </div>
-              <div class="crime-marker-reflection"><span>2</span></div>
-            </div>
-
-            <!-- Unified Silver Chrome-Glass Charm Resting Flat on Obsidian Table + Real Mirror Reflection -->
-            <div class="crime-charm-stage" id="crime-charm-stage" aria-hidden="true">
-              <div class="crime-charm-shadow"></div>
-              <div class="crime-charm-reflection">
-                <div class="silver-glass-charm">
-                  <div class="sg-medallion-glass"></div>
-                  <div class="sg-star-glass"></div>
-                  <svg class="sg-charm-svg" viewBox="0 0 300 280" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <circle cx="93" cy="145" r="76" stroke="url(#sg-chrome-rim)" stroke-width="4" />
-                    <polygon points="186,58 196.5,140.6 251.1,100.9 211.4,155.5 290,166 211.4,176.5 251.1,231.1 196.5,191.4 186,274 175.5,191.4 120.9,231.1 160.6,176.5 80,166 160.6,155.5 120.9,100.9 175.5,140.6" fill="url(#sg-facet-light)" stroke="url(#sg-chrome-rim)" stroke-width="2" />
-                  </svg>
-                </div>
-              </div>
-              <div class="crime-charm-main">
-                <div class="silver-glass-charm">
-                  <div class="sg-medallion-glass">
-                    <div class="sg-glass-sheen"></div>
-                  </div>
-                  <div class="sg-star-glass">
-                    <div class="sg-glass-sheen is-star"></div>
-                  </div>
-                  <svg class="sg-charm-svg" viewBox="0 0 300 280" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <circle cx="93" cy="54" r="19" stroke="url(#sg-bail-metal)" stroke-width="6.5" />
-                    <circle cx="93" cy="54" r="19" stroke="rgba(255,255,255,0.72)" stroke-width="1.2" />
-                    <circle cx="186" cy="60" r="15" stroke="url(#sg-bail-metal)" stroke-width="5.5" />
-                    <circle cx="186" cy="60" r="15" stroke="rgba(255,255,255,0.72)" stroke-width="1.1" />
-                    <path d="M 106 52 C 128 42, 156 44, 174 56" stroke="url(#sg-bail-metal)" stroke-width="7.5" stroke-linecap="round" />
-                    <path d="M 106 50 C 128 40, 156 42, 174 54" stroke="rgba(255,255,255,0.88)" stroke-width="1.6" stroke-linecap="round" />
-                    <circle cx="93" cy="145" r="76" stroke="url(#sg-chrome-rim)" stroke-width="4.2" />
-                    <circle cx="93" cy="145" r="71.5" stroke="rgba(255,255,255,0.42)" stroke-width="1.1" />
-                    <g class="sg-lg-engrave">
-                      <path d="M 93 90 A 55 55 0 1 0 148 145 L 116 145" stroke="rgba(16,20,28,0.52)" stroke-width="6.8" stroke-linecap="round" stroke-linejoin="round" />
-                      <path d="M 93 90 A 55 55 0 1 0 148 145 L 116 145" stroke="url(#sg-chrome-rim)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
-                      <path d="M 92 108 L 92 174 L 112 174" stroke="rgba(16,20,28,0.52)" stroke-width="6.8" stroke-linecap="round" stroke-linejoin="round" />
-                      <path d="M 92 108 L 92 174 L 112 174" stroke="url(#sg-chrome-rim)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
-                      <circle cx="70" cy="121" r="7.5" fill="rgba(16,20,28,0.46)" stroke="url(#sg-chrome-rim)" stroke-width="2.0" />
-                    </g>
-                    <g class="sg-star-facets">
-                      <polygon points="186,166 186,58 196.5,140.6" fill="url(#sg-facet-light)" />
-                      <polygon points="186,166 175.5,140.6 186,58" fill="url(#sg-facet-dark)" />
-                      <polygon points="186,166 251.1,100.9 211.4,155.5" fill="url(#sg-facet-light)" />
-                      <polygon points="186,166 196.5,140.6 251.1,100.9" fill="url(#sg-facet-dark)" />
-                      <polygon points="186,166 290,166 211.4,176.5" fill="url(#sg-facet-dark)" />
-                      <polygon points="186,166 211.4,155.5 290,166" fill="url(#sg-facet-light)" />
-                      <polygon points="186,166 251.1,231.1 196.5,191.4" fill="url(#sg-facet-dark)" />
-                      <polygon points="186,166 211.4,176.5 251.1,231.1" fill="url(#sg-facet-light)" />
-                      <polygon points="186,166 186,274 175.5,191.4" fill="url(#sg-facet-dark)" />
-                      <polygon points="186,166 196.5,191.4 186,274" fill="url(#sg-facet-light)" />
-                      <polygon points="186,166 120.9,231.1 160.6,176.5" fill="url(#sg-facet-light)" />
-                      <polygon points="186,166 175.5,191.4 120.9,231.1" fill="url(#sg-facet-dark)" />
-                      <polygon points="186,166 80,166 160.6,155.5" fill="url(#sg-facet-light)" />
-                      <polygon points="186,166 160.6,176.5 80,166" fill="url(#sg-facet-dark)" />
-                      <polygon points="186,166 120.9,100.9 175.5,140.6" fill="url(#sg-facet-light)" />
-                      <polygon points="186,166 160.6,155.5 120.9,100.9" fill="url(#sg-facet-dark)" />
-                      <path d="M 186 58 L 186 274 M 80 166 L 290 166 M 120.9 100.9 L 251.1 231.1 M 251.1 100.9 L 120.9 231.1" stroke="rgba(255,255,255,0.78)" stroke-width="1.25" stroke-linecap="round" />
-                      <polygon points="186,58 196.5,140.6 251.1,100.9 211.4,155.5 290,166 211.4,176.5 251.1,231.1 196.5,191.4 186,274 175.5,191.4 120.9,231.1 160.6,176.5 80,166 160.6,155.5 120.9,100.9 175.5,140.6" fill="none" stroke="url(#sg-chrome-rim)" stroke-width="2.1" stroke-linejoin="miter" />
-                      <circle cx="186" cy="166" r="14" fill="url(#sg-apex-gleam)" />
-                    </g>
-                  </svg>
-                </div>
-              </div>
-            </div>
 
             <!-- Floating Frosted Burgundy Glass Depth Shards (bridge 3D Hero Glass material directly into Crime Scene) -->
             <div class="crime-glass-shard crime-glass-shard-tl" id="crime-glass-shard-tl" aria-hidden="true"></div>
