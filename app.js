@@ -1479,18 +1479,18 @@
     const ziH = zoomInStageBox.offsetHeight || (ziW * 3909 / 6988);
 
     // Measured 001 Performance polaroid offsets from each artboard's center (50%, 50%)
-    const ebRelX = (0.19165 - 0.5) * ebW;
-    const ebRelY = (0.33150 - 0.5) * ebH;
-    const ziRelX = (0.11984 - 0.5) * ziW;
-    const ziRelY = (0.46536 - 0.5) * ziH;
+    const ebRelX = (0.19188 - 0.5) * ebW;
+    const ebRelY = (0.33130 - 0.5) * ebH;
+    const ziRelX = (0.13230 - 0.5) * ziW;
+    const ziRelY = (0.48913 - 0.5) * ziH;
 
     // Slight downward center offset (+2.5% vh) so "001 Performance" header clears the top nav cleanly
     const offX = 0;
     const offY = vh * 0.025;
 
-    // Deep dramatic zoom-in on 001 Performance, with exact pixel-locked polaroid scale match into zoom_in_001
+    // Deep dramatic zoom-in on 001 Performance, with exact pixel-locked polaroid scale match onto #1a1a1a stage
     const peakEbScale = vw <= 640 ? 2.85 : 2.65;
-    const peakZiScale = (ebW * 0.11377 * peakEbScale) / Math.max(1, ziW * 0.15593);
+    const peakZiScale = (ebW * 0.11469 * peakEbScale) / Math.max(1, ziW * 0.13165);
 
     // 1. Scroll Zoom-In (0.00 -> 0.36): Evidence_Board-002 zooms into 001 Performance polaroid
     const inRaw = clamp01(zoomProg / 0.36);

@@ -2153,7 +2153,7 @@ body.is-editing .eb-caption.editable-field:focus {
 }
 
 /* ==========================================================================
-   Match-Cut Zoom Transition: 1. 001 Zoom-In -> 2. zoom_in_001.png -> 3. Zoom-Out
+   Match-Cut Zoom Transition: 001 Performance + Polaroid on pure #1a1a1a
    ========================================================================== */
 .zoom-in-layer {
   position: absolute;
@@ -2173,32 +2173,56 @@ body.is-editing .eb-caption.editable-field:focus {
   position: relative;
   width: min(100vw, calc(100svh * 6988 / 3909));
   aspect-ratio: 6988 / 3909;
+  container-type: inline-size;
   transform-origin: 50% 50%;
   will-change: transform;
 }
 
-/* Seamless per-row color-matched burgundy left bleed while zoomed in on 001 Performance */
-.zoom-in-stage-box::before {
-  content: "";
+.zoom-in-header {
   position: absolute;
-  left: -58%;
-  width: 61.5%;
-  top: 15.36%;
-  bottom: 0;
-  background: #541b1e url("assets/zoom_in_left_bleed.jpg") 0 0 / 100% 100% no-repeat;
+  left: 4.16%;
+  top: 25.55%;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.92cqw;
+  white-space: nowrap;
   pointer-events: none;
 }
 
-.zoom-in-img {
-  position: relative;
-  z-index: 2;
-  width: 100%;
-  height: 100%;
+.zoom-in-num {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 0.78cqw;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: #f2f1ef;
+  margin-top: 0.24cqw;
+}
+
+.zoom-in-title {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 2.62cqw;
+  line-height: 0.92;
+  letter-spacing: -0.015em;
+  color: #f2f1ef;
+}
+
+body.is-editing .zoom-in-header .editable-field {
+  pointer-events: auto;
+  cursor: text;
+}
+
+.zoom-in-polaroid-img {
+  position: absolute;
+  left: 6.6543%;
+  top: 30.6472%;
+  width: 13.1654%;
+  height: 36.5567%;
   display: block;
   object-fit: cover;
   pointer-events: none;
-  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 3.4%, #000 100%);
-  mask-image: linear-gradient(to right, transparent 0%, #000 3.4%, #000 100%);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.48);
 }
 
 .chapters-section {
