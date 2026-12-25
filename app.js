@@ -70,30 +70,21 @@
   const glassDossierStage = document.getElementById("glass-dossier-stage");
   const glassStack3d = document.getElementById("glass-stack-3d");
   const glassSheets = Array.from(document.querySelectorAll(".glass-sheet"));
-  const glassCordSvg = document.getElementById("glass-cord-svg");
-  const glassCordPath = document.getElementById("glass-cord-path");
   const dropSpeedLines = document.getElementById("drop-speed-lines");
-  const charmImpactFloor = document.getElementById("charm-impact-floor");
-  const charmImpactShadow = document.getElementById("charm-impact-shadow");
-  const charmImpactRing = document.getElementById("charm-impact-ring");
-  const glassCharmWrap = document.getElementById("glass-charm-wrap");
-  const glassBridgePane = document.getElementById("glass-bridge-pane");
-  const crimeLayer = document.getElementById("crime-layer");
-  const crimeStageBox = document.getElementById("crime-stage-box");
-  const crimeCycloramaWall = document.getElementById("crime-cyclorama-wall");
-  const crimeFloorPlane = document.getElementById("crime-floor-plane");
-  const crimeMarkerWrap = document.getElementById("crime-marker-wrap");
-  const crimeImpactRipple = document.getElementById("crime-impact-ripple");
-  const crimeCharmStage = document.getElementById("crime-charm-stage");
-  const crimeCharmMain = document.getElementById("crime-charm-main");
-  const crimeGlassShardTl = document.getElementById("crime-glass-shard-tl");
-  const crimeGlassShardBr = document.getElementById("crime-glass-shard-br");
-  const crimeTape1 = document.getElementById("crime-tape-1");
-  const crimeTape2 = document.getElementById("crime-tape-2");
-  const trackBox1 = document.getElementById("track-box-1");
-  const trackBox2 = document.getElementById("track-box-2");
-  const trackCoords1 = document.getElementById("track-coords-1");
-  const trackCoords2 = document.getElementById("track-coords-2");
+  const winaidVBlurFe = document.getElementById("winaid-vblur-fe");
+  const winaidAirMagWrap = document.getElementById("winaid-air-mag-wrap");
+  const winaidAirMag = document.getElementById("winaid-air-mag");
+  const winaidLayer = document.getElementById("winaid-layer");
+  const winaidStageBox = document.getElementById("winaid-stage-box");
+  const winaidCycloramaWall = document.getElementById("winaid-cyclorama-wall");
+  const winaidStudioVeil = document.getElementById("winaid-studio-veil");
+  const winaidFloorPlane = document.getElementById("winaid-floor-plane");
+  const winaidImpactShadow = document.getElementById("winaid-impact-shadow");
+  const winaidImpactRipple = document.getElementById("winaid-impact-ripple");
+  const winaidFloorMagStage = document.getElementById("winaid-floor-mag-stage");
+  const winaidFloorMag = document.getElementById("winaid-floor-mag");
+  const winaidLensRimAnchor = document.getElementById("winaid-lens-rim-anchor");
+  const winaidLensRefractWrap = document.getElementById("winaid-lens-refract-wrap");
   const scrollCue = document.getElementById("scroll-cue");
   const heroScrollArrow = document.getElementById("hero-scroll-arrow");
   const filmHud = document.getElementById("film-hud");
@@ -618,36 +609,18 @@
   function updateGlassDossier(u, vProg) {
     if (!glassDossierStage || !glassSheets.length) return;
 
-    heroGlassInteractive = vProg < 0.42 && !isEditing;
+    heroGlassInteractive = vProg < 0.45 && !isEditing;
 
     const px = reducedMotion ? 0 : pointerOffset.cx;
     const py = reducedMotion ? 0 : pointerOffset.cy;
 
     // ----------------------------------------------------------------------
-    // WINAID BEAT 1 (vProg: 0.000 -> 0.145): Vertical Whip-Pan Rush Down
-    // Elastic cord snaps & whips left; 6 frosted burgundy glass folders fan briefly
-    // then accelerate violently UPWARD with vertical motion blur as camera tracks down!
+    // WINAID BEAT 1 (vProg: 0.000 -> 0.165): Vertical Whip-Pan Rush Down
+    // 6 frosted burgundy glass accordion folders fan subtly in 3D, then whip-pan
+    // rapidly UPWARD off-screen with vertical blur as camera follows drop down!
     // ----------------------------------------------------------------------
-    if (glassCordPath && glassCordSvg) {
-      const cordT = smoothstep(0.0, 0.115, vProg);
-      const whip = cordT * cordT;
-      const x0 = 316 - whip * 300;
-      const y0 = 86 + cordT * 95;
-      const c1x = 314 - cordT * 480;
-      const c1y = 310 - Math.sin(cordT * Math.PI) * 125;
-      const c2x = 310 - cordT * 330;
-      const c2y = 610 + cordT * 75;
-      const x1 = 308 - whip * 145;
-      const y1 = 905 + cordT * 45;
-      glassCordPath.setAttribute(
-        "d",
-        `M ${x0.toFixed(1)} ${y0.toFixed(1)} C ${c1x.toFixed(1)} ${c1y.toFixed(1)}, ${c2x.toFixed(1)} ${c2y.toFixed(1)}, ${x1.toFixed(1)} ${y1.toFixed(1)}`
-      );
-      glassCordSvg.style.opacity = (1 - smoothstep(0.065, 0.125, vProg)).toFixed(4);
-    }
-
-    const fanT = reducedMotion ? (vProg > 0.02 ? 1 : 0) : easeInOutCubic(clamp01((vProg - 0.008) / 0.125));
-    const whipRaw = clamp01((vProg - 0.025) / 0.145);
+    const fanT = reducedMotion ? (vProg > 0.02 ? 1 : 0) : easeInOutCubic(clamp01((vProg - 0.006) / 0.125));
+    const whipRaw = clamp01((vProg - 0.022) / 0.155);
     const whipUp = reducedMotion ? whipRaw : Math.pow(whipRaw, 2.05);
 
     const mouseRotY = px * (3.2 * (1 - whipUp));
@@ -655,7 +628,7 @@
 
     if (glassStack3d) {
       const stackShiftX = (-3.0 * fanT).toFixed(2);
-      const stackShiftY = (-1.8 * fanT - 118 * whipUp).toFixed(2);
+      const stackShiftY = (-1.8 * fanT - 122 * whipUp).toFixed(2);
       const whipBlur = reducedMotion ? 0 : Math.sin(whipRaw * Math.PI) * 12;
       glassStack3d.style.transform = `translate3d(${stackShiftX}cqw, ${stackShiftY}cqw, 0)`;
       glassStack3d.style.filter = whipBlur > 0.12 ? `blur(${whipBlur.toFixed(1)}px)` : "none";
@@ -674,7 +647,7 @@
       const rotX = (7 + idx * 1.0) * fanT + mouseRotX * (0.65 + idx * 0.12);
       const rotZ = (-3.8 + rel * 1.6) * fanT;
 
-      const sheetOpacity = 1 - smoothstep(0.55, 0.98, whipRaw);
+      const sheetOpacity = 1 - smoothstep(0.54, 0.98, whipRaw);
       sheet.style.opacity = sheetOpacity.toFixed(4);
       sheet.style.transform =
         `translate3d(${(restX + fanX).toFixed(2)}cqw, ${(restY + fanY).toFixed(2)}cqw, ${(restZ + fanZ).toFixed(1)}px) ` +
@@ -686,82 +659,77 @@
       sheet.style.setProperty("--sheen-y", `${sheenY.toFixed(1)}%`);
     });
 
-    // Vertical gravity speed streaks briefly flash during Whip-Pan (0.04 -> 0.20) & Floor Slam (0.31 -> 0.38)
+    // Subtle vertical gravity speed streaks flash briefly during Whip-Pan & Floor Slam
     if (dropSpeedLines) {
-      const whipStreak = Math.sin(clamp01((vProg - 0.035) / 0.165) * Math.PI) * 0.72;
-      const slamStreak = Math.sin(clamp01((vProg - 0.305) / 0.085) * Math.PI) * 0.86;
+      const whipStreak = Math.sin(clamp01((vProg - 0.032) / 0.165) * Math.PI) * 0.65;
+      const slamStreak = Math.sin(clamp01((vProg - 0.355) / 0.095) * Math.PI) * 0.82;
       const streakOp = reducedMotion ? 0 : Math.max(whipStreak, slamStreak);
       dropSpeedLines.style.opacity = streakOp.toFixed(4);
-      dropSpeedLines.style.transform = `translate3d(0, ${(-vProg * 145).toFixed(2)}%, 0)`;
+      dropSpeedLines.style.transform = `translate3d(0, ${(-vProg * 155).toFixed(2)}%, 0)`;
     }
 
     if (glassStudioBackdrop) {
-      // Fade out Hero studio backdrop cleanly as Eye-Level Cyclorama & Obsidian Floor emerge underneath (0.270 -> 0.335)
-      glassStudioBackdrop.style.opacity = (1 - smoothstep(0.270, 0.335, vProg)).toFixed(4);
-    }
-
-    if (charmImpactFloor) {
-      charmImpactFloor.style.opacity = "0";
-    }
-    if (glassBridgePane) {
-      glassBridgePane.style.opacity = "0";
+      // Fade out Hero studio backdrop smoothly as Winaid Cyclorama & Obsidian Floor emerge underneath
+      glassStudioBackdrop.style.opacity = (1 - smoothstep(0.280, 0.355, vProg)).toFixed(4);
     }
 
     // ----------------------------------------------------------------------
-    // WINAID BEAT 2 (vProg: 0.08 -> 0.305): Mid-Air Center Tracking Slow-Mo Beat (drop_1 & drop_2)
-    // WINAID BEAT 3 (vProg: 0.305 -> 0.385): Eye-Level Floor Slam + Vertical Impact Motion Blur (drop_3)
-    // Exact 1:1 handoff to #crime-charm-stage on the 3D obsidian floor plane right at impact (0.375)!
+    // WINAID BEAT 2 (vProg: 0.065 -> 0.360): Mid-Air Center Tracking Slow-Mo (drop_1 -> drop_2)
+    // WINAID BEAT 3 (vProg: 0.360 -> 0.445): Eye-Level Floor Horizon Slam + Vertical Shutter Blur (drop_3)
+    // Exact 1:1 coordinate handoff to #winaid-floor-mag-stage right at impact (0.432 -> 0.448)!
     // ----------------------------------------------------------------------
-    if (glassCharmWrap) {
-      // Glide from Hero rest (22.35%, 83.84%) -> Mid-Air Center Tracking (50.0%, 49.0%), scale 1.0 -> 2.55x
-      const centerT = reducedMotion ? (vProg > 0.06 ? 1 : 0) : easeInOutCubic(clamp01((vProg - 0.03) / 0.18));
-      // Mid-air slow float & horizontal landing spin (0.16 -> 0.305)
-      const hoverT = clamp01((vProg - 0.16) / 0.145);
-      // High-speed Eye-Level Floor Slam (0.305 -> 0.380): accelerates down onto the low floor horizon (rotateX 0 -> 76deg)
-      const slamRaw = clamp01((vProg - 0.305) / 0.075);
+    if (winaidAirMagWrap && winaidAirMag) {
+      const enterT = reducedMotion ? (vProg > 0.06 ? 1 : 0) : easeInOutCubic(clamp01((vProg - 0.065) / 0.145));
+      const hoverT = clamp01((vProg - 0.210) / 0.150);
+      const slamRaw = clamp01((vProg - 0.360) / 0.080);
       const slamEase = reducedMotion ? slamRaw : Math.pow(slamRaw, 2.25);
 
-      const xPos = 27.65 * centerT + px * (0.9 * (1 - centerT));
-      const yMidAir = -19.6 * centerT + Math.sin(hoverT * Math.PI) * -1.4;
-      // Floor plane sits at eye-level (+14cqw downward offset from stage center) during impact!
-      const ySlamDrop = 14.0 * slamEase;
-      const yPos = yMidAir + ySlamDrop + py * (0.7 * (1 - centerT));
+      // Enters cleanly from top-center (-48cqw -> 0cqw), slow-mo aerial hover, then slams onto floor horizon (+12.5cqw)
+      const yEntry = -48 * (1 - enterT);
+      const yHover = Math.sin(hoverT * Math.PI) * -1.4;
+      const ySlam = 12.5 * slamEase;
+      const yPos = yEntry + yHover + ySlam + py * (0.8 * (1 - slamEase));
+      const xPos = px * (1.2 * (1 - slamEase));
 
-      // Front-on during entire Beat 1 & Beat 2 (rotX = 0deg), then pitches rapidly flat onto floor during Slam (0 -> 76deg)!
+      // Front-on during entire Beat 2 (rotX = 0deg), then pitches rapidly flat onto floor during Slam (0 -> 76deg)!
       const rotX = reducedMotion ? 0 : 76 * slamEase;
-      // Mid-air float spin (drop_1 -> drop_2): +16deg -> -3deg horizontal attitude
-      const rotZ = reducedMotion ? -3 : (16 * Math.sin(centerT * Math.PI * 0.65) * (1 - hoverT * 0.85) - 3 * centerT);
-      // Scales up to exact 2.55x (= 39.0 / 15.285 matching .crime-charm-stage in Top-View!)
-      const charmScale = 1 + 1.55 * centerT - 0.14 * slamEase;
+      // Winaid drop_1 -> drop_2 slow aerial attitude rotation: -12deg -> +2deg -> 0deg flat landing
+      const rotZ = reducedMotion ? 0 : (-12 * (1 - enterT * 0.55) + 14 * hoverT) * (1 - slamEase);
+      const airScale = (0.88 + 0.14 * enterT) - 0.08 * slamEase;
 
-      // Subtle mid-air shimmer + Winaid's crisp vertical impact motion blur right as it slams onto floor (drop_3!)
-      const whipBlur = Math.sin(clamp01((vProg - 0.04) / 0.14) * Math.PI) * 1.4;
-      const slamBlur = Math.sin(clamp01((vProg - 0.31) / 0.08) * Math.PI) * 5.2;
-      const blurPx = reducedMotion ? 0 : Math.max(whipBlur, slamBlur);
+      // Authentic vertical-only directional shutter motion blur right on floor slam (matches Winaid drop_3!)
+      const entryBlur = Math.sin(clamp01((vProg - 0.065) / 0.11) * Math.PI) * 5.5;
+      const slamVBlur = Math.sin(clamp01((vProg - 0.365) / 0.078) * Math.PI) * 18.0;
+      const vBlurY = reducedMotion ? 0 : Math.max(entryBlur, slamVBlur);
 
-      // Clean handoff right at floor impact (0.365 -> 0.382) onto #crime-charm-stage living directly on #crime-floor-plane!
-      const charmOpacity = 1 - smoothstep(0.365, 0.382, vProg);
+      if (winaidVBlurFe) {
+        winaidVBlurFe.setAttribute("stdDeviation", `0 ${vBlurY.toFixed(2)}`);
+      }
+      winaidAirMag.style.filter = vBlurY > 0.25 ? "url(#winaid-vblur)" : "drop-shadow(0 22px 34px rgba(0, 0, 0, 0.56))";
 
-      glassCharmWrap.style.opacity = charmOpacity.toFixed(4);
-      glassCharmWrap.style.filter = blurPx > 0.08 ? `blur(${blurPx.toFixed(2)}px)` : "none";
-      glassCharmWrap.style.setProperty("--charm-sheen-x", `${(-14 + vProg * 110 + px * 18).toFixed(1)}%`);
-      glassCharmWrap.style.setProperty("--charm-sheen-y", `${(py * 14).toFixed(1)}%`);
-      glassCharmWrap.style.transform =
-        `perspective(1150px) translate3d(${xPos.toFixed(2)}cqw, ${yPos.toFixed(2)}cqw, 0) ` +
-        `rotateX(${rotX.toFixed(2)}deg) rotateZ(${rotZ.toFixed(2)}deg) scale(${charmScale.toFixed(4)})`;
+      const showAir = smoothstep(0.058, 0.115, vProg) * (1 - smoothstep(0.432, 0.448, vProg));
+      winaidAirMagWrap.style.opacity = showAir.toFixed(4);
+      winaidAirMagWrap.style.setProperty("--lens-sheen-x", `${(-24 + vProg * 140 + px * 16).toFixed(1)}%`);
+      winaidAirMagWrap.style.setProperty("--lens-sheen-y", `${(py * 12).toFixed(1)}%`);
+      winaidAirMagWrap.style.transform =
+        `translate3d(${xPos.toFixed(2)}cqw, ${yPos.toFixed(2)}cqw, 0) ` +
+        `rotateX(${rotX.toFixed(2)}deg) scale(${airScale.toFixed(4)})`;
+      winaidAirMag.style.transform = `rotateZ(${rotZ.toFixed(2)}deg)`;
     }
   }
 
   // ------------------------------------------------------------------------
-  // 5. Crime Scene Police Line & Forensic Image Tracking Controller
+  // 5. Winaid 3D Studio Floor Landing -> 90° Overhead Top-View Camera Crane
+  //    Beat 3: Eye-Level Floor Horizon Slam + Damped Bounce + Crisp Profile Hold
+  //    Beat 4: Smooth 90° Overhead Crane Orbit -> True Top-View Optical Magnification
   // ------------------------------------------------------------------------
   const pointerOffset = { tx: 0, ty: 0, cx: 0, cy: 0 };
-  let crimeInteractiveActive = false;
+  let winaidInteractiveActive = false;
   let raysInteractiveActive = false;
 
   window.addEventListener("pointermove", (e) => {
-    if ((!heroGlassInteractive && !crimeInteractiveActive && !raysInteractiveActive) || reducedMotion) return;
-    const refEl = (crimeInteractiveActive && crimeStageBox) ? crimeStageBox : stickyStage;
+    if ((!heroGlassInteractive && !winaidInteractiveActive && !raysInteractiveActive) || reducedMotion) return;
+    const refEl = (winaidInteractiveActive && winaidStageBox) ? winaidStageBox : stickyStage;
     if (!refEl) return;
     const rect = refEl.getBoundingClientRect();
     if (rect.width <= 0 || rect.height <= 0) return;
@@ -775,7 +743,7 @@
   }, { passive: true });
 
   document.addEventListener("pointerleave", () => {
-    if (!heroGlassInteractive && !crimeInteractiveActive && !raysInteractiveActive) return;
+    if (!heroGlassInteractive && !winaidInteractiveActive && !raysInteractiveActive) return;
     pointerOffset.tx = 0;
     pointerOffset.ty = 0;
     if (rafId === null) {
@@ -783,187 +751,115 @@
     }
   });
 
-  function updateTrackBox(boxEl, coordsEl, lockT, searchDx, searchDy, pointerScale) {
-    if (!boxEl || !coordsEl) return;
+  function updateWinaidStage(p) {
+    if (!winaidLayer) return;
 
-    const baseX = Number(boxEl.dataset.baseX) || 0;
-    const baseY = Number(boxEl.dataset.baseY) || 0;
+    // Reveal minimalist dark studio cyclorama & 3D obsidian floor as magnifying glass begins floor plunge
+    const worldReveal = smoothstep(0.285, 0.365, p);
 
-    if (lockT <= 0.001) {
-      boxEl.style.opacity = "0";
-      boxEl.classList.remove("is-locked");
-      return;
-    }
-
-    // Smooth ease-out lock-on curve: starts slightly wide & offset, then snaps tightly onto target
-    const easeLock = 1 - Math.pow(1 - lockT, 3);
-    const inv = 1 - easeLock;
-
-    const liveDx = reducedMotion ? 0 : pointerOffset.cx * pointerScale * easeLock;
-    const liveDy = reducedMotion ? 0 : pointerOffset.cy * pointerScale * 0.8 * easeLock;
-
-    const scale = 1 + inv * 0.16;
-    const offsetX = inv * searchDx + liveDx;
-    const offsetY = inv * searchDy + liveDy;
-
-    boxEl.style.opacity = Math.min(1, lockT * 1.45).toFixed(4);
-    boxEl.style.transform = `translate3d(${offsetX.toFixed(2)}px, ${offsetY.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
-    boxEl.classList.toggle("is-locked", lockT >= 0.88);
-
-    // Live converging coordinate telemetry: ticks into exact target (469/397 & 376/326) + subtle live cursor tracking
-    const displayX = Math.round(baseX + inv * searchDx * 2.2 + liveDx * 1.4);
-    const displayY = Math.round(baseY + inv * searchDy * 2.2 + liveDy * 1.4);
-    coordsEl.textContent = `x : ${displayX}  y : ${displayY}`;
-  }
-
-  function updateCrimeScene(p) {
-    if (!crimeLayer) return;
-
-    // ----------------------------------------------------------------------
-    // WINAID BEAT 3 (p: 0.285 -> 0.465): Eye-Level Floor Horizon Arrival + Impact Bounce + Still Hold (drop_3 -> drop_4)
-    // WINAID BEAT 4 (p: 0.465 -> 0.665): Smooth 90° Overhead Camera Crane Orbit -> True Top-View (drop_5 -> drop_7)
-    // ----------------------------------------------------------------------
-    const worldReveal = smoothstep(0.280, 0.345, p);
-    crimeLayer.style.opacity = worldReveal.toFixed(4);
-
-    // Continuous 90° Top-View Overhead Crane Orbit (0 = Eye-Level Floor Horizon 76deg, 1 = Direct Top-Down 0deg!)
-    const craneRaw = clamp01((p - 0.465) / 0.200);
-    const craneT = reducedMotion ? (p >= 0.48 ? 1 : 0) : easeInOutCubic(craneRaw);
+    // Beat 4 (p: 0.560 -> 0.880): Smooth 90° Overhead Camera Crane Orbit (0 = Eye-Level 76deg, 1 = True Top-View 0deg)
+    const craneRaw = clamp01((p - 0.560) / 0.320);
+    const craneT = reducedMotion ? (p >= 0.56 ? 1 : 0) : easeInOutCubic(craneRaw);
     const invCrane = 1 - craneT;
 
-    // Subtle mechanical camera micro-thump right at floor impact (p: 0.370 -> 0.415)
-    const shakeRaw = clamp01((p - 0.370) / 0.045);
+    // Subtle mechanical camera impact micro-thump right on floor landing (p: 0.435 -> 0.485)
+    const shakeRaw = clamp01((p - 0.435) / 0.050);
     const impactShakeY = (!reducedMotion && shakeRaw > 0 && shakeRaw < 1)
-      ? Math.sin(shakeRaw * Math.PI * 2.5) * 3.5 * (1 - shakeRaw)
+      ? Math.sin(shakeRaw * Math.PI * 2.5) * 3.8 * (1 - shakeRaw)
       : 0;
 
-    if (crimeStageBox) {
-      crimeStageBox.style.transform = Math.abs(impactShakeY) > 0.05
+    if (winaidStageBox) {
+      winaidStageBox.style.transform = Math.abs(impactShakeY) > 0.05
         ? `translate3d(0, ${impactShakeY.toFixed(2)}px, 0)`
         : "none";
     }
 
-    // Studio Cyclorama Back Wall sweeps smoothly UP off-screen as camera cranes overhead into Top-View
-    if (crimeCycloramaWall) {
+    // Minimalist Studio Cyclorama Back Wall sweeps smoothly UP off-screen as camera cranes 90° overhead
+    if (winaidCycloramaWall) {
       const wallY = -115 * craneT;
-      const wallOp = 1 - smoothstep(0.25, 0.88, craneT);
-      crimeCycloramaWall.style.opacity = wallOp.toFixed(4);
-      crimeCycloramaWall.style.transform = `translate3d(0, ${wallY.toFixed(2)}%, 0)`;
+      const wallOp = worldReveal * (1 - smoothstep(0.22, 0.86, craneT));
+      winaidCycloramaWall.style.opacity = wallOp.toFixed(4);
+      winaidCycloramaWall.style.transform = `translate3d(0, ${wallY.toFixed(2)}%, 0)`;
     }
 
-    // 3D Obsidian Glass Floor Plane + Giant PRO-FILER Typography + Landed Silver Chrome-Glass Charm
-    // Unfolds continuously from Eye-Level (rotateX 76deg, low horizon +14cqw) -> True Top-Down (rotateX 0deg, 0cqw)!
-    if (crimeFloorPlane) {
+    // Subtle drifting volumetric studio light veil (echoes Winaid's delicate haze)
+    if (winaidStudioVeil) {
+      const veilX = Math.sin(p * Math.PI * 1.4) * 3.5;
+      const veilY = -craneT * 8;
+      winaidStudioVeil.style.opacity = (0.85 * worldReveal).toFixed(4);
+      winaidStudioVeil.style.transform = `translate3d(${veilX.toFixed(2)}%, ${veilY.toFixed(2)}%, 0)`;
+    }
+
+    // 3D Obsidian Studio Floor Plane + Giant "WHY" Serif Typography + Landed Magnifying Glass
+    // Unfolds continuously from Eye-Level (rotateX 76deg, +12.5cqw) -> Close-Up Top-View (rotateX 0deg, scale 1.16)
+    if (winaidFloorPlane) {
       const floorRotX = reducedMotion ? 0 : 76 * invCrane;
-      const floorY = reducedMotion ? 0 : 14.0 * invCrane;
-      const floorScale = reducedMotion ? 1 : (0.94 + craneT * 0.06);
-      crimeFloorPlane.style.transform = invCrane > 0.001
-        ? `translate3d(0, ${floorY.toFixed(2)}cqw, 0) rotateX(${floorRotX.toFixed(2)}deg) scale(${floorScale.toFixed(4)})`
-        : "none";
+      const floorY = reducedMotion ? 0 : 12.5 * invCrane;
+      const floorScale = reducedMotion ? 1.12 : (0.94 + craneT * 0.22);
+      winaidFloorPlane.style.opacity = worldReveal.toFixed(4);
+      winaidFloorPlane.style.transform =
+        `translate3d(0, ${floorY.toFixed(2)}cqw, 0) rotateX(${floorRotX.toFixed(2)}deg) scale(${floorScale.toFixed(4)})`;
     }
 
-    // Counter-tilt Evidence Marker "2" gently so it stands tall at Eye-Level horizon and settles cleanly in Top-View
-    if (crimeMarkerWrap) {
-      const markerTilt = reducedMotion ? 0 : -52 * invCrane;
-      crimeMarkerWrap.style.transform = invCrane > 0.001
-        ? `rotateX(${markerTilt.toFixed(2)}deg)`
-        : "none";
-    }
-
-    // Floor-landed Silver Chrome-Glass Charm handoff at impact (p: 0.365 -> 0.382) + crisp damped bounce (0.375 -> 0.435)
-    if (crimeCharmStage) {
-      const landIn = smoothstep(0.365, 0.382, p);
-      crimeCharmStage.style.opacity = landIn.toFixed(4);
-      const spx = reducedMotion ? 0 : pointerOffset.cx;
-      const spy = reducedMotion ? 0 : pointerOffset.cy;
-      crimeCharmStage.style.setProperty("--charm-sheen-x", `${(spx * 22 + (p - 0.45) * 44).toFixed(1)}%`);
-      crimeCharmStage.style.setProperty("--charm-sheen-y", `${(spy * 16).toFixed(1)}%`);
-    }
-
-    if (crimeCharmMain) {
-      const bounceRaw = clamp01((p - 0.375) / 0.060);
-      const bounceZ = (!reducedMotion && bounceRaw > 0 && bounceRaw < 1)
-        ? Math.sin(bounceRaw * Math.PI) * 34 * (1 - bounceRaw * 0.35)
-        : 0;
-      const impactBlur = (!reducedMotion && bounceRaw > 0 && bounceRaw < 0.45)
-        ? (1 - bounceRaw / 0.45) * 2.8
-        : 0;
-      crimeCharmMain.style.filter = impactBlur > 0.08 ? `blur(${impactBlur.toFixed(2)}px)` : "none";
-      crimeCharmMain.style.transform = `translateZ(${(6 + bounceZ).toFixed(1)}px) rotateZ(-3deg)`;
-    }
-
-    // Expanding frosted burgundy impact ripple right across the obsidian floor on landing!
-    if (crimeImpactRipple) {
-      const ripRaw = clamp01((p - 0.372) / 0.115);
-      const ripOp = (!reducedMotion && ripRaw > 0 && ripRaw < 1) ? Math.sin(ripRaw * Math.PI) * 0.78 : 0;
-      crimeImpactRipple.style.opacity = ripOp.toFixed(4);
-      crimeImpactRipple.style.transform = `scale(${(0.36 + ripRaw * 1.25).toFixed(3)})`;
-    }
-
-    // Floating Frosted Burgundy Glass Depth Shards glide in right as 90° Top-View settles (0.62 -> 0.76)
-    const shardIn = smoothstep(0.62, 0.76, p);
+    // Floor-landed 3D Magnifying Glass handoff at impact (p: 0.432 -> 0.448) + crisp damped micro-bounce (0.440 -> 0.505)
+    const landIn = smoothstep(0.432, 0.448, p);
     const spx = reducedMotion ? 0 : pointerOffset.cx;
     const spy = reducedMotion ? 0 : pointerOffset.cy;
-    if (crimeGlassShardTl) {
-      const tx = -28 * (1 - shardIn) + spx * 10;
-      const ty = -18 * (1 - shardIn) + spy * 8;
-      crimeGlassShardTl.style.opacity = (0.72 * shardIn).toFixed(4);
-      crimeGlassShardTl.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) rotate(-11deg)`;
-    }
-    if (crimeGlassShardBr) {
-      const tx = 28 * (1 - shardIn) - spx * 12;
-      const ty = 16 * (1 - shardIn) - spy * 9;
-      crimeGlassShardBr.style.opacity = (0.62 * shardIn).toFixed(4);
-      crimeGlassShardBr.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) rotate(9deg)`;
-    }
 
-    // 2. Translucent Frosted Burgundy Glass Police Line Ribbon #1 (extends softly across Profiling why we work)
-    const tape1 = smoothstep(0.655, 0.765, p);
-    const tape1Op = clamp01(Math.pow(tape1, 0.75)).toFixed(4);
-    if (crimeTape1) {
-      crimeTape1.style.opacity = tape1Op;
-      if (reducedMotion || tape1 >= 0.999) {
-        const tailMask = "linear-gradient(to right, #000 0%, #000 66%, rgba(0,0,0,0.42) 84%, transparent 99%)";
-        crimeTape1.style.maskImage = tailMask;
-        crimeTape1.style.webkitMaskImage = tailMask;
-      } else if (tape1 <= 0.001) {
-        crimeTape1.style.maskImage = "none";
-        crimeTape1.style.webkitMaskImage = "none";
-      } else {
-        const solid1 = (tape1 * 102 - 28).toFixed(2);
-        const fade1 = (tape1 * 102).toFixed(2);
-        const mask1 = `linear-gradient(to right, #000 ${solid1}%, transparent ${fade1}%)`;
-        crimeTape1.style.maskImage = mask1;
-        crimeTape1.style.webkitMaskImage = mask1;
-      }
+    // Stylish editorial diagonal angle & subtle interactive hover glide once Top-View settles (like Winaid drop_7!)
+    const magRotZ = reducedMotion ? 18 : (18 * craneT + spx * 2.2 * craneT);
+    const magDx = (-2.6 * craneT) + (spx * 3.2 * craneT);
+    const magDy = (1.4 * craneT) + (spy * 2.0 * craneT);
+
+    if (winaidFloorMagStage) {
+      winaidFloorMagStage.style.opacity = landIn.toFixed(4);
+      winaidFloorMagStage.style.transform =
+        `translate(calc(-50% + ${magDx.toFixed(2)}cqw), calc(-50% + ${magDy.toFixed(2)}cqw))`;
+      winaidFloorMagStage.style.setProperty("--lens-sheen-x", `${(spx * 22 + (p - 0.5) * 48).toFixed(1)}%`);
+      winaidFloorMagStage.style.setProperty("--lens-sheen-y", `${(spy * 16).toFixed(1)}%`);
     }
 
-    // 3. Translucent Frosted Burgundy Glass Police Line Ribbon #2 (sweeps diagonally across foreground)
-    const tape2 = smoothstep(0.750, 0.850, p);
-    if (crimeTape2) {
-      crimeTape2.style.opacity = clamp01(Math.pow(tape2, 0.75)).toFixed(4);
-      if (reducedMotion || tape2 <= 0.001 || tape2 >= 0.999) {
-        const soft2 = "linear-gradient(to right, transparent 0%, #000 10%, #000 84%, transparent 100%)";
-        crimeTape2.style.maskImage = tape2 >= 0.999 ? soft2 : "none";
-        crimeTape2.style.webkitMaskImage = tape2 >= 0.999 ? soft2 : "none";
-      } else {
-        const solid2 = (tape2 * 115 - 32).toFixed(2);
-        const fade2 = (tape2 * 115 + 2).toFixed(2);
-        const mask2 = `linear-gradient(to right, #000 ${solid2}%, transparent ${fade2}%)`;
-        crimeTape2.style.maskImage = mask2;
-        crimeTape2.style.webkitMaskImage = mask2;
-      }
+    if (winaidFloorMag) {
+      const bounceRaw = clamp01((p - 0.440) / 0.068);
+      const bounceZ = (!reducedMotion && bounceRaw > 0 && bounceRaw < 1)
+        ? Math.sin(bounceRaw * Math.PI) * 28 * (1 - bounceRaw * 0.4)
+        : 0;
+      const postImpactBlur = (!reducedMotion && bounceRaw > 0 && bounceRaw < 0.35)
+        ? (1 - bounceRaw / 0.35) * 2.2
+        : 0;
+      winaidFloorMag.style.filter = postImpactBlur > 0.08 ? `blur(${postImpactBlur.toFixed(2)}px)` : "none";
+      winaidFloorMag.style.transform = `translateZ(${bounceZ.toFixed(1)}px) rotateZ(${magRotZ.toFixed(2)}deg)`;
     }
 
-    // 4. Frosted Crystal Glass Forensic Image Tracking HUD locks onto Top-Down LG Medallion & 8-Point Star (p: 0.840 -> 0.955)
-    const lock1 = clamp01((p - 0.840) / 0.080); // Face of the Future
-    const lock2 = clamp01((p - 0.870) / 0.080); // Enneagram
+    // Real Synchronized 1.24x Optically Magnified "WHY" Typography Inside the Circular Glass Lens!
+    if (winaidLensRefractWrap) {
+      const refractOp = smoothstep(0.18, 0.85, craneT) * landIn;
+      const rad = (magRotZ * Math.PI) / 180;
+      // Exact geometric vector from lens center (-13cqw inside mag object) to floor "WHY" center (50cqw, 27.97cqw)
+      const vx = 13.0 * Math.cos(rad) - magDx;
+      const vy = 13.0 * Math.sin(rad) - magDy;
+      const magPower = 1.24;
+      winaidLensRefractWrap.style.opacity = refractOp.toFixed(4);
+      winaidLensRefractWrap.style.transform =
+        `rotateZ(${(-magRotZ).toFixed(2)}deg) ` +
+        `translate3d(${(vx * magPower).toFixed(2)}cqw, ${(vy * magPower).toFixed(2)}cqw, 0) ` +
+        `scale(${magPower}) translate(-50%, -50%)`;
+    }
 
-    crimeInteractiveActive = p >= 0.62 && !isEditing;
-    crimeLayer.classList.toggle("is-interactive", p >= 0.62);
+    if (winaidImpactShadow) {
+      winaidImpactShadow.style.opacity = (landIn * (1 - craneT * 0.55)).toFixed(4);
+    }
 
-    updateTrackBox(trackBox1, trackCoords1, lock1, -24, -18, 5.5);
-    updateTrackBox(trackBox2, trackCoords2, lock2,  22, -16, 4.2);
+    // Expanding crisp optical impact ripple ring right on landing
+    if (winaidImpactRipple) {
+      const ripRaw = clamp01((p - 0.438) / 0.120);
+      const ripOp = (!reducedMotion && ripRaw > 0 && ripRaw < 1) ? Math.sin(ripRaw * Math.PI) * 0.72 : 0;
+      winaidImpactRipple.style.opacity = ripOp.toFixed(4);
+      winaidImpactRipple.style.transform = `scale(${(0.36 + ripRaw * 1.22).toFixed(3)})`;
+    }
+
+    winaidInteractiveActive = p >= 0.65 && !isEditing;
+    winaidLayer.classList.toggle("is-interactive", p >= 0.65);
   }
 
   // ------------------------------------------------------------------------
@@ -1422,7 +1318,7 @@
   function updateRunwayLayout() {
     const vh = window.innerHeight || 800;
     const vw = window.innerWidth || 1280;
-    verticalDist = Math.round(vh * (vw <= 640 ? 4.3 : 5.2));
+    verticalDist = Math.round(vh * (vw <= 640 ? 3.4 : 4.1));
     horizontalDist = horizontalTrack ? Math.max(vw, horizontalTrack.scrollWidth) : vw;
     dropDist = Math.round(vh * (vw <= 640 ? 3.2 : 3.9));
     stringDist = Math.round(vh * (vw <= 640 ? 0.65 : 0.78));
@@ -1513,16 +1409,16 @@
   })();
 
   function updateProfilingRays(hOffset, vw) {
-    if (!profilingRays || !profilingRaysSvg || !trackBox2 || !introHeading || !stickyStage) return;
+    if (!profilingRays || !profilingRaysSvg || !winaidLensRimAnchor || !introHeading || !stickyStage) return;
 
-    if (hOffset <= 8 || !crimeLayer) {
+    if (hOffset <= 8 || !winaidLayer) {
       profilingRaysSvg.style.opacity = "0";
       raysInteractiveActive = false;
       return;
     }
 
     const stageRect = stickyStage.getBoundingClientRect();
-    const boxRect = trackBox2.getBoundingClientRect();
+    const boxRect = winaidLensRimAnchor.getBoundingClientRect();
     const headRect = introHeading.getBoundingClientRect();
 
     const ox = boxRect.right - stageRect.left;
@@ -1694,20 +1590,20 @@
     const panProg = clamp01((dProg - 0.145) / (0.920 - 0.145));
     const panY = panProg * (vh * 2);
 
-    // Keep Crime Scene & Forensic Image Tracking following cleanly alongside "Profiling why we work"
+    // Keep Top-View Magnifying Glass following cleanly alongside "Profiling why we work"
     // right up until the Self-Profiling cards begin entering from the right!
-    if (crimeLayer) {
+    if (winaidLayer) {
       const cardsStartX = packMetrics.cardsStartX || vw * 0.36;
       const cardsScreenX = (vw - hOffset) + cardsStartX;
       const followRange = Math.max(140, cardsStartX + vw * 0.14);
       const followProg = clamp01(hOffset / followRange);
       const followShift = followProg * (vw * 0.23);
       const exitShift = Math.max(0, vw * 0.86 - cardsScreenX) * 1.18;
-      const crimeShift = Math.min(vw + 60, followShift + exitShift);
-      crimeLayer.style.transform = hOffset > 0.5 ? `translate3d(${(-crimeShift).toFixed(2)}px, 0, 0)` : "none";
-      crimeLayer.style.visibility = crimeShift >= vw + 40 ? "hidden" : "visible";
-      if (hOffset > 10 && crimeShift >= vw * 0.58) {
-        crimeInteractiveActive = false;
+      const stageShift = Math.min(vw + 60, followShift + exitShift);
+      winaidLayer.style.transform = hOffset > 0.5 ? `translate3d(${(-stageShift).toFixed(2)}px, 0, 0)` : "none";
+      winaidLayer.style.visibility = (currentFilmProgress < 0.04 || stageShift >= vw + 40) ? "hidden" : "visible";
+      if (hOffset > 10 && stageShift >= vw * 0.58) {
+        winaidInteractiveActive = false;
       }
     }
 
@@ -1872,18 +1768,18 @@
     // Header dark scrim activates as soon as video mode is active
     siteHeader.classList.toggle("is-scrolled", videoActive);
 
-    // Phase A (vProg 0.000 -> 0.400): Winaid Beat 1 Whip-Pan + Beat 2 Mid-Air Center Tracking + Beat 3 Eye-Level Floor Slam
-    const filmProgress = clamp01(vProg / 0.665);
+    // Phase A (vProg 0.000 -> 0.450): Winaid Beat 1 Whip-Pan + Beat 2 Mid-Air Center Tracking + Beat 3 Eye-Level Floor Slam
+    const filmProgress = clamp01(vProg / 0.880);
     currentFilmProgress = filmProgress;
     updateGlassDossier(filmProgress, vProg);
 
-    // Hide outgoing Hero 3D glass layer cleanly once Crime Scene takes over at floor impact (vProg >= 0.41)
+    // Hide outgoing Hero 3D glass layer cleanly once Magnifying Glass lands on floor (vProg >= 0.46)
     if (filmLayer) {
-      filmLayer.style.visibility = vProg >= 0.41 ? "hidden" : "visible";
+      filmLayer.style.visibility = vProg >= 0.46 ? "hidden" : "visible";
     }
 
     // Subtle progress HUD during Winaid drop & 90° top-view crane orbit
-    const showHud = videoActive && vProg < 0.665;
+    const showHud = videoActive && vProg < 0.880;
     if (filmHud) {
       filmHud.classList.toggle("is-visible", showHud);
     }
@@ -1894,8 +1790,8 @@
       hudTime.textContent = `${Math.round(filmProgress * 100)}%`;
     }
 
-    // Phase B (vProg 0.280 -> 0.960): Eye-Level Floor Slam -> 90° Top-View Crane Orbit -> Glass-Noir Crime Scene
-    updateCrimeScene(vProg);
+    // Phase B (vProg 0.285 -> 1.000): Eye-Level Floor Slam -> 90° Top-View Crane Orbit -> Optically Magnified "WHY"
+    updateWinaidStage(vProg);
 
     // Phase C, D, E & F: Horizontal #1 -> Vertical Drop -> Black Strings -> 001 Zoom-In/Match-Cut/Zoom-Out -> Vertical page_001
     updateHorizontalAndDropStages(hOffset, dProg, stringProg, zoomProg);
