@@ -18,23 +18,16 @@
 
   <link rel="preload" as="image" href="assets/hero_page_1218.jpg" />
   <link rel="preload" as="image" href="assets/logo_icon.png" />
-  <link rel="preload" as="image" href="assets/frames/frame_0051.webp" />
+  <link rel="preload" as="image" href="assets/frames/frame_0051.jpg" />
 
   <link rel="stylesheet" href="styles.css" />
 </head>
 
 <body>
-  <!-- Exact sRGB Color Matrix matching film burgundy & charcoal shadows to hero_page_1218 -->
+  <!-- Physical Snell Law Convex Lens Refraction Filter (applied directly to stage at pointer coords) -->
   <svg aria-hidden="true" width="0" height="0"
     style="position:absolute;width:0;height:0;overflow:hidden;pointer-events:none;">
     <defs>
-      <filter id="film-hero-grade" color-interpolation-filters="sRGB">
-        <feColorMatrix type="matrix" values="1.0094 -0.0971  0.1528  0 -0.0286
-                 -0.1875  0.9849  0.2966  0 -0.0326
-                 -0.1977  0.5556  0.7091  0 -0.0296
-                  0       0       0       1  0" />
-      </filter>
-      <!-- Physical Snell Law Convex Lens Refraction Filter (applied directly to stage at pointer coords) -->
       <filter id="convex-lens-filter" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" x="0" y="0"
         width="1920" height="1080" color-interpolation-filters="sRGB">
         <feFlood flood-color="rgb(128,128,128)" flood-opacity="1" result="neutral" />
@@ -139,11 +132,11 @@
             <div class="hero-plate-stage" id="hero-plate-stage">
               <img src="assets/hero_page_1218.jpg"
                 alt="Burgundy accordion portfolio folder with silver LG and star charm" class="hero-plate-img"
-                id="hero-plate-img" width="2048" height="1151" decoding="sync" />
+                id="hero-plate-img" width="3840" height="2159" decoding="sync" />
 
               <!-- Logo & Icon Overlay from logo_icon_new.png (matches hero_page_new.png) -->
               <img src="assets/logo_icon.png" alt="(027) Pro-filer Y — Profiling Why We Work 로고 및 아이콘"
-                class="hero-logo-overlay" id="hero-logo-overlay" width="2560" height="1439" decoding="sync" />
+                class="hero-logo-overlay" id="hero-logo-overlay" width="5692" height="3200" decoding="sync" />
 
               <!-- Editorial Downward Scroll Arrow (matches hero_page_re.png) -->
               <button type="button" class="hero-scroll-arrow" id="hero-scroll-arrow" aria-label="아래로 스크롤하여 영상 보기">

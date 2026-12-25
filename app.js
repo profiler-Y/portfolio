@@ -52,6 +52,10 @@
   }
 
   let content = loadContent();
+  // Always use the latest mastered film sequence asset path regardless of older cached localStorage text edits
+  if (content.film && DEFAULT_CONTENT.film) {
+    content.film.framePathPattern = DEFAULT_CONTENT.film.framePathPattern;
+  }
 
   // DOM References
   const siteHeader = document.getElementById("site-header");
@@ -679,6 +683,8 @@
       canvas.width = img.naturalWidth;
       canvas.height = img.naturalHeight;
     }
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
     lastDrawnFrame = clamped;
   }

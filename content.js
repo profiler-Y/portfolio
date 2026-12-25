@@ -32,7 +32,7 @@ window.PORTFOLIO_CONTENT = {
     startFrame: 51,
     frameCount: 162,
     fps: 24,
-    framePathPattern: "assets/frames/frame_{index}.webp",
+    framePathPattern: "assets/frames/frame_{index}.jpg",
     endCaptionEyebrow: "ARCHIVE 027 — UNSEALED",
     endCaptionTitle: "The Mark of a Junior Designer",
     endCaptionKo: "스크롤로 펼쳐진 프로파일링 아카이브 속, 다섯 가지 기록을 확인하세요."

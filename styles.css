@@ -167,7 +167,6 @@ button {
   height: 100%;
   display: block;
   object-fit: cover;
-  filter: url(#film-hero-grade);
 }
 
 /* Soft edge feathering so 16:9 canvas melts invisibly into #141414 dark studio on ultrawide & mobile */
@@ -544,13 +543,11 @@ button {
   bottom: calc(100% - 1.72cqw);
   height: 60vh;
   z-index: 2;
-  background: linear-gradient(
-    to top,
-    rgba(26, 26, 26, 0) 0cqw,
-    rgba(26, 26, 26, 0.56) 0.85cqw,
-    #1a1a1a 1.85cqw,
-    #1a1a1a 100%
-  );
+  background: linear-gradient(to top,
+      rgba(26, 26, 26, 0) 0cqw,
+      rgba(26, 26, 26, 0.56) 0.85cqw,
+      #1a1a1a 1.85cqw,
+      #1a1a1a 100%);
   pointer-events: none;
   opacity: 1;
   transition: opacity 0.16s ease-out;
@@ -879,15 +876,13 @@ body.is-editing .folder-tab:hover .tab-label {
   left: 0;
   height: 100%;
   z-index: 16;
-  background: linear-gradient(
-    to right,
-    rgba(20, 20, 20, 0) 0px,
-    rgba(20, 20, 20, 0.14) calc(var(--cards-start-x, 460px) * 0.55),
-    rgba(20, 20, 20, 0.88) calc(var(--cards-start-x, 460px) - 24px),
-    #141414 var(--cards-start-x, 460px),
-    #121212 45%,
-    #101010 100%
-  );
+  background: linear-gradient(to right,
+      rgba(20, 20, 20, 0) 0px,
+      rgba(20, 20, 20, 0.14) calc(var(--cards-start-x, 460px) * 0.55),
+      rgba(20, 20, 20, 0.88) calc(var(--cards-start-x, 460px) - 24px),
+      #141414 var(--cards-start-x, 460px),
+      #121212 45%,
+      #101010 100%);
   transform: translate3d(100vw, 0, 0);
   pointer-events: none;
   will-change: transform;
