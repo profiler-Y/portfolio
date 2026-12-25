@@ -314,6 +314,11 @@
         break-inside: avoid;
       }
 
+      .print-4col {
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        gap: 10px !important;
+      }
+
       .print-3col {
         grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
         gap: 10px !important;
@@ -390,7 +395,7 @@
           </div>
           <div class="mt-4 flex items-baseline justify-between gap-2">
             <div class="flex items-baseline gap-1.5">
-              <span class="font-editorial text-5xl leading-none text-ink">3</span>
+              <span class="font-editorial text-5xl leading-none text-ink">4</span>
               <span class="text-sm font-normal text-white/80">권</span>
             </div>
             <p class="text-[11px] text-white/75 font-light text-right">시스템·템플릿·리브랜딩 표준화</p>
@@ -440,7 +445,7 @@
 
     </section>
 
-    <!-- 3. Section 01 — 브랜드 가이드북 (총 3권) -->
+    <!-- 3. Section 01 — 브랜드 가이드북 (총 4권) -->
     <section id="section-guidebooks" aria-label="브랜드 가이드북" class="dossier-card p-6 mb-6">
       <div class="flex flex-wrap items-baseline justify-between gap-2 pb-4 mb-5 border-b border-white/[0.1]">
         <div class="flex items-baseline gap-3">
@@ -450,12 +455,12 @@
         </div>
         <div class="flex items-center gap-3 text-xs tabular-nums">
           <span class="text-inkSub font-light">가이드북 연계 에셋 <strong class="text-ink font-medium">200건 (42.3%)</strong></span>
-          <span class="px-2 py-0.5 rounded-[4px] border border-white/[0.14] text-ink font-medium">총 3권</span>
+          <span class="px-2 py-0.5 rounded-[4px] border border-white/[0.14] text-ink font-medium">총 4권</span>
         </div>
       </div>
 
-      <div id="guidebookGrid" class="print-3col grid grid-cols-1 md:grid-cols-3 gap-4">
-        <!-- JS로 3개 가이드북 카드 렌더링 -->
+      <div id="guidebookGrid" class="print-4col grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- JS로 4개 가이드북 카드 렌더링 -->
       </div>
     </section>
 
@@ -602,7 +607,7 @@
     <!-- 하단 아카이브 푸터 -->
     <footer class="mt-6 pt-3 flex flex-col sm:flex-row items-center justify-between text-[11px] text-inkMuted gap-1">
       <span>2026 CNP Design Performance Archive · Pro-filer Portfolio Edition</span>
-      <span class="tabular-nums">3 Guidebooks · 473 Assets · 15 Rebranding Decks</span>
+      <span class="tabular-nums">4 Guidebooks · 473 Assets · 15 Rebranding Decks</span>
     </footer>
 
   </div>
@@ -767,7 +772,7 @@
        ========================================================================= */
 
     /**
-     * Section 01: 브랜드 가이드북 (총 3권)
+     * Section 01: 브랜드 가이드북 (총 4권)
      */
     const GUIDEBOOKS = [
       {
@@ -794,6 +799,14 @@
         accent: '#C96A70',
         isNew: true,
         images: [] // 예: ['assets/dashboard/gb-03-cover.jpg']
+      },
+      {
+        id: 'GB-04',
+        index: '(004)',
+        title: '2024년 CNP Laboratory 브랜드 매니지먼트 가이드북',
+        tag: '2024 · 브랜드 아이덴티티 매니지먼트 기준서',
+        accent: '#C59B76',
+        images: [] // 예: ['assets/dashboard/gb-04-cover.jpg']
       }
     ];
 
