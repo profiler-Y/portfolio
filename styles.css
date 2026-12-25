@@ -141,7 +141,8 @@ button {
 }
 
 /* --------------------------------------------------------------------------
-   Layer 1: Scroll-Controlled Film Canvas (1:1 aligned with hero_page_1218)
+   Layer 1: 3D Translucent Burgundy-Tinted Frosted Glass Accordion Dossier
+   Real layered backdrop-filter translucency + luminous bevel rims + silver charm
    -------------------------------------------------------------------------- */
 .film-layer {
   position: absolute;
@@ -151,32 +152,325 @@ button {
   align-items: flex-end;
   justify-content: center;
   background-color: var(--bg-studio);
+  overflow: hidden;
   opacity: 1;
 }
 
-.film-frame-box {
+/* Dark Studio Backdrop with Micro-Dot Matrix & Soft Ambient Backlights behind the Frosted Glass */
+.glass-studio-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background: radial-gradient(ellipse 90% 80% at 62% 58%, #1e1517 0%, #141414 58%, #0e0e0f 100%);
+}
+
+.glass-studio-dots {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 18px 18px;
+  mask-image: radial-gradient(ellipse 85% 85% at 55% 55%, #000 40%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 85% 85% at 55% 55%, #000 40%, transparent 100%);
+}
+
+.glass-studio-glow {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(72px);
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.glow-burgundy-1 {
+  width: 56vw;
+  height: 52vh;
+  right: 4vw;
+  top: 22vh;
+  background: radial-gradient(circle, rgba(162, 38, 54, 0.42) 0%, rgba(104, 22, 32, 0.18) 52%, transparent 76%);
+}
+
+.glow-burgundy-2 {
+  width: 44vw;
+  height: 44vh;
+  left: 16vw;
+  bottom: -6vh;
+  background: radial-gradient(circle, rgba(132, 30, 42, 0.34) 0%, rgba(78, 16, 24, 0.12) 55%, transparent 78%);
+}
+
+.glow-pearl {
+  width: 38vw;
+  height: 36vh;
+  left: 44vw;
+  top: 12vh;
+  background: radial-gradient(circle, rgba(255, 236, 240, 0.15) 0%, rgba(255, 214, 222, 0.05) 50%, transparent 75%);
+}
+
+/* Coordinate-locked 5692:3200 3D Glass Stage (exact 1:1 lock with hero tabs & logo) */
+.glass-dossier-stage {
   position: relative;
+  z-index: 2;
   width: min(100vw, calc(100svh * 5692 / 3200));
   aspect-ratio: 5692 / 3200;
-  display: grid;
-  place-items: center;
+  container-type: inline-size;
+  overflow: visible;
+  will-change: transform, opacity;
 }
 
-#film-canvas {
+.glass-defs-svg {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.glass-stack-3d {
+  position: absolute;
+  inset: 0;
+  perspective: 1450px;
+  perspective-origin: 54% 52%;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+/* Individual Frosted Burgundy-Tinted Glass Accordion Folder Sheet */
+.glass-sheet {
+  position: absolute;
+  right: -2%;
+  bottom: -2%;
+  transform-origin: 22% 84%;
+  transform-style: preserve-3d;
+  will-change: transform, opacity;
+  filter: drop-shadow(-10px 14px 24px rgba(0, 0, 0, 0.44));
+}
+
+.glass-sheet-0 { left: 18.2%; top: 3.4%;  z-index: 1; }
+.glass-sheet-1 { left: 16.8%; top: 12.2%; z-index: 2; }
+.glass-sheet-2 { left: 16.4%; top: 22.4%; z-index: 3; }
+.glass-sheet-3 { left: 16.0%; top: 32.8%; z-index: 4; }
+.glass-sheet-4 { left: 15.4%; top: 42.6%; z-index: 5; }
+.glass-sheet-5 { left: 14.4%; top: 56.6%; z-index: 6; }
+
+/* Real GPU Frosted Burgundy-Tinted Translucent Glass Fill */
+.glass-sheet-fill {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  -webkit-backdrop-filter: blur(18px) saturate(148%) brightness(1.06);
+  backdrop-filter: blur(18px) saturate(148%) brightness(1.06);
+  background:
+    linear-gradient(150deg,
+      rgba(255, 228, 233, 0.14) 0%,
+      rgba(154, 46, 58, 0.22) 24%,
+      rgba(96, 24, 33, 0.30) 56%,
+      rgba(36, 10, 14, 0.44) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 238, 242, 0.36),
+    inset 1px 0 0 rgba(255, 228, 234, 0.24);
+}
+
+.glass-sheet-0 .glass-sheet-fill {
+  clip-path: url(#glass-tab-clip-0);
+  -webkit-clip-path: url(#glass-tab-clip-0);
+  background:
+    linear-gradient(155deg,
+      rgba(255, 226, 232, 0.12) 0%,
+      rgba(138, 38, 50, 0.24) 30%,
+      rgba(74, 18, 26, 0.36) 72%,
+      rgba(28, 8, 12, 0.50) 100%);
+}
+
+.glass-sheet-1 .glass-sheet-fill {
+  clip-path: url(#glass-tab-clip-1);
+  -webkit-clip-path: url(#glass-tab-clip-1);
+}
+
+.glass-sheet-2 .glass-sheet-fill {
+  clip-path: url(#glass-tab-clip-2);
+  -webkit-clip-path: url(#glass-tab-clip-2);
+  background:
+    linear-gradient(148deg,
+      rgba(255, 230, 235, 0.16) 0%,
+      rgba(158, 48, 60, 0.22) 28%,
+      rgba(92, 22, 31, 0.31) 64%,
+      rgba(34, 10, 14, 0.45) 100%);
+}
+
+.glass-sheet-3 .glass-sheet-fill {
+  clip-path: url(#glass-tab-clip-3);
+  -webkit-clip-path: url(#glass-tab-clip-3);
+}
+
+.glass-sheet-4 .glass-sheet-fill {
+  clip-path: url(#glass-tab-clip-4);
+  -webkit-clip-path: url(#glass-tab-clip-4);
+  background:
+    linear-gradient(152deg,
+      rgba(255, 232, 236, 0.17) 0%,
+      rgba(164, 52, 64, 0.23) 26%,
+      rgba(98, 25, 34, 0.32) 60%,
+      rgba(36, 10, 14, 0.46) 100%);
+}
+
+.glass-sheet-5 .glass-sheet-fill {
+  clip-path: url(#glass-tab-clip-5);
+  -webkit-clip-path: url(#glass-tab-clip-5);
+  -webkit-backdrop-filter: blur(22px) saturate(155%) brightness(1.08);
+  backdrop-filter: blur(22px) saturate(155%) brightness(1.08);
+  background:
+    linear-gradient(146deg,
+      rgba(255, 236, 240, 0.19) 0%,
+      rgba(168, 52, 64, 0.25) 26%,
+      rgba(102, 26, 35, 0.33) 58%,
+      rgba(38, 10, 14, 0.48) 100%);
+}
+
+/* Sweeping diagonal specular light reflection across frosted glass (inspired by reference image) */
+.glass-sheen {
+  position: absolute;
+  inset: -20%;
+  pointer-events: none;
+  background:
+    linear-gradient(118deg,
+      transparent 16%,
+      rgba(255, 238, 242, 0.04) 32%,
+      rgba(255, 242, 245, 0.19) 46%,
+      rgba(255, 230, 235, 0.05) 58%,
+      transparent 72%);
+  transform: translate3d(var(--sheen-x, 0%), var(--sheen-y, 0%), 0);
+  will-change: transform;
+}
+
+.glass-frost-highlight {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 68% 58% at 24% 38%, rgba(255, 236, 240, 0.14) 0%, transparent 62%),
+    radial-gradient(ellipse 52% 48% at 80% 18%, rgba(255, 212, 220, 0.12) 0%, transparent 58%);
+}
+
+/* Subtle Frosted Inner Dossier Silhouettes (bleed softly through front glass layers via backdrop-filter) */
+.glass-ghost-doc {
+  position: absolute;
+  left: 7%;
+  top: 22%;
+  width: 36%;
+  pointer-events: none;
+  opacity: 0.42;
+}
+
+.glass-ghost-doc.is-front-ghost {
+  left: 8%;
+  top: 24%;
+  width: 22%;
+  opacity: 0.28;
+}
+
+.ghost-code {
+  display: inline-block;
+  font-family: var(--font-sans);
+  font-size: 0.85cqw;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  color: rgba(255, 232, 236, 0.62);
+  margin-bottom: 1.1cqw;
+}
+
+.ghost-card-outline {
+  width: 14cqw;
+  height: 8.5cqw;
+  border-radius: 0.7cqw;
+  border: 1px solid rgba(255, 232, 236, 0.22);
+  background: linear-gradient(135deg, rgba(255, 236, 240, 0.12), rgba(255, 224, 230, 0.02));
+  margin-bottom: 1.1cqw;
+}
+
+.ghost-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55cqw;
+}
+
+.ghost-lines span {
+  display: block;
+  height: 0.34cqw;
+  border-radius: 999px;
+  background: rgba(255, 232, 236, 0.22);
+}
+
+.ghost-lines span:nth-child(1) { width: 68%; }
+.ghost-lines span:nth-child(2) { width: 48%; }
+.ghost-lines span:nth-child(3) { width: 34%; }
+
+/* Luminous Molded Glass Fresnel Rim Tracing Every Rounded Tab Silhouette */
+.glass-rim-svg {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
-  display: block;
-  object-fit: cover;
+  pointer-events: none;
+  overflow: visible;
 }
 
-/* Soft edge feathering so 16:9 canvas melts invisibly into #141414 dark studio on ultrawide & mobile */
+.glass-rim-outer,
+.glass-rim-left {
+  fill: none;
+  stroke-width: 1.55;
+  vector-effect: non-scaling-stroke;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 6px rgba(255, 220, 228, 0.34));
+}
+
+.glass-rim-outer.is-front,
+.glass-rim-left.is-front {
+  stroke-width: 1.9;
+  filter: drop-shadow(0 0 8px rgba(255, 232, 238, 0.46));
+}
+
+/* Animated Black Elastic Cord */
+.glass-cord-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 22;
+  pointer-events: none;
+  overflow: visible;
+  will-change: opacity, transform;
+}
+
+/* Real Photorealistic Silver Charm (LG Medallion + 8-Point Enneagram Star) */
+.glass-charm-wrap {
+  position: absolute;
+  left: 14.705%;
+  top: 71.156%;
+  width: 15.285%;
+  z-index: 24;
+  pointer-events: none;
+  transform-origin: 42% 14%;
+  will-change: transform, opacity;
+}
+
+.glass-charm-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  filter:
+    drop-shadow(0 12px 20px rgba(0, 0, 0, 0.62))
+    drop-shadow(0 2px 5px rgba(0, 0, 0, 0.48));
+}
+
+/* Soft edge feathering so 16:9 stage melts invisibly into #141414 dark studio */
 .film-vignette {
   position: absolute;
   inset: -1px;
+  z-index: 25;
   pointer-events: none;
   background:
-    linear-gradient(to right, #141414 0%, transparent 3.5%, transparent 96.5%, #141414 100%),
-    linear-gradient(to bottom, #141414 0%, transparent 4%, transparent 96%, #141414 100%);
+    linear-gradient(to right, #141414 0%, transparent 4%, transparent 96%, #141414 100%),
+    linear-gradient(to bottom, #141414 0%, transparent 5%, transparent 96%, #141414 100%);
 }
 
 /* --------------------------------------------------------------------------
@@ -502,18 +796,6 @@ button {
   pointer-events: none;
 }
 
-/* Studio backdrop behind hero_page_1218 that hides immediately on first scroll */
-.hero-bg-curtain {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  background-color: #1a1a1a;
-  pointer-events: none;
-  opacity: 1;
-  transition: opacity 0.16s ease-out;
-  will-change: opacity;
-}
-
 .hero-stage-shell {
   width: 100%;
   height: 100%;
@@ -524,7 +806,7 @@ button {
   z-index: 2;
 }
 
-/* Coordinate-locked 5692:3200 artboard (exact match to hero_page_1218.png & logo_icon.png) */
+/* Coordinate-locked 5692:3200 artboard (exact match to 3D glass folder stage & logo_icon.png) */
 .hero-plate-stage {
   position: relative;
   width: min(100vw, calc(100svh * 5692 / 3200));
@@ -534,40 +816,7 @@ button {
   overflow: visible;
 }
 
-/* #1a1a1a top header gradient ending strictly ABOVE the red folder tab (3.06% < 3.13% topTabY) */
-.hero-plate-stage::after {
-  content: "";
-  position: absolute;
-  left: -50vw;
-  right: -50vw;
-  bottom: calc(100% - 1.72cqw);
-  height: 60vh;
-  z-index: 2;
-  background: linear-gradient(to top,
-      rgba(26, 26, 26, 0) 0cqw,
-      rgba(26, 26, 26, 0.56) 0.85cqw,
-      #1a1a1a 1.85cqw,
-      #1a1a1a 100%);
-  pointer-events: none;
-  opacity: 1;
-  transition: opacity 0.16s ease-out;
-  will-change: opacity;
-}
-
-.hero-plate-img {
-  position: relative;
-  z-index: 1;
-  width: 100%;
-  height: 100%;
-  display: block;
-  object-fit: cover;
-  pointer-events: none;
-  opacity: 1;
-  transition: opacity 0.16s ease-out;
-  will-change: opacity;
-}
-
-/* Logo & Icons Layer from logo_icon.png (1:1 coordinate match with hero_page_1218) */
+/* Logo & Icons Layer from logo_icon.png (1:1 coordinate match with 3D glass folder stage) */
 .hero-logo-overlay {
   position: absolute;
   inset: 0;
@@ -577,15 +826,13 @@ button {
   object-fit: cover;
   pointer-events: none;
   z-index: 3;
-  opacity: 1;
-  transition: opacity 0.14s ease-out;
+  opacity: 0.96;
+  filter: drop-shadow(0 2px 14px rgba(10, 2, 4, 0.45));
+  transition: opacity 0.18s ease-out;
   will-change: opacity;
 }
 
-/* Instant one-scroll switch: hide still hero, logo & arrow immediately, exposing live video underneath */
-.sticky-stage.is-video-active .hero-bg-curtain,
-.sticky-stage.is-video-active .hero-plate-stage::after,
-.sticky-stage.is-video-active .hero-plate-img,
+/* Instant one-scroll switch: hide logo & arrow smoothly as 3D glass folder begins unfolding */
 .sticky-stage.is-video-active .hero-logo-overlay,
 .sticky-stage.is-video-active .hero-scroll-arrow {
   opacity: 0;
@@ -695,7 +942,8 @@ button {
   font-size: 2.54cqw;
   line-height: 1;
   letter-spacing: -0.014em;
-  color: var(--ink-tab);
+  color: rgba(249, 242, 243, 0.94);
+  text-shadow: 0 1px 12px rgba(24, 5, 8, 0.55);
   white-space: nowrap;
   transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
 }

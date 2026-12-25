@@ -62,13 +62,16 @@
   const runway = document.getElementById("hero-runway");
   const stickyStage = document.getElementById("sticky-stage");
   const heroLayer = document.getElementById("hero-layer");
-  const heroBgCurtain = document.getElementById("hero-bg-curtain");
   const heroPlateStage = document.getElementById("hero-plate-stage");
-  const heroPlateImg = document.getElementById("hero-plate-img");
   const heroLogoOverlay = document.getElementById("hero-logo-overlay");
   const folderTabs = Array.from(document.querySelectorAll(".folder-tab"));
   const filmLayer = document.getElementById("film-layer");
-  const filmFrameBox = document.getElementById("film-frame-box");
+  const glassDossierStage = document.getElementById("glass-dossier-stage");
+  const glassStack3d = document.getElementById("glass-stack-3d");
+  const glassSheets = Array.from(document.querySelectorAll(".glass-sheet"));
+  const glassCordSvg = document.getElementById("glass-cord-svg");
+  const glassCordPath = document.getElementById("glass-cord-path");
+  const glassCharmWrap = document.getElementById("glass-charm-wrap");
   const crimeLayer = document.getElementById("crime-layer");
   const crimeStageBox = document.getElementById("crime-stage-box");
   const crimeTape1 = document.getElementById("crime-tape-1");
@@ -85,8 +88,6 @@
   const hudTime = document.getElementById("hud-time");
   const preloadBar = document.getElementById("preload-bar");
   const preloadFill = document.getElementById("preload-fill");
-  const canvas = document.getElementById("film-canvas");
-  const ctx = canvas.getContext("2d", { alpha: false });
   const selfProfilingGrid = document.getElementById("self-profiling-grid");
   const whaFolders = document.getElementById("wha-folders");
   const jsRows = document.getElementById("js-rows");
@@ -592,103 +593,100 @@
   }
 
   // ------------------------------------------------------------------------
-  // 4. Scroll-Controlled Image Sequence Engine (hero_film_002.mp4 active frames)
-  //    Starts at frame 51 (exact moment the cord snaps & folder unfolds!)
+  // 4. Interactive 3D Translucent Burgundy-Tinted Frosted Glass Dossier Engine
+  //    Cord snap -> 3D layered glass fan-out -> Silver charm bridge to Crime Scene
   // ------------------------------------------------------------------------
-  const START_FRAME = Math.max(1, content.film.startFrame || 51);
-  const END_FRAME = content.film.frameCount || 162;
-  const ACTIVE_COUNT = Math.max(1, END_FRAME - START_FRAME + 1);
-  const FPS = content.film.fps || 24;
-  const DURATION = (ACTIVE_COUNT - 1) / FPS;
-
-  const frames = new Array(ACTIVE_COUNT);
-  let loadedCount = 0;
-  let lastDrawnFrame = -1;
-
-  function frameUrl(activeIdx) {
-    const fileNum = START_FRAME + activeIdx;
-    const num = String(fileNum).padStart(4, "0");
-    return content.film.framePathPattern.replace("{index}", num);
+  if (preloadBar) {
+    preloadBar.classList.add("is-done");
   }
 
-  function loadSingleFrame(index) {
-    if (frames[index]) return;
-    const img = new Image();
-    img.decoding = "async";
-    img.src = frameUrl(index);
-    img.onload = () => {
-      loadedCount++;
-      const pct = Math.min((loadedCount / ACTIVE_COUNT) * 100, 100);
-      preloadFill.style.width = `${pct.toFixed(1)}%`;
-      if (loadedCount >= ACTIVE_COUNT) {
-        preloadBar.classList.add("is-done");
-      }
-      if (index === 0 && lastDrawnFrame === -1) {
-        drawFrame(0);
-      } else if (index === Math.round(currentFilmProgress * (ACTIVE_COUNT - 1))) {
-        drawFrame(index, true);
-      }
-    };
-    frames[index] = img;
-  }
+  let heroGlassInteractive = true;
 
-  function preloadAllFrames() {
-    const priority = [];
-    const rest = [];
+  function updateGlassDossier(u, vProg) {
+    if (!glassDossierStage || !glassSheets.length) return;
 
-    for (let i = 0; i < ACTIVE_COUNT; i++) {
-      if (i < 24 || i % 4 === 0 || i === ACTIVE_COUNT - 1) {
-        priority.push(i);
-      } else {
-        rest.push(i);
-      }
+    heroGlassInteractive = vProg < 0.62 && !isEditing;
+
+    const px = reducedMotion ? 0 : pointerOffset.cx;
+    const py = reducedMotion ? 0 : pointerOffset.cy;
+
+    // Beat 1 (u: 0.00 -> 0.24): Black elastic cord snaps loose & whips off left
+    if (glassCordPath && glassCordSvg) {
+      const cordT = smoothstep(0.0, 0.24, u);
+      const whip = cordT * cordT;
+      const x0 = 316 - whip * 280;
+      const y0 = 86 + cordT * 105;
+      const c1x = 314 - cordT * 460;
+      const c1y = 310 - Math.sin(cordT * Math.PI) * 115;
+      const c2x = 310 - cordT * 310;
+      const c2y = 610 + cordT * 70;
+      const x1 = 308 - whip * 130;
+      const y1 = 905 + cordT * 50;
+      glassCordPath.setAttribute(
+        "d",
+        `M ${x0.toFixed(1)} ${y0.toFixed(1)} C ${c1x.toFixed(1)} ${c1y.toFixed(1)}, ${c2x.toFixed(1)} ${c2y.toFixed(1)}, ${x1.toFixed(1)} ${y1.toFixed(1)}`
+      );
+      const cordOpacity = 1 - smoothstep(0.14, 0.29, u);
+      glassCordSvg.style.opacity = cordOpacity.toFixed(4);
     }
 
-    priority.forEach(loadSingleFrame);
+    // Beat 2 (u: 0.03 -> 0.88): 3D Frosted Burgundy Glass Sheets fan out dynamically in perspective
+    const fanT = reducedMotion ? (u > 0.05 ? 1 : 0) : easeInOutCubic(clamp01((u - 0.03) / 0.65));
+    const exitT = reducedMotion ? clamp01((u - 0.72) / 0.28) : easeInOutCubic(clamp01((u - 0.66) / 0.34));
 
-    let cursor = 0;
-    const BATCH = 14;
-    function pump() {
-      const end = Math.min(cursor + BATCH, rest.length);
-      for (let i = cursor; i < end; i++) {
-        loadSingleFrame(rest[i]);
-      }
-      cursor = end;
-      if (cursor < rest.length) {
-        setTimeout(pump, 35);
-      }
+    const mouseRotY = px * (3.2 * (1 - exitT));
+    const mouseRotX = -py * (2.2 * (1 - exitT));
+
+    if (glassStack3d) {
+      const stackShiftX = (-4.5 * fanT + 12 * exitT).toFixed(2);
+      const stackShiftY = (-2.2 * fanT - 4 * exitT).toFixed(2);
+      glassStack3d.style.transform = `translate3d(${stackShiftX}cqw, ${stackShiftY}cqw, 0)`;
     }
-    setTimeout(pump, 90);
-  }
 
-  function findNearestLoadedFrame(targetIndex) {
-    const exact = frames[targetIndex];
-    if (exact && exact.complete && exact.naturalWidth > 0) return exact;
+    glassSheets.forEach((sheet, idx) => {
+      const rel = idx - 2.5; // -2.5 (back) .. +2.5 (front)
+      // At Hero rest (u=0): crisp stacked 3D depth with subtle mouse-reactive parallax
+      const restZ = idx * 8;
+      const restX = px * (idx * 0.16);
+      const restY = py * (idx * 0.12);
 
-    for (let offset = 1; offset < 24; offset++) {
-      const prev = frames[targetIndex - offset];
-      if (prev && prev.complete && prev.naturalWidth > 0) return prev;
-      const next = frames[targetIndex + offset];
-      if (next && next.complete && next.naturalWidth > 0) return next;
+      // During 3D fan-out: angled frosted glass fan echoing the translucent layered card reference
+      const fanX = (rel * 6.4 + idx * 1.1) * fanT + exitT * (26 + idx * 6.5);
+      const fanY = (rel * -2.6 - 2.8) * fanT + exitT * (-9 - idx * 2.5);
+      const fanZ = rel * 62 * fanT - exitT * 150;
+      const rotY = (-23 - idx * 2.3) * fanT + mouseRotY * (0.65 + idx * 0.12);
+      const rotX = (9 + idx * 1.25) * fanT + mouseRotX * (0.65 + idx * 0.12);
+      const rotZ = (-4.8 + rel * 2.15) * fanT;
+
+      const sheetOpacity = 1 - smoothstep(0.22, 0.96, exitT);
+      sheet.style.opacity = sheetOpacity.toFixed(4);
+      sheet.style.transform =
+        `translate3d(${(restX + fanX).toFixed(2)}cqw, ${(restY + fanY).toFixed(2)}cqw, ${(restZ + fanZ).toFixed(1)}px) ` +
+        `rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) rotateZ(${rotZ.toFixed(2)}deg)`;
+
+      // Sweeping diagonal light sheen across every frosted glass sheet
+      const sheenX = -12 + u * 44 + idx * 4.5 + px * 11;
+      const sheenY = py * 7 - fanT * 6;
+      sheet.style.setProperty("--sheen-x", `${sheenX.toFixed(1)}%`);
+      sheet.style.setProperty("--sheen-y", `${sheenY.toFixed(1)}%`);
+    });
+
+    // Beat 3 (u: 0.05 -> 1.00): Silver LG + 8-Point Star Charm swings loose & bridges cleanly to Crime Scene
+    if (glassCharmWrap) {
+      const swayT = smoothstep(0.05, 0.36, u);
+      const bridgeT = reducedMotion ? clamp01((u - 0.32) / 0.62) : easeInOutCubic(clamp01((u - 0.32) / 0.62));
+      const pendulum = reducedMotion ? 0 : Math.sin(u * Math.PI * 2.35) * 14 * swayT * (1 - bridgeT * 0.72);
+      const charmX = 27.5 * bridgeT + px * (0.9 * (1 - bridgeT));
+      const charmY = -20.5 * bridgeT + Math.sin(swayT * Math.PI) * 2.4 + py * (0.7 * (1 - bridgeT));
+      const charmScale = 1 + 0.36 * bridgeT;
+      const charmRot = pendulum - 6 * bridgeT;
+      const charmOpacity = 1 - smoothstep(0.555, 0.640, vProg);
+
+      glassCharmWrap.style.opacity = charmOpacity.toFixed(4);
+      glassCharmWrap.style.transform =
+        `translate3d(${charmX.toFixed(2)}cqw, ${charmY.toFixed(2)}cqw, 0) ` +
+        `rotate(${charmRot.toFixed(2)}deg) scale(${charmScale.toFixed(4)})`;
     }
-    return null;
-  }
-
-  function drawFrame(index, force = false) {
-    const clamped = Math.max(0, Math.min(ACTIVE_COUNT - 1, index));
-    if (!force && clamped === lastDrawnFrame) return;
-
-    const img = findNearestLoadedFrame(clamped);
-    if (!img) return;
-
-    if (canvas.width !== img.naturalWidth || canvas.height !== img.naturalHeight) {
-      canvas.width = img.naturalWidth;
-      canvas.height = img.naturalHeight;
-    }
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = "high";
-    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-    lastDrawnFrame = clamped;
   }
 
   // ------------------------------------------------------------------------
@@ -699,7 +697,7 @@
   let raysInteractiveActive = false;
 
   window.addEventListener("pointermove", (e) => {
-    if ((!crimeInteractiveActive && !raysInteractiveActive) || reducedMotion) return;
+    if ((!heroGlassInteractive && !crimeInteractiveActive && !raysInteractiveActive) || reducedMotion) return;
     const refEl = (crimeInteractiveActive && crimeStageBox) ? crimeStageBox : stickyStage;
     if (!refEl) return;
     const rect = refEl.getBoundingClientRect();
@@ -714,7 +712,7 @@
   }, { passive: true });
 
   document.addEventListener("pointerleave", () => {
-    if (!crimeInteractiveActive && !raysInteractiveActive) return;
+    if (!heroGlassInteractive && !crimeInteractiveActive && !raysInteractiveActive) return;
     pointerOffset.tx = 0;
     pointerOffset.ty = 0;
     if (rafId === null) {
@@ -767,10 +765,10 @@
       crimeStageBox.style.transform = `scale(${crimeScale.toFixed(4)})`;
     }
 
-    // Subtle complementary push-in on the outgoing film frame so transition feels like one camera move
-    if (filmFrameBox) {
-      const filmPush = reducedMotion ? 1 : (1 + smoothstep(0.54, 0.64, p) * 0.05);
-      filmFrameBox.style.transform = `scale(${filmPush.toFixed(4)})`;
+    // Subtle complementary push-in on the outgoing 3D glass stage so transition feels like one camera move
+    if (glassDossierStage) {
+      const glassPush = reducedMotion ? 1 : (1 + smoothstep(0.54, 0.64, p) * 0.05);
+      glassDossierStage.style.transform = `scale(${glassPush.toFixed(4)})`;
     }
 
     // 2. Police Line Tape #1 soft feathered dissolve left -> right (crime_scene_001.jpg, p: 0.630 -> 0.745)
@@ -1727,22 +1725,27 @@
     // Header dark scrim activates as soon as video mode is active
     siteHeader.classList.toggle("is-scrolled", videoActive);
 
-    // Phase A (vProg 0.000 -> 0.560): Scrub active action frames (frame_0051 -> frame_0162)
+    // Phase A (vProg 0.000 -> 0.560): 3D Translucent Burgundy Glass Unfold, Elastic Cord Snap & Silver Charm Bridge
     const filmProgress = clamp01(vProg / 0.560);
     currentFilmProgress = filmProgress;
-    const frameIndex = Math.round(filmProgress * (ACTIVE_COUNT - 1));
-    drawFrame(frameIndex);
+    updateGlassDossier(filmProgress, vProg);
 
-    // Hide film layer once Crime Scene is 100% opaque so it never peeks behind during horizontal pan
+    // Hide 3D glass layer once Crime Scene is 100% opaque so it never peeks behind during horizontal pan
     if (filmLayer) {
       filmLayer.style.visibility = vProg >= 0.66 ? "hidden" : "visible";
     }
 
-    // Film progress HUD visible while inside the film playback range
+    // Subtle progress HUD during 3D glass unfold
     const showHud = videoActive && vProg < 0.575;
-    filmHud.classList.toggle("is-visible", showHud);
-    hudFill.style.height = `${(filmProgress * 100).toFixed(2)}%`;
-    hudTime.textContent = `${formatTime(filmProgress * DURATION)} / ${formatTime(DURATION)}`;
+    if (filmHud) {
+      filmHud.classList.toggle("is-visible", showHud);
+    }
+    if (hudFill) {
+      hudFill.style.height = `${(filmProgress * 100).toFixed(2)}%`;
+    }
+    if (hudTime) {
+      hudTime.textContent = `${Math.round(filmProgress * 100)}%`;
+    }
 
     // Phase B (vProg 0.555 -> 0.960): Crime Scene Police Lines (001 -> 002) & Image Tracking (003)
     updateCrimeScene(vProg);
@@ -1867,7 +1870,6 @@
   // 7. Initialize
   // ------------------------------------------------------------------------
   renderContentToDOM();
-  preloadAllFrames();
   measureTabFallMetrics();
   updateRunwayLayout();
   targetScrollPx = computeScrollPx();
