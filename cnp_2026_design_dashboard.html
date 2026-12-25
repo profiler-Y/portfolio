@@ -249,14 +249,15 @@
       -webkit-backdrop-filter: blur(8px);
     }
 
-    /* 포트폴리오 iframe 임베드 모드 최적화 (#1a1a1a 투명 배경, 중복 헤더/인쇄 버튼 숨김, 이중 스크롤 방지) */
+    /* 포트폴리오 iframe 임베드 모드 최적화 (#1a1a1a 다크 배경 고정, 중복 헤더/인쇄 버튼 숨김, 이중 스크롤 방지) */
     html.is-embedded {
-      background-color: transparent !important;
+      color-scheme: dark;
+      background-color: #1a1a1a !important;
       overflow: hidden !important;
     }
 
     html.is-embedded body {
-      background-color: transparent !important;
+      background-color: #1a1a1a !important;
       min-height: 0 !important;
       height: auto !important;
       overflow: hidden !important;

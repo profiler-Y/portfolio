@@ -2247,7 +2247,7 @@ body.is-editing .zoom-in-header .editable-field {
   width: 100%;
   height: 1800px;
   border: none;
-  background-color: transparent;
+  background-color: #1a1a1a;
   overflow: hidden;
   color-scheme: dark;
 }
