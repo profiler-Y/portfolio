@@ -104,6 +104,8 @@
   const evidenceStringsSvg = document.getElementById("evidence-strings-svg");
   const zoomInLayer = document.getElementById("zoom-in-layer");
   const zoomInStageBox = document.getElementById("zoom-in-stage-box");
+  const performanceSection = document.getElementById("performance");
+  const performanceIframe = document.getElementById("performance-dashboard-iframe");
   const seniorSlide = document.getElementById("junior-senior");
   const seniorRedBg = document.getElementById("senior-red-bg");
   const fallingPaperCard = document.getElementById("falling-paper-card");
@@ -939,7 +941,7 @@
       magState.ty = e.clientY;
 
       const target = e.target;
-      magState.overDock = Boolean(target && target.closest && target.closest("#editor-dock"));
+      magState.overDock = Boolean(target && target.closest && target.closest("#editor-dock, #performance"));
       const hoveringInteractive = Boolean(
         target &&
           target.closest &&
@@ -1614,8 +1616,9 @@
       hHudFill.style.width = `${(hProg * 100).toFixed(2)}%`;
     }
 
-    // Activate Silver Plated Fisheye Magnifying Glass from cards onward
-    magState.inHorizontal = hOffset > 20;
+    // Activate Frameless Optical Convex Lens from cards onward, disabling smoothly inside #performance dashboard
+    const inPerformance = performanceSection ? performanceSection.getBoundingClientRect().top < vh * 0.85 : false;
+    magState.inHorizontal = hOffset > 20 && !inPerformance;
     syncMagnifierVisibility();
 
     // Animate the 8 Self-Profiling cards arcing & tucking into the Self-Profiling folder
@@ -1809,6 +1812,47 @@
 
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("resize", onResize, { passive: true });
+
+  // Auto-resize Performance Dashboard iframe (zero double scroll) & sync modal viewport / anchor jumps
+  if (performanceIframe) {
+    const syncIframeViewport = () => {
+      if (!performanceIframe.contentWindow) return;
+      const rect = performanceIframe.getBoundingClientRect();
+      performanceIframe.contentWindow.postMessage(
+        {
+          type: "cnp-parent-viewport",
+          top: Math.max(0, -rect.top),
+          height: window.innerHeight || 800
+        },
+        "*"
+      );
+    };
+
+    window.addEventListener("message", (e) => {
+      if (e.source !== performanceIframe.contentWindow) return;
+      const data = e.data;
+      if (!data || typeof data !== "object") return;
+
+      if (data.type === "cnp-dashboard-resize" && typeof data.height === "number" && data.height > 100) {
+        performanceIframe.style.height = `${Math.ceil(data.height)}px`;
+      } else if (data.type === "cnp-dashboard-scroll-to" && typeof data.offsetTop === "number") {
+        const iframeTop = performanceIframe.getBoundingClientRect().top + window.scrollY;
+        const headerOffset = siteHeader ? siteHeader.offsetHeight + 16 : 84;
+        window.scrollTo({
+          top: Math.max(0, Math.round(iframeTop + data.offsetTop - headerOffset)),
+          behavior: "smooth"
+        });
+      } else if (data.type === "cnp-dashboard-modal-open") {
+        syncIframeViewport();
+      }
+    });
+
+    performanceIframe.addEventListener("load", () => {
+      if (performanceIframe.contentWindow) {
+        performanceIframe.contentWindow.postMessage({ type: "cnp-dashboard-ping" }, "*");
+      }
+    });
+  }
 
   // Re-measure once webfont (Instrument Serif) finishes loading so heights/widths are exact
   if (document.fonts && document.fonts.ready) {

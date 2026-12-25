@@ -1,0 +1,1649 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 CNP Design Performance Archive</title>
+
+  <!-- Detect iframe embed mode synchronously before first paint (prevents header/bg flash) -->
+  <script>
+    (function () {
+      try {
+        var params = new URLSearchParams(window.location.search);
+        if (window.self !== window.top || params.get('embed') === '1') {
+          document.documentElement.classList.add('is-embedded');
+        }
+      } catch (e) {
+        document.documentElement.classList.add('is-embedded');
+      }
+    })();
+  </script>
+
+  <!-- Google Fonts: Instrument Serif (Regular & Italic) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+
+  <!-- Pretendard Font CDN -->
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Instrument Serif"', 'Georgia', 'serif'],
+            sans: ['"Pretendard Variable"', 'Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'Roboto', 'sans-serif'],
+          },
+          colors: {
+            canvas: '#121212',
+            surface: '#171717',
+            surfaceElev: '#1B1B1B',
+            burgundy: '#6B272B',
+            burgundyBright: '#9E4046',
+            burgundyText: '#C96A70',
+            steel: '#7F9FB6',
+            taupe: '#C59B76',
+            silver: '#7C8288',
+            ink: '#F2EFE9',
+            inkSub: '#9B9A97',
+            inkMuted: '#666562',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-canvas: #121212;
+      --bg-surface: #171717;
+      --bg-surface-elev: #1B1B1B;
+      --burgundy-fill: #6B272B;
+      --burgundy-accent: #9E4046;
+      --burgundy-text: #C96A70;
+      --steel-blue: #7F9FB6;
+      --warm-taupe: #C59B76;
+      --muted-silver: #7C8288;
+      --text-primary: #F2EFE9;
+      --text-secondary: #9B9A97;
+      --text-muted: #666562;
+      --hairline: rgba(255, 255, 255, 0.12);
+      --hairline-hover: rgba(255, 255, 255, 0.28);
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* 미세한 필름 그레인 노이즈 오버레이 */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 40;
+      opacity: 0.035;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    }
+
+    .font-editorial {
+      font-family: 'Instrument Serif', Georgia, serif;
+      letter-spacing: -0.015em;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 에디토리얼 헤어라인 카드 */
+    .dossier-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--hairline);
+      border-radius: 4px;
+      transition: border-color 0.22s ease, background-color 0.22s ease;
+    }
+
+    .dossier-card:hover {
+      border-color: var(--hairline-hover);
+    }
+
+    /* 아카이벌 파일 폴더 탭 실루엣 (상단 3열 KPI 카드) */
+    .folder-wrapper {
+      position: relative;
+      padding-top: 26px;
+    }
+
+    .folder-tab {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 27px;
+      padding: 0 24px 0 14px;
+      display: inline-flex;
+      align-items: center;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      border-top-left-radius: 4px;
+      border-top: 1px solid var(--hairline);
+      border-left: 1px solid var(--hairline);
+      border-right: 1px solid var(--hairline);
+      z-index: 2;
+      clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 100%, 0 100%);
+    }
+
+    .folder-body {
+      position: relative;
+      border: 1px solid var(--hairline);
+      border-radius: 0 4px 4px 4px;
+      z-index: 1;
+      transition: border-color 0.22s ease, transform 0.2s ease;
+    }
+
+    .folder-clickable {
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .folder-clickable:hover {
+      transform: translateY(-2px);
+    }
+
+    /* KPI 1: 버건디 폴더 변형 */
+    .folder-burgundy .folder-tab {
+      background-color: var(--burgundy-fill);
+      border-color: rgba(255, 255, 255, 0.16);
+      border-bottom: none;
+      color: rgba(242, 239, 233, 0.88);
+    }
+
+    .folder-burgundy .folder-body {
+      background: linear-gradient(145deg, #6B272B 0%, #521D20 100%);
+      border-color: rgba(255, 255, 255, 0.16);
+    }
+
+    .folder-burgundy:hover .folder-body,
+    .folder-burgundy:hover .folder-tab {
+      border-color: rgba(255, 255, 255, 0.34);
+    }
+
+    /* KPI 2: 다크 차콜 + 슬레이트 블루 포인트 */
+    .folder-steel .folder-tab {
+      background-color: var(--bg-surface);
+      border-color: rgba(127, 159, 182, 0.35);
+      border-bottom: none;
+      color: var(--steel-blue);
+    }
+
+    .folder-steel .folder-body {
+      background: linear-gradient(155deg, #191E22 0%, #161718 100%);
+      border-color: rgba(127, 159, 182, 0.35);
+    }
+
+    .folder-steel:hover .folder-body,
+    .folder-steel:hover .folder-tab {
+      border-color: rgba(127, 159, 182, 0.72);
+    }
+
+    /* KPI 3: 다크 차콜 + 버건디 헤어라인 포인트 */
+    .folder-burgundy-line .folder-tab {
+      background-color: var(--bg-surface);
+      border-color: rgba(158, 64, 70, 0.45);
+      border-bottom: none;
+      color: var(--burgundy-text);
+    }
+
+    .folder-burgundy-line .folder-body {
+      background: linear-gradient(155deg, #1E1818 0%, #171717 100%);
+      border-color: rgba(158, 64, 70, 0.45);
+    }
+
+    .folder-burgundy-line:hover .folder-body,
+    .folder-burgundy-line:hover .folder-tab {
+      border-color: rgba(201, 106, 112, 0.78);
+    }
+
+    /* SVG 도넛 차트 세그먼트 인터랙션 */
+    .donut-segment {
+      cursor: pointer;
+      transition: opacity 0.22s ease, stroke-width 0.22s ease;
+    }
+
+    .donut-segment:hover {
+      opacity: 0.92;
+    }
+
+    .donut-segment.dimmed {
+      opacity: 0.22;
+    }
+
+    /* 2px 초슬림 프로그레스 바 */
+    .bar-fill {
+      transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* 아카이벌 플레이스홀더 그리드 패턴 */
+    .archival-grid-bg {
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    /* 라이트박스 모달 애니메이션 */
+    .modal-backdrop {
+      background-color: rgba(10, 10, 10, 0.88);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    /* 포트폴리오 iframe 임베드 모드 최적화 (#1a1a1a 투명 배경, 중복 헤더/인쇄 버튼 숨김, 이중 스크롤 방지) */
+    html.is-embedded {
+      background-color: transparent !important;
+      overflow: hidden !important;
+    }
+
+    html.is-embedded body {
+      background-color: transparent !important;
+      min-height: 0 !important;
+      height: auto !important;
+      overflow: hidden !important;
+      padding-top: 8px !important;
+      padding-bottom: 24px !important;
+    }
+
+    html.is-embedded body::before {
+      display: none !important;
+    }
+
+    html.is-embedded #dashboardTopBar,
+    html.is-embedded #printBtn {
+      display: none !important;
+    }
+
+    html.is-embedded #lightboxModal {
+      align-items: flex-start;
+      padding-top: var(--embed-modal-top, 24px);
+    }
+
+    /* 인쇄 및 PDF 저장 최적화 */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 8mm 10mm;
+      }
+
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      body {
+        background-color: #121212 !important;
+        color: #F2EFE9 !important;
+        font-size: 10px !important;
+      }
+
+      body::before,
+      .no-print,
+      #lightboxModal {
+        display: none !important;
+      }
+
+      .print-container {
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+
+      .dossier-card,
+      .folder-body {
+        break-inside: avoid;
+      }
+
+      .print-3col {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 10px !important;
+      }
+
+      .print-2col {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen py-6 px-4 sm:px-8 lg:px-10 selection:bg-burgundyBright selection:text-ink">
+  <div class="print-container max-w-6xl mx-auto relative z-10">
+
+    <!-- 1. 상단 에디토리얼 메타데이터 바 (포트폴리오 iframe 임베드 시 자동 숨김) -->
+    <div id="dashboardTopBar" class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-7 border-b border-white/[0.12] text-[11px] tracking-wide text-inkSub">
+      <div class="font-medium text-ink">
+        Jiyeon Kim <span class="text-inkMuted mx-1">/</span> <span class="text-inkSub font-normal">Creative Portfolio</span>
+      </div>
+      <div class="hidden sm:block text-center text-inkSub">2026 CNP Design Performance Archive</div>
+      <div class="flex items-center gap-3">
+        <button
+          id="printBtn"
+          type="button"
+          class="no-print inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[4px] border border-white/[0.18] hover:border-white/[0.38] text-ink hover:bg-white/[0.04] transition-colors cursor-pointer text-[11px] font-medium"
+          aria-label="인쇄 또는 PDF로 저장"
+        >
+          <svg class="w-3.5 h-3.5 text-inkSub" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6v-8z" />
+          </svg>
+          <span>인쇄 / PDF 저장</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 히어로 타이틀 영역 -->
+    <header class="mb-8">
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+        <h1 class="font-editorial text-4xl sm:text-5xl lg:text-[56px] font-normal leading-none text-ink tracking-tight flex flex-wrap items-center gap-3 sm:gap-4">
+          <span>2026 Performance</span>
+          <svg class="w-8 sm:w-11 h-5 text-white/45 shrink-0" viewBox="0 0 48 16" fill="none" stroke="currentColor" stroke-width="1">
+            <line x1="0" y1="8" x2="45" y2="8" />
+            <path d="M39 3C41.5 6 43.5 7.5 46 8C43.5 8.5 41.5 10 39 13" />
+          </svg>
+          <span class="text-steel italic sm:not-italic">Archive</span>
+        </h1>
+      </div>
+      <p class="mt-3 text-sm text-inkSub font-light tracking-tight">
+        2026년 CNP 브랜드 가이드북 · 에셋 개발 · 리브랜딩 미팅 장표 지원 성과 아카이브
+      </p>
+      <p class="no-print mt-1.5 inline-flex items-center gap-1.5 text-[11px] text-inkMuted">
+        <svg class="w-3.5 h-3.5 text-steel/80" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+          <rect x="3" y="3" width="18" height="18" rx="2" />
+          <circle cx="8.5" cy="8.5" r="1.5" />
+          <path d="M21 15l-5-5L5 21" />
+        </svg>
+        <span>각 세부 항목을 클릭하면 작업 이미지를 확인할 수 있습니다.</span>
+      </p>
+    </header>
+
+    <!-- 2. 상단 3열 아카이벌 파일 폴더 KPI 카드 -->
+    <section aria-label="핵심 성과 요약" class="print-3col grid grid-cols-1 md:grid-cols-3 gap-5 mb-8">
+
+      <!-- Folder (01): 브랜드 가이드북 (Burgundy Accent) -->
+      <a href="#section-guidebooks" class="folder-wrapper folder-burgundy folder-clickable block focus:outline-none">
+        <div class="folder-tab font-sans uppercase font-medium">
+          <span class="font-editorial text-[13px] mr-1.5 tracking-normal">(01)</span> GUIDEBOOKS
+        </div>
+        <div class="folder-body p-5 flex flex-col justify-between min-h-[138px]">
+          <div class="flex items-start justify-between">
+            <span class="text-xs font-medium text-white/90 tracking-tight">브랜드 가이드북</span>
+            <span class="text-[10px] font-editorial text-white/55 tracking-widest">STANDARDIZATION</span>
+          </div>
+          <div class="mt-4 flex items-baseline justify-between gap-2">
+            <div class="flex items-baseline gap-1.5">
+              <span class="font-editorial text-5xl leading-none text-ink">3</span>
+              <span class="text-sm font-normal text-white/80">권</span>
+            </div>
+            <p class="text-[11px] text-white/75 font-light text-right">시스템·템플릿·리브랜딩 표준화</p>
+          </div>
+        </div>
+      </a>
+
+      <!-- Folder (02): 에셋 개발 총량 (Dark Charcoal + Slate Blue Accent) -->
+      <a href="#section-assets" class="folder-wrapper folder-steel folder-clickable block focus:outline-none">
+        <div class="folder-tab font-sans uppercase font-medium">
+          <span class="font-editorial text-[13px] mr-1.5 tracking-normal">(02)</span> ASSETS
+        </div>
+        <div class="folder-body p-5 flex flex-col justify-between min-h-[138px]">
+          <div class="flex items-start justify-between">
+            <span class="text-xs font-medium text-steel tracking-tight">에셋 개발 총량</span>
+            <span class="text-[10px] font-editorial text-steel/60 tracking-widest">TOTAL OUTPUT</span>
+          </div>
+          <div class="mt-4 flex items-baseline justify-between gap-2">
+            <div class="flex items-baseline gap-1.5">
+              <span class="font-editorial text-5xl leading-none text-ink">473</span>
+              <span class="text-sm font-normal text-steel">건</span>
+            </div>
+            <p class="text-[11px] text-inkSub font-light text-right">총 11개 프로젝트 세부 에셋</p>
+          </div>
+        </div>
+      </a>
+
+      <!-- Folder (03): 리브랜딩 미팅 장표 지원 (Dark Charcoal + Burgundy Hairline Accent) -->
+      <a href="#section-rebranding" class="folder-wrapper folder-burgundy-line folder-clickable block focus:outline-none">
+        <div class="folder-tab font-sans uppercase font-medium">
+          <span class="font-editorial text-[13px] mr-1.5 tracking-normal">(03)</span> REBRANDING
+        </div>
+        <div class="folder-body p-5 flex flex-col justify-between min-h-[138px]">
+          <div class="flex items-start justify-between">
+            <span class="text-xs font-medium text-burgundyText tracking-tight">리브랜딩 미팅 장표 지원</span>
+            <span class="text-[10px] font-editorial text-burgundyText/65 tracking-widest">DECK SUPPORT</span>
+          </div>
+          <div class="mt-4 flex items-baseline justify-between gap-2">
+            <div class="flex items-baseline gap-1.5">
+              <span class="font-editorial text-5xl leading-none text-ink">15</span>
+              <span class="text-sm font-normal text-burgundyText">건</span>
+            </div>
+            <p class="text-[11px] text-inkSub font-light text-right">2026.04 – 2026.12 전략·보고 지원</p>
+          </div>
+        </div>
+      </a>
+
+    </section>
+
+    <!-- 3. Section 01 — 브랜드 가이드북 (총 3권) -->
+    <section id="section-guidebooks" aria-label="브랜드 가이드북" class="dossier-card p-6 mb-6">
+      <div class="flex flex-wrap items-baseline justify-between gap-2 pb-4 mb-5 border-b border-white/[0.1]">
+        <div class="flex items-baseline gap-3">
+          <span class="font-editorial text-2xl text-inkMuted leading-none">01</span>
+          <h2 class="font-editorial text-2xl text-ink leading-none">Brand Guidebooks</h2>
+          <span class="text-xs text-inkSub font-normal">브랜드 가이드북</span>
+        </div>
+        <div class="flex items-center gap-3 text-xs tabular-nums">
+          <span class="text-inkSub font-light">가이드북 연계 에셋 <strong class="text-ink font-medium">200건 (42.3%)</strong></span>
+          <span class="px-2 py-0.5 rounded-[4px] border border-white/[0.14] text-ink font-medium">총 3권</span>
+        </div>
+      </div>
+
+      <div id="guidebookGrid" class="print-3col grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- JS로 3개 가이드북 카드 렌더링 -->
+      </div>
+    </section>
+
+    <!-- 4. Section 02 — 에셋 개발 세부 내역 (총 473건 · 11개 항목) -->
+    <section id="section-assets" aria-label="에셋 개발 세부 내역" class="dossier-card p-6 mb-6">
+      <!-- 섹션 헤더 -->
+      <div class="flex flex-wrap items-baseline justify-between gap-2 pb-4 mb-5 border-b border-white/[0.1]">
+        <div class="flex flex-wrap items-baseline gap-3">
+          <span class="font-editorial text-2xl text-inkMuted leading-none">02</span>
+          <h2 class="font-editorial text-2xl text-ink leading-none">Asset Development</h2>
+          <span class="text-xs text-inkSub font-normal">에셋 개발 세부 내역</span>
+        </div>
+        <span class="px-2.5 py-0.5 rounded-[4px] border border-steel/40 bg-steel/10 text-steel text-xs font-medium tabular-nums">
+          총 473건 · 11개 항목
+        </span>
+      </div>
+
+      <!-- 상단 2열 벤토: 좌측 SVG 도넛 차트 / 우측 4개 카테고리 범례 & 브레이크다운 -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 mb-6">
+        <!-- 좌측: SVG 도넛 차트 -->
+        <div class="lg:col-span-5 flex flex-col items-center justify-center p-5 rounded-[4px] bg-surfaceElev border border-white/[0.08]">
+          <div class="w-full flex items-center justify-between mb-2">
+            <span class="text-[11px] font-medium text-inkSub">카테고리 분포</span>
+            <button
+              id="resetChartFilterBtn"
+              type="button"
+              class="no-print hidden text-[11px] font-medium text-steel hover:text-ink underline underline-offset-4 cursor-pointer"
+            >
+              필터 초기화
+            </button>
+          </div>
+          <div class="relative w-44 h-44 my-1 shrink-0">
+            <svg id="donutSvg" viewBox="0 0 180 180" class="w-full h-full -rotate-90" role="img" aria-label="에셋 카테고리 분포 도넛 차트">
+              <circle cx="90" cy="90" r="68" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="14"></circle>
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
+              <span id="donutCenterValue" class="font-editorial text-4xl leading-none text-ink">473</span>
+              <span id="donutCenterLabel" class="text-[10px] tracking-[0.14em] uppercase text-inkSub mt-1">ASSETS</span>
+              <span id="donutCenterPercent" class="text-[11px] font-medium text-steel tabular-nums mt-0.5">100.0%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 우측: 4개 카테고리 브레이크다운 카드 (클릭 시 하단 리스트 크로스 필터링) -->
+        <div class="lg:col-span-7 flex flex-col justify-between p-5 rounded-[4px] bg-surfaceElev border border-white/[0.08]">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-[11px] font-medium text-inkSub">카테고리별 비중 <span class="text-inkMuted font-normal ml-1 no-print">(클릭 시 필터링)</span></span>
+            <span class="text-[11px] text-inkMuted tabular-nums">4 Categories</span>
+          </div>
+          <div id="donutLegend" class="grid grid-cols-1 sm:grid-cols-2 gap-3 my-auto">
+            <!-- JS로 4개 카테고리 카드 렌더링 -->
+          </div>
+        </div>
+      </div>
+
+      <!-- 하단 세부 리스트 컨트롤 바 (필터 필 & 정렬 토글) -->
+      <div class="no-print flex flex-wrap items-center justify-between gap-3 pb-3 mb-2 border-b border-white/[0.08]">
+        <div id="filterTabs" class="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="에셋 카테고리 필터">
+          <!-- JS로 필터 버튼 렌더링 -->
+        </div>
+
+        <button
+          id="sortToggleBtn"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[4px] border border-white/[0.16] hover:border-white/[0.34] bg-surfaceElev text-[11px] font-medium text-ink transition-colors cursor-pointer"
+        >
+          <svg class="w-3.5 h-3.5 text-inkSub" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12" />
+          </svg>
+          <span id="sortToggleLabel">기본 목록 순</span>
+        </button>
+      </div>
+
+      <!-- 테이블 헤더 (데스크톱) -->
+      <div class="hidden sm:grid sm:grid-cols-12 gap-3 px-2.5 py-2 text-[10px] font-medium text-inkMuted uppercase tracking-[0.1em] border-b border-white/[0.08]">
+        <div class="col-span-1">Code</div>
+        <div class="col-span-5">Project Title</div>
+        <div class="col-span-2">Category</div>
+        <div class="col-span-2">Share</div>
+        <div class="col-span-2 text-right">Count / View</div>
+      </div>
+
+      <!-- 11개 에셋 클릭 가능 상세 리스트 -->
+      <div id="assetListContainer" class="divide-y divide-white/[0.07]">
+        <!-- JS로 렌더링 -->
+      </div>
+
+      <!-- 하단 동적 소계 바 -->
+      <div class="mt-3 pt-3 border-t border-white/[0.12] flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-3.5 py-2.5 rounded-[4px] bg-surfaceElev">
+        <span id="subtotalLabel" class="text-xs font-medium text-ink">전체 합계 (11개 항목)</span>
+        <div class="flex items-center gap-3 tabular-nums">
+          <span class="text-[11px] text-inkSub">표시 항목 소계</span>
+          <span id="subtotalCount" class="text-sm font-semibold text-ink">473건</span>
+          <span id="subtotalPercent" class="inline-flex items-center px-2 py-0.5 rounded-[4px] border border-steel/40 bg-steel/15 text-steel text-[11px] font-semibold">100.0%</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Section 03 — CNP 리브랜딩 관련 미팅 장표 지원 (총 15건 · 2026.04 – 2026.12) -->
+    <section id="section-rebranding" aria-label="CNP 리브랜딩 관련 미팅 장표 지원" class="dossier-card p-6">
+      <!-- 섹션 헤더 -->
+      <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 pb-4 mb-5 border-b border-white/[0.1]">
+        <div class="flex flex-wrap items-baseline gap-3">
+          <span class="font-editorial text-2xl text-inkMuted leading-none">03</span>
+          <h2 class="font-editorial text-2xl text-ink leading-none">Rebranding Deck Support</h2>
+          <span class="text-xs text-inkSub font-normal">CNP 리브랜딩 관련 미팅 장표 지원</span>
+        </div>
+        <span class="inline-flex items-center self-start sm:self-auto px-2.5 py-0.5 rounded-[4px] border border-burgundyBright/50 bg-burgundy/25 text-burgundyText text-xs font-medium tabular-nums">
+          총 15건 (2026.04 – 2026.12)
+        </span>
+      </div>
+
+      <!-- 월별 활동 타임라인 스트립 (4월 ~ 12월, 9열) -->
+      <div class="mb-5 p-4 rounded-[4px] bg-surfaceElev border border-white/[0.08]">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-[11px] font-medium text-inkSub">월별 지원 빈도 타임라인 <span class="text-inkMuted font-normal ml-1 no-print">(월 클릭 시 필터링)</span></span>
+          <button
+            id="resetRebrandFilterBtn"
+            type="button"
+            class="no-print hidden text-[11px] font-medium text-steel hover:text-ink underline underline-offset-4 cursor-pointer"
+          >
+            전체 보기
+          </button>
+        </div>
+        <div id="monthlyStrip" class="grid grid-cols-3 sm:grid-cols-9 gap-2">
+          <!-- JS로 4월~12월 바 렌더링 -->
+        </div>
+      </div>
+
+      <!-- 카테고리 필터 필 -->
+      <div class="no-print flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div id="rebrandCategoryTabs" class="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="리브랜딩 지원 카테고리 필터">
+          <!-- JS로 카테고리 필터 버튼 렌더링 -->
+        </div>
+        <span id="rebrandFilterSummary" class="text-[11px] text-inkSub tabular-nums">총 15건 표시 중</span>
+      </div>
+
+      <!-- 15건 연대기 도시에 로그 -->
+      <div id="rebrandLogGrid" class="print-2col grid grid-cols-1 md:grid-cols-2 gap-3">
+        <!-- JS로 15건 클릭 가능 로그 렌더링 -->
+      </div>
+    </section>
+
+    <!-- 하단 아카이브 푸터 -->
+    <footer class="mt-6 pt-3 flex flex-col sm:flex-row items-center justify-between text-[11px] text-inkMuted gap-1">
+      <span>2026 CNP Design Performance Archive · Pro-filer Portfolio Edition</span>
+      <span class="tabular-nums">3 Guidebooks · 473 Assets · 15 Rebranding Decks</span>
+    </footer>
+
+  </div>
+
+  <!-- =========================================================================
+       아카이벌 이미지 뷰어 (Lightbox Modal)
+       - 29개 모든 세부 항목 클릭 시 오픈
+       - 다중 이미지 슬라이드, 키보드 네비게이션, 로컬 이미지 미리보기 테스트 지원
+       ========================================================================= -->
+  <div
+    id="lightboxModal"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6 modal-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modalTitle"
+  >
+    <div class="w-full max-w-4xl bg-surface border border-white/[0.16] rounded-[4px] shadow-2xl flex flex-col max-h-[92vh] overflow-hidden">
+
+      <!-- 모달 헤더 -->
+      <div class="flex items-start justify-between gap-4 px-5 py-4 border-b border-white/[0.1] bg-surfaceElev">
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2 mb-1.5">
+            <span id="modalIdBadge" class="px-2 py-0.5 rounded-[4px] bg-burgundy/40 border border-burgundyBright/60 text-ink font-editorial text-sm tracking-wider">AS-01</span>
+            <span id="modalSectionLabel" class="text-[11px] text-steel font-medium">Section 02 · 에셋 개발</span>
+            <span class="text-inkMuted text-[11px]">·</span>
+            <span id="modalMetaLabel" class="text-[11px] text-inkSub tabular-nums">135건</span>
+          </div>
+          <h3 id="modalTitle" class="text-base sm:text-lg font-medium text-ink leading-snug">
+            항목 제목
+          </h3>
+        </div>
+        <button
+          id="modalCloseBtn"
+          type="button"
+          class="p-2 rounded-[4px] border border-white/[0.14] hover:border-white/[0.35] text-inkSub hover:text-ink transition-colors cursor-pointer shrink-0"
+          aria-label="모달 닫기"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- 모달 메인 스테이지 -->
+      <div class="relative flex-1 bg-[#0E0E0E] min-h-[320px] sm:min-h-[420px] flex flex-col items-center justify-center overflow-hidden p-4 sm:p-6">
+
+        <!-- 상태 A: 이미지가 연결되어 있을 때 -->
+        <div id="modalImageStage" class="hidden w-full h-full flex flex-col items-center justify-center relative">
+          <div class="relative w-full flex items-center justify-center max-h-[54vh]">
+            <img
+              id="modalMainImage"
+              src=""
+              alt="작업 이미지 미리보기"
+              class="max-h-[54vh] max-w-full object-contain rounded-[4px] border border-white/[0.1]"
+            />
+
+            <!-- 이전/다음 화살표 버튼 -->
+            <button
+              id="modalPrevBtn"
+              type="button"
+              class="hidden absolute left-2 sm:left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-[4px] bg-black/70 border border-white/[0.2] hover:border-white/[0.45] text-ink flex items-center justify-center transition-colors cursor-pointer"
+              aria-label="이전 이미지"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+              </svg>
+            </button>
+            <button
+              id="modalNextBtn"
+              type="button"
+              class="hidden absolute right-2 sm:right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-[4px] bg-black/70 border border-white/[0.2] hover:border-white/[0.45] text-ink flex items-center justify-center transition-colors cursor-pointer"
+              aria-label="다음 이미지"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- 이미지 카운터 & 캡션 -->
+          <div class="mt-3 flex items-center justify-between w-full max-w-2xl text-[11px] text-inkSub">
+            <span id="modalImageCaption" class="truncate"></span>
+            <span id="modalImageCounter" class="font-editorial text-sm text-ink tabular-nums shrink-0 ml-3">1 / 1</span>
+          </div>
+
+          <!-- 하단 썸네일 스트립 -->
+          <div id="modalThumbStrip" class="hidden mt-3 flex items-center gap-2 overflow-x-auto max-w-full pb-1">
+            <!-- JS로 썸네일 렌더링 -->
+          </div>
+        </div>
+
+        <!-- 상태 B: 등록된 이미지가 아직 없을 때 (아카이벌 플레이스홀더) -->
+        <div id="modalEmptyStage" class="w-full max-w-xl relative p-6 sm:p-8 rounded-[4px] border border-white/[0.12] bg-surface archival-grid-bg text-center">
+          <!-- 코너 크롭 마크 -->
+          <span class="absolute top-2 left-2 w-3 h-3 border-t border-l border-white/30"></span>
+          <span class="absolute top-2 right-2 w-3 h-3 border-t border-r border-white/30"></span>
+          <span class="absolute bottom-2 left-2 w-3 h-3 border-b border-l border-white/30"></span>
+          <span class="absolute bottom-2 right-2 w-3 h-3 border-b border-r border-white/30"></span>
+
+          <div class="w-11 h-11 mx-auto mb-3 rounded-[4px] border border-white/[0.14] bg-surfaceElev flex items-center justify-center text-inkSub">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.4" viewBox="0 0 24 24">
+              <rect x="3" y="3" width="18" height="18" rx="2" />
+              <circle cx="8.5" cy="8.5" r="1.5" />
+              <path d="M21 15l-5-5L5 21" />
+            </svg>
+          </div>
+
+          <p class="text-sm font-medium text-ink">등록된 이미지가 아직 없습니다</p>
+          <p class="mt-1 text-xs text-inkSub font-light">
+            추후 포트폴리오에 실제 작업 이미지를 연결하면 이 영역에서 슬라이드로 확인할 수 있습니다.
+          </p>
+
+          <!-- 개발자용 코드 연결 안내 박스 -->
+          <div class="mt-4 p-3 rounded-[4px] bg-[#101010] border border-white/[0.1] text-left">
+            <div class="text-[10px] uppercase tracking-wider text-inkMuted mb-1">How to link images in HTML</div>
+            <code id="modalCodeHint" class="block text-[11px] text-steel font-mono break-all">
+              id: "AS-01" 의 images: ["assets/dashboard/as-01-1.jpg"] 배열에 경로를 추가하세요.
+            </code>
+          </div>
+        </div>
+      </div>
+
+      <!-- 모달 하단 액션 바 (로컬 이미지 미리보기 테스트 & 초기화) -->
+      <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-3 border-t border-white/[0.1] bg-surfaceElev">
+        <div class="flex items-center gap-2">
+          <label
+            for="localImageInput"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[4px] border border-steel/45 bg-steel/15 hover:bg-steel/25 text-ink text-xs font-medium transition-colors cursor-pointer"
+          >
+            <svg class="w-3.5 h-3.5 text-steel" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            <span>로컬 이미지 미리보기 테스트</span>
+          </label>
+          <input id="localImageInput" type="file" accept="image/*" multiple class="hidden" />
+
+          <button
+            id="clearPreviewBtn"
+            type="button"
+            class="hidden px-2.5 py-1.5 rounded-[4px] border border-white/[0.15] hover:border-burgundyBright text-inkSub hover:text-ink text-xs transition-colors cursor-pointer"
+          >
+            초기화
+          </button>
+        </div>
+
+        <span class="text-[11px] text-inkMuted hidden sm:inline">
+          ESC 닫기 · ← / → 이미지 이동
+        </span>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       [이미지 연결 가이드]
+       아래 GUIDEBOOKS, ASSETS, MEETINGS 배열의 각 항목에 있는 `images: []`에
+       이미지 경로(문자열) 또는 { src, caption } 객체를 추가하면
+       리스트 썸네일과 라이트박스 모달에 자동으로 반영됩니다.
+       예시:
+       images: ['assets/dashboard/gb-01-cover.jpg', 'assets/dashboard/gb-01-page1.jpg']
+       ========================================================================= */
+
+    /**
+     * Section 01: 브랜드 가이드북 (총 3권)
+     */
+    const GUIDEBOOKS = [
+      {
+        id: 'GB-01',
+        index: '(001)',
+        title: 'CNP TXA 크리에이티브툴킷 가이드북',
+        tag: '크리에이티브 툴킷 · 에셋 135건 연동',
+        accent: '#9E4046',
+        images: [] // 예: ['assets/dashboard/gb-01-cover.jpg']
+      },
+      {
+        id: 'GB-02',
+        index: '(002)',
+        title: 'CNP 디지털광고배너 가이드북 (템플릿통합본)',
+        tag: '디지털 배너 표준화 · 에셋 65건 연동',
+        accent: '#7F9FB6',
+        images: [] // 예: ['assets/dashboard/gb-02-cover.jpg']
+      },
+      {
+        id: 'GB-03',
+        index: '(003)',
+        title: 'CNP 리브랜딩 브랜드 가이드북',
+        tag: 'NEW · 12.24 · 리브랜딩 통합 가이드',
+        accent: '#C96A70',
+        isNew: true,
+        images: [] // 예: ['assets/dashboard/gb-03-cover.jpg']
+      }
+    ];
+
+    /**
+     * Section 02: 에셋 개발 세부 내역 (총 473건 · 11개 항목)
+     */
+    const ASSET_CATEGORIES = [
+      { id: 'guidebook',  name: '가이드북 내 에셋',  count: 200, percent: 42.3, color: '#9E4046' },
+      { id: 'mainline',   name: '라인별 메인 에셋',  count: 176, percent: 37.2, color: '#7F9FB6' },
+      { id: 'promo',      name: '프로모션·배너 에셋', count: 63,  percent: 13.3, color: '#C59B76' },
+      { id: 'commercial', name: 'SNS·커머셜 에셋',   count: 34,  percent: 7.2,  color: '#7C8288' }
+    ];
+
+    const ASSETS = [
+      { id: 'AS-01', order: 1,  title: 'CNP TXA 크리에이티브툴킷 가이드북 내 에셋',         count: 135, category: 'guidebook',  images: [] },
+      { id: 'AS-02', order: 2,  title: 'CNP 디지털광고배너 가이드북 (템플릿통합본) 내 에셋',  count: 65,  category: 'guidebook',  images: [] },
+      { id: 'AS-03', order: 3,  title: 'CNP PDRN 에셋',                                       count: 139, category: 'mainline',   images: [] },
+      { id: 'AS-04', order: 4,  title: 'CNP 프로폴리스 에셋',                                 count: 37,  category: 'mainline',   images: [] },
+      { id: 'AS-05', order: 5,  title: 'CNP 뮤제너,프로폴리스,아쿠아라인 배너가이드 내 에셋', count: 9,   category: 'promo',      images: [] },
+      { id: 'AS-06', order: 6,  title: 'CNP 여름할인전 카톡플러스친구 배너 에셋',             count: 18,  category: 'promo',      images: [] },
+      { id: 'AS-07', order: 7,  title: 'CNP 웰컴딜, 여름할인전 직영몰 배너 템플릿 에셋',      count: 26,  category: 'promo',      images: [] },
+      { id: 'AS-08', order: 8,  title: 'CNP 뮤제너피토라인 SNS 업로드 이미지',                count: 18,  category: 'commercial', images: [] },
+      { id: 'AS-09', order: 9,  title: 'CNP 직영몰 쿠폰 에셋',                                count: 6,   category: 'promo',      images: [] },
+      { id: 'AS-10', order: 10, title: 'CNP 올영세일 카톡플러스친구 에셋',                    count: 4,   category: 'promo',      images: [] },
+      { id: 'AS-11', order: 11, title: 'CNP 커머셜 가이드 및 에셋',                           count: 16,  category: 'commercial', images: [] }
+    ];
+
+    /**
+     * Section 03: CNP 리브랜딩 관련 미팅 장표 지원 (총 15건 · 2026.04 – 2026.12)
+     */
+    const MEETING_CATEGORIES = [
+      { id: 'npl',      name: 'NPL·가이드·툴킷',   color: '#C96A70', border: 'rgba(201,106,112,0.4)', bg: 'rgba(107,39,43,0.28)' },
+      { id: 'us',       name: '미국법인 워크샵',   color: '#7F9FB6', border: 'rgba(127,159,182,0.4)', bg: 'rgba(127,159,182,0.14)' },
+      { id: 'partner',  name: '대외 파트너십·행사', color: '#C59B76', border: 'rgba(197,155,118,0.4)', bg: 'rgba(197,155,118,0.12)' },
+      { id: 'strategy', name: '소비자조사·전략보고', color: '#9BA7B0', border: 'rgba(155,167,176,0.35)', bg: 'rgba(124,130,136,0.18)' }
+    ];
+
+    const MEETING_MONTHS = [4, 5, 6, 7, 8, 9, 10, 11, 12];
+
+    const MEETINGS = [
+      { id: 'MT-01', code: '#01', month: 4,  date: '04.03', title: 'NPL 브랜드차터 지원',                  category: 'npl',      images: [] },
+      { id: 'MT-02', code: '#02', month: 4,  date: '04.09', title: '미국법인워크샵 1차',                    category: 'us',       images: [] },
+      { id: 'MT-03', code: '#03', month: 4,  date: '04.13', title: '차앤박피부과 협업제안',                 category: 'partner',  images: [] },
+      { id: 'MT-04', code: '#04', month: 6,  date: '06.05', title: 'NPL 크리에이티브 툴킷 보고',            category: 'npl',      images: [] },
+      { id: 'MT-05', code: '#05', month: 6,  date: '06.16', title: 'NPL 스타트게이트 단가 및 마케팅장표',   category: 'npl',      images: [] },
+      { id: 'MT-06', code: '#06', month: 6,  date: '06.30', title: '미국법인워크샵 2차',                    category: 'us',       images: [] },
+      { id: 'MT-07', code: '#07', month: 7,  date: '07.03', title: '소비자조사용 정성조사 자료준비',        category: 'strategy', images: [] },
+      { id: 'MT-08', code: '#08', month: 7,  date: '07.14', title: '올리브영 탑투탑미팅 자료지원',          category: 'partner',  images: [] },
+      { id: 'MT-09', code: '#09', month: 7,  date: '07.22', title: '소비자조사용 정량조사 자료준비',        category: 'strategy', images: [] },
+      { id: 'MT-10', code: '#10', month: 7,  date: '07.30', title: '미국법인워크샵 3차',                    category: 'us',       images: [] },
+      { id: 'MT-11', code: '#11', month: 8,  date: '08.05', title: 'open communication 자료지원',           category: 'strategy', images: [] },
+      { id: 'MT-12', code: '#12', month: 9,  date: '09.14', title: '리브랜딩 크리에이티브 툴킷 보고',       category: 'npl',      images: [] },
+      { id: 'MT-13', code: '#13', month: 10, date: '10.01', title: 'LG 지주사 전략보고용 장표 지원',        category: 'strategy', images: [] },
+      { id: 'MT-14', code: '#14', month: 11, date: '11.06', title: '차앤박피부과 30주년 행사지원',          category: 'partner',  images: [] },
+      { id: 'MT-15', code: '#15', month: 12, date: '12.24', title: '리브랜딩 브랜드 가이드북',              category: 'npl',      images: [] }
+    ];
+
+    const TOTAL_ASSETS = 473;
+    const MAX_ASSET_COUNT = Math.max(...ASSETS.map((a) => a.count));
+
+    // 세션 중 로컬 파일 미리보기 저장소 (itemId -> Array<{ src, caption }>)
+    const sessionPreviewImages = {};
+
+    // 대시보드 상태 관리
+    const state = {
+      activeAssetCategory: 'all',
+      assetSortBy: 'default',     // 기본값: 'default' (1~11 기본 목록 순) | 'count' (수량 높은 순)
+      rebrandCategory: 'all',
+      rebrandMonth: null,
+      modalItem: null,            // { id, sectionLabel, title, metaLabel, itemRef }
+      modalImageIndex: 0
+    };
+
+    function getAssetCatMeta(catId) {
+      return ASSET_CATEGORIES.find((c) => c.id === catId);
+    }
+
+    function getMeetingCatMeta(catId) {
+      return MEETING_CATEGORIES.find((c) => c.id === catId);
+    }
+
+    /**
+     * 항목의 실제 표시할 이미지 목록 반환 (코드에 등록된 images + 세션 로컬 미리보기)
+     */
+    function getItemImages(item) {
+      const staticImgs = (item.images || []).map((img, i) =>
+        typeof img === 'string' ? { src: img, caption: `${item.title} (${i + 1})` } : img
+      );
+      const localImgs = sessionPreviewImages[item.id] || [];
+      return [...staticImgs, ...localImgs];
+    }
+
+    /* =========================================================================
+       Section 01: 브랜드 가이드북 3열 카드 렌더링
+       ========================================================================= */
+    function renderGuidebooks() {
+      const grid = document.getElementById('guidebookGrid');
+      grid.innerHTML = '';
+
+      GUIDEBOOKS.forEach((gb) => {
+        const imgs = getItemImages(gb);
+        const hasImg = imgs.length > 0;
+
+        const card = document.createElement('article');
+        card.className = 'group rounded-[4px] bg-surfaceElev border border-white/[0.1] hover:border-white/[0.3] transition-all cursor-pointer flex flex-col overflow-hidden';
+        card.setAttribute('tabindex', '0');
+        card.setAttribute('role', 'button');
+        card.setAttribute('aria-label', `${gb.title} 이미지 보기`);
+
+        card.innerHTML = `
+          <!-- 16:9 이미지 프리뷰 슬롯 -->
+          <div class="relative aspect-video w-full bg-[#111111] border-b border-white/[0.08] overflow-hidden flex items-center justify-center archival-grid-bg">
+            ${
+              hasImg
+                ? `<img src="${imgs[0].src}" alt="${gb.title}" class="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300" />
+                   <span class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-[4px] bg-black/75 border border-white/20 text-[10px] font-medium text-ink tabular-nums">${imgs.length}장</span>`
+                : `<div class="flex flex-col items-center justify-center text-inkMuted group-hover:text-inkSub transition-colors">
+                     <svg class="w-6 h-6 mb-1.5 opacity-70" fill="none" stroke="currentColor" stroke-width="1.3" viewBox="0 0 24 24">
+                       <rect x="3" y="3" width="18" height="18" rx="2" />
+                       <circle cx="8.5" cy="8.5" r="1.5" />
+                       <path d="M21 15l-5-5L5 21" />
+                     </svg>
+                     <span class="text-[10px] tracking-widest uppercase font-editorial">${gb.id} · Preview</span>
+                   </div>`
+            }
+            <span class="absolute top-2.5 left-2.5 px-1.5 py-0.5 rounded-[3px] bg-black/65 border border-white/[0.14] font-editorial text-xs text-ink">
+              ${gb.index}
+            </span>
+          </div>
+
+          <!-- 카드 본문 -->
+          <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span class="text-[10px] font-medium tracking-wide" style="color: ${gb.accent};">${gb.id}</span>
+                ${
+                  gb.isNew
+                    ? `<span class="px-1.5 py-0.5 rounded-[3px] bg-burgundy/40 border border-burgundyBright/60 text-[9px] font-semibold text-ink tracking-wider">NEW · 12.24</span>`
+                    : ''
+                }
+              </div>
+              <h3 class="text-sm font-medium text-ink leading-snug group-hover:text-white transition-colors">
+                ${gb.title}
+              </h3>
+              <p class="mt-1.5 text-[11px] text-inkSub font-light">${gb.tag}</p>
+            </div>
+
+            <div class="pt-2.5 border-t border-white/[0.07] flex items-center justify-between text-[11px] text-inkSub group-hover:text-steel transition-colors">
+              <span>${hasImg ? `이미지 ${imgs.length}장 보기` : 'View Image'}</span>
+              <span class="font-editorial text-sm">→</span>
+            </div>
+          </div>
+        `;
+
+        const openHandler = () => openLightbox({
+          id: gb.id,
+          sectionLabel: 'Section 01 · 브랜드 가이드북',
+          title: gb.title,
+          metaLabel: gb.tag,
+          itemRef: gb
+        });
+
+        card.addEventListener('click', openHandler);
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            openHandler();
+          }
+        });
+
+        grid.appendChild(card);
+      });
+    }
+
+    /* =========================================================================
+       Section 02: 도넛 차트 & 4개 카테고리 범례 + 11개 에셋 리스트
+       ========================================================================= */
+    function renderDonutChart() {
+      const svg = document.getElementById('donutSvg');
+      const legendContainer = document.getElementById('donutLegend');
+      const centerValue = document.getElementById('donutCenterValue');
+      const centerLabel = document.getElementById('donutCenterLabel');
+      const centerPercent = document.getElementById('donutCenterPercent');
+      const resetBtn = document.getElementById('resetChartFilterBtn');
+
+      svg.querySelectorAll('.donut-segment').forEach((el) => el.remove());
+
+      const radius = 68;
+      const circumference = 2 * Math.PI * radius;
+      let cumulativeOffset = 0;
+
+      ASSET_CATEGORIES.forEach((cat) => {
+        const segmentLength = (cat.count / TOTAL_ASSETS) * circumference;
+        const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        const isActive = state.activeAssetCategory === cat.id;
+        const isDimmed = state.activeAssetCategory !== 'all' && !isActive;
+
+        circle.setAttribute('cx', '90');
+        circle.setAttribute('cy', '90');
+        circle.setAttribute('r', String(radius));
+        circle.setAttribute('fill', 'none');
+        circle.setAttribute('stroke', cat.color);
+        circle.setAttribute('stroke-width', isActive ? '18' : '14');
+        circle.setAttribute('stroke-dasharray', `${Math.max(segmentLength - 2.5, 0)} ${circumference}`);
+        circle.setAttribute('stroke-dashoffset', String(-cumulativeOffset));
+        circle.setAttribute('class', `donut-segment ${isDimmed ? 'dimmed' : ''}`);
+
+        circle.addEventListener('click', () => {
+          state.activeAssetCategory = state.activeAssetCategory === cat.id ? 'all' : cat.id;
+          renderAssetSection();
+        });
+        svg.appendChild(circle);
+
+        cumulativeOffset += segmentLength;
+      });
+
+      if (state.activeAssetCategory === 'all') {
+        centerValue.textContent = String(TOTAL_ASSETS);
+        centerLabel.textContent = 'ASSETS';
+        centerPercent.textContent = '100.0%';
+        resetBtn.classList.add('hidden');
+      } else {
+        const activeMeta = getAssetCatMeta(state.activeAssetCategory);
+        centerValue.textContent = String(activeMeta.count);
+        centerLabel.textContent = 'FILTERED';
+        centerPercent.textContent = `${activeMeta.percent.toFixed(1)}%`;
+        resetBtn.classList.remove('hidden');
+      }
+
+      // 우측 4개 카테고리 카드 렌더링
+      legendContainer.innerHTML = '';
+      ASSET_CATEGORIES.forEach((cat) => {
+        const isActive = state.activeAssetCategory === cat.id;
+        const isDimmed = state.activeAssetCategory !== 'all' && !isActive;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `text-left p-3.5 rounded-[4px] border transition-all cursor-pointer flex flex-col justify-between gap-2.5 ${
+          isActive
+            ? 'bg-surface border-white/[0.35]'
+            : 'bg-surface/60 border-white/[0.08] hover:border-white/[0.24]'
+        } ${isDimmed ? 'opacity-45' : 'opacity-100'}`;
+
+        btn.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${cat.color};"></span>
+              <span class="text-xs font-medium text-ink truncate">${cat.name}</span>
+            </div>
+            <span class="text-[11px] text-inkSub tabular-nums">${cat.percent.toFixed(1)}%</span>
+          </div>
+          <div class="flex items-baseline justify-between gap-2">
+            <span class="font-editorial text-2xl leading-none text-ink">${cat.count}<span class="font-sans text-xs text-inkSub ml-0.5">건</span></span>
+            <div class="w-20 h-[2px] bg-white/[0.1] overflow-hidden">
+              <div class="h-full" style="width: ${cat.percent}%; background-color: ${cat.color};"></div>
+            </div>
+          </div>
+        `;
+
+        btn.addEventListener('click', () => {
+          state.activeAssetCategory = state.activeAssetCategory === cat.id ? 'all' : cat.id;
+          renderAssetSection();
+        });
+        legendContainer.appendChild(btn);
+      });
+    }
+
+    function renderAssetFilterTabs() {
+      const container = document.getElementById('filterTabs');
+      const tabs = [
+        { id: 'all', label: `전체 ${ASSETS.length}` },
+        ...ASSET_CATEGORIES.map((c) => ({ id: c.id, label: c.name }))
+      ];
+
+      container.innerHTML = '';
+      tabs.forEach((tab) => {
+        const isActive = state.activeAssetCategory === tab.id;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.setAttribute('role', 'tab');
+        btn.setAttribute('aria-selected', String(isActive));
+        btn.className = `px-2.5 py-1.5 rounded-[4px] border text-[11px] font-medium transition-colors cursor-pointer tabular-nums ${
+          isActive
+            ? 'bg-burgundy/40 border-burgundyBright text-ink'
+            : 'bg-transparent border-white/[0.14] text-inkSub hover:text-ink hover:border-white/[0.3]'
+        }`;
+        btn.textContent = tab.label;
+        btn.addEventListener('click', () => {
+          state.activeAssetCategory = tab.id;
+          renderAssetSection();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function renderAssetList() {
+      const container = document.getElementById('assetListContainer');
+      const subtotalLabel = document.getElementById('subtotalLabel');
+      const subtotalCount = document.getElementById('subtotalCount');
+      const subtotalPercent = document.getElementById('subtotalPercent');
+      const sortLabel = document.getElementById('sortToggleLabel');
+
+      let filtered = state.activeAssetCategory === 'all'
+        ? [...ASSETS]
+        : ASSETS.filter((item) => item.category === state.activeAssetCategory);
+
+      if (state.assetSortBy === 'count') {
+        filtered.sort((a, b) => b.count - a.count || a.order - b.order);
+        sortLabel.textContent = '수량 높은 순';
+      } else {
+        filtered.sort((a, b) => a.order - b.order);
+        sortLabel.textContent = '기본 목록 순';
+      }
+
+      container.innerHTML = '';
+      filtered.forEach((item) => {
+        const catMeta = getAssetCatMeta(item.category);
+        const sharePercent = (item.count / TOTAL_ASSETS) * 100;
+        const barWidth = Math.max((item.count / MAX_ASSET_COUNT) * 100, 2.5);
+        const imgs = getItemImages(item);
+        const hasImg = imgs.length > 0;
+
+        const row = document.createElement('div');
+        row.className = 'group grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-3 items-center px-2.5 py-3 hover:bg-white/[0.03] transition-colors cursor-pointer rounded-[4px]';
+        row.setAttribute('tabindex', '0');
+        row.setAttribute('role', 'button');
+        row.setAttribute('aria-label', `${item.title} 이미지 보기`);
+
+        row.innerHTML = `
+          <!-- 아카이벌 코드 -->
+          <div class="hidden sm:block sm:col-span-1 font-editorial text-[15px] text-inkSub group-hover:text-ink transition-colors">
+            ${item.id}
+          </div>
+
+          <!-- 프로젝트명 + 이미지 배지 -->
+          <div class="sm:col-span-5 flex items-center justify-between sm:justify-start gap-2 min-w-0">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="sm:hidden font-editorial text-sm text-inkSub shrink-0">${item.id}</span>
+              <span class="text-[13px] font-normal text-ink group-hover:text-white truncate" title="${item.title}">${item.title}</span>
+              ${
+                hasImg
+                  ? `<span class="shrink-0 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[3px] bg-steel/20 border border-steel/45 text-[10px] text-steel tabular-nums">${imgs.length}장</span>`
+                  : ''
+              }
+            </div>
+            <span class="sm:hidden inline-flex items-center gap-1.5 text-[11px] text-inkSub shrink-0">
+              <span class="w-1.5 h-1.5 rounded-full" style="background-color: ${catMeta.color};"></span>
+              ${catMeta.name}
+            </span>
+          </div>
+
+          <!-- 카테고리 태그 (데스크톱) -->
+          <div class="hidden sm:flex sm:col-span-2 items-center gap-1.5 min-w-0">
+            <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background-color: ${catMeta.color};"></span>
+            <span class="text-[11px] text-inkSub truncate">${catMeta.name}</span>
+          </div>
+
+          <!-- 2px 슬림 비중 바 -->
+          <div class="sm:col-span-2 flex items-center">
+            <div class="w-full h-[2px] bg-white/[0.1] overflow-hidden">
+              <div class="bar-fill h-full" style="width: ${barWidth.toFixed(1)}%; background-color: ${catMeta.color};"></div>
+            </div>
+          </div>
+
+          <!-- 수량 / 비중 / 이미지 보기 화살표 -->
+          <div class="sm:col-span-2 flex items-center justify-between sm:justify-end gap-2.5 tabular-nums">
+            <span class="sm:hidden text-[11px] text-inkMuted">이미지 보기 →</span>
+            <div class="flex items-center gap-2">
+              <span class="text-[13px] font-semibold text-ink">${item.count}건</span>
+              <span class="text-[11px] text-inkSub w-10 text-right">${sharePercent.toFixed(1)}%</span>
+              <span class="no-print hidden sm:inline-flex items-center text-inkMuted group-hover:text-steel transition-colors font-editorial text-sm ml-0.5" title="이미지 보기">→</span>
+            </div>
+          </div>
+        `;
+
+        const openHandler = () => openLightbox({
+          id: item.id,
+          sectionLabel: `Section 02 · ${catMeta.name}`,
+          title: item.title,
+          metaLabel: `${item.count}건 (전체 대비 ${sharePercent.toFixed(1)}%)`,
+          itemRef: item
+        });
+
+        row.addEventListener('click', openHandler);
+        row.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            openHandler();
+          }
+        });
+
+        container.appendChild(row);
+      });
+
+      const sumCount = filtered.reduce((acc, cur) => acc + cur.count, 0);
+      const sumPercent = state.activeAssetCategory === 'all' ? 100.0 : (sumCount / TOTAL_ASSETS) * 100;
+      const labelPrefix = state.activeAssetCategory === 'all'
+        ? '전체 합계'
+        : `${getAssetCatMeta(state.activeAssetCategory).name} 소계`;
+
+      subtotalLabel.textContent = `${labelPrefix} (${filtered.length}개 항목)`;
+      subtotalCount.textContent = `${sumCount}건`;
+      subtotalPercent.textContent = `${sumPercent.toFixed(1)}%`;
+    }
+
+    function renderAssetSection() {
+      renderDonutChart();
+      renderAssetFilterTabs();
+      renderAssetList();
+    }
+
+    /* =========================================================================
+       Section 03: 월별 타임라인 + 15건 리브랜딩 미팅 장표 지원 로그
+       ========================================================================= */
+    function renderMonthlyStrip() {
+      const container = document.getElementById('monthlyStrip');
+      const resetBtn = document.getElementById('resetRebrandFilterBtn');
+      const maxMonthCount = 4; // 7월 최대 4건
+
+      const hasFilter = state.rebrandMonth !== null || state.rebrandCategory !== 'all';
+      resetBtn.classList.toggle('hidden', !hasFilter);
+
+      container.innerHTML = '';
+      MEETING_MONTHS.forEach((m) => {
+        const count = MEETINGS.filter((log) => log.month === m).length;
+        const isSelected = state.rebrandMonth === m;
+        const isEmpty = count === 0;
+        const barPercent = isEmpty ? 0 : (count / maxMonthCount) * 100;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.disabled = isEmpty;
+        btn.className = `p-2.5 rounded-[4px] border text-left transition-all flex flex-col justify-between gap-2 ${
+          isEmpty
+            ? 'border-white/[0.05] bg-transparent opacity-35 cursor-default'
+            : isSelected
+              ? 'border-steel bg-steel/15 cursor-pointer'
+              : 'border-white/[0.1] bg-surface hover:border-white/[0.28] cursor-pointer'
+        }`;
+
+        btn.innerHTML = `
+          <div class="flex items-baseline justify-between gap-1">
+            <span class="text-[11px] font-medium ${isSelected ? 'text-steel' : 'text-inkSub'}">${m}월</span>
+            <span class="font-editorial text-lg leading-none ${isEmpty ? 'text-inkMuted' : 'text-ink'}">${count}<span class="font-sans text-[10px] text-inkMuted ml-0.5">건</span></span>
+          </div>
+          <div class="w-full h-[2px] bg-white/[0.08] overflow-hidden">
+            <div class="bar-fill h-full" style="width: ${barPercent}%; background-color: ${isSelected ? '#7F9FB6' : '#9E4046'};"></div>
+          </div>
+        `;
+
+        if (!isEmpty) {
+          btn.addEventListener('click', () => {
+            state.rebrandMonth = state.rebrandMonth === m ? null : m;
+            renderRebrandingSection();
+          });
+        }
+
+        container.appendChild(btn);
+      });
+    }
+
+    function renderRebrandCategoryTabs() {
+      const container = document.getElementById('rebrandCategoryTabs');
+      const tabs = [
+        { id: 'all', label: `전체 (${MEETINGS.length})` },
+        ...MEETING_CATEGORIES.map((c) => {
+          const count = MEETINGS.filter((l) => l.category === c.id).length;
+          return { id: c.id, label: `${c.name} (${count})` };
+        })
+      ];
+
+      container.innerHTML = '';
+      tabs.forEach((tab) => {
+        const isActive = state.rebrandCategory === tab.id;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.setAttribute('role', 'tab');
+        btn.setAttribute('aria-selected', String(isActive));
+        btn.className = `px-2.5 py-1.5 rounded-[4px] border text-[11px] font-medium transition-colors cursor-pointer tabular-nums ${
+          isActive
+            ? 'bg-steel/20 border-steel text-ink'
+            : 'bg-transparent border-white/[0.14] text-inkSub hover:text-ink hover:border-white/[0.3]'
+        }`;
+        btn.textContent = tab.label;
+        btn.addEventListener('click', () => {
+          state.rebrandCategory = tab.id;
+          renderRebrandingSection();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function renderRebrandLogs() {
+      const grid = document.getElementById('rebrandLogGrid');
+      const summary = document.getElementById('rebrandFilterSummary');
+
+      const filtered = MEETINGS.filter((log) => {
+        const matchCat = state.rebrandCategory === 'all' || log.category === state.rebrandCategory;
+        const matchMonth = state.rebrandMonth === null || log.month === state.rebrandMonth;
+        return matchCat && matchMonth;
+      });
+
+      const monthText = state.rebrandMonth !== null ? `${state.rebrandMonth}월 · ` : '';
+      summary.textContent = `${monthText}총 ${filtered.length}건 표시 중`;
+
+      grid.innerHTML = '';
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full py-8 text-center text-xs text-inkMuted border border-dashed border-white/[0.12] rounded-[4px]">
+            선택한 조건에 해당하는 미팅 장표 지원 내역이 없습니다.
+          </div>
+        `;
+        return;
+      }
+
+      filtered.forEach((log) => {
+        const catMeta = getMeetingCatMeta(log.category);
+        const imgs = getItemImages(log);
+        const hasImg = imgs.length > 0;
+
+        const card = document.createElement('article');
+        card.className = 'group relative pl-4 pr-3.5 py-3 rounded-[4px] bg-surfaceElev border border-white/[0.09] hover:border-white/[0.28] transition-colors flex items-center justify-between gap-3 cursor-pointer';
+        card.setAttribute('tabindex', '0');
+        card.setAttribute('role', 'button');
+        card.setAttribute('aria-label', `${log.title} 이미지 보기`);
+
+        card.innerHTML = `
+          <!-- 좌측 수직 카테고리 헤어라인 -->
+          <span class="absolute left-0 top-2.5 bottom-2.5 w-[2px] rounded-full opacity-75 group-hover:opacity-100 transition-opacity" style="background-color: ${catMeta.color};"></span>
+
+          <div class="flex items-center gap-3.5 min-w-0">
+            <!-- 날짜 (Instrument Serif) -->
+            <div class="shrink-0 w-11">
+              <span class="font-editorial text-[20px] leading-none text-ink tracking-tight">${log.date}</span>
+            </div>
+
+            <div class="h-6 w-px bg-white/[0.1] shrink-0"></div>
+
+            <!-- 제목 및 카테고리 배지 -->
+            <div class="min-w-0">
+              <h3 class="text-[13px] font-normal text-ink group-hover:text-white leading-snug truncate" title="${log.title}">${log.title}</h3>
+              <div class="mt-1 flex flex-wrap items-center gap-1.5">
+                <span class="inline-flex items-center px-1.5 py-0.5 rounded-[3px] text-[10px] font-medium" style="color: ${catMeta.color}; border: 1px solid ${catMeta.border}; background-color: ${catMeta.bg};">
+                  ${catMeta.name}
+                </span>
+                ${
+                  hasImg
+                    ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded-[3px] bg-steel/20 border border-steel/45 text-[10px] text-steel tabular-nums">${imgs.length}장</span>`
+                    : ''
+                }
+              </div>
+            </div>
+          </div>
+
+          <!-- 우측 순번 코드 & 이미지 보기 힌트 -->
+          <div class="flex flex-col items-end shrink-0 gap-0.5">
+            <span class="font-editorial text-sm text-inkMuted">${log.code}</span>
+            <span class="no-print text-[10px] text-inkMuted group-hover:text-steel transition-colors">이미지 보기 →</span>
+          </div>
+        `;
+
+        const openHandler = () => openLightbox({
+          id: log.id,
+          sectionLabel: `Section 03 · ${catMeta.name}`,
+          title: log.title,
+          metaLabel: `2026.${log.date} (${log.code})`,
+          itemRef: log
+        });
+
+        card.addEventListener('click', openHandler);
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            openHandler();
+          }
+        });
+
+        grid.appendChild(card);
+      });
+    }
+
+    function renderRebrandingSection() {
+      renderMonthlyStrip();
+      renderRebrandCategoryTabs();
+      renderRebrandLogs();
+    }
+
+    /* =========================================================================
+       아카이벌 이미지 뷰어 (Lightbox Modal) 로직
+       ========================================================================= */
+    function openLightbox(payload) {
+      state.modalItem = payload;
+      state.modalImageIndex = 0;
+
+      const modal = document.getElementById('lightboxModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+
+      renderModalContent();
+
+      if (document.documentElement.classList.contains('is-embedded') && window.parent !== window) {
+        window.parent.postMessage({ type: 'cnp-dashboard-modal-open' }, '*');
+      }
+    }
+
+    function closeLightbox() {
+      const modal = document.getElementById('lightboxModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+      state.modalItem = null;
+
+      if (document.documentElement.classList.contains('is-embedded') && window.parent !== window) {
+        window.parent.postMessage({ type: 'cnp-dashboard-modal-close' }, '*');
+        postEmbedHeight();
+      }
+    }
+
+    function renderModalContent() {
+      if (!state.modalItem) return;
+
+      const { id, sectionLabel, title, metaLabel, itemRef } = state.modalItem;
+      const imgs = getItemImages(itemRef);
+      const hasLocalPreview = (sessionPreviewImages[id] || []).length > 0;
+
+      document.getElementById('modalIdBadge').textContent = id;
+      document.getElementById('modalSectionLabel').textContent = sectionLabel;
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalMetaLabel').textContent = metaLabel;
+      document.getElementById('modalCodeHint').textContent =
+        `id: "${id}" 의 images: ["assets/dashboard/${id.toLowerCase()}-1.jpg"] 배열에 경로를 추가하세요.`;
+
+      document.getElementById('clearPreviewBtn').classList.toggle('hidden', !hasLocalPreview);
+
+      const imageStage = document.getElementById('modalImageStage');
+      const emptyStage = document.getElementById('modalEmptyStage');
+
+      if (imgs.length === 0) {
+        imageStage.classList.add('hidden');
+        emptyStage.classList.remove('hidden');
+        return;
+      }
+
+      emptyStage.classList.add('hidden');
+      imageStage.classList.remove('hidden');
+
+      if (state.modalImageIndex >= imgs.length) {
+        state.modalImageIndex = 0;
+      }
+
+      const current = imgs[state.modalImageIndex];
+      document.getElementById('modalMainImage').src = current.src;
+      document.getElementById('modalImageCaption').textContent = current.caption || title;
+      document.getElementById('modalImageCounter').textContent = `${state.modalImageIndex + 1} / ${imgs.length}`;
+
+      const showNav = imgs.length > 1;
+      document.getElementById('modalPrevBtn').classList.toggle('hidden', !showNav);
+      document.getElementById('modalNextBtn').classList.toggle('hidden', !showNav);
+
+      const thumbStrip = document.getElementById('modalThumbStrip');
+      thumbStrip.classList.toggle('hidden', !showNav);
+      thumbStrip.innerHTML = '';
+
+      if (showNav) {
+        imgs.forEach((imgObj, idx) => {
+          const thumbBtn = document.createElement('button');
+          thumbBtn.type = 'button';
+          thumbBtn.className = `w-14 h-10 rounded-[3px] overflow-hidden border transition-all shrink-0 cursor-pointer ${
+            idx === state.modalImageIndex
+              ? 'border-steel opacity-100'
+              : 'border-white/[0.15] opacity-50 hover:opacity-85'
+          }`;
+          thumbBtn.innerHTML = `<img src="${imgObj.src}" alt="썸네일 ${idx + 1}" class="w-full h-full object-cover" />`;
+          thumbBtn.addEventListener('click', () => {
+            state.modalImageIndex = idx;
+            renderModalContent();
+          });
+          thumbStrip.appendChild(thumbBtn);
+        });
+      }
+    }
+
+    function stepModalImage(delta) {
+      if (!state.modalItem) return;
+      const imgs = getItemImages(state.modalItem.itemRef);
+      if (imgs.length <= 1) return;
+      state.modalImageIndex = (state.modalImageIndex + delta + imgs.length) % imgs.length;
+      renderModalContent();
+    }
+
+    /* =========================================================================
+       iframe 자동 높이 동기화 (postMessage + ResizeObserver)
+       ========================================================================= */
+    let lastPostedHeight = 0;
+    function postEmbedHeight() {
+      if (!document.documentElement.classList.contains('is-embedded') || window.parent === window) return;
+      const container = document.querySelector('.print-container');
+      const style = window.getComputedStyle(document.body);
+      const padY = (parseFloat(style.paddingTop) || 0) + (parseFloat(style.paddingBottom) || 0);
+      const measured = container
+        ? Math.ceil(container.getBoundingClientRect().height + padY)
+        : Math.ceil(document.body.scrollHeight);
+      if (measured > 0 && Math.abs(measured - lastPostedHeight) >= 2) {
+        lastPostedHeight = measured;
+        window.parent.postMessage({ type: 'cnp-dashboard-resize', height: measured }, '*');
+      }
+    }
+
+    function renderAll() {
+      renderGuidebooks();
+      renderAssetSection();
+      renderRebrandingSection();
+      requestAnimationFrame(postEmbedHeight);
+    }
+
+    /* =========================================================================
+       초기화 및 이벤트 바인딩
+       ========================================================================= */
+    document.addEventListener('DOMContentLoaded', () => {
+      try {
+        // Section 02 정렬 토글
+        document.getElementById('sortToggleBtn').addEventListener('click', () => {
+          state.assetSortBy = state.assetSortBy === 'default' ? 'count' : 'default';
+          renderAssetList();
+        });
+
+        // Section 02 차트 필터 초기화
+        document.getElementById('resetChartFilterBtn').addEventListener('click', () => {
+          state.activeAssetCategory = 'all';
+          renderAssetSection();
+        });
+
+        // Section 03 필터 초기화
+        document.getElementById('resetRebrandFilterBtn').addEventListener('click', () => {
+          state.rebrandCategory = 'all';
+          state.rebrandMonth = null;
+          renderRebrandingSection();
+        });
+
+        // 인쇄 / PDF 저장
+        document.getElementById('printBtn').addEventListener('click', () => {
+          window.print();
+        });
+
+        // 모달 닫기 (버튼 & 배경 클릭)
+        document.getElementById('modalCloseBtn').addEventListener('click', closeLightbox);
+        document.getElementById('lightboxModal').addEventListener('click', (e) => {
+          if (e.target.id === 'lightboxModal') closeLightbox();
+        });
+
+        // 모달 이전/다음 버튼
+        document.getElementById('modalPrevBtn').addEventListener('click', () => stepModalImage(-1));
+        document.getElementById('modalNextBtn').addEventListener('click', () => stepModalImage(1));
+
+        // 키보드 네비게이션 (ESC, ArrowLeft, ArrowRight)
+        document.addEventListener('keydown', (e) => {
+          if (!state.modalItem) return;
+          if (e.key === 'Escape') closeLightbox();
+          if (e.key === 'ArrowLeft') stepModalImage(-1);
+          if (e.key === 'ArrowRight') stepModalImage(1);
+        });
+
+        // 로컬 이미지 미리보기 테스트 업로드
+        document.getElementById('localImageInput').addEventListener('change', (e) => {
+          if (!state.modalItem) return;
+          const files = Array.from(e.target.files || []);
+          if (files.length === 0) return;
+
+          const itemId = state.modalItem.id;
+          if (!sessionPreviewImages[itemId]) {
+            sessionPreviewImages[itemId] = [];
+          }
+
+          files.forEach((file) => {
+            const url = URL.createObjectURL(file);
+            sessionPreviewImages[itemId].push({ src: url, caption: file.name });
+          });
+
+          e.target.value = '';
+          renderModalContent();
+          renderAll(); // 리스트/카드 썸네일 배지 즉시 갱신
+        });
+
+        // 로컬 미리보기 초기화
+        document.getElementById('clearPreviewBtn').addEventListener('click', () => {
+          if (!state.modalItem) return;
+          const itemId = state.modalItem.id;
+          (sessionPreviewImages[itemId] || []).forEach((img) => URL.revokeObjectURL(img.src));
+          delete sessionPreviewImages[itemId];
+          state.modalImageIndex = 0;
+          renderModalContent();
+          renderAll();
+        });
+
+        renderAll();
+
+        // iframe 임베드 모드: ResizeObserver + MutationObserver + 앵커 스크롤 위임 + 모달 위치 동기화
+        if (document.documentElement.classList.contains('is-embedded') && window.parent !== window) {
+          const container = document.querySelector('.print-container');
+          if (typeof ResizeObserver !== 'undefined' && container) {
+            const ro = new ResizeObserver(() => postEmbedHeight());
+            ro.observe(container);
+          }
+          if (typeof MutationObserver !== 'undefined' && container) {
+            const mo = new MutationObserver(() => requestAnimationFrame(postEmbedHeight));
+            mo.observe(container, { childList: true, subtree: true, attributes: true });
+          }
+          window.addEventListener('load', () => {
+            lastPostedHeight = 0;
+            postEmbedHeight();
+          });
+          if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(() => {
+              lastPostedHeight = 0;
+              postEmbedHeight();
+            });
+          }
+          // Tailwind CDN 스타일 적용 직후 높이 재측정
+          setTimeout(() => { lastPostedHeight = 0; postEmbedHeight(); }, 250);
+          setTimeout(() => { lastPostedHeight = 0; postEmbedHeight(); }, 900);
+
+          // 상단 KPI 폴더 클릭 시 부모 페이지를 해당 섹션 위치로 부드럽게 스크롤
+          document.querySelectorAll('a[href^="#section-"]').forEach((anchor) => {
+            anchor.addEventListener('click', (e) => {
+              const targetId = anchor.getAttribute('href').slice(1);
+              const targetEl = document.getElementById(targetId);
+              if (!targetEl) return;
+              e.preventDefault();
+              const offsetTop = Math.round(targetEl.getBoundingClientRect().top);
+              window.parent.postMessage({ type: 'cnp-dashboard-scroll-to', offsetTop }, '*');
+            });
+          });
+
+          // 부모로부터 ping 또는 현재 가시 영역 좌표 수신
+          window.addEventListener('message', (e) => {
+            const data = e.data;
+            if (!data || typeof data !== 'object') return;
+            if (data.type === 'cnp-dashboard-ping') {
+              lastPostedHeight = 0;
+              postEmbedHeight();
+            } else if (data.type === 'cnp-parent-viewport') {
+              const topPad = Math.max(16, Math.round((data.top || 0) + 32));
+              document.documentElement.style.setProperty('--embed-modal-top', `${topPad}px`);
+            }
+          });
+        }
+      } catch (error) {
+        console.error('대시보드 초기화 중 오류가 발생했습니다:', error);
+      }
+    });
+  </script>
+</body>
+</html>
