@@ -506,18 +506,27 @@ button {
   will-change: transform, opacity;
 }
 
-/* Unified Translucent Silver Chrome-Glass Charm (Hero + Front-On Drop + Crime Scene) */
+/* Real Photorealistic Brushed Silver Charm (Hero + Front-On Drop + Top-View Crime Scene) */
 .glass-charm-wrap {
   position: absolute;
   left: 14.705%;
   top: 71.156%;
   width: 15.285%;
-  aspect-ratio: 300 / 280;
+  aspect-ratio: 720 / 698;
   z-index: 24;
   pointer-events: none;
   transform-origin: 50% 50%;
   transform-style: preserve-3d;
   will-change: transform, opacity, filter;
+}
+
+.glass-charm-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  filter:
+    drop-shadow(0 14px 24px rgba(0, 0, 0, 0.64))
+    drop-shadow(0 2px 6px rgba(0, 0, 0, 0.48));
 }
 
 .silver-glass-charm {
@@ -879,13 +888,13 @@ button {
   will-change: transform, opacity;
 }
 
-/* Unified Silver Chrome-Glass Charm Resting Directly on the 3D Obsidian Floor Plane */
+/* Real Brushed Silver Charm Resting Directly on the 3D Obsidian Floor Plane */
 .crime-charm-stage {
   position: absolute;
   left: 30.5%;
-  top: 18.0%;
+  top: 17.0%;
   width: 39.0%;
-  aspect-ratio: 300 / 280;
+  aspect-ratio: 720 / 698;
   z-index: 4;
   pointer-events: none;
   transform-style: preserve-3d;
@@ -1078,19 +1087,19 @@ button {
   will-change: transform, opacity;
 }
 
-/* Precision-locked bounding boxes over Top-Down Silver Chrome-Glass LG Medallion & 8-Point Star */
+/* Precision-locked bounding boxes over Top-Down Brushed Silver LG Medallion & 8-Point Star */
 .track-box-1 {
-  left: 31.0%;
-  top: 32.2%;
+  left: 29.8%;
+  top: 24.8%;
   width: 22.8%;
-  height: 39.0%;
+  height: 40.5%;
 }
 
 .track-box-2 {
-  left: 46.8%;
-  top: 30.2%;
-  width: 23.0%;
-  height: 52.8%;
+  left: 44.5%;
+  top: 28.0%;
+  width: 25.6%;
+  height: 57.5%;
 }
 
 .track-frame {
