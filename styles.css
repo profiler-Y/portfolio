@@ -157,23 +157,21 @@ button {
   opacity: 1;
 }
 
-/* Dark Studio Backdrop with Micro-Dot Matrix & Soft Ambient Backlights behind the Frosted Glass */
+/* Dark Studio Backdrop with Seamless Edge-to-Edge Micro-Dot Matrix & Soft Ambient Backlights */
 .glass-studio-backdrop {
   position: absolute;
   inset: 0;
   z-index: 0;
   pointer-events: none;
   overflow: hidden;
-  background: radial-gradient(ellipse 90% 80% at 62% 58%, #1e1517 0%, #141414 58%, #0e0e0f 100%);
+  background-color: var(--bg-studio);
 }
 
 .glass-studio-dots {
   position: absolute;
   inset: 0;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px);
   background-size: 18px 18px;
-  mask-image: radial-gradient(ellipse 85% 85% at 55% 55%, #000 40%, transparent 100%);
-  -webkit-mask-image: radial-gradient(ellipse 85% 85% at 55% 55%, #000 40%, transparent 100%);
 }
 
 .glass-studio-glow {
@@ -235,12 +233,12 @@ button {
   will-change: transform;
 }
 
-/* Individual Frosted Burgundy-Tinted Glass Accordion Folder Sheet */
+/* Individual Frosted Burgundy-Tinted Glass Accordion Folder Sheet (seamless right bleed across wide viewports) */
 .glass-sheet {
   position: absolute;
-  right: -2%;
+  right: -60%;
   bottom: -2%;
-  transform-origin: 22% 84%;
+  transform-origin: 13.2% 84%;
   transform-style: preserve-3d;
   will-change: transform, opacity;
   filter: drop-shadow(-10px 14px 24px rgba(0, 0, 0, 0.44));
@@ -348,24 +346,24 @@ button {
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 68% 58% at 24% 38%, rgba(255, 236, 240, 0.14) 0%, transparent 62%),
-    radial-gradient(ellipse 52% 48% at 80% 18%, rgba(255, 212, 220, 0.12) 0%, transparent 58%);
+    radial-gradient(ellipse 46% 58% at 16% 38%, rgba(255, 236, 240, 0.14) 0%, transparent 62%),
+    radial-gradient(ellipse 36% 48% at 48% 18%, rgba(255, 212, 220, 0.12) 0%, transparent 58%);
 }
 
 /* Subtle Frosted Inner Dossier Silhouettes (bleed softly through front glass layers via backdrop-filter) */
 .glass-ghost-doc {
   position: absolute;
-  left: 7%;
+  left: 4.2%;
   top: 22%;
-  width: 36%;
+  width: 22%;
   pointer-events: none;
   opacity: 0.42;
 }
 
 .glass-ghost-doc.is-front-ghost {
-  left: 8%;
+  left: 4.8%;
   top: 24%;
-  width: 22%;
+  width: 13.2%;
   opacity: 0.28;
 }
 
@@ -624,17 +622,6 @@ button {
   overflow: visible;
 }
 
-/* Soft edge feathering so 16:9 stage melts invisibly into #141414 dark studio */
-.film-vignette {
-  position: absolute;
-  inset: -1px;
-  z-index: 25;
-  pointer-events: none;
-  background:
-    linear-gradient(to right, #141414 0%, transparent 4%, transparent 96%, #141414 100%),
-    linear-gradient(to bottom, #141414 0%, transparent 5%, transparent 96%, #141414 100%);
-}
-
 /* Optical Frosted Burgundy Glass Bridge Pane (sweeps vertically in sync with overhead top-view camera crane) */
 .glass-bridge-pane {
   position: absolute;
@@ -725,16 +712,16 @@ button {
   will-change: transform, opacity;
 }
 
-/* Reflective Dark Obsidian Glass Floor Surface */
+/* Reflective Dark Obsidian Glass Floor Surface (extends edge-to-edge without border seam) */
 .crime-obsidian-surface {
   position: absolute;
-  inset: -16%;
+  inset: -45%;
   z-index: 1;
   pointer-events: none;
   background:
     radial-gradient(ellipse 46% 38% at 50% 52%, rgba(255, 244, 247, 0.11) 0%, rgba(164, 42, 58, 0.08) 38%, transparent 72%),
     radial-gradient(ellipse 34% 28% at 20% 42%, rgba(255, 255, 255, 0.05) 0%, transparent 70%),
-    linear-gradient(176deg, #121114 0%, #1a191c 44%, #151417 76%, #0d0d0f 100%);
+    linear-gradient(176deg, #141414 0%, #1a191c 44%, #151417 76%, #141414 100%);
 }
 
 /* Giant Editorial Floor Typography (Winaid-style foreshortened floor type that unfolds in Top-View & refracts through Silver-Glass Charm) */
@@ -1067,8 +1054,7 @@ button {
   z-index: 4;
   pointer-events: none;
   background:
-    linear-gradient(to right, #141414 0%, transparent 5%, transparent 76%, rgba(20, 20, 20, 0.72) 91%, #141414 99.5%),
-    linear-gradient(to bottom, #141414 0%, transparent 6%, transparent 94%, #141414 100%);
+    linear-gradient(to right, transparent 0%, transparent 78%, rgba(20, 20, 20, 0.68) 92%, #141414 100%);
 }
 
 /* Frosted Crystal Glass Forensic Image Tracking HUD Overlay */
