@@ -1825,61 +1825,86 @@ body.is-editing .tab-performance:hover .tab-label {
 
 .profile-card {
   position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   padding: clamp(20px, 2.7vh, 30px) clamp(16px, 1.45vw, 22px) clamp(14px, 1.8vh, 20px);
-  -webkit-backdrop-filter: blur(12px) saturate(118%);
-  backdrop-filter: blur(12px) saturate(118%);
+  -webkit-backdrop-filter: blur(14px) saturate(125%);
+  backdrop-filter: blur(14px) saturate(125%);
   background:
-    linear-gradient(152deg,
-      rgba(255, 255, 255, 0.055) 0%,
-      rgba(255, 255, 255, 0.014) 38%,
-      rgba(255, 255, 255, 0.004) 72%,
-      rgba(255, 255, 255, 0.024) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.30);
-  border-radius: 14px;
+    linear-gradient(155deg,
+      rgba(255, 255, 255, 0.11) 0%,
+      rgba(255, 255, 255, 0.03) 34%,
+      rgba(10, 12, 16, 0.42) 70%,
+      rgba(255, 255, 255, 0.06) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.36);
+  border-radius: 16px;
+  /* Physical 4mm 3D Cut-Glass Double-Wall Bevel + Grounded Studio Shadow */
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.56),
-    inset 1px 0 0 rgba(255, 255, 255, 0.34),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.14),
-    inset -1px 0 0 rgba(255, 255, 255, 0.14),
-    0 12px 32px rgba(0, 0, 0, 0.52);
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.86),
+    inset 1.5px 0 0 rgba(255, 255, 255, 0.56),
+    inset 0 0 0 3.5px rgba(255, 255, 255, 0.07),
+    inset 0 0 0 4.5px rgba(255, 255, 255, 0.14),
+    inset 0 -2px 6px rgba(0, 0, 0, 0.65),
+    inset -1.5px -1.5px 0 rgba(255, 255, 255, 0.24),
+    0 20px 46px rgba(0, 0, 0, 0.72),
+    0 4px 12px rgba(0, 0, 0, 0.48);
   overflow: hidden;
   transform-origin: center center;
   will-change: transform, opacity;
   transition: border-color 0.28s ease, background 0.28s ease, box-shadow 0.28s ease;
 }
 
+/* Glossy diagonal overhead studio softbox specular reflection across glass face */
 .profile-card::before {
   content: "";
   position: absolute;
   inset: 0;
+  z-index: 1;
   pointer-events: none;
   background:
-    linear-gradient(124deg,
-      rgba(255, 255, 255, 0.14) 0%,
-      rgba(255, 255, 255, 0.03) 18%,
-      transparent 38%,
-      rgba(255, 255, 255, 0.02) 74%,
-      rgba(255, 255, 255, 0.07) 100%);
-  opacity: 0.78;
+    linear-gradient(122deg,
+      rgba(255, 255, 255, 0.26) 0%,
+      rgba(255, 255, 255, 0.09) 14%,
+      rgba(255, 255, 255, 0.01) 24%,
+      transparent 44%,
+      rgba(255, 255, 255, 0.03) 68%,
+      rgba(255, 255, 255, 0.12) 86%,
+      rgba(255, 255, 255, 0.04) 100%);
+  opacity: 0.9;
   transition: opacity 0.28s ease;
 }
 
+/* Real raytraced micro-fluted Moru glass texture softly refracting across lower/edge glass body */
+.profile-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: url("assets/moru_tile_dark.jpg");
+  background-size: 100% 100%;
+  mix-blend-mode: screen;
+  opacity: 0.26;
+  -webkit-mask-image: linear-gradient(165deg, rgba(0, 0, 0, 0.32) 0%, rgba(0, 0, 0, 0.55) 48%, rgba(0, 0, 0, 0.95) 100%);
+  mask-image: linear-gradient(165deg, rgba(0, 0, 0, 0.32) 0%, rgba(0, 0, 0, 0.55) 48%, rgba(0, 0, 0, 0.95) 100%);
+}
+
+.profile-card > * {
+  position: relative;
+  z-index: 2;
+}
+
 .profile-card:hover {
-  border-color: rgba(255, 255, 255, 0.56);
-  background:
-    linear-gradient(152deg,
-      rgba(255, 255, 255, 0.095) 0%,
-      rgba(255, 255, 255, 0.026) 44%,
-      rgba(255, 255, 255, 0.01) 100%);
+  border-color: rgba(255, 255, 255, 0.62);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.78),
-    inset 1px 0 0 rgba(255, 255, 255, 0.46),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.20),
-    inset -1px 0 0 rgba(255, 255, 255, 0.20),
-    0 18px 42px rgba(0, 0, 0, 0.62);
+    inset 0 1.5px 0 #ffffff,
+    inset 1.5px 0 0 rgba(255, 255, 255, 0.74),
+    inset 0 0 0 3.5px rgba(255, 255, 255, 0.10),
+    inset 0 0 0 4.5px rgba(255, 255, 255, 0.22),
+    inset 0 -2px 6px rgba(0, 0, 0, 0.65),
+    0 26px 54px rgba(0, 0, 0, 0.80);
 }
 
 .profile-card:hover::before {
@@ -2013,6 +2038,7 @@ body.is-editing .tab-performance:hover .tab-label {
 
 .wha-folder-plane {
   position: relative;
+  isolation: isolate;
   width: 100%;
   height: 100%;
   display: flex;
@@ -2024,7 +2050,7 @@ body.is-editing .tab-performance:hover .tab-label {
   transform: translateZ(0px);
 }
 
-/* Frosted Glassmorphism Interior Backing Clipped to Exact Folder Silhouette */
+/* Real 3D Cut Crystal Glass & Photorealistic Moru Glass Folder Backing Clipped to Exact Folder Silhouette */
 .wha-folder-plane::before {
   content: "";
   position: absolute;
@@ -2033,34 +2059,90 @@ body.is-editing .tab-performance:hover .tab-label {
   pointer-events: none;
   clip-path: polygon(0.4% 7.8%, 6.5% 0.4%, 39.2% 0.4%, 44.6% 7.8%, 99.6% 7.8%, 99.6% 99.6%, 0.4% 99.6%);
   -webkit-clip-path: polygon(0.4% 7.8%, 6.5% 0.4%, 39.2% 0.4%, 44.6% 7.8%, 99.6% 7.8%, 99.6% 99.6%, 0.4% 99.6%);
-  -webkit-backdrop-filter: blur(18px) saturate(145%);
-  backdrop-filter: blur(18px) saturate(145%);
+  -webkit-backdrop-filter: blur(16px) saturate(130%);
+  backdrop-filter: blur(16px) saturate(130%);
   background:
-    linear-gradient(152deg,
-      rgba(255, 255, 255, 0.09) 0%,
-      rgba(255, 255, 255, 0.032) 44%,
-      rgba(255, 255, 255, 0.012) 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
-  transition: background 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.34s ease;
+    linear-gradient(124deg,
+      rgba(255, 255, 255, 0.22) 0%,
+      rgba(255, 255, 255, 0.06) 18%,
+      rgba(255, 255, 255, 0.015) 38%,
+      rgba(10, 12, 16, 0.36) 72%,
+      rgba(255, 255, 255, 0.09) 100%),
+    url("assets/moru_tile_dark.jpg") center / cover no-repeat;
+  background-blend-mode: screen, normal;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.68),
+    inset 2px 0 0 rgba(255, 255, 255, 0.42),
+    inset 0 0 0 4px rgba(255, 255, 255, 0.08),
+    inset 0 -2px 8px rgba(0, 0, 0, 0.68);
+  transition: background 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.34s ease, filter 0.34s ease;
 }
 
 .wha-folder-card.is-filled .wha-folder-plane::before {
-  background:
-    linear-gradient(152deg,
-      rgba(216, 224, 234, 0.22) 0%,
-      rgba(176, 184, 194, 0.14) 52%,
-      rgba(140, 148, 158, 0.08) 100%);
+  filter: brightness(1.16) contrast(1.04);
 }
 
-body:not(.is-editing) .wha-folder-card.has-hover-reveal:hover .wha-folder-plane::before,
-body:not(.is-editing) .wha-folder-card.has-hover-reveal:focus-visible .wha-folder-plane::before,
-body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-touched .wha-folder-plane::before,
-body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-scroll-revealed .wha-folder-plane::before {
+/* Work-Profiling Folder: Pure Raytraced Moru Glass (ZERO solid burgundy fill!) + Luminous Ruby Red Backlight Behind Ribs */
+.wha-folder-card.has-hover-reveal .wha-folder-plane::before {
   background:
-    linear-gradient(152deg,
-      rgba(168, 46, 58, 0.42) 0%,
-      rgba(104, 26, 34, 0.56) 52%,
-      rgba(68, 16, 22, 0.66) 100%);
+    linear-gradient(126deg,
+      rgba(255, 255, 255, 0.16) 0%,
+      rgba(255, 255, 255, 0.02) 28%,
+      rgba(0, 0, 0, 0.22) 72%,
+      rgba(255, 255, 255, 0.08) 100%),
+    url("assets/moru_tile_dark.jpg") center / cover no-repeat;
+  background-blend-mode: screen, normal;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.78),
+    inset 2px 0 0 rgba(255, 255, 255, 0.48),
+    inset 0 0 0 4px rgba(255, 255, 255, 0.09),
+    inset 0 -2px 8px rgba(0, 0, 0, 0.72);
+}
+
+.wha-folder-card.has-hover-reveal .wha-folder-plane::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  clip-path: polygon(0.4% 7.8%, 6.5% 0.4%, 39.2% 0.4%, 44.6% 7.8%, 99.6% 7.8%, 99.6% 99.6%, 0.4% 99.6%);
+  -webkit-clip-path: polygon(0.4% 7.8%, 6.5% 0.4%, 39.2% 0.4%, 44.6% 7.8%, 99.6% 7.8%, 99.6% 99.6%, 0.4% 99.6%);
+  background:
+    radial-gradient(ellipse 68% 58% at 50% 64%,
+      rgba(255, 22, 42, 0.92) 0%,
+      rgba(210, 14, 34, 0.64) 34%,
+      rgba(125, 8, 22, 0.26) 62%,
+      transparent 86%);
+  mix-blend-mode: screen;
+  -webkit-mask-image: repeating-linear-gradient(90deg,
+      rgba(0, 0, 0, 1) 0px,
+      rgba(0, 0, 0, 0.9) 3px,
+      rgba(0, 0, 0, 0.28) 5px,
+      rgba(0, 0, 0, 1) 7px);
+  mask-image: repeating-linear-gradient(90deg,
+      rgba(0, 0, 0, 1) 0px,
+      rgba(0, 0, 0, 0.9) 3px,
+      rgba(0, 0, 0, 0.28) 5px,
+      rgba(0, 0, 0, 1) 7px);
+  opacity: 0.34;
+  animation: cardMoruRedPulse 7.2s ease-in-out infinite;
+  transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes cardMoruRedPulse {
+  0%, 100% {
+    background-position: 36% 64%;
+  }
+  50% {
+    background-position: 64% 62%;
+  }
+}
+
+body:not(.is-editing) .wha-folder-card.has-hover-reveal:hover .wha-folder-plane::after,
+body:not(.is-editing) .wha-folder-card.has-hover-reveal:focus-visible .wha-folder-plane::after,
+body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-touched .wha-folder-plane::after,
+body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-scroll-revealed .wha-folder-plane::after {
+  opacity: 0.94;
 }
 
 .wha-folder-card:hover {
@@ -2165,12 +2247,12 @@ body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-scroll-revealed .wha-
   color: var(--ink-white);
 }
 
-/* Work-Profiling default red outline signaling interactive burgundy reveal */
+/* Work-Profiling crystal glass bevel rim (no solid burgundy fill — red lives purely behind Moru glass!) */
 .wha-folder-card.has-hover-reveal .wha-folder-outline {
-  color: rgba(164, 44, 50, 0.88);
+  color: rgba(255, 255, 255, 0.48);
 }
 
-/* Work-Profiling Hover Transformation (matches Work-Profiling_click.png + 3D Coming Soon Orbit Ring) */
+/* Work-Profiling Hover Transformation (matches Hero Moru glass + ruby backlight + 3D Coming Soon Orbit Ring) */
 .wha-folder-card.has-hover-reveal:focus-visible {
   outline: none;
 }
@@ -2179,22 +2261,22 @@ body:not(.is-editing) .wha-folder-card.has-hover-reveal:hover .wha-folder-outlin
 body:not(.is-editing) .wha-folder-card.has-hover-reveal:focus-visible .wha-folder-outline,
 body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-touched .wha-folder-outline,
 body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-scroll-revealed .wha-folder-outline {
-  color: rgba(255, 214, 222, 0.46);
-  filter: drop-shadow(0 18px 40px rgba(84, 16, 24, 0.46));
+  color: rgba(255, 255, 255, 0.72);
+  filter: drop-shadow(0 18px 40px rgba(180, 18, 36, 0.34));
 }
 
 body:not(.is-editing) .wha-folder-card.has-hover-reveal:hover .wha-folder-shape,
 body:not(.is-editing) .wha-folder-card.has-hover-reveal:focus-visible .wha-folder-shape,
 body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-touched .wha-folder-shape,
 body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-scroll-revealed .wha-folder-shape {
-  fill: rgba(114, 28, 36, 0.24);
+  fill: transparent;
 }
 
 body:not(.is-editing) .wha-folder-card.has-hover-reveal:hover .wha-card-title,
 body:not(.is-editing) .wha-folder-card.has-hover-reveal:focus-visible .wha-card-title,
 body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-touched .wha-card-title,
 body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-scroll-revealed .wha-card-title {
-  color: #7c6f70;
+  color: rgba(239, 238, 237, 0.84);
 }
 
 body:not(.is-editing) .wha-folder-card.has-hover-reveal:hover .wha-card-default,
@@ -2312,7 +2394,7 @@ body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-scroll-revealed .wha-
 }
 
 .wha-folder-card.is-burgundy .wha-card-en {
-  color: #849eb3;
+  color: #e6243a;
 }
 
 /* ==========================================================================
@@ -2444,19 +2526,46 @@ body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-scroll-revealed .wha-
 }
 
 .js-card-junior {
-  -webkit-backdrop-filter: blur(12px) saturate(118%);
-  backdrop-filter: blur(12px) saturate(118%);
+  position: relative;
+  isolation: isolate;
+  -webkit-backdrop-filter: blur(14px) saturate(120%);
+  backdrop-filter: blur(14px) saturate(120%);
   background:
-    linear-gradient(152deg,
-      rgba(255, 255, 255, 0.048) 0%,
-      rgba(255, 255, 255, 0.012) 48%,
-      rgba(255, 255, 255, 0.004) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.26);
+    linear-gradient(155deg,
+      rgba(255, 255, 255, 0.10) 0%,
+      rgba(255, 255, 255, 0.025) 38%,
+      rgba(10, 12, 16, 0.40) 74%,
+      rgba(255, 255, 255, 0.05) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.34);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.48),
-    inset 1px 0 0 rgba(255, 255, 255, 0.28),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.10),
-    0 12px 30px rgba(0, 0, 0, 0.48);
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.82),
+    inset 1.5px 0 0 rgba(255, 255, 255, 0.50),
+    inset 0 0 0 3.5px rgba(255, 255, 255, 0.06),
+    inset 0 0 0 4.5px rgba(255, 255, 255, 0.13),
+    inset 0 -2px 6px rgba(0, 0, 0, 0.65),
+    0 18px 40px rgba(0, 0, 0, 0.66);
+}
+
+.js-card-junior::before,
+.js-card-senior::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(122deg,
+      rgba(255, 255, 255, 0.24) 0%,
+      rgba(255, 255, 255, 0.07) 16%,
+      transparent 38%,
+      rgba(255, 255, 255, 0.03) 70%,
+      rgba(255, 255, 255, 0.10) 100%);
+}
+
+.js-card-junior > *,
+.js-card-senior > * {
+  position: relative;
+  z-index: 2;
 }
 
 .js-card-senior {
@@ -2465,16 +2574,45 @@ body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-scroll-revealed .wha-
   -webkit-backdrop-filter: blur(14px) saturate(125%);
   backdrop-filter: blur(14px) saturate(125%);
   background:
-    linear-gradient(150deg,
-      rgba(255, 255, 255, 0.12) 0%,
-      rgba(255, 255, 255, 0.04) 48%,
-      rgba(255, 255, 255, 0.02) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.48);
+    linear-gradient(155deg,
+      rgba(255, 255, 255, 0.14) 0%,
+      rgba(255, 255, 255, 0.035) 42%,
+      rgba(12, 14, 18, 0.44) 78%,
+      rgba(255, 255, 255, 0.07) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.52);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.74),
-    inset 1px 0 0 rgba(255, 255, 255, 0.44),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.18),
-    0 14px 36px rgba(0, 0, 0, 0.56);
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.94),
+    inset 1.5px 0 0 rgba(255, 255, 255, 0.64),
+    inset 0 0 0 3.5px rgba(255, 255, 255, 0.08),
+    inset 0 0 0 4.5px rgba(255, 255, 255, 0.18),
+    inset 0 -2px 6px rgba(0, 0, 0, 0.68),
+    0 20px 46px rgba(0, 0, 0, 0.72);
+}
+
+/* Real raytraced micro-fluted Moru glass texture inside Senior glass slabs */
+.js-card-senior::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: url("assets/moru_tile_dark.jpg");
+  background-size: 100% 100%;
+  mix-blend-mode: screen;
+  opacity: 0.34;
+}
+
+/* Senior Row 1: Hero-signature glowing ruby red light behind the Moru glass ribs */
+.js-row:first-child .js-card-senior::after {
+  background-image:
+    radial-gradient(ellipse 56% 74% at 50% 62%,
+      rgba(255, 26, 46, 0.62) 0%,
+      rgba(205, 16, 36, 0.34) 40%,
+      transparent 76%),
+    url("assets/moru_tile_dark.jpg");
+  background-size: 100% 100%, 100% 100%;
+  background-blend-mode: screen, normal;
+  opacity: 0.56;
 }
 
 /* Scroll-driven crimson highlighter sweep under "문화 개선으로 조직 성장 기여" */
@@ -3197,27 +3335,52 @@ body.is-editing .zoom-in-header .editable-field {
 }
 
 .chapter-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: grid;
   grid-template-columns: 76px minmax(220px, 1fr) minmax(260px, 1.35fr);
   align-items: baseline;
   gap: clamp(16px, 3vw, 44px);
   padding: clamp(24px, 3.6vh, 38px) clamp(20px, 2.4vw, 34px);
-  border-radius: 14px;
-  -webkit-backdrop-filter: blur(12px) saturate(118%);
-  backdrop-filter: blur(12px) saturate(118%);
+  border-radius: 16px;
+  -webkit-backdrop-filter: blur(14px) saturate(120%);
+  backdrop-filter: blur(14px) saturate(120%);
   background:
-    linear-gradient(152deg,
-      rgba(255, 255, 255, 0.052) 0%,
-      rgba(255, 255, 255, 0.014) 48%,
-      rgba(255, 255, 255, 0.004) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.28);
+    linear-gradient(155deg,
+      rgba(255, 255, 255, 0.095) 0%,
+      rgba(255, 255, 255, 0.024) 40%,
+      rgba(10, 12, 16, 0.40) 76%,
+      rgba(255, 255, 255, 0.05) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.34);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.54),
-    inset 1px 0 0 rgba(255, 255, 255, 0.30),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.12),
-    0 12px 32px rgba(0, 0, 0, 0.52);
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.80),
+    inset 1.5px 0 0 rgba(255, 255, 255, 0.48),
+    inset 0 0 0 3.5px rgba(255, 255, 255, 0.06),
+    inset 0 0 0 4.5px rgba(255, 255, 255, 0.13),
+    inset 0 -2px 6px rgba(0, 0, 0, 0.65),
+    0 18px 42px rgba(0, 0, 0, 0.68);
   scroll-margin-top: 96px;
   transition: border-color 0.28s ease, background 0.28s ease, transform 0.28s ease, box-shadow 0.28s ease;
+}
+
+.chapter-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(120deg,
+      rgba(255, 255, 255, 0.20) 0%,
+      rgba(255, 255, 255, 0.04) 18%,
+      transparent 42%,
+      rgba(255, 255, 255, 0.06) 100%);
+}
+
+.chapter-card > * {
+  position: relative;
+  z-index: 1;
 }
 
 .chapter-card:hover {
@@ -4031,45 +4194,52 @@ html[data-theme="light"] .p-ray-telemetry {
   stroke: rgba(239, 238, 237, 0.88);
 }
 
-/* Light Mode 2mm Transparent Crystal Glass Cards (matching Hero crystal glass aesthetic on #efeeed) */
+/* Light Mode Real 3D Cut Crystal Glass & Moru Glass Cards (4mm double-bevel + studio reflection + Moru ribs on #efeeed) */
 html[data-theme="light"] .profile-card {
   background:
-    linear-gradient(152deg,
-      rgba(255, 255, 255, 0.46) 0%,
-      rgba(255, 255, 255, 0.14) 44%,
-      rgba(255, 255, 255, 0.04) 76%,
-      rgba(255, 255, 255, 0.24) 100%);
-  border-color: rgba(0, 0, 0, 0.15);
+    linear-gradient(155deg,
+      rgba(255, 255, 255, 0.72) 0%,
+      rgba(246, 245, 244, 0.42) 38%,
+      rgba(222, 224, 228, 0.28) 76%,
+      rgba(255, 255, 255, 0.56) 100%);
+  border: 1px solid rgba(112, 116, 124, 0.40);
   box-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.96),
-    inset 1.5px 0 0 rgba(255, 255, 255, 0.80),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.06),
-    inset -1px 0 0 rgba(0, 0, 0, 0.05),
-    0 10px 28px rgba(0, 0, 0, 0.045);
+    inset 0 2px 0 #ffffff,
+    inset 2px 0 0 rgba(255, 255, 255, 0.96),
+    inset 0 0 0 3.5px rgba(255, 255, 255, 0.62),
+    inset 0 0 0 4.5px rgba(132, 136, 144, 0.24),
+    inset 0 -2px 5px rgba(105, 110, 120, 0.16),
+    inset -2px 0 5px rgba(105, 110, 120, 0.12),
+    0 18px 40px rgba(20, 22, 26, 0.11),
+    0 3px 8px rgba(20, 22, 26, 0.06);
 }
 
 html[data-theme="light"] .profile-card::before {
   background:
-    linear-gradient(124deg,
-      rgba(255, 255, 255, 0.56) 0%,
-      rgba(255, 255, 255, 0.14) 22%,
-      transparent 44%,
-      rgba(255, 255, 255, 0.24) 100%);
-  opacity: 0.75;
+    linear-gradient(122deg,
+      rgba(255, 255, 255, 0.88) 0%,
+      rgba(255, 255, 255, 0.42) 15%,
+      rgba(255, 255, 255, 0.04) 26%,
+      transparent 48%,
+      rgba(255, 255, 255, 0.34) 84%,
+      rgba(255, 255, 255, 0.12) 100%);
+  opacity: 0.92;
+}
+
+html[data-theme="light"] .profile-card::after {
+  background-image: url("assets/moru_tile_light.jpg");
+  mix-blend-mode: multiply;
+  opacity: 0.34;
 }
 
 html[data-theme="light"] .profile-card:hover {
-  border-color: rgba(0, 0, 0, 0.30);
-  background:
-    linear-gradient(152deg,
-      rgba(255, 255, 255, 0.64) 0%,
-      rgba(255, 255, 255, 0.24) 46%,
-      rgba(255, 255, 255, 0.08) 100%);
+  border-color: rgba(84, 88, 96, 0.54);
   box-shadow:
-    inset 0 1.5px 0 #ffffff,
-    inset 1.5px 0 0 rgba(255, 255, 255, 0.92),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.08),
-    0 16px 36px rgba(0, 0, 0, 0.085);
+    inset 0 2px 0 #ffffff,
+    inset 2px 0 0 #ffffff,
+    inset 0 0 0 3.5px rgba(255, 255, 255, 0.78),
+    inset 0 0 0 4.5px rgba(112, 116, 124, 0.30),
+    0 24px 48px rgba(20, 22, 26, 0.15);
 }
 
 html[data-theme="light"] .profile-card-title {
@@ -4077,10 +4247,10 @@ html[data-theme="light"] .profile-card-title {
 }
 
 html[data-theme="light"] .profile-card-body {
-  color: rgba(0, 0, 0, 0.64);
+  color: rgba(0, 0, 0, 0.66);
 }
 
-/* Why -> How -> Archive Light Frosted Glass Folders */
+/* Why -> How -> Archive Light Real 3D Crystal & Moru Glass Folders (ZERO solid burgundy!) */
 html[data-theme="light"] .wha-word-accent,
 html[data-theme="light"] .wha-highlight {
   color: #b8142a;
@@ -4093,66 +4263,101 @@ html[data-theme="light"] .wha-card-arrow {
 
 html[data-theme="light"] .wha-folder-plane::before {
   background:
-    linear-gradient(152deg,
-      rgba(255, 255, 255, 0.78) 0%,
-      rgba(255, 255, 255, 0.48) 52%,
-      rgba(244, 242, 237, 0.36) 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    linear-gradient(124deg,
+      rgba(255, 255, 255, 0.86) 0%,
+      rgba(255, 255, 255, 0.32) 22%,
+      rgba(226, 228, 232, 0.20) 64%,
+      rgba(255, 255, 255, 0.58) 100%),
+    url("assets/moru_tile_light.jpg") center / cover no-repeat;
+  background-blend-mode: screen, normal;
+  box-shadow:
+    inset 0 2px 0 #ffffff,
+    inset 2px 0 0 rgba(255, 255, 255, 0.96),
+    inset 0 0 0 4px rgba(255, 255, 255, 0.56),
+    inset 0 -2px 6px rgba(100, 106, 116, 0.18);
 }
 
 html[data-theme="light"] .wha-folder-card.is-filled .wha-folder-plane::before {
+  filter: contrast(1.06);
+}
+
+html[data-theme="light"] .wha-folder-card.has-hover-reveal .wha-folder-plane::before {
   background:
-    linear-gradient(152deg,
-      rgba(198, 206, 214, 0.42) 0%,
-      rgba(218, 224, 230, 0.32) 56%,
-      rgba(235, 238, 242, 0.24) 100%);
+    linear-gradient(124deg,
+      rgba(255, 255, 255, 0.56) 0%,
+      rgba(255, 255, 255, 0.14) 26%,
+      rgba(232, 234, 238, 0.12) 70%,
+      rgba(255, 255, 255, 0.42) 100%),
+    url("assets/moru_tile_light.jpg") center / cover no-repeat;
+  background-blend-mode: screen, normal;
+}
+
+html[data-theme="light"] .wha-folder-card.has-hover-reveal .wha-folder-plane::after {
+  background:
+    radial-gradient(ellipse 68% 58% at 50% 64%,
+      rgba(255, 24, 44, 0.86) 0%,
+      rgba(240, 56, 74, 0.54) 34%,
+      rgba(248, 146, 156, 0.22) 62%,
+      rgba(255, 255, 255, 0) 86%);
+  mix-blend-mode: multiply;
 }
 
 html[data-theme="light"] .wha-folder-outline {
-  color: rgba(23, 22, 22, 0.24);
-  filter: drop-shadow(0 14px 30px rgba(28, 24, 22, 0.08));
+  color: rgba(112, 116, 124, 0.46);
+  filter: drop-shadow(0 18px 36px rgba(20, 22, 26, 0.12));
 }
 
 html[data-theme="light"] .wha-folder-card:hover .wha-folder-outline {
-  color: rgba(23, 22, 22, 0.5);
+  color: rgba(80, 84, 92, 0.68);
 }
 
 html[data-theme="light"] .wha-folder-card.is-receiving .wha-folder-outline {
-  color: rgba(91, 28, 31, 0.85);
+  color: rgba(184, 20, 42, 0.82);
 }
 
 html[data-theme="light"] .wha-card-en {
-  color: rgba(34, 32, 32, 0.56);
+  color: rgba(0, 0, 0, 0.58);
 }
 
 html[data-theme="light"] .wha-folder-card.is-burgundy .wha-card-en {
   color: #b8142a;
 }
 
+html[data-theme="light"] body:not(.is-editing) .wha-folder-card.has-hover-reveal:hover .wha-folder-outline,
+html[data-theme="light"] body:not(.is-editing) .wha-folder-card.has-hover-reveal:focus-visible .wha-folder-outline,
+html[data-theme="light"] body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-touched .wha-folder-outline,
+html[data-theme="light"] body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-scroll-revealed .wha-folder-outline {
+  color: rgba(96, 100, 108, 0.62);
+  filter: drop-shadow(0 20px 40px rgba(20, 22, 26, 0.15));
+}
+
 html[data-theme="light"] body:not(.is-editing) .wha-folder-card.has-hover-reveal:hover .wha-card-title,
 html[data-theme="light"] body:not(.is-editing) .wha-folder-card.has-hover-reveal:focus-visible .wha-card-title,
 html[data-theme="light"] body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-touched .wha-card-title,
 html[data-theme="light"] body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-scroll-revealed .wha-card-title {
-  color: rgba(255, 230, 234, 0.72);
+  color: rgba(0, 0, 0, 0.72);
+  text-shadow: 0 1px 10px rgba(255, 255, 255, 0.75);
 }
 
 html[data-theme="light"] body:not(.is-editing) .wha-folder-card.has-hover-reveal:hover .wha-hover-index,
 html[data-theme="light"] body:not(.is-editing) .wha-folder-card.has-hover-reveal:hover .wha-hover-ko,
 html[data-theme="light"] body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-scroll-revealed .wha-hover-index,
 html[data-theme="light"] body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-scroll-revealed .wha-hover-ko {
-  color: #ffffff;
+  color: #000000;
+  text-shadow: 0 1px 12px rgba(255, 255, 255, 0.82);
 }
 
 html[data-theme="light"] .wha-hover-en {
-  color: rgba(255, 228, 232, 0.76);
+  color: rgba(0, 0, 0, 0.68);
+  text-shadow: 0 1px 8px rgba(255, 255, 255, 0.72);
 }
 
 html[data-theme="light"] .wha-orbit-char {
-  color: #6c6a68;
-  text-shadow: 0 1px 4px rgba(255, 255, 255, 0.5);
+  color: #545250;
+  text-shadow: 0 1px 4px rgba(255, 255, 255, 0.6);
 }
 
-/* Junior -> Senior Glassmorphism Cards in Light Mode */
+/* Junior -> Senior 3D Crystal & Moru Glass Cards in Light Mode */
 html[data-theme="light"] .js-header-junior .js-en {
   color: #8c8a86;
 }
@@ -4162,7 +4367,7 @@ html[data-theme="light"] .js-ko {
 }
 
 html[data-theme="light"] .js-ko-senior {
-  color: #96122c;
+  color: #b8142a;
 }
 
 html[data-theme="light"] .js-cat {
@@ -4174,21 +4379,36 @@ html[data-theme="light"] .js-arrow-svg {
 }
 
 html[data-theme="light"] .js-row:hover .js-arrow-svg {
-  color: #171616;
+  color: #000000;
 }
 
 html[data-theme="light"] .js-card-junior {
   background:
-    linear-gradient(152deg,
-      rgba(255, 255, 255, 0.40) 0%,
-      rgba(255, 255, 255, 0.12) 52%,
-      rgba(255, 255, 255, 0.04) 100%);
-  border-color: rgba(0, 0, 0, 0.14);
+    linear-gradient(155deg,
+      rgba(255, 255, 255, 0.72) 0%,
+      rgba(246, 245, 244, 0.40) 40%,
+      rgba(222, 224, 228, 0.26) 78%,
+      rgba(255, 255, 255, 0.54) 100%);
+  border: 1px solid rgba(112, 116, 124, 0.38);
   box-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.94),
-    inset 1.5px 0 0 rgba(255, 255, 255, 0.74),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.05),
-    0 10px 24px rgba(0, 0, 0, 0.045);
+    inset 0 2px 0 #ffffff,
+    inset 2px 0 0 rgba(255, 255, 255, 0.96),
+    inset 0 0 0 3.5px rgba(255, 255, 255, 0.60),
+    inset 0 0 0 4.5px rgba(132, 136, 144, 0.22),
+    inset 0 -2px 5px rgba(105, 110, 120, 0.14),
+    0 16px 36px rgba(20, 22, 26, 0.10),
+    0 3px 8px rgba(20, 22, 26, 0.05);
+}
+
+html[data-theme="light"] .js-card-junior::before,
+html[data-theme="light"] .js-card-senior::before {
+  background:
+    linear-gradient(122deg,
+      rgba(255, 255, 255, 0.88) 0%,
+      rgba(255, 255, 255, 0.38) 16%,
+      transparent 44%,
+      rgba(255, 255, 255, 0.34) 86%,
+      rgba(255, 255, 255, 0.12) 100%);
 }
 
 html[data-theme="light"] .js-card-junior .js-card-ko {
@@ -4196,22 +4416,45 @@ html[data-theme="light"] .js-card-junior .js-card-ko {
 }
 
 html[data-theme="light"] .js-card-junior .js-card-en {
-  color: rgba(0, 0, 0, 0.54);
+  color: rgba(0, 0, 0, 0.56);
 }
 
 html[data-theme="light"] .js-card-senior,
 html[data-theme="light"] .falling-paper-card {
   background:
-    linear-gradient(150deg,
-      rgba(255, 255, 255, 0.62) 0%,
-      rgba(255, 255, 255, 0.24) 52%,
-      rgba(255, 255, 255, 0.10) 100%);
-  border-color: rgba(0, 0, 0, 0.22);
+    linear-gradient(155deg,
+      rgba(255, 255, 255, 0.78) 0%,
+      rgba(248, 248, 248, 0.48) 44%,
+      rgba(226, 228, 232, 0.32) 80%,
+      rgba(255, 255, 255, 0.62) 100%);
+  border: 1px solid rgba(102, 106, 114, 0.44);
   box-shadow:
-    inset 0 1.5px 0 #ffffff,
-    inset 1.5px 0 0 rgba(255, 255, 255, 0.90),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.07),
-    0 14px 34px rgba(0, 0, 0, 0.075);
+    inset 0 2px 0 #ffffff,
+    inset 2px 0 0 #ffffff,
+    inset 0 0 0 3.5px rgba(255, 255, 255, 0.68),
+    inset 0 0 0 4.5px rgba(124, 128, 136, 0.26),
+    inset 0 -2px 5px rgba(100, 106, 116, 0.16),
+    0 18px 40px rgba(20, 22, 26, 0.12),
+    0 4px 10px rgba(20, 22, 26, 0.06);
+}
+
+html[data-theme="light"] .js-card-senior::after {
+  background-image: url("assets/moru_tile_light.jpg");
+  mix-blend-mode: multiply;
+  opacity: 0.42;
+}
+
+html[data-theme="light"] .js-row:first-child .js-card-senior::after {
+  background-image:
+    radial-gradient(ellipse 56% 74% at 50% 62%,
+      rgba(255, 28, 48, 0.46) 0%,
+      rgba(242, 66, 82, 0.24) 40%,
+      rgba(255, 255, 255, 0) 76%),
+    url("assets/moru_tile_light.jpg");
+  background-size: 100% 100%, 100% 100%;
+  background-blend-mode: multiply, normal;
+  mix-blend-mode: multiply;
+  opacity: 0.54;
 }
 
 html[data-theme="light"] .js-card-senior .js-card-ko {
@@ -4281,16 +4524,28 @@ html[data-theme="light"] .zoom-in-polaroid-img {
 
 html[data-theme="light"] .chapter-card {
   background:
-    linear-gradient(152deg,
-      rgba(255, 255, 255, 0.46) 0%,
-      rgba(255, 255, 255, 0.14) 50%,
-      rgba(255, 255, 255, 0.05) 100%);
-  border-color: rgba(0, 0, 0, 0.15);
+    linear-gradient(155deg,
+      rgba(255, 255, 255, 0.74) 0%,
+      rgba(246, 245, 244, 0.42) 42%,
+      rgba(222, 224, 228, 0.28) 78%,
+      rgba(255, 255, 255, 0.56) 100%);
+  border: 1px solid rgba(112, 116, 124, 0.38);
   box-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.96),
-    inset 1.5px 0 0 rgba(255, 255, 255, 0.80),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.05),
-    0 10px 28px rgba(0, 0, 0, 0.045);
+    inset 0 2px 0 #ffffff,
+    inset 2px 0 0 rgba(255, 255, 255, 0.96),
+    inset 0 0 0 3.5px rgba(255, 255, 255, 0.62),
+    inset 0 0 0 4.5px rgba(132, 136, 144, 0.22),
+    inset 0 -2px 5px rgba(105, 110, 120, 0.15),
+    0 16px 36px rgba(20, 22, 26, 0.10);
+}
+
+html[data-theme="light"] .chapter-card::before {
+  background:
+    linear-gradient(122deg,
+      rgba(255, 255, 255, 0.86) 0%,
+      rgba(255, 255, 255, 0.34) 18%,
+      transparent 44%,
+      rgba(255, 255, 255, 0.30) 100%);
 }
 
 html[data-theme="light"] .chapter-card:hover {
