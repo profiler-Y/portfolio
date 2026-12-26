@@ -788,15 +788,9 @@ html[data-theme="light"] .hero-moru-red-orb {
   filter: drop-shadow(0 0 8px rgba(255, 210, 216, 0.44));
 }
 
-/* Subtle Vertical Speed Streaks during high-speed Whip-Pan & Winaid Magnifying Glass Floor Slam */
+/* Disabled 2D vertical speed lines for pure photorealistic studio lens fall */
 .drop-speed-lines {
-  position: absolute;
-  inset: 0;
-  z-index: 21;
-  pointer-events: none;
-  opacity: 0;
-  overflow: hidden;
-  will-change: opacity, transform;
+  display: none;
 }
 
 .drop-speed-lines span {
@@ -901,21 +895,12 @@ html[data-theme="light"] .hero-moru-red-orb {
   will-change: transform;
 }
 
-/* Subtle High-Speed Vertical Hairlines rushing UPWARD during freefall */
+/* Disabled 2D vertical freefall hairlines for clean pure-studio lens drop */
 .winaid-fall-streaks {
-  height: 440vh;
-  background-image:
-    repeating-linear-gradient(90deg,
-      transparent 0px,
-      transparent 96px,
-      rgba(255, 255, 255, 0.04) 97px,
-      transparent 98px,
-      transparent 224px,
-      rgba(255, 255, 255, 0.03) 225px,
-      transparent 226px);
+  display: none;
 }
 
-/* Beat 3 Minimalist Flat Studio Back Wall (Low Horizon at 64% down screen, zero gradients) */
+/* Beat 3 Minimalist Flat Studio Back Wall (Low Horizon at 64% down screen, zero gradients or lines) */
 .winaid-cyclorama-wall {
   position: absolute;
   left: -28vw;
@@ -926,7 +911,7 @@ html[data-theme="light"] .hero-moru-red-orb {
   opacity: 0;
   pointer-events: none;
   background-color: var(--bg-studio);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: none;
   will-change: transform, opacity;
 }
 
@@ -1015,13 +1000,7 @@ html[data-theme="light"] .hero-moru-red-orb {
 }
 
 .winaid-impact-ripple {
-  position: absolute;
-  inset: 6%;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.42);
-  opacity: 0;
-  transform: scale(0.36);
-  will-change: transform, opacity;
+  display: none;
 }
 
 /* Shared Photorealistic Studio Camera Filter Lens Image Base (zero drop shadows) */
@@ -3986,21 +3965,9 @@ html[data-theme="light"] .winaid-fall-env {
   background-color: #efeeed;
 }
 
-html[data-theme="light"] .winaid-fall-streaks {
-  background-image:
-    repeating-linear-gradient(90deg,
-      transparent 0px,
-      transparent 96px,
-      rgba(0, 0, 0, 0.05) 97px,
-      transparent 98px,
-      transparent 224px,
-      rgba(0, 0, 0, 0.035) 225px,
-      transparent 226px);
-}
-
 html[data-theme="light"] .winaid-cyclorama-wall {
   background-color: #efeeed;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.09);
+  border-bottom: none;
 }
 
 html[data-theme="light"] .winaid-floor-surface {
