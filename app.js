@@ -788,9 +788,7 @@
         `translate3d(${xPos.toFixed(2)}cqw, ${yPos.toFixed(2)}cqw, 0) ` +
         `rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) scale(${airScale.toFixed(4)})`;
       winaidAirMag.style.transform = `rotateZ(${rotZ.toFixed(2)}deg)`;
-      winaidAirMag.style.filter = vBlurY > 0.35
-        ? "url(#winaid-vblur)"
-        : "drop-shadow(0 28px 40px rgba(0, 0, 0, 0.62))";
+      winaidAirMag.style.filter = vBlurY > 0.35 ? "url(#winaid-vblur)" : "none";
     }
 
     // Store Beat 2 vBlur so updateWinaidStage can merge Beat 3 floor-slam vBlur cleanly
@@ -955,11 +953,11 @@
     const spx = reducedMotion ? 0 : pointerOffset.cx;
     const spy = reducedMotion ? 0 : pointerOffset.cy;
 
-    // Subtle editorial rotation keeping "PROFILER : Y" engraving clearly readable + live hover glide over "WHY"
+    // 1C Asymmetric Editorial Offset: glides smoothly right-down (+11cqw, +2.5cqw) over "Why / work" in Top-View!
     const topBlend = smoothstep(0.25, 1.0, craneT);
-    const magRotZ = reducedMotion ? 0 : (5 * topBlend + spx * 2.2 * topBlend);
-    const magDx = (spx * 3.4 * topBlend);
-    const magDy = (spy * 2.2 * topBlend);
+    const magRotZ = reducedMotion ? 0 : (4 * topBlend + spx * 2.0 * topBlend);
+    const magDx = (11.0 * topBlend) + (spx * 3.4 * topBlend);
+    const magDy = (2.5 * topBlend) + (spy * 2.2 * topBlend);
 
     if (winaidFloorMagStage) {
       winaidFloorMagStage.style.opacity = topMagIn.toFixed(4);
@@ -973,18 +971,18 @@
       winaidTopMagRig.style.transform = `rotateZ(${magRotZ.toFixed(2)}deg)`;
     }
 
-    // Real Synchronized 1.26x Optically Magnified "WHY" Refracted Inside the Symmetrical Camera Filter Lens!
-    // Lens optical center sits dead-center at (50%, 50%) inside lense_top.png -> zero static offset!
+    // Real Synchronized 1.24x Optically Magnified & Snell-Refracted Left-Aligned "Profiling / Why we work"
+    // Floor text left-middle anchor sits at (8cqw, 50%) = (-42cqw, 0) from floor center
     if (winaidLensRefractWrap) {
       const refractOp = smoothstep(0.26, 0.84, craneT);
-      const vx = -magDx;
+      const vx = -42.0 - magDx;
       const vy = -magDy;
-      const magPower = 1.26;
+      const magPower = 1.24;
       winaidLensRefractWrap.style.opacity = refractOp.toFixed(4);
       winaidLensRefractWrap.style.transform =
         `rotateZ(${(-magRotZ).toFixed(2)}deg) ` +
         `translate3d(${(vx * magPower).toFixed(2)}cqw, ${(vy * magPower).toFixed(2)}cqw, 0) ` +
-        `scale(${magPower}) translate(-50%, -50%)`;
+        `scale(${magPower}) translate(0, -50%)`;
     }
 
     if (winaidImpactShadow) {

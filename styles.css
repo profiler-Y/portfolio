@@ -526,7 +526,7 @@ button {
   will-change: transform;
 }
 
-/* Beat 2 Continuous Upward-Rushing Vertical Fall Environment (sells true downward gravity!) */
+/* Beat 2 Continuous Upward-Rushing Vertical Fall Environment (flat solid background, zero gradients) */
 .winaid-fall-env {
   position: absolute;
   left: -50vw;
@@ -537,7 +537,7 @@ button {
   pointer-events: none;
   overflow: hidden;
   opacity: 0;
-  background-color: #141415;
+  background-color: #1a1a1a;
   will-change: opacity;
 }
 
@@ -550,68 +550,21 @@ button {
   will-change: transform;
 }
 
-/* Depth Layer 1: Soft Blurred Studio Architectural Light Columns rushing UPWARD */
-.winaid-fall-columns {
-  height: 380vh;
-  background-image:
-    radial-gradient(ellipse 34% 16% at 24% 14%, rgba(255, 240, 244, 0.085) 0%, transparent 72%),
-    radial-gradient(ellipse 42% 18% at 72% 28%, rgba(146, 36, 52, 0.11) 0%, transparent 74%),
-    radial-gradient(ellipse 38% 15% at 44% 46%, rgba(255, 246, 248, 0.09) 0%, transparent 70%),
-    radial-gradient(ellipse 46% 18% at 78% 64%, rgba(128, 30, 44, 0.10) 0%, transparent 74%),
-    radial-gradient(ellipse 36% 16% at 28% 82%, rgba(255, 242, 246, 0.085) 0%, transparent 72%),
-    linear-gradient(90deg,
-      transparent 0%,
-      rgba(255, 255, 255, 0.025) 18%,
-      transparent 34%,
-      rgba(255, 236, 242, 0.032) 52%,
-      transparent 68%,
-      rgba(255, 255, 255, 0.022) 84%,
-      transparent 100%);
-  filter: blur(22px);
-}
-
-/* Depth Layer 2: High-Speed Vertical Air & Light Streaks rushing rapidly UPWARD */
+/* Subtle High-Speed Vertical Hairlines rushing UPWARD during freefall */
 .winaid-fall-streaks {
   height: 440vh;
   background-image:
     repeating-linear-gradient(90deg,
       transparent 0px,
-      transparent 78px,
-      rgba(255, 244, 248, 0.055) 79px,
-      transparent 81px,
-      transparent 192px,
-      rgba(255, 224, 232, 0.045) 193px,
-      transparent 195px);
-  -webkit-mask-image: repeating-linear-gradient(180deg,
-      transparent 0vh,
-      rgba(0, 0, 0, 0.9) 14vh,
-      transparent 34vh,
-      transparent 52vh,
-      rgba(0, 0, 0, 0.75) 68vh,
-      transparent 88vh);
-  mask-image: repeating-linear-gradient(180deg,
-      transparent 0vh,
-      rgba(0, 0, 0, 0.9) 14vh,
-      transparent 34vh,
-      transparent 52vh,
-      rgba(0, 0, 0, 0.75) 68vh,
-      transparent 88vh);
+      transparent 96px,
+      rgba(255, 255, 255, 0.04) 97px,
+      transparent 98px,
+      transparent 224px,
+      rgba(255, 255, 255, 0.03) 225px,
+      transparent 226px);
 }
 
-/* Depth Layer 3: Fast Foreground Optical Bokeh & Atmospheric Studio Dust rushing UPWARD */
-.winaid-fall-bokeh {
-  height: 420vh;
-  background-image:
-    radial-gradient(circle at 18% 12%, rgba(255, 248, 250, 0.14) 0%, transparent 1.2%),
-    radial-gradient(circle at 82% 22%, rgba(255, 232, 238, 0.12) 0%, transparent 1.6%),
-    radial-gradient(circle at 34% 38%, rgba(255, 250, 252, 0.11) 0%, transparent 1.0%),
-    radial-gradient(circle at 68% 52%, rgba(255, 226, 234, 0.13) 0%, transparent 1.5%),
-    radial-gradient(circle at 22% 68%, rgba(255, 246, 248, 0.12) 0%, transparent 1.3%),
-    radial-gradient(circle at 76% 84%, rgba(255, 240, 244, 0.14) 0%, transparent 1.1%);
-  filter: blur(2px);
-}
-
-/* Beat 3 Minimalist Dark Studio Cyclorama Back Wall (Low Horizon at 64% down screen, sweeps up during 90° Top-View crane) */
+/* Beat 3 Minimalist Flat Studio Back Wall (Low Horizon at 64% down screen, zero gradients) */
 .winaid-cyclorama-wall {
   position: absolute;
   left: -28vw;
@@ -621,28 +574,12 @@ button {
   z-index: 2;
   opacity: 0;
   pointer-events: none;
-  background:
-    radial-gradient(ellipse 60% 54% at 50% 68%, rgba(255, 246, 248, 0.085) 0%, rgba(132, 32, 46, 0.045) 44%, transparent 76%),
-    linear-gradient(180deg, #121214 0%, #1c1c1f 62%, #28272b 96%, #1f1e22 100%);
-  border-bottom: 1px solid rgba(255, 242, 246, 0.09);
+  background-color: #1a1a1a;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   will-change: transform, opacity;
 }
 
-/* Subtle Atmospheric Soft Studio Light Veil (echoes Winaid's delicate volumetric haze) */
-.winaid-studio-veil {
-  position: absolute;
-  inset: -12%;
-  z-index: 7;
-  opacity: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(ellipse 32% 72% at 62% 44%, rgba(255, 248, 250, 0.06) 0%, rgba(255, 232, 238, 0.018) 44%, transparent 74%),
-    radial-gradient(ellipse 26% 54% at 38% 60%, rgba(164, 42, 58, 0.045) 0%, transparent 72%);
-  filter: blur(28px);
-  will-change: transform, opacity;
-}
-
-/* Shared 3D Camera Crane Rig -> Obsidian Studio Floor Plane (Low Eye-Level 78deg -> True Top-View 0deg) */
+/* Shared 3D Camera Crane Rig -> Flat Studio Floor Plane (Low Eye-Level 78deg -> True Top-View 0deg) */
 .winaid-floor-camera {
   position: absolute;
   inset: 0;
@@ -662,59 +599,49 @@ button {
   will-change: transform, opacity;
 }
 
-/* Seamless Dark Studio Floor Surface (extends well past ultrawide viewport edges) */
+/* Pure Flat Solid Studio Floor Surface (zero gradients) */
 .winaid-floor-surface {
   position: absolute;
   inset: -75%;
   z-index: 1;
   pointer-events: none;
-  background:
-    radial-gradient(ellipse 46% 38% at 48% 50%, rgba(255, 246, 248, 0.10) 0%, rgba(138, 34, 48, 0.055) 38%, transparent 72%),
-    radial-gradient(rgba(255, 255, 255, 0.024) 1px, transparent 1px),
-    linear-gradient(178deg, #141414 0%, #1d1c20 48%, #161518 82%, #141414 100%);
-  background-size: 100% 100%, 18px 18px, 100% 100%;
+  background-color: #1a1a1a;
 }
 
-/* Giant Sculptural Editorial Floor Typography ("WHY" — unfolds from low foreshortened horizon into macro Top-View) */
+/* 1C Left-Aligned Editorial Floor Typography ("Profiling / Why we work" — zero shadows) */
 .winaid-floor-typo {
   position: absolute;
-  inset: 0;
+  left: 8cqw;
+  top: 50%;
+  transform: translateY(-50%);
   z-index: 2;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
   pointer-events: none;
   user-select: none;
 }
 
-.winaid-floor-eyebrow {
-  position: absolute;
-  top: 7.5cqw;
-  left: 50%;
-  transform: translateX(-50%);
-  font-family: var(--font-sans);
-  font-weight: 500;
-  font-size: 1.05cqw;
-  letter-spacing: 0.36em;
-  color: rgba(255, 232, 238, 0.28);
-  white-space: nowrap;
-}
-
 .winaid-floor-word {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
   font-family: var(--font-serif);
   font-weight: 400;
-  font-size: 38cqw;
-  line-height: 0.84;
-  letter-spacing: 0.03em;
+  font-size: 16.5cqw;
+  line-height: 0.90;
+  letter-spacing: -0.02em;
+  text-align: left;
   white-space: nowrap;
-  color: rgba(244, 241, 242, 0.28);
-  text-shadow:
-    0 2px 34px rgba(0, 0, 0, 0.56),
-    0 -1px 0 rgba(255, 236, 240, 0.14);
+  color: rgba(244, 243, 240, 0.30);
 }
 
-/* Floor Contact Shadow & Crisp Optical Impact Ripple Ring on Slam (centered on symmetrical camera lens) */
+.winaid-floor-line {
+  display: block;
+}
+
+/* Crisp Optical Impact Ring on Slam (no shadows) */
 .winaid-floor-impact {
   position: absolute;
   left: 50%;
@@ -726,48 +653,29 @@ button {
   pointer-events: none;
 }
 
-.winaid-impact-shadow {
-  position: absolute;
-  inset: 16%;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.26) 56%, transparent 78%);
-  filter: blur(16px);
-  opacity: 0;
-  will-change: opacity, transform;
-}
-
 .winaid-impact-ripple {
   position: absolute;
   inset: 6%;
   border-radius: 50%;
-  border: 1.25px solid rgba(255, 240, 244, 0.52);
-  box-shadow: 0 0 26px rgba(190, 210, 235, 0.24), inset 0 0 14px rgba(255, 244, 248, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.42);
   opacity: 0;
   transform: scale(0.36);
   will-change: transform, opacity;
 }
 
-/* Shared Photorealistic Studio Silver Magnifying Glass Image Base */
+/* Shared Photorealistic Studio Camera Filter Lens Image Base (zero drop shadows) */
 .winaid-mag-photo {
   width: 100%;
   height: auto;
   display: block;
   user-select: none;
   pointer-events: none;
+  filter: none;
 }
 
 .winaid-mag-photo.is-top {
   position: relative;
   z-index: 2;
-  filter: drop-shadow(0 16px 28px rgba(0, 0, 0, 0.52));
-}
-
-.winaid-mag-photo.is-air {
-  filter: drop-shadow(0 28px 40px rgba(0, 0, 0, 0.62));
-}
-
-.winaid-mag-photo.is-side {
-  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.56));
 }
 
 /* Overhead Top-View Camera Filter Lens (PROFILER : Y) Resting on Floor Plane */
@@ -785,18 +693,6 @@ button {
   will-change: transform, opacity;
 }
 
-.winaid-floor-mag-shadow {
-  position: absolute;
-  left: 12%;
-  top: 20.5%;
-  width: 76%;
-  aspect-ratio: 1 / 1;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(0, 0, 0, 0.56) 0%, rgba(0, 0, 0, 0.28) 58%, transparent 78%);
-  filter: blur(14px);
-  transform: translateZ(-2px);
-}
-
 .winaid-top-mag-rig {
   position: relative;
   width: 100%;
@@ -805,7 +701,8 @@ button {
   will-change: transform;
 }
 
-/* Circular Inner Optical Lens Aperture (exact measured 50%, 50%, diameter 63.77% of lense_top.png) */
+/* Circular Inner Optical Lens Aperture (exact measured 50%, 50%, diameter 63.77% of lense_top.png)
+   Applies physical Snell's Law light refraction (#camera-lens-refract) with zero chromatic color fringing */
 .winaid-lens-aperture {
   position: absolute;
   left: 18.11%;
@@ -816,22 +713,20 @@ button {
   border-radius: 50%;
   overflow: hidden;
   z-index: 1;
-  -webkit-backdrop-filter: brightness(1.06) contrast(1.06);
-  backdrop-filter: brightness(1.06) contrast(1.06);
-  background:
-    radial-gradient(circle at 34% 30%,
-      rgba(255, 255, 255, 0.06) 0%,
-      rgba(22, 22, 26, 0.28) 72%,
-      rgba(12, 12, 16, 0.42) 100%);
+  background-color: #1a1a1a;
+  filter: url(#camera-lens-refract);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
 }
 
-/* Synchronized 1.26x Optically Magnified Floor Typography Refracted Inside the Real Silver Lens */
+/* Synchronized 1.24x Optically Magnified & Snell-Refracted Floor Typography Inside the Lens */
 .winaid-lens-refract-wrap {
   position: absolute;
   left: 50%;
   top: 50%;
+  transform-origin: 0 0;
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  align-items: flex-start;
   justify-content: center;
   pointer-events: none;
   user-select: none;
@@ -840,36 +735,36 @@ button {
 }
 
 .winaid-lens-refract-word {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
   font-family: var(--font-serif);
   font-weight: 400;
-  font-size: 38cqw;
-  line-height: 0.84;
-  letter-spacing: 0.03em;
+  font-size: 16.5cqw;
+  line-height: 0.90;
+  letter-spacing: -0.02em;
+  text-align: left;
   white-space: nowrap;
-  color: rgba(250, 248, 250, 0.92);
-  text-shadow:
-    0 2px 18px rgba(0, 0, 0, 0.45),
-    -1.2px 0 0 rgba(255, 214, 224, 0.16),
-    1.2px 0 0 rgba(206, 232, 255, 0.18);
+  color: #f4f3f0;
 }
 
-/* Dynamic Sweeping Skylight Specular Reflection Across Lens Interior */
+/* Pure-White Curved Glass Light Specular Sheen (optical light refraction highlight, zero color fringing) */
 .winaid-lens-sheen {
   position: absolute;
   inset: -32%;
   pointer-events: none;
   background:
     linear-gradient(126deg,
-      transparent 24%,
-      rgba(255, 255, 255, 0.04) 38%,
-      rgba(255, 255, 255, 0.22) 47%,
-      rgba(228, 242, 255, 0.08) 55%,
-      transparent 68%);
+      transparent 28%,
+      rgba(255, 255, 255, 0.03) 40%,
+      rgba(255, 255, 255, 0.18) 48%,
+      rgba(255, 255, 255, 0.04) 55%,
+      transparent 66%);
   transform: translate3d(var(--lens-sheen-x, 0%), var(--lens-sheen-y, 0%), 0);
   will-change: transform;
 }
 
-/* Beat 2 Mid-Air Falling & 3D Tumbling Silver Magnifying Glass */
+/* Beat 2 Mid-Air Falling & 3D Tumbling Camera Filter Lens */
 .winaid-air-mag-wrap {
   position: absolute;
   inset: 0;
@@ -898,13 +793,13 @@ button {
   will-change: transform, filter;
 }
 
-/* Beat 3 Low Eye-Level Floor Slam -> Metallic 2-Bounce -> Crisp Profile Camera Lens */
+/* Beat 3 Low Eye-Level Floor Slam -> Metallic 2-Bounce -> Level Profile Camera Lens (lense_side_2.png: 3044x1344) */
 .winaid-side-mag-wrap {
   position: absolute;
   left: 50%;
   top: 75.5%;
-  width: 43cqw;
-  aspect-ratio: 1786 / 2240;
+  width: 40cqw;
+  aspect-ratio: 3044 / 1344;
   z-index: 6;
   pointer-events: none;
   opacity: 0;
@@ -912,24 +807,11 @@ button {
   will-change: transform, opacity;
 }
 
-.winaid-side-mag-shadow {
-  position: absolute;
-  left: 13%;
-  right: 13%;
-  top: 61%;
-  height: 11%;
-  border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.84) 0%, rgba(0, 0, 0, 0.42) 52%, transparent 78%);
-  filter: blur(11px);
-  transform-origin: 50% 50%;
-  will-change: transform, opacity;
-}
-
 .winaid-side-mag-body {
   position: relative;
   width: 100%;
   height: 100%;
-  transform-origin: 50% 62%;
+  transform-origin: 50% 78%;
   will-change: transform, filter;
 }
 
@@ -3637,24 +3519,9 @@ html[data-theme="light"] .hud-fill {
   background: #5b1c1f;
 }
 
-/* Winaid Bright Alabaster Gallery Studio Drop & Floor (matches record.mov bright studio!) */
+/* Winaid Flat Alabaster Gallery Studio Drop & Floor (pure flat #f3f2ee, zero gradients, zero shadows) */
 html[data-theme="light"] .winaid-fall-env {
-  background-color: #ecebe7;
-}
-
-html[data-theme="light"] .winaid-fall-columns {
-  background-image:
-    radial-gradient(ellipse 34% 16% at 24% 14%, rgba(255, 255, 255, 0.75) 0%, transparent 72%),
-    radial-gradient(ellipse 42% 18% at 72% 28%, rgba(164, 52, 64, 0.08) 0%, transparent 74%),
-    radial-gradient(ellipse 38% 15% at 44% 46%, rgba(255, 255, 255, 0.7) 0%, transparent 70%),
-    linear-gradient(90deg,
-      transparent 0%,
-      rgba(20, 20, 22, 0.04) 18%,
-      transparent 34%,
-      rgba(255, 255, 255, 0.45) 52%,
-      transparent 68%,
-      rgba(20, 20, 22, 0.035) 84%,
-      transparent 100%);
+  background-color: #f3f2ee;
 }
 
 html[data-theme="light"] .winaid-fall-streaks {
@@ -3662,77 +3529,39 @@ html[data-theme="light"] .winaid-fall-streaks {
     repeating-linear-gradient(
       90deg,
       transparent 0px,
-      transparent 78px,
-      rgba(24, 22, 22, 0.065) 79px,
-      transparent 81px,
-      transparent 192px,
-      rgba(128, 30, 44, 0.05) 193px,
-      transparent 195px
+      transparent 96px,
+      rgba(23, 22, 22, 0.05) 97px,
+      transparent 98px,
+      transparent 224px,
+      rgba(23, 22, 22, 0.035) 225px,
+      transparent 226px
     );
 }
 
-html[data-theme="light"] .winaid-fall-bokeh {
-  background-image:
-    radial-gradient(circle at 18% 12%, rgba(255, 255, 255, 0.75) 0%, transparent 1.4%),
-    radial-gradient(circle at 82% 22%, rgba(24, 22, 22, 0.08) 0%, transparent 1.6%),
-    radial-gradient(circle at 34% 38%, rgba(255, 255, 255, 0.65) 0%, transparent 1.1%),
-    radial-gradient(circle at 68% 52%, rgba(146, 36, 50, 0.09) 0%, transparent 1.5%);
-}
-
 html[data-theme="light"] .winaid-cyclorama-wall {
-  background:
-    radial-gradient(ellipse 60% 54% at 50% 68%, rgba(255, 255, 255, 0.75) 0%, transparent 76%),
-    linear-gradient(180deg, #e5e4df 0%, #eeede9 62%, #dedcd6 96%, #d5d3cd 100%);
-  border-bottom: 1px solid rgba(23, 22, 22, 0.08);
-}
-
-html[data-theme="light"] .winaid-studio-veil {
-  background:
-    radial-gradient(ellipse 32% 72% at 62% 44%, rgba(255, 255, 255, 0.42) 0%, transparent 74%),
-    radial-gradient(ellipse 26% 54% at 38% 60%, rgba(154, 42, 54, 0.05) 0%, transparent 72%);
+  background-color: #f3f2ee;
+  border-bottom: 1px solid rgba(23, 22, 22, 0.09);
 }
 
 html[data-theme="light"] .winaid-floor-surface {
-  background:
-    radial-gradient(ellipse 46% 38% at 48% 50%, rgba(255, 255, 255, 0.72) 0%, rgba(226, 224, 218, 0.25) 45%, transparent 76%),
-    radial-gradient(rgba(23, 22, 22, 0.045) 1px, transparent 1px),
-    linear-gradient(178deg, #f3f2ee 0%, #e7e5df 48%, #eeede8 82%, #f3f2ee 100%);
-  background-size: 100% 100%, 18px 18px, 100% 100%;
-}
-
-html[data-theme="light"] .winaid-floor-eyebrow {
-  color: rgba(23, 22, 22, 0.42);
+  background-color: #f3f2ee;
 }
 
 html[data-theme="light"] .winaid-floor-word {
   color: rgba(23, 22, 22, 0.24);
-  text-shadow: 0 2px 24px rgba(255, 255, 255, 0.65);
 }
 
 html[data-theme="light"] .winaid-lens-aperture {
-  background:
-    radial-gradient(circle at 34% 30%,
-      rgba(255, 255, 255, 0.35) 0%,
-      rgba(244, 243, 239, 0.22) 72%,
-      rgba(180, 184, 192, 0.18) 100%);
+  background-color: #f3f2ee;
+  box-shadow: inset 0 0 0 1px rgba(23, 22, 22, 0.14);
 }
 
 html[data-theme="light"] .winaid-lens-refract-word {
-  color: rgba(20, 18, 18, 0.92);
-  text-shadow:
-    0 2px 14px rgba(255, 255, 255, 0.45),
-    -1.2px 0 0 rgba(164, 42, 56, 0.14),
-    1.2px 0 0 rgba(70, 120, 168, 0.14);
+  color: #171616;
 }
 
 html[data-theme="light"] .winaid-impact-ripple {
-  border-color: rgba(91, 28, 31, 0.38);
-  box-shadow: 0 0 22px rgba(91, 28, 31, 0.14);
-}
-
-html[data-theme="light"] .winaid-floor-mag-shadow,
-html[data-theme="light"] .winaid-side-mag-shadow {
-  background: radial-gradient(ellipse at center, rgba(20, 18, 18, 0.42) 0%, rgba(20, 18, 18, 0.18) 54%, transparent 78%);
+  border-color: rgba(23, 22, 22, 0.34);
 }
 
 /* Horizontal Chapters + Radial Hairlines + Crystal White Glassmorphism Cards */
