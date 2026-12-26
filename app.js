@@ -89,6 +89,7 @@
   const winaidFloorMagStage = document.getElementById("winaid-floor-mag-stage");
   const winaidTopMagRig = document.getElementById("winaid-top-mag-rig");
   const winaidTopPhoto = document.getElementById("winaid-top-photo");
+  const winaidTopHand = document.getElementById("winaid-top-hand");
   const winaidLensRimAnchor = document.getElementById("winaid-lens-rim-anchor");
   const winaidLensRefractWrap = document.getElementById("winaid-lens-refract-wrap");
   const winaidSideMagWrap = document.getElementById("winaid-side-mag-wrap");
@@ -1038,6 +1039,20 @@
 
     if (winaidTopMagRig) {
       winaidTopMagRig.style.transform = `rotateZ(${magRotZ.toFixed(2)}deg)`;
+    }
+
+    // Top-View Sculptural Hand gliding in from bottom-right to cradle the frameless crystal lens (record.mov gesture)
+    if (winaidTopHand) {
+      const handRaw = clamp01((craneT - 0.50) / 0.46);
+      const handEase = reducedMotion ? (handRaw > 0.25 ? 1 : 0) : (1 - Math.pow(1 - handRaw, 3));
+      const handOp = smoothstep(0.46, 0.74, craneT);
+      const hTx = (1 - handEase) * 32;
+      const hTy = (1 - handEase) * 38;
+      const hRot = (1 - handEase) * 11;
+      const hSc = 1 + (1 - handEase) * 0.06;
+      winaidTopHand.style.opacity = handOp.toFixed(4);
+      winaidTopHand.style.transform =
+        `translate3d(${hTx.toFixed(2)}%, ${hTy.toFixed(2)}%, 0) rotateZ(${hRot.toFixed(2)}deg) scale(${hSc.toFixed(4)})`;
     }
 
     // Real Synchronized 1.24x Optically Magnified & Prism-Refracted Left-Aligned "Profiling / Why we work"
