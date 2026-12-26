@@ -43,6 +43,8 @@ html {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+  font-variant-ligatures: common-ligatures contextual;
+  font-feature-settings: "liga" 1, "clig" 1, "kern" 1;
 }
 
 body {
@@ -967,8 +969,9 @@ html[data-theme="light"] .hero-moru-red-orb {
   font-weight: 400;
   font-size: 16.5cqw;
   line-height: 0.90;
-  letter-spacing: -0.014em;
-  font-variant-ligatures: none;
+  letter-spacing: 0;
+  font-variant-ligatures: common-ligatures contextual;
+  font-feature-settings: "liga" 1, "clig" 1, "kern" 1;
   text-align: left;
   white-space: nowrap;
   color: rgba(244, 243, 240, 0.34);
@@ -981,10 +984,12 @@ html[data-theme="light"] .hero-moru-red-orb {
   transform-origin: 0 50%;
 }
 
-/* Micro-kerning between f terminal and i dot in Instrument Serif ("Profiling") */
-.fi-kern {
-  display: inline-block;
-  margin-right: 0.045em;
+/* Universal Instrument Serif OpenType 'fi' connected ligature preservation (even inside tracked headlines) */
+.fi-ligature {
+  display: inline;
+  letter-spacing: 0 !important;
+  font-variant-ligatures: common-ligatures contextual;
+  font-feature-settings: "liga" 1, "clig" 1, "dlig" 1, "kern" 1;
 }
 
 /* Crisp Optical Impact Ring on Slam (aligned to +11cqw, +2.5cqw Top-View lens position) */
@@ -1090,8 +1095,9 @@ html[data-theme="light"] .hero-moru-red-orb {
   font-weight: 400;
   font-size: 16.5cqw;
   line-height: 0.90;
-  letter-spacing: -0.014em;
-  font-variant-ligatures: none;
+  letter-spacing: 0;
+  font-variant-ligatures: common-ligatures contextual;
+  font-feature-settings: "liga" 1, "clig" 1, "kern" 1;
   text-align: left;
   white-space: nowrap;
   color: #f4f3f0;
