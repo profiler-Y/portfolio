@@ -7,8 +7,8 @@
    ========================================================================== */
 
 :root {
-  --bg-studio: #141414;
-  --bg-studio-deep: #111111;
+  --bg-studio: #1a1a1a;
+  --bg-studio-deep: #141414;
   --burgundy-base: #5c1a1d;
   --burgundy-deep: #431215;
   --ink-white: #f2f1ef;
@@ -157,53 +157,14 @@ button {
   opacity: 1;
 }
 
-/* Dark Studio Backdrop with Seamless Edge-to-Edge Micro-Dot Matrix & Soft Ambient Backlights */
+/* Pure Flat #1a1a1a Hero Page Backdrop (zero gradients) */
 .glass-studio-backdrop {
   position: absolute;
   inset: 0;
   z-index: 0;
   pointer-events: none;
   overflow: hidden;
-  background-color: var(--bg-studio);
-}
-
-.glass-studio-dots {
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px);
-  background-size: 18px 18px;
-}
-
-.glass-studio-glow {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(72px);
-  pointer-events: none;
-  will-change: transform, opacity;
-}
-
-.glow-burgundy-1 {
-  width: 56vw;
-  height: 52vh;
-  right: 4vw;
-  top: 22vh;
-  background: radial-gradient(circle, rgba(162, 38, 54, 0.42) 0%, rgba(104, 22, 32, 0.18) 52%, transparent 76%);
-}
-
-.glow-burgundy-2 {
-  width: 44vw;
-  height: 44vh;
-  left: 16vw;
-  bottom: -6vh;
-  background: radial-gradient(circle, rgba(132, 30, 42, 0.34) 0%, rgba(78, 16, 24, 0.12) 55%, transparent 78%);
-}
-
-.glow-pearl {
-  width: 38vw;
-  height: 36vh;
-  left: 44vw;
-  top: 12vh;
-  background: radial-gradient(circle, rgba(255, 236, 240, 0.15) 0%, rgba(255, 214, 222, 0.05) 50%, transparent 75%);
+  background: #1a1a1a;
 }
 
 /* Coordinate-locked 5692:3200 3D Glass Stage (exact 1:1 lock with hero tabs & logo) */
