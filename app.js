@@ -1510,6 +1510,24 @@
     return t * t * (3 - 2 * t);
   }
 
+  function syncHeroTitleOpticalAlign() {
+    if (!glassDossierStage) return;
+    const headerLeft = siteHeader ? siteHeader.querySelector(".header-left") : null;
+    if (!headerLeft) return;
+    const stageRect = glassDossierStage.getBoundingClientRect();
+    const headerRect = headerLeft.getBoundingClientRect();
+    if (stageRect.width < 10) return;
+    // Optical hanging alignment (Option 2):
+    // Align Instrument Serif capital 'P' thick vertical stem directly under "Jiyeon Kim"'s 'J'
+    // while letting only the thin left serif overhang slightly (~1.75% of stage width at 24.2cqw).
+    const serifOverhang = stageRect.width * 0.0175;
+    const rawLeftPx = headerRect.left - stageRect.left - serifOverhang;
+    const alignedLeftPx = stageRect.left <= headerRect.left
+      ? Math.max(-stageRect.left + 8, rawLeftPx)
+      : stageRect.width * 0.0365;
+    glassDossierStage.style.setProperty("--hero-title-left", `${alignedLeftPx.toFixed(2)}px`);
+  }
+
   function updateRunwayLayout() {
     const vh = window.innerHeight || 800;
     const vw = window.innerWidth || 1280;
@@ -1519,6 +1537,7 @@
     stringDist = Math.round(vh * (vw <= 640 ? 0.65 : 0.78));
     zoomDist = Math.round(vh * (vw <= 640 ? 3.2 : 3.8));
     runway.style.height = `${Math.round(vh + verticalDist + horizontalDist + dropDist + stringDist + zoomDist)}px`;
+    syncHeroTitleOpticalAlign();
     measureCardPackMetrics();
     measureFallingPaperOrigin();
   }
