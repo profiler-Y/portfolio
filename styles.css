@@ -364,6 +364,7 @@ button {
   0% {
     opacity: 0.88;
   }
+
   100% {
     opacity: 1;
   }
@@ -694,7 +695,8 @@ button {
   font-weight: 400;
   font-size: 16.5cqw;
   line-height: 0.90;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.014em;
+  font-variant-ligatures: none;
   text-align: left;
   white-space: nowrap;
   color: rgba(244, 243, 240, 0.34);
@@ -705,6 +707,12 @@ button {
   display: block;
   transform: scaleX(1.2);
   transform-origin: 0 50%;
+}
+
+/* Micro-kerning between f terminal and i dot in Instrument Serif ("Profiling") */
+.fi-kern {
+  display: inline-block;
+  margin-right: 0.045em;
 }
 
 /* Crisp Optical Impact Ring on Slam (no shadows) */
@@ -816,7 +824,8 @@ button {
   font-weight: 400;
   font-size: 16.5cqw;
   line-height: 0.90;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.014em;
+  font-variant-ligatures: none;
   text-align: left;
   white-space: nowrap;
   color: #f4f3f0;
@@ -1394,27 +1403,11 @@ body.is-editing .folder-tab:hover .tab-label {
 }
 
 .h-intro-slide {
-  position: relative;
   width: clamp(260px, 27vw, 390px);
   display: flex;
   flex-direction: column;
   justify-content: center;
   padding-right: clamp(8px, 1.4vw, 20px);
-}
-
-.h-intro-copy {
-  position: relative;
-  transform-origin: center center;
-  will-change: transform, opacity;
-}
-
-.h-intro-copy .h-intro-note {
-  margin-bottom: 0;
-}
-
-.h-intro-slide .h-scroll-hint {
-  margin-top: 28px;
-  will-change: opacity, transform;
 }
 
 .chapters-kicker {
@@ -3687,16 +3680,14 @@ html[data-theme="light"] .winaid-fall-env {
 
 html[data-theme="light"] .winaid-fall-streaks {
   background-image:
-    repeating-linear-gradient(
-      90deg,
+    repeating-linear-gradient(90deg,
       transparent 0px,
       transparent 96px,
       rgba(23, 22, 22, 0.05) 97px,
       transparent 98px,
       transparent 224px,
       rgba(23, 22, 22, 0.035) 225px,
-      transparent 226px
-    );
+      transparent 226px);
 }
 
 html[data-theme="light"] .winaid-cyclorama-wall {
@@ -3734,12 +3725,7 @@ html[data-theme="light"] .winaid-impact-ripple {
 
 /* Horizontal Chapters + Radial Hairlines + Crystal White Glassmorphism Cards */
 html[data-theme="light"] .horizontal-layer {
-  background: linear-gradient(to right,
-      rgba(243, 242, 238, 0) 0px,
-      rgba(243, 242, 238, 0.14) calc(var(--cards-start-x, 460px) * 0.55),
-      rgba(243, 242, 238, 0.90) calc(var(--cards-start-x, 460px) - 24px),
-      #f3f2ee var(--cards-start-x, 460px),
-      #f3f2ee 100%);
+  background-color: #f3f2ee;
 }
 
 html[data-theme="light"] .chapters-kicker,
