@@ -107,9 +107,16 @@ button {
 
 .header-right {
   justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(12px, 1.5vw, 22px);
   text-align: left;
   font-size: clamp(10.5px, 0.96vw, 13.5px);
   color: rgba(242, 241, 239, 0.92);
+}
+
+.header-right-meta {
+  text-align: left;
 }
 
 .header-line {
@@ -157,28 +164,18 @@ button {
   opacity: 1;
 }
 
-/* Exact Seamless #101010 Studio Backdrop matching hero_glass.png edges (zero seam on ultrawide & mobile) */
+/* Exact Seamless #141416 Studio Backdrop matching hero_glass_dark.jpg edges (zero seam on ultrawide & mobile) */
 .glass-studio-backdrop {
   position: absolute;
   inset: 0;
   z-index: 0;
   pointer-events: none;
   overflow: hidden;
-  background: #101010;
+  background: #141416;
+  transition: background-color 0.36s ease;
 }
 
-/* Full-Viewport Pure-Code WebGL GLSL Glass & Moru Dossier Canvas (zero edge seam on any viewport!) */
-.hero-glass-canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-  z-index: 1;
-  pointer-events: none;
-}
-
-/* Coordinate-locked 16:9 Stage (1:1 lock with hero tabs, logo & speed lines) */
+/* Coordinate-locked 16:9 Stage (1:1 lock with hero_glass_dark/light.jpg, tabs & logo) */
 .glass-dossier-stage {
   position: relative;
   z-index: 2;
@@ -196,60 +193,154 @@ button {
   pointer-events: none;
 }
 
-.glass-stack-3d {
+/* 3D Perspective Container for Photorealistic 2mm Thin Glass Render + 6-Sheet Domino Spill */
+.hero-3d-stack {
   position: absolute;
   inset: 0;
   perspective: 1450px;
-  perspective-origin: 50% 54%;
+  perspective-origin: 54% 52%;
   transform-style: preserve-3d;
-  will-change: transform;
 }
 
-/* Photorealistic Studio-Rendered Glass Dossier Plate (hero_glass.png + seamless mobile fluted bottom tail) */
-.hero-glass-plate {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  transform-origin: 50% 62%;
+.hero-3d-rest,
+.hero-3d-spill-layers {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.hero-3d-rest {
+  transform-origin: 54% 58%;
   will-change: transform, opacity;
 }
 
-.hero-glass-photo {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  user-select: none;
+.hero-3d-spill-layers {
+  opacity: 0;
+  visibility: hidden;
   pointer-events: none;
 }
 
-/* Seamless vertically-mirrored fluted Moru continuation below 16:9 frame so mobile portrait never cuts off */
-.hero-glass-bottom-tail {
+.hero-3d-stack.is-spilling .hero-3d-rest {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.hero-3d-stack.is-spilling .hero-3d-spill-layers {
+  opacity: 1;
+  visibility: visible;
+}
+
+.hero-3d-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  user-select: none;
+  pointer-events: none;
+  transition: opacity 0.36s ease;
+}
+
+.hero-3d-photo.is-dark {
+  opacity: 1;
+}
+
+.hero-3d-photo.is-light {
+  opacity: 0;
+}
+
+html[data-theme="light"] .hero-3d-photo.is-dark {
+  opacity: 0;
+}
+
+html[data-theme="light"] .hero-3d-photo.is-light {
+  opacity: 1;
+}
+
+/* Seamless vertically-mirrored micro-fluted bottom extension for tall mobile portrait screens */
+.hero-3d-bottom-tail {
   position: absolute;
   left: 0;
   right: 0;
-  top: 99.6%;
-  height: 140%;
+  top: 99.5%;
+  height: 145%;
   pointer-events: none;
-  background-image: url("assets/hero_glass.png");
   background-size: 100% 340%;
   background-repeat: no-repeat;
   background-position: center bottom;
   transform: scaleY(-1);
+  transition: opacity 0.36s ease;
 }
 
-/* Subtle interactive glass specular sheen gliding over hero_glass.png on pointer movement */
+.hero-3d-bottom-tail.is-dark {
+  background-image: url("assets/hero_glass_dark.jpg");
+  opacity: 1;
+}
+
+.hero-3d-bottom-tail.is-light {
+  background-image: url("assets/hero_glass_light.jpg");
+  opacity: 0;
+}
+
+html[data-theme="light"] .hero-3d-bottom-tail.is-dark {
+  opacity: 0;
+}
+
+html[data-theme="light"] .hero-3d-bottom-tail.is-light {
+  opacity: 1;
+}
+
+/* 6 Individual Clipped Glass Sheet Layers for Domino Downward Spill (traced 1:1 along each thin-glass tab rim) */
+.hero-spill-sheet {
+  position: absolute;
+  inset: 0;
+  transform-origin: 56% 62%;
+  will-change: transform, opacity;
+}
+
+.spill-sheet-0 {
+  z-index: 1;
+  clip-path: polygon(19.8% 21.2%, 28.6% 20.4%, 29.4% 14.6%, 44.8% 13.8%, 45.6% 19.2%, 100% 15.4%, 100% 245%, 19.8% 245%);
+}
+
+.spill-sheet-1 {
+  z-index: 2;
+  clip-path: polygon(23.6% 29.4%, 50.6% 26.8%, 51.5% 21.0%, 66.2% 20.0%, 67.0% 25.4%, 100% 22.8%, 100% 245%, 23.6% 245%);
+}
+
+.spill-sheet-2 {
+  z-index: 3;
+  clip-path: polygon(27.3% 37.0%, 70.4% 32.8%, 71.3% 27.0%, 85.8% 26.0%, 86.6% 31.4%, 100% 30.0%, 100% 245%, 27.3% 245%);
+}
+
+.spill-sheet-3 {
+  z-index: 4;
+  clip-path: polygon(31.0% 44.6%, 37.0% 43.8%, 37.9% 37.6%, 53.2% 36.4%, 54.0% 42.0%, 100% 37.8%, 100% 245%, 31.0% 245%);
+}
+
+.spill-sheet-4 {
+  z-index: 5;
+  clip-path: polygon(34.7% 52.0%, 58.6% 49.0%, 59.4% 43.0%, 74.4% 42.0%, 75.2% 47.6%, 100% 45.0%, 100% 245%, 34.7% 245%);
+}
+
+.spill-sheet-5 {
+  z-index: 6;
+  clip-path: polygon(38.4% 59.8%, 79.6% 54.4%, 80.5% 48.0%, 94.8% 47.0%, 95.6% 52.6%, 100% 52.0%, 100% 245%, 38.4% 245%);
+}
+
+/* Subtle interactive glass specular sheen gliding over the 3D render on pointer movement */
 .hero-glass-sheen {
   position: absolute;
   inset: -12%;
   pointer-events: none;
   mix-blend-mode: screen;
-  opacity: 0.42;
+  opacity: 0.36;
   background:
     linear-gradient(118deg,
       transparent 28%,
       rgba(255, 255, 255, 0.025) 40%,
-      rgba(255, 255, 255, 0.12) 48%,
+      rgba(255, 255, 255, 0.11) 48%,
       rgba(255, 255, 255, 0.025) 56%,
       transparent 68%);
   transform: translate3d(var(--sheen-x, 0%), var(--sheen-y, 0%), 0);
@@ -1266,50 +1357,51 @@ button {
   font-family: var(--font-serif);
   font-weight: 400;
   font-style: normal;
-  font-size: 2.35cqw;
+  font-size: 2.15cqw;
   line-height: 1;
   letter-spacing: -0.014em;
   color: rgba(249, 245, 245, 0.94);
   text-shadow: 0 1px 12px rgba(0, 0, 0, 0.65);
   white-space: nowrap;
+  transform: rotate(-2.2deg);
   transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
 }
 
 .folder-tab:hover .tab-label,
 .folder-tab:focus-visible .tab-label {
-  transform: translateY(-0.22cqw);
+  transform: rotate(-2.2deg) translateY(-0.22cqw);
   opacity: 0.72;
 }
 
 body.is-editing .folder-tab:hover .tab-label {
-  transform: none;
+  transform: rotate(-2.2deg);
   opacity: 1;
 }
 
-/* Expanded asymmetric right-bleed coordinates aligned inside the 5 staggered WebGL glass tabs */
+/* Exact pixel-measured coordinates aligned inside the 5 staggered 2mm crystal glass tabs of hero_glass_dark/light.jpg */
 .tab-qa {
-  left: 60.4%;
-  top: 15.2%;
+  left: 52.8%;
+  top: 22.0%;
 }
 
 .tab-future-vision {
-  left: 75.2%;
-  top: 25.0%;
+  left: 72.4%;
+  top: 28.4%;
 }
 
 .tab-role-expansion {
-  left: 45.4%;
-  top: 35.6%;
+  left: 39.0%;
+  top: 38.6%;
 }
 
 .tab-proactive {
-  left: 70.4%;
-  top: 45.6%;
+  left: 60.6%;
+  top: 44.2%;
 }
 
 .tab-performance {
-  left: 70.2%;
-  top: 58.8%;
+  left: 81.4%;
+  top: 49.6%;
 }
 
 /* Subtle Vertical Scroll Cue along right edge (seamlessly hands off to Film HUD) */
@@ -3205,94 +3297,67 @@ body.is-editing .zoom-in-header .editable-field {
   gap: 8px;
 }
 
-/* Frosted Glass Dark / Light Mode Pill Switch */
+/* Minimal Top-Header Dark / Light Mode Icon Toggle */
 .theme-switch {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 4px 11px 4px 5px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  background: rgba(20, 20, 20, 0.72);
-  backdrop-filter: blur(14px) saturate(145%);
-  -webkit-backdrop-filter: blur(14px) saturate(145%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 8px 22px rgba(0, 0, 0, 0.28);
-  font-family: var(--font-sans);
-  font-weight: 500;
-  font-size: 12px;
-  letter-spacing: -0.01em;
-  color: rgba(242, 241, 239, 0.9);
-  cursor: pointer;
-  opacity: 0.86;
-  transition: background-color 0.28s ease, border-color 0.28s ease, color 0.28s ease, opacity 0.2s ease, box-shadow 0.28s ease;
-}
-
-.theme-switch:hover {
-  opacity: 1;
-  border-color: rgba(255, 255, 255, 0.4);
-}
-
-.theme-switch-track {
   position: relative;
-  width: 44px;
-  height: 22px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 5px;
-  transition: background-color 0.28s ease, border-color 0.28s ease;
-}
-
-.theme-switch-thumb {
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: linear-gradient(145deg, #ffffff 0%, #d8dce2 100%);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.42);
-  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), background 0.28s ease;
-}
-
-.theme-switch[aria-checked="true"] .theme-switch-thumb {
-  transform: translateX(22px);
-  background: linear-gradient(145deg, #7d252b 0%, #5b1c1f 100%);
-}
-
-.theme-switch-icon {
-  position: relative;
-  z-index: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 12px;
-  height: 12px;
-  transition: color 0.28s ease, opacity 0.28s ease;
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(20, 20, 22, 0.34);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: rgba(242, 241, 239, 0.88);
+  cursor: pointer;
+  pointer-events: auto;
+  transition: background-color 0.24s ease, border-color 0.24s ease, color 0.24s ease, transform 0.24s ease;
 }
 
-.theme-switch-icon.is-dark {
-  color: #161618;
-}
-
-.theme-switch-icon.is-light {
-  color: rgba(242, 241, 239, 0.52);
-}
-
-.theme-switch[aria-checked="true"] .theme-switch-icon.is-dark {
-  color: rgba(23, 22, 22, 0.48);
-}
-
-.theme-switch[aria-checked="true"] .theme-switch-icon.is-light {
+.theme-switch:hover {
+  border-color: rgba(255, 255, 255, 0.48);
   color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
 }
 
-.theme-switch-label {
-  min-width: 31px;
-  text-align: left;
+.theme-switch:active {
+  transform: scale(0.92);
+}
+
+.theme-switch:focus-visible {
+  outline: 1.5px solid rgba(242, 241, 239, 0.72);
+  outline-offset: 3px;
+}
+
+.theme-switch .theme-icon {
+  position: absolute;
+  transition: opacity 0.24s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Dark Mode active: show crisp Sun icon (click -> Light) */
+.theme-switch .icon-sun {
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
+}
+
+.theme-switch .icon-moon {
+  opacity: 0;
+  transform: rotate(-45deg) scale(0.65);
+}
+
+/* Light Mode active: show crisp Moon icon (click -> Dark) */
+.theme-switch[aria-checked="true"] .icon-sun {
+  opacity: 0;
+  transform: rotate(45deg) scale(0.65);
+}
+
+.theme-switch[aria-checked="true"] .icon-moon {
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
 }
 
 .editor-btn {
@@ -3448,9 +3513,11 @@ body.is-editing .editable-field:focus {
     cursor: none !important;
   }
 
-  /* Keep normal pointer over Edit Text dock so utility buttons stay effortless */
+  /* Keep normal pointer over utility buttons so toggling stays effortless */
   body.is-magnifier-cursor .editor-dock,
-  body.is-magnifier-cursor .editor-dock * {
+  body.is-magnifier-cursor .editor-dock *,
+  body.is-magnifier-cursor .theme-switch,
+  body.is-magnifier-cursor .theme-switch * {
     cursor: pointer !important;
   }
 }
@@ -3513,8 +3580,19 @@ body.is-editing .editable-field:focus {
   }
 
   .header-right {
+    justify-content: flex-end;
+    gap: 10px;
     text-align: right;
     font-size: 11px;
+  }
+
+  .header-right-meta {
+    text-align: right;
+  }
+
+  .theme-switch {
+    width: 28px;
+    height: 28px;
   }
 }
 
@@ -3720,9 +3798,13 @@ html[data-theme="light"] .header-right {
   color: rgba(23, 22, 22, 0.78);
 }
 
-/* Light Mode Gallery White (#f3f2ee) Hero matching live WebGL GLSL crystal clear + luminous crimson Moru glass */
+/* Light Mode Gallery White (#f2f1ed exact match to hero_glass_light.jpg edges!) */
 html[data-theme="light"] .glass-studio-backdrop {
-  background: #f3f2ee;
+  background: #f2f1ed;
+}
+
+html[data-theme="light"] .hero-glass-sheen {
+  opacity: 0.22;
 }
 
 html[data-theme="light"] .hero-logo-overlay {
@@ -4080,7 +4162,19 @@ html[data-theme="light"] .h-hud-track {
   background: rgba(23, 22, 22, 0.12);
 }
 
-html[data-theme="light"] .theme-switch,
+html[data-theme="light"] .theme-switch {
+  background: rgba(255, 255, 255, 0.58);
+  border-color: rgba(23, 22, 22, 0.2);
+  color: #171616;
+  box-shadow: none;
+}
+
+html[data-theme="light"] .theme-switch:hover {
+  background: rgba(23, 22, 22, 0.06);
+  border-color: rgba(23, 22, 22, 0.44);
+  color: #000000;
+}
+
 html[data-theme="light"] .editor-btn,
 html[data-theme="light"] .editor-actions,
 html[data-theme="light"] .toast {
@@ -4088,11 +4182,6 @@ html[data-theme="light"] .toast {
   border-color: rgba(23, 22, 22, 0.14);
   color: #171616;
   box-shadow: inset 0 1px 0 #ffffff, 0 8px 24px rgba(28, 24, 22, 0.1);
-}
-
-html[data-theme="light"] .theme-switch-track {
-  background: rgba(23, 22, 22, 0.08);
-  border-color: rgba(23, 22, 22, 0.12);
 }
 
 html[data-theme="light"] .editor-hint {

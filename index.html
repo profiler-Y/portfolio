@@ -17,6 +17,8 @@
     href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
 
   <link rel="preload" as="image" href="assets/logo_icon.png" />
+  <link rel="preload" as="image" href="assets/hero_glass_dark.jpg" />
+  <link rel="preload" as="image" href="assets/hero_glass_light.jpg" />
   <link rel="preload" as="image" href="assets/lense_top_clear.png" />
   <link rel="preload" as="image" href="assets/lense_side_2_clear.png" />
 
@@ -81,8 +83,29 @@
       <div class="header-line editable-field" data-path="header.centerLine2">2027 CNP Creative Unit.</div>
     </div>
     <div class="header-col header-right">
-      <div class="header-line editable-field" data-path="header.rightLine1">2027 © paper.jiyeon@lghnh.com</div>
-      <div class="header-line editable-field" data-path="header.rightLine2">all rights reserved.</div>
+      <div class="header-right-meta">
+        <div class="header-line editable-field" data-path="header.rightLine1">2027 © paper.jiyeon@lghnh.com</div>
+        <div class="header-line editable-field" data-path="header.rightLine2">all rights reserved.</div>
+      </div>
+      <button type="button" class="theme-switch" id="btn-theme-toggle" role="switch" aria-checked="false"
+        aria-label="라이트모드 전환" title="다크 / 라이트 모드 전환">
+        <svg class="theme-icon icon-sun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2"></path>
+          <path d="M12 20v2"></path>
+          <path d="m4.93 4.93 1.41 1.41"></path>
+          <path d="m17.66 17.66 1.41 1.41"></path>
+          <path d="M2 12h2"></path>
+          <path d="M20 12h2"></path>
+          <path d="m6.34 17.66-1.41 1.41"></path>
+          <path d="m19.07 4.93-1.41 1.41"></path>
+        </svg>
+        <svg class="theme-icon icon-moon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
     </div>
   </header>
 
@@ -91,10 +114,9 @@
     <section class="hero-film-runway" id="hero-runway" aria-label="Hero and scroll-controlled dossier film">
       <div class="sticky-stage" id="sticky-stage">
 
-        <!-- Layer 1: Pure-Code Real-Time WebGL GLSL Crystal & Vertical Fluted Moru Glass Dossier -->
+        <!-- Layer 1: Photorealistic 2mm Thin Crystal Glass & Micro-Fluted Moru Glass Dossier (Dark + Light 3D Renders + 6-Sheet Spill) -->
         <div class="film-layer glass-dossier-layer" id="film-layer" aria-hidden="true">
           <div class="glass-studio-backdrop" aria-hidden="true"></div>
-          <canvas class="hero-glass-canvas" id="hero-glass-canvas" aria-hidden="true"></canvas>
 
           <div class="glass-dossier-stage" id="glass-dossier-stage">
             <!-- Shared SVG Vertical Directional Shutter Motion Blur Filter (Winaid record.mov floor-slam streak) -->
@@ -107,7 +129,50 @@
               </defs>
             </svg>
 
-            <!-- Subtle Vertical Gravity Speed Streaks (visible briefly during Whip-Pan & Floor Slam) -->
+            <div class="hero-3d-stack" id="hero-3d-stack">
+              <!-- Rest State: Single Untouched Full-Resolution 3D Render (zero clip seams, smooth Dark/Light crossfade) -->
+              <div class="hero-3d-rest" id="hero-3d-rest">
+                <img src="assets/hero_glass_dark.jpg" alt="Thin crystal glass and glowing red Moru glass dossier"
+                  class="hero-3d-photo is-dark" width="1344" height="756" decoding="sync" />
+                <img src="assets/hero_glass_light.jpg" alt="Light studio thin crystal glass and Moru glass dossier"
+                  class="hero-3d-photo is-light" width="1344" height="756" decoding="sync" />
+                <div class="hero-3d-bottom-tail is-dark" aria-hidden="true"></div>
+                <div class="hero-3d-bottom-tail is-light" aria-hidden="true"></div>
+                <div class="hero-glass-sheen" aria-hidden="true"></div>
+              </div>
+
+              <!-- Active Scroll Spill: 6 Individual Clipped Glass Sheets cascading & tumbling downward (5 -> 4 -> 3 -> 2 -> 1 -> 0) -->
+              <div class="hero-3d-spill-layers" id="hero-3d-spill-layers">
+                <div class="hero-spill-sheet spill-sheet-0" data-spill-idx="0">
+                  <img src="assets/hero_glass_dark.jpg" alt="" class="hero-3d-photo is-dark" width="1344" height="756" decoding="sync" />
+                  <img src="assets/hero_glass_light.jpg" alt="" class="hero-3d-photo is-light" width="1344" height="756" decoding="sync" />
+                </div>
+                <div class="hero-spill-sheet spill-sheet-1" data-spill-idx="1">
+                  <img src="assets/hero_glass_dark.jpg" alt="" class="hero-3d-photo is-dark" width="1344" height="756" decoding="sync" />
+                  <img src="assets/hero_glass_light.jpg" alt="" class="hero-3d-photo is-light" width="1344" height="756" decoding="sync" />
+                </div>
+                <div class="hero-spill-sheet spill-sheet-2" data-spill-idx="2">
+                  <img src="assets/hero_glass_dark.jpg" alt="" class="hero-3d-photo is-dark" width="1344" height="756" decoding="sync" />
+                  <img src="assets/hero_glass_light.jpg" alt="" class="hero-3d-photo is-light" width="1344" height="756" decoding="sync" />
+                </div>
+                <div class="hero-spill-sheet spill-sheet-3" data-spill-idx="3">
+                  <img src="assets/hero_glass_dark.jpg" alt="" class="hero-3d-photo is-dark" width="1344" height="756" decoding="sync" />
+                  <img src="assets/hero_glass_light.jpg" alt="" class="hero-3d-photo is-light" width="1344" height="756" decoding="sync" />
+                </div>
+                <div class="hero-spill-sheet spill-sheet-4" data-spill-idx="4">
+                  <img src="assets/hero_glass_dark.jpg" alt="" class="hero-3d-photo is-dark" width="1344" height="756" decoding="sync" />
+                  <img src="assets/hero_glass_light.jpg" alt="" class="hero-3d-photo is-light" width="1344" height="756" decoding="sync" />
+                </div>
+                <div class="hero-spill-sheet spill-sheet-5" data-spill-idx="5">
+                  <img src="assets/hero_glass_dark.jpg" alt="" class="hero-3d-photo is-dark" width="1344" height="756" decoding="sync" />
+                  <img src="assets/hero_glass_light.jpg" alt="" class="hero-3d-photo is-light" width="1344" height="756" decoding="sync" />
+                  <div class="hero-3d-bottom-tail is-dark" aria-hidden="true"></div>
+                  <div class="hero-3d-bottom-tail is-light" aria-hidden="true"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Subtle Vertical Gravity Speed Streaks (visible briefly during Spill & Floor Slam) -->
             <div class="drop-speed-lines" id="drop-speed-lines" aria-hidden="true">
               <span></span><span></span><span></span><span></span><span></span><span></span>
             </div>
@@ -521,36 +586,8 @@
     </section>
   </main>
 
-  <!-- Unobtrusive Live Text Editor & Dark/Light Mode Controls -->
-  <div class="editor-dock" id="editor-dock" role="region" aria-label="Theme and text editing controls">
-    <button type="button" class="theme-switch" id="btn-theme-toggle" role="switch" aria-checked="false"
-      aria-label="라이트모드 전환" title="다크모드 / 라이트모드 전환">
-      <span class="theme-switch-track" aria-hidden="true">
-        <span class="theme-switch-thumb"></span>
-        <span class="theme-switch-icon is-dark">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-            stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-          </svg>
-        </span>
-        <span class="theme-switch-icon is-light">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-            stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="4"></circle>
-            <path d="M12 2v2"></path>
-            <path d="M12 20v2"></path>
-            <path d="m4.93 4.93 1.41 1.41"></path>
-            <path d="m17.66 17.66 1.41 1.41"></path>
-            <path d="M2 12h2"></path>
-            <path d="M20 12h2"></path>
-            <path d="m6.34 17.66-1.41 1.41"></path>
-            <path d="m19.07 4.93-1.41 1.41"></path>
-          </svg>
-        </span>
-      </span>
-      <span class="theme-switch-label" id="theme-switch-label">Dark</span>
-    </button>
-
+  <!-- Unobtrusive Live Text Editor Controls -->
+  <div class="editor-dock" id="editor-dock" role="region" aria-label="Text editing controls">
     <button type="button" class="editor-btn editor-toggle" id="btn-edit-toggle" aria-pressed="false"
       title="히어로 단어 및 페이지 텍스트 직접 편집 (단축키 E)">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
@@ -578,7 +615,6 @@
   </div>
 
   <script src="content.js"></script>
-  <script src="hero-glass-gl.js"></script>
   <script src="app.js"></script>
 </body>
 

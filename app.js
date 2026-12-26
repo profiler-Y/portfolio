@@ -68,13 +68,9 @@
   const filmLayer = document.getElementById("film-layer");
   const glassStudioBackdrop = filmLayer ? filmLayer.querySelector(".glass-studio-backdrop") : null;
   const glassDossierStage = document.getElementById("glass-dossier-stage");
-  const heroGlassCanvas = document.getElementById("hero-glass-canvas");
-  const heroGlassGL = (typeof window.createHeroGlassGL === "function" && heroGlassCanvas)
-    ? window.createHeroGlassGL(heroGlassCanvas, heroPlateStage)
-    : null;
-  const glassStack3d = document.getElementById("glass-stack-3d");
-  const heroGlassPlate = document.getElementById("hero-glass-plate");
-  const glassSheets = Array.from(document.querySelectorAll(".glass-sheet"));
+  const hero3dStack = document.getElementById("hero-3d-stack");
+  const hero3dRest = document.getElementById("hero-3d-rest");
+  const heroSpillSheets = Array.from(document.querySelectorAll(".hero-spill-sheet"));
   const dropSpeedLines = document.getElementById("drop-speed-lines");
   const winaidVBlurFe = document.getElementById("winaid-vblur-fe");
   const winaidFallEnv = document.getElementById("winaid-fall-env");
@@ -139,7 +135,6 @@
   const backToTopBtn = document.getElementById("back-to-top");
 
   const btnThemeToggle = document.getElementById("btn-theme-toggle");
-  const themeSwitchLabel = document.getElementById("theme-switch-label");
   const btnEditToggle = document.getElementById("btn-edit-toggle");
   const btnEditLabel = document.getElementById("btn-edit-label");
   const editorActions = document.getElementById("editor-actions");
@@ -419,12 +414,6 @@
       btnThemeToggle.setAttribute("aria-checked", String(isLight));
       btnThemeToggle.setAttribute("aria-label", isLight ? "다크모드 전환" : "라이트모드 전환");
     }
-    if (themeSwitchLabel) {
-      themeSwitchLabel.textContent = isLight ? "Light" : "Dark";
-    }
-    if (heroGlassGL && typeof heroGlassGL.setLightMode === "function") {
-      heroGlassGL.setLightMode(isLight);
-    }
     if (persist) {
       try {
         localStorage.setItem(THEME_STORAGE_KEY, currentTheme);
@@ -678,7 +667,7 @@
   let heroGlassInteractive = true;
 
   function updateGlassDossier(u, vProg) {
-    if (!glassDossierStage && !heroGlassGL) return;
+    if (!glassDossierStage) return;
 
     heroGlassInteractive = vProg < 0.45 && !isEditing;
 
@@ -686,71 +675,52 @@
     const py = reducedMotion ? 0 : pointerOffset.cy;
 
     // ----------------------------------------------------------------------
-    // BEAT 1 (vProg: 0.000 -> 0.235): Staggered Downward Glass File Spill Cascade
-    // Front Sheet 5 (Moru) -> 4 -> 3 -> 2 -> 1 -> 0 tip, scatter & pour downward
-    // with real gravity acceleration right alongside the 5 falling tab words!
+    // BEAT 1 (vProg: 0.000 -> 0.245): Photorealistic 3D Thin-Glass Hover & 6-Sheet Domino Gravity Spill!
+    // At rest (vProg <= 0.002): single untouched 3D render tilts subtly with mouse & specular sheen.
+    // On scroll (vProg > 0.002): 6 clipped glass sheets break loose sequentially (Sheet 5 Moru -> 4 -> 3 -> 2 -> 1 -> 0)
+    // and tumble/pour downward off the bottom edge with real gravity acceleration (g * t^2)!
     // ----------------------------------------------------------------------
-    const fanT = reducedMotion ? (vProg > 0.02 ? 1 : 0) : easeInOutCubic(clamp01((vProg - 0.002) / 0.115));
-    const whipRaw = clamp01((vProg - 0.012) / 0.215);
-    const whipUp = reducedMotion ? whipRaw : Math.pow(whipRaw, 1.35);
-
-    const mouseRotY = px * (3.2 * (1 - whipUp));
-    const mouseRotX = -py * (2.2 * (1 - whipUp));
-
-    if (heroGlassGL) {
-      heroGlassGL.update(px, py, fanT, whipUp, vProg < 0.26);
+    const spillActive = vProg > 0.002;
+    if (hero3dStack) {
+      hero3dStack.classList.toggle("is-spilling", spillActive);
     }
 
-    if (glassStack3d) {
-      const stackShiftX = (-1.2 * fanT).toFixed(2);
-      const stackShiftY = (-1.8 * fanT - 122 * whipUp).toFixed(2);
-      const whipBlur = reducedMotion ? 0 : Math.sin(whipRaw * Math.PI) * 12;
-      glassStack3d.style.transform = `translate3d(${stackShiftX}cqw, ${stackShiftY}cqw, 0)`;
-      glassStack3d.style.filter = whipBlur > 0.12 ? `blur(${whipBlur.toFixed(1)}px)` : "none";
+    if (!spillActive && hero3dRest) {
+      const rRotY = reducedMotion ? 0 : (px * 1.45);
+      const rRotX = reducedMotion ? 0 : (-py * 1.05);
+      hero3dRest.style.transform =
+        `rotateX(${rRotX.toFixed(2)}deg) rotateY(${rRotY.toFixed(2)}deg) scale(1.006)`;
+      hero3dRest.style.setProperty("--sheen-x", `${(-8 + px * 14).toFixed(1)}%`);
+      hero3dRest.style.setProperty("--sheen-y", `${(py * 7).toFixed(1)}%`);
     }
 
-    if (heroGlassPlate) {
-      const plateOp = 1 - smoothstep(0.54, 0.98, whipRaw);
-      const pRotY = reducedMotion ? 0 : (px * 1.4 * (1 - whipUp) - 3.2 * fanT);
-      const pRotX = reducedMotion ? 0 : (-py * 1.0 * (1 - whipUp) + 6.5 * fanT);
-      const pScale = 1 + 0.008 * (1 - whipUp) - 0.04 * whipUp;
-      heroGlassPlate.style.opacity = plateOp.toFixed(4);
-      heroGlassPlate.style.transform =
-        `rotateX(${pRotX.toFixed(2)}deg) rotateY(${pRotY.toFixed(2)}deg) scale(${pScale.toFixed(4)})`;
-      heroGlassPlate.style.setProperty("--sheen-x", `${(-8 + px * 12 + vProg * 60).toFixed(1)}%`);
-      heroGlassPlate.style.setProperty("--sheen-y", `${(py * 6).toFixed(1)}%`);
+    if (spillActive && heroSpillSheets.length) {
+      const spillMaster = clamp01((vProg - 0.002) / 0.228);
+
+      heroSpillSheets.forEach((sheet, idx) => {
+        const fromFront = 5 - idx; // 0 for front Moru sheet 5, 5 for back sheet 0
+        const delay = fromFront * 0.082;
+        const sp = reducedMotion
+          ? clamp01(spillMaster * 2.2)
+          : clamp01((spillMaster - delay) / 0.56);
+        const fall = sp * sp; // quadratic gravity g*t^2
+
+        const dir = idx % 2 === 0 ? -1 : 1;
+        const dropY = fall * (128 + (5 - fromFront) * 14); // vh-equivalent % of stage height -> pours cleanly off bottom!
+        const driftX = dir * (9.5 + fromFront * 1.6) * Math.pow(sp, 1.25);
+        const rotZ = dir * (15 + Math.abs(idx - 2.5) * 2.8) * Math.pow(sp, 1.3);
+        const rotX = -10 * Math.pow(sp, 1.15);
+        const rotY = dir * 12 * Math.pow(sp, 1.2);
+        const scale = 1 + (0.085 - fromFront * 0.012) * sp;
+        const opacity = 1 - smoothstep(0.76, 1.0, sp);
+
+        sheet.style.opacity = opacity.toFixed(4);
+        sheet.style.transform =
+          `translate3d(${driftX.toFixed(2)}%, ${dropY.toFixed(2)}%, ${(sp * 42).toFixed(1)}px) ` +
+          `rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) rotateZ(${rotZ.toFixed(2)}deg) ` +
+          `scale(${scale.toFixed(4)})`;
+      });
     }
-
-    glassSheets.forEach((sheet, idx) => {
-      const rel = idx - 2.5;
-      const restZ = idx * 8;
-      const restX = px * (idx * 0.16);
-      const restY = py * (idx * 0.12);
-
-      const fanX = (rel * 5.2 + idx * 0.8) * fanT;
-      const fanY = (rel * -2.2 - 2.0) * fanT - idx * 5.5 * whipUp;
-      const fanZ = rel * 48 * fanT - whipUp * 85;
-      const rotY = (-18 - idx * 1.9) * fanT + mouseRotY * (0.65 + idx * 0.12);
-      const rotX = (7 + idx * 1.0) * fanT + mouseRotX * (0.65 + idx * 0.12);
-      const rotZ = (-3.8 + rel * 1.6) * fanT;
-
-      const sheetOpacity = 1 - smoothstep(0.54, 0.98, whipRaw);
-      sheet.style.opacity = sheetOpacity.toFixed(4);
-      sheet.style.transform =
-        `translate3d(${(restX + fanX).toFixed(2)}cqw, ${(restY + fanY).toFixed(2)}cqw, ${(restZ + fanZ).toFixed(1)}px) ` +
-        `rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) rotateZ(${rotZ.toFixed(2)}deg)`;
-
-      const sheenX = -12 + vProg * 95 + idx * 4.5 + px * 11;
-      const sheenY = py * 7 - fanT * 6;
-      sheet.style.setProperty("--sheen-x", `${sheenX.toFixed(1)}%`);
-      sheet.style.setProperty("--sheen-y", `${sheenY.toFixed(1)}%`);
-
-      // Front Moru Glass Sheet (idx === 5): inner crimson light glides behind the stationary vertical flutes!
-      if (idx === 5) {
-        sheet.style.setProperty("--glow-x", `${(px * 4.2).toFixed(2)}%`);
-        sheet.style.setProperty("--glow-y", `${(py * 1.4).toFixed(2)}%`);
-      }
-    });
 
     // Subtle vertical gravity speed streaks flash briefly during Whip-Pan & Floor Slam
     if (dropSpeedLines) {
@@ -2248,7 +2218,6 @@
     measureTabFallMetrics();
     updateRunwayLayout();
     syncConvexFilterBounds();
-    if (heroGlassGL) heroGlassGL.resize();
     onScroll();
   }
 
