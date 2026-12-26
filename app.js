@@ -955,11 +955,11 @@
     const spx = reducedMotion ? 0 : pointerOffset.cx;
     const spy = reducedMotion ? 0 : pointerOffset.cy;
 
-    // Iconic Winaid diagonal resting attitude (rotateZ: 0 -> 21deg) + live subtle hover glide over "WHY"
+    // Subtle editorial rotation keeping "PROFILER : Y" engraving clearly readable + live hover glide over "WHY"
     const topBlend = smoothstep(0.25, 1.0, craneT);
-    const magRotZ = reducedMotion ? 20 : (21 * topBlend + spx * 2.2 * topBlend);
-    const magDx = (-2.2 * topBlend) + (spx * 3.4 * topBlend);
-    const magDy = (1.8 * topBlend) + (spy * 2.2 * topBlend);
+    const magRotZ = reducedMotion ? 0 : (5 * topBlend + spx * 2.2 * topBlend);
+    const magDx = (spx * 3.4 * topBlend);
+    const magDy = (spy * 2.2 * topBlend);
 
     if (winaidFloorMagStage) {
       winaidFloorMagStage.style.opacity = topMagIn.toFixed(4);
@@ -973,13 +973,12 @@
       winaidTopMagRig.style.transform = `rotateZ(${magRotZ.toFixed(2)}deg)`;
     }
 
-    // Real Synchronized 1.26x Optically Magnified "WHY" Refracted Inside the Real Silver Glass Rim!
-    // Exact measured lens center offset inside 62cqw magnifier4_top.png = -13.31cqw from center
+    // Real Synchronized 1.26x Optically Magnified "WHY" Refracted Inside the Symmetrical Camera Filter Lens!
+    // Lens optical center sits dead-center at (50%, 50%) inside lense_top.png -> zero static offset!
     if (winaidLensRefractWrap) {
       const refractOp = smoothstep(0.26, 0.84, craneT);
-      const rad = (magRotZ * Math.PI) / 180;
-      const vx = 13.31 * Math.cos(rad) - magDx;
-      const vy = 13.31 * Math.sin(rad) - magDy;
+      const vx = -magDx;
+      const vy = -magDy;
       const magPower = 1.26;
       winaidLensRefractWrap.style.opacity = refractOp.toFixed(4);
       winaidLensRefractWrap.style.transform =
