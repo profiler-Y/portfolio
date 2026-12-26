@@ -1467,17 +1467,23 @@ body.is-editing .hero-title-word.is-front-word {
   font-size: 2.15cqw;
   line-height: 1;
   letter-spacing: -0.014em;
-  color: rgba(249, 245, 245, 0.94);
-  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.65);
+  /* Sandblasted Frosted Laser Etch Deboss (full SourceAlpha for crisp SVG bevel, 34% frosted fill inside filter) */
+  color: #cdd2dc;
+  text-shadow: none;
+  filter: url(#tab-glass-etch-dark);
   white-space: nowrap;
   transform: rotate(-2.2deg);
-  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), color 0.24s ease, opacity 0.22s ease;
+}
+
+.tab-performance .tab-label {
+  color: #bfc5d0;
 }
 
 .folder-tab:hover .tab-label,
 .folder-tab:focus-visible .tab-label {
   transform: rotate(-2.2deg) translateY(-0.22cqw);
-  opacity: 0.72;
+  color: #ffffff;
 }
 
 body.is-editing .folder-tab:hover .tab-label {
@@ -3927,8 +3933,14 @@ html[data-theme="light"] .hero-title-lockup {
 
 html[data-theme="light"] .tab-label,
 html[data-theme="light"] .tab-performance .tab-label {
-  color: #171616;
-  text-shadow: 0 1px 10px rgba(255, 255, 255, 0.65);
+  color: #5e626a;
+  text-shadow: none;
+  filter: url(#tab-glass-etch-light);
+}
+
+html[data-theme="light"] .folder-tab:hover .tab-label,
+html[data-theme="light"] .folder-tab:focus-visible .tab-label {
+  color: #16181c;
 }
 
 html[data-theme="light"] .scroll-cue {

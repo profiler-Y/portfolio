@@ -136,6 +136,53 @@
                     yChannelSelector="G" result="refracted" />
                   <feGaussianBlur in="refracted" stdDeviation="1.35 0.35" />
                 </filter>
+                <!-- Physical Sandblasted Frosted Laser Etch Deboss (Dark Crystal Glass) -->
+                <filter id="tab-glass-etch-dark" x="-12%" y="-18%" width="124%" height="136%"
+                  color-interpolation-filters="sRGB">
+                  <!-- Soft translucent sandblasted frosted glass interior (full SourceAlpha preserved for sharp edges!) -->
+                  <feComponentTransfer in="SourceGraphic" result="etchedFill">
+                    <feFuncA type="linear" slope="0.34" />
+                  </feComponentTransfer>
+                  <feOffset in="SourceAlpha" dx="0.95" dy="1.10" result="shifted" />
+                  <!-- Inner upper-left carved shadow wall (full-strength SourceAlpha!) -->
+                  <feComposite in="SourceAlpha" in2="shifted" operator="out" result="innerWallMask" />
+                  <feGaussianBlur in="innerWallMask" stdDeviation="0.32" result="innerWallSoft" />
+                  <feFlood flood-color="#000000" flood-opacity="0.92" result="darkShade" />
+                  <feComposite in="darkShade" in2="innerWallSoft" operator="in" result="innerShadow" />
+                  <!-- Lower-right outer crystal bevel catchlight (full-strength SourceAlpha!) -->
+                  <feComposite in="shifted" in2="SourceAlpha" operator="out" result="outerLipMask" />
+                  <feGaussianBlur in="outerLipMask" stdDeviation="0.26" result="outerLipSoft" />
+                  <feFlood flood-color="#eef3fa" flood-opacity="0.72" result="lightCatch" />
+                  <feComposite in="lightCatch" in2="outerLipSoft" operator="in" result="lowerCatchlight" />
+                  <feMerge>
+                    <feMergeNode in="lowerCatchlight" />
+                    <feMergeNode in="etchedFill" />
+                    <feMergeNode in="innerShadow" />
+                  </feMerge>
+                </filter>
+                <!-- Physical Sandblasted Frosted Laser Etch Deboss (Light Crystal Glass) -->
+                <filter id="tab-glass-etch-light" x="-12%" y="-18%" width="124%" height="136%"
+                  color-interpolation-filters="sRGB">
+                  <feComponentTransfer in="SourceGraphic" result="etchedFill">
+                    <feFuncA type="linear" slope="0.40" />
+                  </feComponentTransfer>
+                  <feOffset in="SourceAlpha" dx="0.90" dy="1.05" result="shifted" />
+                  <!-- Inner upper-left carved shadow wall -->
+                  <feComposite in="SourceAlpha" in2="shifted" operator="out" result="innerWallMask" />
+                  <feGaussianBlur in="innerWallMask" stdDeviation="0.32" result="innerWallSoft" />
+                  <feFlood flood-color="#14161a" flood-opacity="0.50" result="darkShade" />
+                  <feComposite in="darkShade" in2="innerWallSoft" operator="in" result="innerShadow" />
+                  <!-- Lower-right outer pure-white crystal catchlight lip -->
+                  <feComposite in="shifted" in2="SourceAlpha" operator="out" result="outerLipMask" />
+                  <feGaussianBlur in="outerLipMask" stdDeviation="0.24" result="outerLipSoft" />
+                  <feFlood flood-color="#ffffff" flood-opacity="0.98" result="lightCatch" />
+                  <feComposite in="lightCatch" in2="outerLipSoft" operator="in" result="lowerCatchlight" />
+                  <feMerge>
+                    <feMergeNode in="lowerCatchlight" />
+                    <feMergeNode in="etchedFill" />
+                    <feMergeNode in="innerShadow" />
+                  </feMerge>
+                </filter>
               </defs>
             </svg>
 
