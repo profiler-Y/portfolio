@@ -247,23 +247,22 @@ button {
   --sheet-ky: 0.203;
 }
 
-/* Real GPU Frosted Burgundy-Tinted Translucent Glass Fill (exact existing color preserved & extended seamlessly to bottom) */
+/* Back Sheets (0-4): Colorless Crystal-Clear Architectural Glass (zero red/burgundy tint, purely transparent) */
 .glass-sheet-fill {
   position: absolute;
   inset: 0;
   overflow: hidden;
-  -webkit-backdrop-filter: blur(18px) saturate(148%) brightness(1.06);
-  backdrop-filter: blur(18px) saturate(148%) brightness(1.06);
+  -webkit-backdrop-filter: blur(7px) brightness(1.04);
+  backdrop-filter: blur(7px) brightness(1.04);
   background:
     linear-gradient(150deg,
-      rgba(255, 228, 233, 0.14) 0%,
-      rgba(154, 46, 58, 0.22) 11%,
-      rgba(96, 24, 33, 0.30) 26%,
-      rgba(36, 10, 14, 0.44) 48%,
-      rgba(32, 9, 13, 0.46) 100%);
+      rgba(255, 255, 255, 0.085) 0%,
+      rgba(255, 255, 255, 0.036) 18%,
+      rgba(255, 255, 255, 0.016) 46%,
+      rgba(255, 255, 255, 0.028) 100%);
   box-shadow:
-    inset 0 1px 0 rgba(255, 238, 242, 0.36),
-    inset 1px 0 0 rgba(255, 228, 234, 0.24);
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 1px 0 0 rgba(255, 255, 255, 0.22);
 }
 
 .glass-sheet-0 .glass-sheet-fill {
@@ -271,11 +270,10 @@ button {
   -webkit-clip-path: url(#glass-tab-clip-0);
   background:
     linear-gradient(155deg,
-      rgba(255, 226, 232, 0.12) 0%,
-      rgba(138, 38, 50, 0.24) 14%,
-      rgba(74, 18, 26, 0.36) 34%,
-      rgba(28, 8, 12, 0.50) 54%,
-      rgba(24, 7, 11, 0.52) 100%);
+      rgba(255, 255, 255, 0.068) 0%,
+      rgba(255, 255, 255, 0.028) 22%,
+      rgba(255, 255, 255, 0.012) 56%,
+      rgba(255, 255, 255, 0.022) 100%);
 }
 
 .glass-sheet-1 .glass-sheet-fill {
@@ -288,11 +286,10 @@ button {
   -webkit-clip-path: url(#glass-tab-clip-2);
   background:
     linear-gradient(148deg,
-      rgba(255, 230, 235, 0.16) 0%,
-      rgba(158, 48, 60, 0.22) 13%,
-      rgba(92, 22, 31, 0.31) 30%,
-      rgba(34, 10, 14, 0.45) 50%,
-      rgba(30, 9, 13, 0.48) 100%);
+      rgba(255, 255, 255, 0.078) 0%,
+      rgba(255, 255, 255, 0.032) 20%,
+      rgba(255, 255, 255, 0.014) 52%,
+      rgba(255, 255, 255, 0.026) 100%);
 }
 
 .glass-sheet-3 .glass-sheet-fill {
@@ -305,38 +302,104 @@ button {
   -webkit-clip-path: url(#glass-tab-clip-4);
   background:
     linear-gradient(152deg,
-      rgba(255, 232, 236, 0.17) 0%,
-      rgba(164, 52, 64, 0.23) 12%,
-      rgba(98, 25, 34, 0.32) 28%,
-      rgba(36, 10, 14, 0.46) 48%,
-      rgba(32, 9, 13, 0.48) 100%);
+      rgba(255, 255, 255, 0.088) 0%,
+      rgba(255, 255, 255, 0.036) 18%,
+      rgba(255, 255, 255, 0.016) 50%,
+      rgba(255, 255, 255, 0.030) 100%);
 }
 
+/* Front Sheet 5 ONLY: Vertical Fluted Moru Glass (모루유리) with Intense Luminous Red Inner Light */
 .glass-sheet-5 .glass-sheet-fill {
   clip-path: url(#glass-tab-clip-5);
   -webkit-clip-path: url(#glass-tab-clip-5);
-  -webkit-backdrop-filter: blur(22px) saturate(155%) brightness(1.08);
-  backdrop-filter: blur(22px) saturate(155%) brightness(1.08);
+  -webkit-backdrop-filter: blur(12px) saturate(125%) brightness(1.02);
+  backdrop-filter: blur(12px) saturate(125%) brightness(1.02);
   background:
-    linear-gradient(146deg,
-      rgba(255, 236, 240, 0.19) 0%,
-      rgba(168, 52, 64, 0.25) 11%,
-      rgba(102, 26, 35, 0.33) 26%,
-      rgba(38, 10, 14, 0.48) 46%,
-      rgba(34, 9, 13, 0.50) 100%);
+    linear-gradient(180deg,
+      rgba(16, 12, 13, 0.56) 0%,
+      rgba(12, 9, 10, 0.68) 26%,
+      rgba(10, 8, 9, 0.74) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.44),
+    inset 1px 0 0 rgba(255, 255, 255, 0.28);
 }
 
-/* Sweeping diagonal specular light reflection across frosted glass (inspired by reference image) */
+/* Stage inside Front Sheet 5 refracted horizontally through 32 semi-cylindrical Moru glass flutes */
+.moru-inner-glow-stage {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  filter: url(#moru-glass-flute);
+  will-change: filter;
+}
+
+/* Intense Sculpted Scarlet-Crimson Inner Light Source shining from behind the Moru Glass Ribs */
+.moru-red-core {
+  position: absolute;
+  inset: -6%;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 26% 11% at 41% 14.5%,
+      rgba(255, 38, 22, 0.96) 0%,
+      rgba(235, 14, 18, 0.82) 32%,
+      rgba(156, 6, 14, 0.48) 62%,
+      transparent 100%),
+    radial-gradient(ellipse 20% 9.5% at 28% 12.2%,
+      rgba(255, 26, 20, 0.76) 0%,
+      rgba(196, 8, 16, 0.48) 46%,
+      transparent 100%),
+    radial-gradient(ellipse 34% 16% at 36% 19.5%,
+      rgba(218, 12, 18, 0.58) 0%,
+      rgba(126, 5, 12, 0.34) 55%,
+      transparent 100%),
+    radial-gradient(ellipse 28% 18% at 38% 31%,
+      rgba(176, 8, 14, 0.36) 0%,
+      transparent 78%);
+  transform: translate3d(var(--glow-x, 0%), var(--glow-y, 0%), 0);
+  animation: moruGlowBreathe 6.8s ease-in-out infinite alternate;
+  will-change: transform, opacity;
+}
+
+@keyframes moruGlowBreathe {
+  0% {
+    opacity: 0.88;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+/* Crisp Architectural Vertical Moru Glass Ribs (32 flutes across Sheet 5 -> exact 1:1 lock with #moru-glass-flute!) */
+.moru-flute-ribs {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(90deg,
+      rgba(255, 246, 244, 0.30) 0%,
+      rgba(255, 220, 218, 0.11) 6%,
+      rgba(255, 255, 255, 0.02) 18%,
+      rgba(255, 255, 255, 0.00) 44%,
+      rgba(0, 0, 0, 0.16) 66%,
+      rgba(0, 0, 0, 0.44) 86%,
+      rgba(0, 0, 0, 0.64) 94%,
+      rgba(255, 72, 60, 0.18) 98%,
+      rgba(255, 246, 244, 0.30) 100%);
+  background-size: calc(100% / 32) 100%;
+  background-repeat: repeat-x;
+}
+
+/* Sweeping diagonal specular light reflection across colorless clear glass */
 .glass-sheen {
   position: absolute;
   inset: -20%;
   pointer-events: none;
   background:
     linear-gradient(118deg,
-      transparent 16%,
-      rgba(255, 238, 242, 0.04) 32%,
-      rgba(255, 242, 245, 0.19) 46%,
-      rgba(255, 230, 235, 0.05) 58%,
+      transparent 18%,
+      rgba(255, 255, 255, 0.025) 34%,
+      rgba(255, 255, 255, 0.13) 47%,
+      rgba(255, 255, 255, 0.03) 58%,
       transparent 72%);
   transform: translate3d(var(--sheen-x, 0%), var(--sheen-y, 0%), 0);
   will-change: transform;
@@ -347,25 +410,25 @@ button {
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 46% 14% at 16% 8%, rgba(255, 236, 240, 0.14) 0%, transparent 62%),
-    radial-gradient(ellipse 36% 11% at 48% 4%, rgba(255, 212, 220, 0.12) 0%, transparent 58%);
+    radial-gradient(ellipse 46% 14% at 16% 8%, rgba(255, 255, 255, 0.09) 0%, transparent 62%),
+    radial-gradient(ellipse 36% 11% at 48% 4%, rgba(255, 96, 86, 0.14) 0%, transparent 58%);
 }
 
-/* Subtle Frosted Inner Dossier Silhouettes (bleed softly through front glass layers via backdrop-filter) */
+/* Subtle Colorless Inner Dossier Silhouettes (bleed cleanly through clear back glass layers) */
 .glass-ghost-doc {
   position: absolute;
   left: 4.2%;
   top: calc(22% * var(--sheet-ky, 0.30));
   width: 22%;
   pointer-events: none;
-  opacity: 0.42;
+  opacity: 0.36;
 }
 
 .glass-ghost-doc.is-front-ghost {
   left: 4.8%;
   top: calc(24% * var(--sheet-ky, 0.203));
   width: 13.2%;
-  opacity: 0.28;
+  opacity: 0.32;
 }
 
 .ghost-code {
@@ -374,7 +437,7 @@ button {
   font-size: 0.85cqw;
   font-weight: 500;
   letter-spacing: 0.16em;
-  color: rgba(255, 232, 236, 0.62);
+  color: rgba(255, 255, 255, 0.56);
   margin-bottom: 1.1cqw;
 }
 
@@ -382,8 +445,8 @@ button {
   width: 14cqw;
   height: 8.5cqw;
   border-radius: 0.7cqw;
-  border: 1px solid rgba(255, 232, 236, 0.22);
-  background: linear-gradient(135deg, rgba(255, 236, 240, 0.12), rgba(255, 224, 230, 0.02));
+  border: 1px solid rgba(255, 255, 255, 0.20);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.01));
   margin-bottom: 1.1cqw;
 }
 
@@ -397,7 +460,7 @@ button {
   display: block;
   height: 0.34cqw;
   border-radius: 999px;
-  background: rgba(255, 232, 236, 0.22);
+  background: rgba(255, 255, 255, 0.20);
 }
 
 .ghost-lines span:nth-child(1) {
@@ -425,16 +488,16 @@ button {
 .glass-rim-outer,
 .glass-rim-left {
   fill: none;
-  stroke-width: 1.55;
+  stroke-width: 1.45;
   vector-effect: non-scaling-stroke;
   stroke-linecap: round;
-  filter: drop-shadow(0 0 6px rgba(255, 220, 228, 0.34));
+  filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.24));
 }
 
 .glass-rim-outer.is-front,
 .glass-rim-left.is-front {
-  stroke-width: 1.9;
-  filter: drop-shadow(0 0 8px rgba(255, 232, 238, 0.46));
+  stroke-width: 1.85;
+  filter: drop-shadow(0 0 8px rgba(255, 160, 152, 0.38));
 }
 
 /* Subtle Vertical Speed Streaks during high-speed Whip-Pan & Winaid Magnifying Glass Floor Slam */
@@ -3474,36 +3537,61 @@ html[data-theme="light"] .header-right {
   color: rgba(23, 22, 22, 0.78);
 }
 
-/* Pure Flat #f3f2ee Hero Backdrop & Luminous Burgundy Frosted Glass Folders */
+/* Pure Flat #f3f2ee Hero Backdrop + Colorless Clear Back Glass Sheets + Glowing Red Moru Front Sheet */
 html[data-theme="light"] .glass-studio-backdrop {
   background: #f3f2ee;
 }
 
 html[data-theme="light"] .glass-sheet {
-  filter: drop-shadow(-10px 14px 24px rgba(48, 18, 22, 0.22));
+  filter: drop-shadow(-8px 10px 20px rgba(23, 22, 22, 0.09));
 }
 
 html[data-theme="light"] .glass-sheet-fill {
   background:
     linear-gradient(150deg,
-      rgba(168, 46, 58, 0.42) 0%,
-      rgba(128, 30, 42, 0.56) 16%,
-      rgba(86, 20, 28, 0.68) 34%,
-      rgba(56, 14, 20, 0.76) 52%,
-      rgba(50, 12, 18, 0.78) 100%);
+      rgba(255, 255, 255, 0.42) 0%,
+      rgba(255, 255, 255, 0.22) 24%,
+      rgba(255, 255, 255, 0.10) 56%,
+      rgba(255, 255, 255, 0.18) 100%);
   box-shadow:
-    inset 0 1px 0 rgba(255, 242, 245, 0.52),
-    inset 1px 0 0 rgba(255, 232, 238, 0.34);
+    inset 0 1px 0 rgba(255, 255, 255, 0.88),
+    inset 1px 0 0 rgba(255, 255, 255, 0.62);
+}
+
+html[data-theme="light"] .glass-rim-outer,
+html[data-theme="light"] .glass-rim-left {
+  stroke: rgba(23, 22, 22, 0.24);
+  filter: none;
+}
+
+html[data-theme="light"] .glass-rim-outer.is-front,
+html[data-theme="light"] .glass-rim-left.is-front {
+  stroke: rgba(23, 22, 22, 0.38);
+  filter: none;
+}
+
+html[data-theme="light"] .ghost-code {
+  color: rgba(23, 22, 22, 0.42);
+}
+
+html[data-theme="light"] .ghost-card-outline {
+  border-color: rgba(23, 22, 22, 0.16);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0.08));
+}
+
+html[data-theme="light"] .ghost-lines span {
+  background: rgba(23, 22, 22, 0.18);
 }
 
 html[data-theme="light"] .glass-sheet-5 .glass-sheet-fill {
   background:
-    linear-gradient(146deg,
-      rgba(176, 50, 62, 0.52) 0%,
-      rgba(132, 32, 44, 0.66) 15%,
-      rgba(92, 22, 31, 0.76) 32%,
-      rgba(62, 14, 20, 0.84) 50%,
-      rgba(56, 12, 18, 0.86) 100%);
+    linear-gradient(180deg,
+      rgba(22, 16, 17, 0.72) 0%,
+      rgba(16, 11, 12, 0.82) 26%,
+      rgba(12, 9, 10, 0.88) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.56),
+    inset 1px 0 0 rgba(255, 255, 255, 0.36);
 }
 
 html[data-theme="light"] .hero-scroll-arrow {
@@ -3516,6 +3604,11 @@ html[data-theme="light"] .hero-scroll-arrow:focus-visible {
 }
 
 html[data-theme="light"] .tab-label {
+  color: #171616;
+  text-shadow: none;
+}
+
+html[data-theme="light"] .tab-performance .tab-label {
   color: #f7f5f2;
   text-shadow: 0 2px 10px rgba(34, 8, 12, 0.35);
 }

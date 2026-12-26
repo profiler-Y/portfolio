@@ -712,6 +712,12 @@
       const sheenY = py * 7 - fanT * 6;
       sheet.style.setProperty("--sheen-x", `${sheenX.toFixed(1)}%`);
       sheet.style.setProperty("--sheen-y", `${sheenY.toFixed(1)}%`);
+
+      // Front Moru Glass Sheet (idx === 5): inner crimson light glides behind the stationary vertical flutes!
+      if (idx === 5) {
+        sheet.style.setProperty("--glow-x", `${(px * 4.2).toFixed(2)}%`);
+        sheet.style.setProperty("--glow-y", `${(py * 1.4).toFixed(2)}%`);
+      }
     });
 
     // Subtle vertical gravity speed streaks flash briefly during Whip-Pan & Floor Slam
