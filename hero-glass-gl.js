@@ -103,31 +103,36 @@
       return smin(dBody, dTab, 0.0115);
     }
 
-    // Per-sheet 3D spilling/fanning transform in isotropic coordinates (gives authentic cascading glass files motion!)
+    // Per-sheet staggered downward gravity spill (Sheet 5 front Moru spills FIRST -> 4 -> 3 -> 2 -> 1 -> 0!)
+    // Matches the exact downward gravity drop of the 5 editable tab words!
     vec2 sheetLocalIso(vec2 p, int idx) {
       float fi = float(idx);
+      float fromFront = 5.0 - fi; // 0 for front Sheet 5, 5 for back Sheet 0
       float rel = fi - 2.5;
-      float whipStagger = clamp(uWhip * (1.18 - fi * 0.055), 0.0, 1.4);
 
-      // Horizontal fan spread + subtle mouse parallax
-      float tx = (rel * 0.062 + fi * 0.008) * uFan
-               + (rel * 0.115) * whipStagger
-               + uMouse.x * rel * 0.0024 * (1.0 - uWhip);
+      // Combined spill progress driven smoothly by scroll (uFan leads into uWhip)
+      float spillMaster = clamp(uFan * 0.38 + uWhip * 0.82, 0.0, 1.2);
+      float delay = fromFront * 0.085;
+      float sp = clamp((spillMaster - delay) / 0.56, 0.0, 1.0);
+      float fall = sp * sp; // authentic quadratic gravity acceleration (g * t^2)!
 
-      // Brief heavy downward-forward spill dip as glass folders break loose, then staggered rapid whip-pan upward!
-      float dipY = sin(clamp(uFan, 0.0, 1.0) * 3.14159) * (0.018 + fi * 0.015);
-      float fanY = (-0.016 * rel) * uFan + dipY;
-      float whipY = -(0.54 + fi * 0.21) * whipStagger;
-      float ty = (fanY + whipY + uMouse.y * rel * 0.0014 * (1.0 - uWhip)) / ASPECT;
+      // Alternating left/right spill tilt & scatter so the 6 glass sheets visibly pour & tumble apart!
+      float dir = (mod(fi, 2.0) < 0.5) ? -1.0 : 1.0;
+      float tx = dir * (0.09 + fromFront * 0.016) * pow(sp, 1.25)
+               + uMouse.x * rel * 0.0024 * (1.0 - sp);
+
+      // Plunge steeply DOWNWARD (+y) off the bottom of the screen!
+      float dropY = fall * (1.28 + (5.0 - fromFront) * 0.14);
+      float ty = (dropY + uMouse.y * rel * 0.0014 * (1.0 - sp)) / ASPECT;
 
       vec2 q = p - vec2(tx, ty);
 
-      // Pivot rotation + perspective depth scale so each glass sheet fans & spills apart in 3D space!
-      float angle = (-0.048 + rel * 0.044) * uFan + (-0.04 + rel * 0.088) * whipStagger;
-      float sc = 1.0 + rel * 0.046 * uFan + fi * 0.042 * whipStagger;
+      // Dramatic tumbling tilt + slight forward perspective rush as each glass file tips & pours out
+      float angle = dir * (0.28 + abs(rel) * 0.045) * pow(sp, 1.30);
+      float sc = 1.0 + (0.09 - fromFront * 0.012) * sp;
 
-      vec2 pivot = vec2(0.50, 0.68 / ASPECT);
-      vec2 d = (q - pivot) / max(0.55, sc);
+      vec2 pivot = vec2(0.50, 0.56 / ASPECT);
+      vec2 d = (q - pivot) / max(0.60, sc);
       float c = cos(-angle);
       float s = sin(-angle);
       d = vec2(c * d.x - s * d.y, s * d.x + c * d.y);
@@ -405,8 +410,8 @@
       float grain = (hash12(gl_FragCoord.xy + fract(uTime) * 17.0) - 0.5) * mix(0.016, 0.008, uLight);
       col = clamp(col + grain, 0.0, 1.0);
 
-      // Smooth fade-out near end of Beat 1 Whip-Pan
-      float masterAlpha = 1.0 - smoothstep(0.58, 0.98, uWhip);
+      // Smooth fade-out only after all 6 staggered glass sheets have poured down off-screen
+      float masterAlpha = 1.0 - smoothstep(0.78, 1.0, uWhip);
       gl_FragColor = vec4(col, masterAlpha);
     }
   `;

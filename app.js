@@ -678,7 +678,7 @@
   let heroGlassInteractive = true;
 
   function updateGlassDossier(u, vProg) {
-    if (!glassDossierStage || !glassSheets.length) return;
+    if (!glassDossierStage && !heroGlassGL) return;
 
     heroGlassInteractive = vProg < 0.45 && !isEditing;
 
@@ -686,19 +686,19 @@
     const py = reducedMotion ? 0 : pointerOffset.cy;
 
     // ----------------------------------------------------------------------
-    // WINAID BEAT 1 (vProg: 0.000 -> 0.165): Vertical Whip-Pan Rush Down
-    // 6 frosted burgundy glass accordion folders fan subtly in 3D, then whip-pan
-    // rapidly UPWARD off-screen with vertical blur as camera follows drop down!
+    // BEAT 1 (vProg: 0.000 -> 0.235): Staggered Downward Glass File Spill Cascade
+    // Front Sheet 5 (Moru) -> 4 -> 3 -> 2 -> 1 -> 0 tip, scatter & pour downward
+    // with real gravity acceleration right alongside the 5 falling tab words!
     // ----------------------------------------------------------------------
-    const fanT = reducedMotion ? (vProg > 0.02 ? 1 : 0) : easeInOutCubic(clamp01((vProg - 0.006) / 0.125));
-    const whipRaw = clamp01((vProg - 0.022) / 0.155);
-    const whipUp = reducedMotion ? whipRaw : Math.pow(whipRaw, 2.05);
+    const fanT = reducedMotion ? (vProg > 0.02 ? 1 : 0) : easeInOutCubic(clamp01((vProg - 0.002) / 0.115));
+    const whipRaw = clamp01((vProg - 0.012) / 0.215);
+    const whipUp = reducedMotion ? whipRaw : Math.pow(whipRaw, 1.35);
 
     const mouseRotY = px * (3.2 * (1 - whipUp));
     const mouseRotX = -py * (2.2 * (1 - whipUp));
 
     if (heroGlassGL) {
-      heroGlassGL.update(px, py, fanT, whipUp, vProg < 0.22);
+      heroGlassGL.update(px, py, fanT, whipUp, vProg < 0.26);
     }
 
     if (glassStack3d) {
@@ -762,18 +762,17 @@
     }
 
     if (glassStudioBackdrop) {
-      // Fade out Hero studio backdrop cleanly right as the upward-rushing fall environment takes over
-      glassStudioBackdrop.style.opacity = (1 - smoothstep(0.085, 0.145, vProg)).toFixed(4);
+      // Keep Hero backdrop visible during the staggered file spill, then hand off cleanly to fall env
+      glassStudioBackdrop.style.opacity = (1 - smoothstep(0.145, 0.225, vProg)).toFixed(4);
     }
 
     // ----------------------------------------------------------------------
-    // WINAID BEAT 2 (vProg: 0.085 -> 0.390): Real Freefall Gravity & 3D Tumble
+    // WINAID BEAT 2 (vProg: 0.125 -> 0.390): Real Freefall Gravity & 3D Tumble
     // Matches record.mov 4.20s -> 5.05s:
-    //   - 3 layered studio parallax tracks rush rapidly UPWARD behind the lens
-    //   - Silver magnifying glass enters tumbling from above, drifts downward &
-    //     shrinks slightly as gravity accelerates it out the bottom of the frame!
+    //   - Vertical studio parallax streaks rush rapidly UPWARD behind the lens
+    //   - Camera lens enters tumbling from above right behind the spilled files!
     // ----------------------------------------------------------------------
-    const fallEnvIn = smoothstep(0.065, 0.135, vProg);
+    const fallEnvIn = smoothstep(0.115, 0.195, vProg);
     const fallEnvOut = 1 - smoothstep(0.365, 0.415, vProg);
     const fallEnvOp = fallEnvIn * fallEnvOut;
 
@@ -2016,9 +2015,9 @@
     currentFilmProgress = filmProgress;
     updateGlassDossier(filmProgress, vProg);
 
-    // Hide outgoing Hero 3D glass layer cleanly once upward-rushing freefall environment takes over
+    // Hide outgoing Hero 3D glass layer cleanly once all 6 files have spilled off the bottom
     if (filmLayer) {
-      filmLayer.style.visibility = vProg >= 0.22 ? "hidden" : "visible";
+      filmLayer.style.visibility = vProg >= 0.26 ? "hidden" : "visible";
     }
 
     // Subtle progress HUD during Winaid drop & 90° top-view crane orbit
@@ -2063,25 +2062,25 @@
 
   function evalWinaidDropCurve(t) {
     // Custom cinema tempo curve for downward gravity drop (0 -> DROP_LAND_VPROG):
-    // 0.00..0.24: Snappy Whip-Pan release (0.000 -> 0.155)
-    // 0.24..0.56: Dramatic mid-air tracking tumble (0.155 -> 0.340)
-    // 0.56..0.77: Fast gravity acceleration & terminal-velocity floor slam (0.340 -> 0.468)
-    // 0.77..1.00: Crisp 2-bounce metallic settle & Eye-Level hold (0.468 -> 0.568)
+    // 0.00..0.34: Dramatic staggered 6-sheet glass file spill cascade (0.000 -> 0.215)
+    // 0.34..0.60: Mid-air camera lens tracking tumble (0.215 -> 0.355)
+    // 0.60..0.79: Fast gravity acceleration & terminal-velocity floor slam (0.355 -> 0.468)
+    // 0.79..1.00: Crisp 2-bounce metallic settle & Eye-Level hold (0.468 -> 0.568)
     if (t <= 0) return 0;
     if (t >= 1) return DROP_LAND_VPROG;
-    if (t < 0.24) {
-      const u = t / 0.24;
-      return 0.155 * (1 - Math.pow(1 - u, 2.2));
+    if (t < 0.34) {
+      const u = t / 0.34;
+      return 0.215 * Math.pow(u, 1.15);
     }
-    if (t < 0.56) {
-      const u = (t - 0.24) / 0.32;
-      return 0.155 + 0.185 * u;
+    if (t < 0.60) {
+      const u = (t - 0.34) / 0.26;
+      return 0.215 + 0.140 * u;
     }
-    if (t < 0.77) {
-      const u = (t - 0.56) / 0.21;
-      return 0.340 + 0.128 * Math.pow(u, 1.45);
+    if (t < 0.79) {
+      const u = (t - 0.60) / 0.19;
+      return 0.355 + 0.113 * Math.pow(u, 1.45);
     }
-    const u = (t - 0.77) / 0.23;
+    const u = (t - 0.79) / 0.21;
     return 0.468 + (DROP_LAND_VPROG - 0.468) * (1 - Math.pow(1 - u, 1.8));
   }
 
