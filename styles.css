@@ -331,6 +331,78 @@ html[data-theme="light"] .hero-3d-bottom-tail.is-light {
   clip-path: polygon(38.4% 59.8%, 79.6% 54.4%, 80.5% 48.0%, 94.8% 47.0%, 95.6% 52.6%, 100% 52.0%, 100% 245%, 38.4% 245%);
 }
 
+/* Animated Crimson-Ruby Light Gliding Left <-> Right Behind the Front Fluted Moru Glass */
+.hero-moru-red-sweep {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  clip-path: polygon(39.0% 60.4%, 79.8% 55.0%, 80.7% 48.6%, 94.6% 47.6%, 95.4% 53.2%, 100% 52.6%, 100% 245%, 39.0% 245%);
+  mix-blend-mode: screen;
+  -webkit-mask-image: repeating-linear-gradient(90deg,
+      rgba(0, 0, 0, 1) 0px,
+      rgba(0, 0, 0, 0.90) 0.22cqw,
+      rgba(0, 0, 0, 0.34) 0.34cqw,
+      rgba(0, 0, 0, 0.18) 0.44cqw,
+      rgba(0, 0, 0, 1) 0.56cqw);
+  mask-image: repeating-linear-gradient(90deg,
+      rgba(0, 0, 0, 1) 0px,
+      rgba(0, 0, 0, 0.90) 0.22cqw,
+      rgba(0, 0, 0, 0.34) 0.34cqw,
+      rgba(0, 0, 0, 0.18) 0.44cqw,
+      rgba(0, 0, 0, 1) 0.56cqw);
+}
+
+.hero-moru-red-orb {
+  position: absolute;
+  left: 34%;
+  right: -12%;
+  top: 44%;
+  bottom: -90%;
+  background:
+    radial-gradient(ellipse 32% 52% at 50% 42%,
+      rgba(255, 28, 44, 0.96) 0%,
+      rgba(222, 16, 36, 0.78) 26%,
+      rgba(150, 10, 26, 0.42) 52%,
+      rgba(72, 4, 12, 0.12) 74%,
+      transparent 100%);
+  filter: blur(16px);
+  animation: heroMoruRedSweep 8.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes heroMoruRedSweep {
+  0% {
+    transform: translate3d(-26%, 0%, 0) scaleX(0.95);
+  }
+  50% {
+    transform: translate3d(28%, -2%, 0) scaleX(1.06);
+  }
+  100% {
+    transform: translate3d(-26%, 0%, 0) scaleX(0.95);
+  }
+}
+
+html[data-theme="light"] .hero-moru-red-sweep {
+  mix-blend-mode: multiply;
+}
+
+html[data-theme="light"] .hero-moru-red-orb {
+  background:
+    radial-gradient(ellipse 32% 52% at 50% 42%,
+      rgba(255, 26, 46, 0.88) 0%,
+      rgba(244, 58, 76, 0.58) 28%,
+      rgba(250, 146, 156, 0.24) 54%,
+      rgba(255, 255, 255, 0) 78%);
+  filter: blur(18px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-moru-red-orb {
+    animation: none;
+  }
+}
+
 /* Subtle interactive glass specular sheen gliding over the 3D render on pointer movement */
 .hero-glass-sheen {
   position: absolute;
@@ -1726,19 +1798,22 @@ body.is-editing .folder-tab:hover .tab-label {
   flex-direction: column;
   justify-content: space-between;
   padding: clamp(20px, 2.7vh, 30px) clamp(16px, 1.45vw, 22px) clamp(14px, 1.8vh, 20px);
-  -webkit-backdrop-filter: blur(18px) saturate(145%);
-  backdrop-filter: blur(18px) saturate(145%);
+  -webkit-backdrop-filter: blur(12px) saturate(118%);
+  backdrop-filter: blur(12px) saturate(118%);
   background:
-    linear-gradient(148deg,
-      rgba(255, 255, 255, 0.095) 0%,
-      rgba(255, 255, 255, 0.038) 46%,
-      rgba(255, 255, 255, 0.014) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.16);
+    linear-gradient(152deg,
+      rgba(255, 255, 255, 0.055) 0%,
+      rgba(255, 255, 255, 0.014) 38%,
+      rgba(255, 255, 255, 0.004) 72%,
+      rgba(255, 255, 255, 0.024) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.30);
   border-radius: 14px;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.28),
-    inset 1px 0 0 rgba(255, 255, 255, 0.12),
-    0 14px 34px rgba(0, 0, 0, 0.36);
+    inset 0 1px 0 rgba(255, 255, 255, 0.56),
+    inset 1px 0 0 rgba(255, 255, 255, 0.34),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.14),
+    inset -1px 0 0 rgba(255, 255, 255, 0.14),
+    0 12px 32px rgba(0, 0, 0, 0.52);
   overflow: hidden;
   transform-origin: center center;
   will-change: transform, opacity;
@@ -1751,25 +1826,29 @@ body.is-editing .folder-tab:hover .tab-label {
   inset: 0;
   pointer-events: none;
   background:
-    linear-gradient(128deg,
-      rgba(255, 255, 255, 0.12) 0%,
-      rgba(255, 255, 255, 0.03) 26%,
-      transparent 54%);
-  opacity: 0.72;
+    linear-gradient(124deg,
+      rgba(255, 255, 255, 0.14) 0%,
+      rgba(255, 255, 255, 0.03) 18%,
+      transparent 38%,
+      rgba(255, 255, 255, 0.02) 74%,
+      rgba(255, 255, 255, 0.07) 100%);
+  opacity: 0.78;
   transition: opacity 0.28s ease;
 }
 
 .profile-card:hover {
-  border-color: rgba(255, 255, 255, 0.36);
+  border-color: rgba(255, 255, 255, 0.56);
   background:
-    linear-gradient(148deg,
-      rgba(255, 255, 255, 0.145) 0%,
-      rgba(255, 255, 255, 0.055) 48%,
-      rgba(255, 255, 255, 0.022) 100%);
+    linear-gradient(152deg,
+      rgba(255, 255, 255, 0.095) 0%,
+      rgba(255, 255, 255, 0.026) 44%,
+      rgba(255, 255, 255, 0.01) 100%);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.42),
-    inset 1px 0 0 rgba(255, 255, 255, 0.2),
-    0 20px 44px rgba(0, 0, 0, 0.46);
+    inset 0 1px 0 rgba(255, 255, 255, 0.78),
+    inset 1px 0 0 rgba(255, 255, 255, 0.46),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.20),
+    inset -1px 0 0 rgba(255, 255, 255, 0.20),
+    0 18px 42px rgba(0, 0, 0, 0.62);
 }
 
 .profile-card:hover::before {
@@ -2334,35 +2413,37 @@ body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-scroll-revealed .wha-
 }
 
 .js-card-junior {
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
-  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(118%);
+  backdrop-filter: blur(12px) saturate(118%);
   background:
-    linear-gradient(148deg,
-      rgba(255, 255, 255, 0.085) 0%,
-      rgba(255, 255, 255, 0.032) 52%,
-      rgba(255, 255, 255, 0.012) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.18);
+    linear-gradient(152deg,
+      rgba(255, 255, 255, 0.048) 0%,
+      rgba(255, 255, 255, 0.012) 48%,
+      rgba(255, 255, 255, 0.004) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.26);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.26),
-    inset 1px 0 0 rgba(255, 255, 255, 0.12),
-    0 12px 30px rgba(0, 0, 0, 0.32);
+    inset 0 1px 0 rgba(255, 255, 255, 0.48),
+    inset 1px 0 0 rgba(255, 255, 255, 0.28),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.10),
+    0 12px 30px rgba(0, 0, 0, 0.48);
 }
 
 .js-card-senior {
   position: relative;
   isolation: isolate;
-  -webkit-backdrop-filter: blur(22px) saturate(160%);
-  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(125%);
+  backdrop-filter: blur(14px) saturate(125%);
   background:
-    linear-gradient(146deg,
-      rgba(255, 255, 255, 0.86) 0%,
-      rgba(242, 241, 243, 0.74) 55%,
-      rgba(232, 230, 234, 0.68) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.68);
+    linear-gradient(150deg,
+      rgba(255, 255, 255, 0.12) 0%,
+      rgba(255, 255, 255, 0.04) 48%,
+      rgba(255, 255, 255, 0.02) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.48);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.94),
-    inset 1px 0 0 rgba(255, 255, 255, 0.56),
-    0 14px 36px rgba(0, 0, 0, 0.32);
+    inset 0 1px 0 rgba(255, 255, 255, 0.74),
+    inset 1px 0 0 rgba(255, 255, 255, 0.44),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.18),
+    0 14px 36px rgba(0, 0, 0, 0.56);
 }
 
 /* Scroll-driven crimson highlighter sweep under "문화 개선으로 조직 성장 기여" */
@@ -2408,11 +2489,11 @@ body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-scroll-revealed .wha-
 }
 
 .js-card-senior .js-card-ko {
-  color: #141414;
+  color: var(--ink-white);
 }
 
 .js-row:first-child .js-card-senior .js-card-ko {
-  color: #96122c;
+  color: #ff4a5f;
 }
 
 .js-card-en {
@@ -2426,11 +2507,11 @@ body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-scroll-revealed .wha-
 }
 
 .js-card-junior .js-card-en {
-  color: #777777;
+  color: rgba(239, 238, 237, 0.54);
 }
 
 .js-card-senior .js-card-en {
-  color: #787878;
+  color: rgba(239, 238, 237, 0.68);
 }
 
 .js-arrow-cell {
@@ -2921,18 +3002,18 @@ body.is-editing .eb-caption.editable-field:focus {
   gap: clamp(10px, 1.3svh, 15px);
   padding: clamp(18px, 2.4svh, 28px) clamp(18px, 2.2vw, 34px);
   border-radius: 14px;
-  -webkit-backdrop-filter: blur(22px) saturate(160%);
-  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(125%);
+  backdrop-filter: blur(14px) saturate(125%);
   background:
-    linear-gradient(146deg,
-      rgba(255, 255, 255, 0.86) 0%,
-      rgba(242, 241, 243, 0.74) 55%,
-      rgba(232, 230, 234, 0.68) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.68);
+    linear-gradient(150deg,
+      rgba(255, 255, 255, 0.14) 0%,
+      rgba(255, 255, 255, 0.045) 52%,
+      rgba(255, 255, 255, 0.02) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.52);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.94),
-    0 26px 52px rgba(0, 0, 0, 0.48),
-    0 4px 12px rgba(0, 0, 0, 0.25);
+    inset 0 1px 0 rgba(255, 255, 255, 0.78),
+    inset 1px 0 0 rgba(255, 255, 255, 0.44),
+    0 24px 52px rgba(0, 0, 0, 0.56);
   visibility: hidden;
   opacity: 0;
   transform-origin: center center;
@@ -2946,7 +3027,7 @@ body.is-editing .eb-caption.editable-field:focus {
   font-size: clamp(12.5px, 1.02vw, 15.5px);
   line-height: 1.5;
   letter-spacing: -0.025em;
-  color: #96122c;
+  color: #ff4a5f;
   white-space: pre-line;
   word-break: keep-all;
 }
@@ -2958,7 +3039,7 @@ body.is-editing .eb-caption.editable-field:focus {
   font-size: clamp(10px, 0.78vw, 12.2px);
   line-height: 1.48;
   letter-spacing: -0.005em;
-  color: #787878;
+  color: rgba(239, 238, 237, 0.70);
   white-space: pre-line;
 }
 
@@ -3091,32 +3172,35 @@ body.is-editing .zoom-in-header .editable-field {
   gap: clamp(16px, 3vw, 44px);
   padding: clamp(24px, 3.6vh, 38px) clamp(20px, 2.4vw, 34px);
   border-radius: 14px;
-  -webkit-backdrop-filter: blur(18px) saturate(145%);
-  backdrop-filter: blur(18px) saturate(145%);
+  -webkit-backdrop-filter: blur(12px) saturate(118%);
+  backdrop-filter: blur(12px) saturate(118%);
   background:
-    linear-gradient(148deg,
-      rgba(255, 255, 255, 0.085) 0%,
-      rgba(255, 255, 255, 0.032) 52%,
-      rgba(255, 255, 255, 0.012) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.15);
+    linear-gradient(152deg,
+      rgba(255, 255, 255, 0.052) 0%,
+      rgba(255, 255, 255, 0.014) 48%,
+      rgba(255, 255, 255, 0.004) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.28);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.24),
-    0 12px 32px rgba(0, 0, 0, 0.34);
+    inset 0 1px 0 rgba(255, 255, 255, 0.54),
+    inset 1px 0 0 rgba(255, 255, 255, 0.30),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.12),
+    0 12px 32px rgba(0, 0, 0, 0.52);
   scroll-margin-top: 96px;
   transition: border-color 0.28s ease, background 0.28s ease, transform 0.28s ease, box-shadow 0.28s ease;
 }
 
 .chapter-card:hover {
-  border-color: rgba(255, 214, 222, 0.38);
+  border-color: rgba(255, 255, 255, 0.54);
   background:
-    linear-gradient(148deg,
-      rgba(255, 255, 255, 0.125) 0%,
-      rgba(155, 58, 64, 0.10) 56%,
-      rgba(255, 255, 255, 0.02) 100%);
+    linear-gradient(152deg,
+      rgba(255, 255, 255, 0.095) 0%,
+      rgba(255, 255, 255, 0.025) 56%,
+      rgba(255, 255, 255, 0.01) 100%);
   transform: translateY(-2px);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.36),
-    0 18px 40px rgba(0, 0, 0, 0.44);
+    inset 0 1px 0 rgba(255, 255, 255, 0.76),
+    inset 1px 0 0 rgba(255, 255, 255, 0.42),
+    0 18px 40px rgba(0, 0, 0, 0.62);
 }
 
 .chapter-top-meta {
@@ -3926,38 +4010,53 @@ html[data-theme="light"] .p-ray-telemetry {
   stroke: rgba(239, 238, 237, 0.88);
 }
 
+/* Light Mode 2mm Transparent Crystal Glass Cards (matching Hero crystal glass aesthetic on #efeeed) */
 html[data-theme="light"] .profile-card {
   background:
-    linear-gradient(148deg,
-      rgba(255, 255, 255, 0.82) 0%,
-      rgba(255, 255, 255, 0.56) 52%,
-      rgba(246, 245, 241, 0.42) 100%);
-  border-color: rgba(255, 255, 255, 0.92);
+    linear-gradient(152deg,
+      rgba(255, 255, 255, 0.46) 0%,
+      rgba(255, 255, 255, 0.14) 44%,
+      rgba(255, 255, 255, 0.04) 76%,
+      rgba(255, 255, 255, 0.24) 100%);
+  border-color: rgba(0, 0, 0, 0.15);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 1),
-    inset 1px 0 0 rgba(255, 255, 255, 0.7),
-    0 12px 32px rgba(28, 24, 22, 0.08),
-    0 1px 3px rgba(28, 24, 22, 0.06);
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.96),
+    inset 1.5px 0 0 rgba(255, 255, 255, 0.80),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.06),
+    inset -1px 0 0 rgba(0, 0, 0, 0.05),
+    0 10px 28px rgba(0, 0, 0, 0.045);
+}
+
+html[data-theme="light"] .profile-card::before {
+  background:
+    linear-gradient(124deg,
+      rgba(255, 255, 255, 0.56) 0%,
+      rgba(255, 255, 255, 0.14) 22%,
+      transparent 44%,
+      rgba(255, 255, 255, 0.24) 100%);
+  opacity: 0.75;
 }
 
 html[data-theme="light"] .profile-card:hover {
-  border-color: rgba(150, 18, 44, 0.28);
+  border-color: rgba(0, 0, 0, 0.30);
   background:
-    linear-gradient(148deg,
-      rgba(255, 255, 255, 0.94) 0%,
-      rgba(255, 255, 255, 0.72) 52%,
-      rgba(250, 248, 245, 0.6) 100%);
+    linear-gradient(152deg,
+      rgba(255, 255, 255, 0.64) 0%,
+      rgba(255, 255, 255, 0.24) 46%,
+      rgba(255, 255, 255, 0.08) 100%);
   box-shadow:
-    inset 0 1px 0 #ffffff,
-    0 18px 40px rgba(28, 24, 22, 0.13);
+    inset 0 1.5px 0 #ffffff,
+    inset 1.5px 0 0 rgba(255, 255, 255, 0.92),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.08),
+    0 16px 36px rgba(0, 0, 0, 0.085);
 }
 
 html[data-theme="light"] .profile-card-title {
-  color: #171616;
+  color: #000000;
 }
 
 html[data-theme="light"] .profile-card-body {
-  color: rgba(34, 32, 32, 0.68);
+  color: rgba(0, 0, 0, 0.64);
 }
 
 /* Why -> How -> Archive Light Frosted Glass Folders */
@@ -4059,33 +4158,53 @@ html[data-theme="light"] .js-row:hover .js-arrow-svg {
 
 html[data-theme="light"] .js-card-junior {
   background:
-    linear-gradient(148deg,
-      rgba(255, 255, 255, 0.76) 0%,
-      rgba(255, 255, 255, 0.46) 100%);
-  border-color: rgba(23, 22, 22, 0.14);
+    linear-gradient(152deg,
+      rgba(255, 255, 255, 0.40) 0%,
+      rgba(255, 255, 255, 0.12) 52%,
+      rgba(255, 255, 255, 0.04) 100%);
+  border-color: rgba(0, 0, 0, 0.14);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.96),
-    0 10px 26px rgba(28, 24, 22, 0.06);
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.94),
+    inset 1.5px 0 0 rgba(255, 255, 255, 0.74),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.05),
+    0 10px 24px rgba(0, 0, 0, 0.045);
 }
 
 html[data-theme="light"] .js-card-junior .js-card-ko {
-  color: #171616;
+  color: #000000;
 }
 
 html[data-theme="light"] .js-card-junior .js-card-en {
-  color: #666460;
+  color: rgba(0, 0, 0, 0.54);
 }
 
 html[data-theme="light"] .js-card-senior,
 html[data-theme="light"] .falling-paper-card {
   background:
-    linear-gradient(146deg,
-      rgba(255, 255, 255, 0.94) 0%,
-      rgba(248, 246, 242, 0.84) 100%);
-  border-color: rgba(255, 255, 255, 1);
+    linear-gradient(150deg,
+      rgba(255, 255, 255, 0.62) 0%,
+      rgba(255, 255, 255, 0.24) 52%,
+      rgba(255, 255, 255, 0.10) 100%);
+  border-color: rgba(0, 0, 0, 0.22);
   box-shadow:
-    inset 0 1px 0 #ffffff,
-    0 14px 36px rgba(28, 24, 22, 0.11);
+    inset 0 1.5px 0 #ffffff,
+    inset 1.5px 0 0 rgba(255, 255, 255, 0.90),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.07),
+    0 14px 34px rgba(0, 0, 0, 0.075);
+}
+
+html[data-theme="light"] .js-card-senior .js-card-ko {
+  color: #000000;
+}
+
+html[data-theme="light"] .js-row:first-child .js-card-senior .js-card-ko,
+html[data-theme="light"] .fp-ko {
+  color: #b01228;
+}
+
+html[data-theme="light"] .js-card-senior .js-card-en,
+html[data-theme="light"] .fp-en {
+  color: rgba(0, 0, 0, 0.56);
 }
 
 /* Wall & Evidence Board in Light Mode (unified studio white + dark ink & crisp hairlines) */
@@ -4140,9 +4259,30 @@ html[data-theme="light"] .zoom-in-polaroid-img {
 }
 
 html[data-theme="light"] .chapter-card {
-  background: linear-gradient(148deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.52) 100%);
-  border-color: rgba(255, 255, 255, 0.92);
-  box-shadow: inset 0 1px 0 #ffffff, 0 12px 32px rgba(28, 24, 22, 0.08);
+  background:
+    linear-gradient(152deg,
+      rgba(255, 255, 255, 0.46) 0%,
+      rgba(255, 255, 255, 0.14) 50%,
+      rgba(255, 255, 255, 0.05) 100%);
+  border-color: rgba(0, 0, 0, 0.15);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.96),
+    inset 1.5px 0 0 rgba(255, 255, 255, 0.80),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.05),
+    0 10px 28px rgba(0, 0, 0, 0.045);
+}
+
+html[data-theme="light"] .chapter-card:hover {
+  border-color: rgba(0, 0, 0, 0.30);
+  background:
+    linear-gradient(152deg,
+      rgba(255, 255, 255, 0.64) 0%,
+      rgba(255, 255, 255, 0.24) 52%,
+      rgba(255, 255, 255, 0.08) 100%);
+  box-shadow:
+    inset 0 1.5px 0 #ffffff,
+    inset 1.5px 0 0 rgba(255, 255, 255, 0.92),
+    0 16px 36px rgba(0, 0, 0, 0.085);
 }
 
 html[data-theme="light"] .chapter-file-tag,

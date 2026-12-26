@@ -257,8 +257,8 @@
           <div class="wha-orbit-ring" style="--orbit-step: ${orbitStep}deg;" aria-hidden="true">
             <div class="wha-orbit-spinner">
               ${Array.from(orbitChars)
-                .map((ch, ci) => `<span class="wha-orbit-char" style="--i: ${ci};">${ch === " " ? "&nbsp;" : ch}</span>`)
-                .join("")}
+          .map((ch, ci) => `<span class="wha-orbit-char" style="--i: ${ci};">${ch === " " ? "&nbsp;" : ch}</span>`)
+          .join("")}
             </div>
           </div>
         `
@@ -580,7 +580,7 @@
     URL.revokeObjectURL(url);
 
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(fileStr).catch(() => {});
+      navigator.clipboard.writeText(fileStr).catch(() => { });
     }
     showToast("수정된 content.js 파일을 다운로드했습니다.");
   });
@@ -629,9 +629,9 @@
   // ------------------------------------------------------------------------
   const TAB_FALL_CONFIG = [
     { delay: 0.080, dur: 0.44, driftXRatio: -0.028, rotate: -16.5 }, // Q&A (highest)
-    { delay: 0.060, dur: 0.41, driftXRatio:  0.020, rotate:  14.8 }, // Future Vision
+    { delay: 0.060, dur: 0.41, driftXRatio: 0.020, rotate: 14.8 }, // Future Vision
     { delay: 0.040, dur: 0.38, driftXRatio: -0.022, rotate: -12.6 }, // Role Expansion
-    { delay: 0.020, dur: 0.35, driftXRatio:  0.024, rotate:  17.4 }, // Proactive
+    { delay: 0.020, dur: 0.35, driftXRatio: 0.024, rotate: 17.4 }, // Proactive
     { delay: 0.000, dur: 0.32, driftXRatio: -0.016, rotate: -11.8 }  // Performance (lowest -> drops first)
   ];
 
@@ -1147,8 +1147,8 @@
       magState.overDock = Boolean(target && target.closest && target.closest("#editor-dock, #performance"));
       const hoveringInteractive = Boolean(
         target &&
-          target.closest &&
-          target.closest("a, button, .wha-folder-card.has-hover-reveal, .profile-card, .chapter-card, .js-card")
+        target.closest &&
+        target.closest("a, button, .wha-folder-card.has-hover-reveal, .profile-card, .chapter-card, .js-card")
       );
       magState.hovering = hoveringInteractive;
       magnifierCursor.classList.toggle("is-hovering", hoveringInteractive);
@@ -1183,12 +1183,12 @@
   // Precomputed SVG black investigation strings (exact pin-to-pin layout from Evidence_Board-002.png)
   const STRING_SCHEDULE = [
     { start: 0.00, end: 0.16, destPin: "p2a" }, // 001 -> 002 (top)
-    { start: 0.09, end: 0.26, destPin: "p3"  }, // 001 -> 003
-    { start: 0.19, end: 0.37, destPin: "p3"  }, // 002 (top) -> 003
+    { start: 0.09, end: 0.26, destPin: "p3" }, // 001 -> 003
+    { start: 0.19, end: 0.37, destPin: "p3" }, // 002 (top) -> 003
     { start: 0.30, end: 0.48, destPin: "p2b" }, // 003 -> 002 (wrist)
-    { start: 0.41, end: 0.60, destPin: "p4"  }, // 002 (wrist) -> 004
-    { start: 0.53, end: 0.72, destPin: "p5"  }, // 004 -> 005
-    { start: 0.64, end: 0.85, destPin: "p5"  }  // 003 -> 005
+    { start: 0.41, end: 0.60, destPin: "p4" }, // 002 (wrist) -> 004
+    { start: 0.53, end: 0.72, destPin: "p5" }, // 004 -> 005
+    { start: 0.64, end: 0.85, destPin: "p5" }  // 003 -> 005
   ];
 
   const evidenceStrings = (() => {
@@ -1800,7 +1800,13 @@
 
         const pullX = (lensCx - natCx) * suckEase;
         const pullY = (lensCy - natCy) * suckEase;
-        const targetScale = vw <= 640 ? 0.30 : 0.26;
+        // 3x larger focal size inside the circular camera lens (0.26 -> 0.78 on desktop), capped cleanly to inner glass aperture
+        const desiredScale = vw <= 640 ? 0.66 : 0.78;
+        const maxFitScale = Math.min(
+          (lensRect.width * 0.66) / Math.max(1, anchorRect.width),
+          (lensRect.height * 0.56) / Math.max(1, anchorRect.height)
+        );
+        const targetScale = Math.min(desiredScale, Math.max(0.42, maxFitScale));
         const curScale = 1 - (1 - targetScale) * suckEase;
         const lensExitOp = smoothstep(-lensRect.width * 0.6, 20, lensRect.right);
 
@@ -2015,6 +2021,7 @@
   //     Stop 0 (0.000): Hero
   //     Stop 1 (0.568): Eye-Level floor landing (1 downward scroll from Hero)
   //     Stop 2 (0.910): 90° Overhead Top-View prism lens (1 fast downward scroll from floor landing!)
+  //     Stop 3 (lensFocusPx): "Profiling why we work" swoops dead-center into lens at 3x size in 1 scroll!
   // ------------------------------------------------------------------------
   const DROP_LAND_VPROG = 0.568;
   const TOP_VIEW_VPROG = 0.910;
@@ -2024,10 +2031,20 @@
     raf: null,
     startTime: 0,
     duration: 1350,
+    fromPx: 0,
+    toPx: 0,
     fromV: 0,
     toV: DROP_LAND_VPROG,
     cooldownUntil: 0
   };
+
+  function getLensFocusPx() {
+    const vw = window.innerWidth || 1280;
+    const cardsStartX = packMetrics.cardsStartX || vw * 0.36;
+    const suckStart = Math.max(110, cardsStartX * 0.48);
+    const suckEnd = Math.max(suckStart + 180, cardsStartX * 1.04);
+    return verticalDist + Math.min(horizontalDist, suckEnd);
+  }
 
   function evalWinaidDropCurve(t) {
     // Custom cinema tempo curve for downward gravity drop (0 -> DROP_LAND_VPROG):
@@ -2079,20 +2096,37 @@
     }
 
     const runwayTop = getRunwayTop();
-    const curV = clamp01(currentScrollPx / verticalDist);
+    const curPx = currentScrollPx;
+    const curV = clamp01(curPx / verticalDist);
+    const landPx = verticalDist * DROP_LAND_VPROG;
+    const topPx = verticalDist * TOP_VIEW_VPROG;
+    const focusPx = getLensFocusPx();
 
+    let toPx = landPx;
     let toV = DROP_LAND_VPROG;
     let duration = 1350;
     if (resolvedMode === "drop") {
+      toPx = landPx;
       toV = DROP_LAND_VPROG;
       duration = 1350;
     } else if (resolvedMode === "topview") {
+      toPx = topPx;
       toV = TOP_VIEW_VPROG;
       duration = 560; // Fast, snappy single-scroll 90° camera crane to Top-View!
+    } else if (resolvedMode === "lens-focus") {
+      toPx = focusPx;
+      toV = 1;
+      duration = 620; // Single silky scroll bringing "Profiling why we work" dead-center into the lens!
+    } else if (resolvedMode === "back-to-topview") {
+      toPx = topPx;
+      toV = TOP_VIEW_VPROG;
+      duration = 540;
     } else if (resolvedMode === "back-to-land") {
+      toPx = landPx;
       toV = DROP_LAND_VPROG;
       duration = 500;
     } else {
+      toPx = 0;
       toV = 0;
       duration = 700;
     }
@@ -2100,6 +2134,8 @@
     dropAnim.active = true;
     dropAnim.mode = resolvedMode;
     dropAnim.startTime = performance.now();
+    dropAnim.fromPx = curPx;
+    dropAnim.toPx = toPx;
     dropAnim.fromV = curV;
     dropAnim.toV = toV;
     dropAnim.duration = reducedMotion ? 180 : duration;
@@ -2108,21 +2144,21 @@
       const elapsed = now - dropAnim.startTime;
       const t = clamp01(elapsed / dropAnim.duration);
 
-      let v;
+      let px;
       if (dropAnim.mode === "drop") {
         // Blend smoothly from current progress onto the Winaid gravity curve
         const curveV = evalWinaidDropCurve(t);
-        v = dropAnim.fromV + (curveV / DROP_LAND_VPROG) * (DROP_LAND_VPROG - dropAnim.fromV);
-      } else if (dropAnim.mode === "topview") {
-        // Snappy cinema crane curve: fast responsive lift-off, crisp magnetic settle in Top-View
-        const easeFastCrane = 1 - Math.pow(1 - t, 3.4);
-        v = dropAnim.fromV + (dropAnim.toV - dropAnim.fromV) * easeFastCrane;
+        const v = dropAnim.fromV + (curveV / DROP_LAND_VPROG) * (DROP_LAND_VPROG - dropAnim.fromV);
+        px = v * verticalDist;
+      } else if (dropAnim.mode === "topview" || dropAnim.mode === "lens-focus") {
+        // Snappy cinema curve: fast responsive lift-off, crisp magnetic settle
+        const easeFast = 1 - Math.pow(1 - t, 3.2);
+        px = dropAnim.fromPx + (dropAnim.toPx - dropAnim.fromPx) * easeFast;
       } else {
         const easeBack = easeInOutCubic(t);
-        v = dropAnim.fromV + (dropAnim.toV - dropAnim.fromV) * easeBack;
+        px = dropAnim.fromPx + (dropAnim.toPx - dropAnim.fromPx) * easeBack;
       }
 
-      const px = v * verticalDist;
       targetScrollPx = px;
       currentScrollPx = px;
       window.scrollTo({ top: Math.round(runwayTop + px), behavior: "instant" });
@@ -2147,6 +2183,7 @@
     const scrollPx = computeScrollPx();
     const landPx = verticalDist * DROP_LAND_VPROG;
     const topPx = verticalDist * TOP_VIEW_VPROG;
+    const focusPx = getLensFocusPx();
 
     if (dir === "down") {
       // 1) Before floor landing -> one-scroll drop straight to floor landing!
@@ -2159,13 +2196,23 @@
         triggerOneScrollDrop("topview");
         return true;
       }
+      // 3) At Top-View -> one single scroll straight into centered 3x "Profiling why we work" inside lens!
+      if (scrollPx < focusPx - 28) {
+        triggerOneScrollDrop("lens-focus");
+        return true;
+      }
     } else if (dir === "up") {
-      // 1) At Top-View (or mid-crane) -> one fast scroll back down to Eye-Level floor landing!
-      if (scrollPx > landPx + 36 && scrollPx <= topPx + 40) {
+      // 1) At lens-focus (or mid-pull) -> one single scroll back to 90° Top-View!
+      if (scrollPx > topPx + 36 && scrollPx <= focusPx + 42) {
+        triggerOneScrollDrop("back-to-topview");
+        return true;
+      }
+      // 2) At Top-View (or mid-crane) -> one fast scroll back down to Eye-Level floor landing!
+      if (scrollPx > landPx + 36 && scrollPx <= topPx + 36) {
         triggerOneScrollDrop("back-to-land");
         return true;
       }
-      // 2) At floor landing (or mid-drop) -> one scroll back to Hero!
+      // 3) At floor landing (or mid-drop) -> one scroll back to Hero!
       if (scrollPx > 10 && scrollPx <= landPx + 36) {
         triggerOneScrollDrop("back-to-hero");
         return true;
