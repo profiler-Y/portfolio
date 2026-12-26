@@ -300,15 +300,10 @@
 
       article.innerHTML = `
         <div class="wha-folder-plane">
-          <svg class="wha-folder-outline" viewBox="0 0 280 410" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <path
-              class="wha-folder-shape"
-              d="M 1 32 L 16 4 Q 18 1 22 1 L 106 1 Q 110 1 112 5 L 122 29 Q 123.5 32 127 32 L 273 32 Q 279 32 279 38 L 279 403 Q 279 409 273 409 L 7 409 Q 1 409 1 403 Z"
-              stroke="currentColor"
-              stroke-width="1.15"
-              vector-effect="non-scaling-stroke"
-            />
-          </svg>
+          <div class="wha-folder-3d-shell" aria-hidden="true">
+            <img src="assets/folder_3d_dark.png?v=f3d1" alt="" class="wha-folder-3d-img is-folder-dark" width="860" height="1160" decoding="async" />
+            <img src="assets/folder_3d_light.png?v=f3d1" alt="" class="wha-folder-3d-img is-folder-light" width="860" height="1160" decoding="async" />
+          </div>
           <h3 class="wha-card-title editable-field" data-path="whyHowArchive.cards.${idx}.title"></h3>
           <div class="wha-card-body-stack">
             <div class="wha-card-face wha-card-default">

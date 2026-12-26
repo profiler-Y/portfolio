@@ -2084,85 +2084,80 @@ html[data-theme="light"] .scramble-dash {
   transform: translateZ(0px);
 }
 
-/* Apple Liquid Glass Folder Backing Clipped to Exact Folder Silhouette (clear smooth liquid glass — zero noisy stripes!) */
-.wha-folder-plane::before {
+/* 3D Sculpted Sandblasted Frosted Glass Folder Plate (Marketing reference — zero 2D drawn outlines!) */
+.wha-folder-3d-shell {
+  position: absolute;
+  top: -5.65%;
+  right: -7.8%;
+  bottom: -7.4%;
+  left: -7.8%;
+  z-index: 1;
+  pointer-events: none;
+  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), filter 0.36s ease;
+}
+
+.wha-folder-3d-img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: fill;
+  user-select: none;
+  pointer-events: none;
+}
+
+.wha-folder-3d-img.is-folder-light {
+  display: none;
+}
+
+/* Diffused volumetric backlight behind the translucent 3D frosted glass (z-index: 0, shines through micro-pebble frost!) */
+.wha-folder-plane::after {
   content: "";
   position: absolute;
-  inset: 0;
+  inset: 10% 8% 10% 8%;
   z-index: 0;
   pointer-events: none;
-  clip-path: polygon(0.4% 7.8%, 6.5% 0.4%, 39.2% 0.4%, 44.6% 7.8%, 99.6% 7.8%, 99.6% 99.6%, 0.4% 99.6%);
-  -webkit-clip-path: polygon(0.4% 7.8%, 6.5% 0.4%, 39.2% 0.4%, 44.6% 7.8%, 99.6% 7.8%, 99.6% 99.6%, 0.4% 99.6%);
-  -webkit-backdrop-filter: blur(22px) saturate(145%);
-  backdrop-filter: blur(22px) saturate(145%);
+  border-radius: 50%;
   background:
-    linear-gradient(180deg,
-      rgba(255, 255, 255, 0.10) 0%,
-      rgba(255, 255, 255, 0.028) 24%,
-      rgba(255, 255, 255, 0.012) 72%,
-      rgba(255, 255, 255, 0.085) 100%);
-  box-shadow:
-    inset 0 2px 4px rgba(255, 255, 255, 0.42),
-    inset 0 -3px 10px rgba(255, 255, 255, 0.34),
-    inset 0 -1px 1.5px rgba(255, 255, 255, 0.78),
-    inset 3px 0 8px rgba(255, 255, 255, 0.14),
-    inset -3px 0 8px rgba(255, 255, 255, 0.14);
-  transition: background 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.34s ease, filter 0.34s ease;
-}
-
-.wha-folder-card.is-filled .wha-folder-plane::before {
-  background:
-    linear-gradient(180deg,
-      rgba(255, 255, 255, 0.14) 0%,
-      rgba(255, 255, 255, 0.048) 32%,
-      rgba(255, 255, 255, 0.024) 72%,
-      rgba(255, 255, 255, 0.11) 100%);
-}
-
-/* Work-Profiling Folder: Translucent Liquid Glass + Soft Volumetric Ruby-Red Inner Glow (Continue-pill Liquid Glass mood!) */
-.wha-folder-card.has-hover-reveal .wha-folder-plane::before {
-  background:
-    linear-gradient(180deg,
-      rgba(255, 255, 255, 0.11) 0%,
-      rgba(255, 255, 255, 0.03) 26%,
-      rgba(255, 255, 255, 0.014) 72%,
-      rgba(255, 255, 255, 0.09) 100%);
-  box-shadow:
-    inset 0 2px 4px rgba(255, 255, 255, 0.48),
-    inset 0 -3px 10px rgba(255, 255, 255, 0.38),
-    inset 0 -1px 1.5px rgba(255, 255, 255, 0.84),
-    inset 3px 0 10px rgba(255, 255, 255, 0.16),
-    inset -3px 0 10px rgba(255, 255, 255, 0.16);
+    radial-gradient(ellipse 68% 60% at 50% 56%,
+      rgba(232, 24, 52, 0.72) 0%,
+      rgba(176, 16, 38, 0.38) 42%,
+      rgba(110, 10, 24, 0.08) 70%,
+      transparent 92%);
+  filter: blur(22px);
+  opacity: 0;
+  transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1), transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .wha-folder-card.has-hover-reveal .wha-folder-plane::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  clip-path: polygon(0.4% 7.8%, 6.5% 0.4%, 39.2% 0.4%, 44.6% 7.8%, 99.6% 7.8%, 99.6% 99.6%, 0.4% 99.6%);
-  -webkit-clip-path: polygon(0.4% 7.8%, 6.5% 0.4%, 39.2% 0.4%, 44.6% 7.8%, 99.6% 7.8%, 99.6% 99.6%, 0.4% 99.6%);
-  background:
-    radial-gradient(ellipse 76% 64% at 50% 66%,
-      rgba(236, 26, 52, 0.62) 0%,
-      rgba(182, 16, 38, 0.34) 40%,
-      rgba(110, 10, 24, 0.12) 68%,
-      transparent 90%);
-  mix-blend-mode: screen;
-  opacity: 0.36;
-  transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  opacity: 0.48;
+}
+
+.wha-folder-card.is-receiving .wha-folder-plane::after {
+  opacity: 0.42;
+}
+
+.wha-folder-card.is-filled .wha-folder-3d-shell {
+  filter: brightness(1.06);
 }
 
 body:not(.is-editing) .wha-folder-card.has-hover-reveal:hover .wha-folder-plane::after,
 body:not(.is-editing) .wha-folder-card.has-hover-reveal:focus-visible .wha-folder-plane::after,
 body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-touched .wha-folder-plane::after,
 body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-scroll-revealed .wha-folder-plane::after {
-  opacity: 0.92;
+  opacity: 0.96;
+  transform: scale(1.06);
 }
 
 .wha-folder-card:hover {
-  transform: translateY(-4px);
+  transform: translateY(-6px);
+}
+
+.wha-folder-card:hover .wha-folder-3d-shell {
+  filter: drop-shadow(0 20px 36px rgba(0, 0, 0, 0.46));
+}
+
+.wha-folder-card.is-receiving .wha-folder-3d-shell {
+  filter: drop-shadow(0 16px 34px rgba(210, 26, 48, 0.28));
 }
 
 .wha-folder-card.has-hover-reveal {
@@ -2176,43 +2171,6 @@ body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-scroll-revealed .wha-
 .wha-folder-card.has-hover-reveal:hover,
 .wha-folder-card.has-hover-reveal.is-scroll-revealed {
   z-index: 8;
-}
-
-.wha-folder-outline {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  color: rgba(255, 255, 255, 0.26);
-  filter: drop-shadow(0 16px 36px rgba(0, 0, 0, 0.38));
-  transition: color 0.3s ease, filter 0.3s ease;
-}
-
-.wha-folder-shape {
-  fill: transparent;
-  transition: fill 0.34s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.3s ease;
-}
-
-.wha-folder-card:hover .wha-folder-outline {
-  color: rgba(255, 255, 255, 0.56);
-  filter: drop-shadow(0 20px 44px rgba(0, 0, 0, 0.48));
-}
-
-/* Subtle illuminated catch state while Self-Profiling cards tuck into the folder */
-.wha-folder-card.is-receiving .wha-folder-outline {
-  color: rgba(255, 255, 255, 0.92);
-  filter: drop-shadow(0 0 18px rgba(242, 241, 239, 0.28));
-}
-
-/* Frosted translucent grey interior fill once all 8 Self-Profiling cards are tucked inside */
-.wha-folder-card.is-filled .wha-folder-shape {
-  fill: rgba(188, 196, 206, 0.08);
-}
-
-.wha-folder-card.is-filled .wha-folder-outline {
-  color: rgba(242, 241, 239, 0.58);
 }
 
 .wha-card-title {
@@ -2263,29 +2221,16 @@ body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-scroll-revealed .wha-
   color: var(--ink-white);
 }
 
-/* Work-Profiling crystal glass bevel rim (no solid burgundy fill — red lives purely behind Moru glass!) */
-.wha-folder-card.has-hover-reveal .wha-folder-outline {
-  color: rgba(255, 255, 255, 0.48);
-}
-
-/* Work-Profiling Hover Transformation (matches Hero Moru glass + ruby backlight + 3D Coming Soon Orbit Ring) */
+/* Work-Profiling Hover Transformation (3D frosted glass + ruby backlight + 3D Coming Soon Orbit Ring) */
 .wha-folder-card.has-hover-reveal:focus-visible {
   outline: none;
 }
 
-body:not(.is-editing) .wha-folder-card.has-hover-reveal:hover .wha-folder-outline,
-body:not(.is-editing) .wha-folder-card.has-hover-reveal:focus-visible .wha-folder-outline,
-body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-touched .wha-folder-outline,
-body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-scroll-revealed .wha-folder-outline {
-  color: rgba(255, 255, 255, 0.72);
+body:not(.is-editing) .wha-folder-card.has-hover-reveal:hover .wha-folder-3d-shell,
+body:not(.is-editing) .wha-folder-card.has-hover-reveal:focus-visible .wha-folder-3d-shell,
+body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-touched .wha-folder-3d-shell,
+body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-scroll-revealed .wha-folder-3d-shell {
   filter: drop-shadow(0 18px 40px rgba(180, 18, 36, 0.34));
-}
-
-body:not(.is-editing) .wha-folder-card.has-hover-reveal:hover .wha-folder-shape,
-body:not(.is-editing) .wha-folder-card.has-hover-reveal:focus-visible .wha-folder-shape,
-body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-touched .wha-folder-shape,
-body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-scroll-revealed .wha-folder-shape {
-  fill: transparent;
 }
 
 body:not(.is-editing) .wha-folder-card.has-hover-reveal:hover .wha-card-title,
@@ -4291,62 +4236,29 @@ html[data-theme="light"] .wha-card-arrow {
   color: rgba(23, 22, 22, 0.68);
 }
 
-html[data-theme="light"] .wha-folder-plane::before {
+/* Light Mode 3D Sculpted Frosted Glass Folder Plates (Marketing ref — zero 2D lines!) */
+html[data-theme="light"] .wha-folder-3d-img.is-folder-dark {
+  display: none;
+}
+
+html[data-theme="light"] .wha-folder-3d-img.is-folder-light {
+  display: block;
+}
+
+html[data-theme="light"] .wha-folder-plane::after {
   background:
-    linear-gradient(180deg,
-      rgba(255, 255, 255, 0.50) 0%,
-      rgba(255, 255, 255, 0.16) 24%,
-      rgba(255, 255, 255, 0.06) 70%,
-      rgba(255, 255, 255, 0.42) 100%);
-  box-shadow:
-    inset 0 2px 3px #ffffff,
-    inset 0 5px 10px rgba(0, 0, 0, 0.045),
-    inset 0 -3px 6px #ffffff,
-    inset 3px 0 7px rgba(255, 255, 255, 0.78),
-    inset -3px 0 7px rgba(255, 255, 255, 0.78);
+    radial-gradient(ellipse 68% 60% at 50% 56%,
+      rgba(220, 26, 52, 0.52) 0%,
+      rgba(204, 34, 58, 0.24) 44%,
+      rgba(255, 255, 255, 0) 80%);
 }
 
-html[data-theme="light"] .wha-folder-card.is-filled .wha-folder-plane::before {
-  background:
-    linear-gradient(180deg,
-      rgba(255, 255, 255, 0.66) 0%,
-      rgba(255, 255, 255, 0.28) 36%,
-      rgba(244, 245, 247, 0.18) 72%,
-      rgba(255, 255, 255, 0.56) 100%);
+html[data-theme="light"] .wha-folder-card:hover .wha-folder-3d-shell {
+  filter: drop-shadow(0 14px 26px rgba(0, 0, 0, 0.11));
 }
 
-html[data-theme="light"] .wha-folder-card.has-hover-reveal .wha-folder-plane::before {
-  background:
-    linear-gradient(180deg,
-      rgba(255, 255, 255, 0.52) 0%,
-      rgba(255, 255, 255, 0.18) 28%,
-      rgba(255, 255, 255, 0.08) 72%,
-      rgba(255, 255, 255, 0.46) 100%);
-}
-
-html[data-theme="light"] .wha-folder-card.has-hover-reveal .wha-folder-plane::after {
-  background:
-    radial-gradient(ellipse 76% 64% at 50% 66%,
-      rgba(232, 34, 62, 0.30) 0%,
-      rgba(232, 54, 78, 0.14) 44%,
-      rgba(255, 255, 255, 0) 82%);
-  mix-blend-mode: normal;
-}
-
-html[data-theme="light"] .wha-folder-outline {
-  color: rgba(255, 255, 255, 0.92);
-  filter:
-    drop-shadow(0 0 1px rgba(0, 0, 0, 0.18)) drop-shadow(0 14px 28px rgba(0, 0, 0, 0.085));
-}
-
-html[data-theme="light"] .wha-folder-card:hover .wha-folder-outline {
-  color: #ffffff;
-  filter:
-    drop-shadow(0 0 1px rgba(0, 0, 0, 0.22)) drop-shadow(0 18px 34px rgba(0, 0, 0, 0.11));
-}
-
-html[data-theme="light"] .wha-folder-card.is-receiving .wha-folder-outline {
-  color: rgba(184, 20, 42, 0.82);
+html[data-theme="light"] .wha-folder-card.is-receiving .wha-folder-3d-shell {
+  filter: drop-shadow(0 12px 24px rgba(184, 20, 42, 0.14));
 }
 
 html[data-theme="light"] .wha-card-en {
@@ -4357,13 +4269,11 @@ html[data-theme="light"] .wha-folder-card.is-burgundy .wha-card-en {
   color: rgba(0, 0, 0, 0.58);
 }
 
-html[data-theme="light"] body:not(.is-editing) .wha-folder-card.has-hover-reveal:hover .wha-folder-outline,
-html[data-theme="light"] body:not(.is-editing) .wha-folder-card.has-hover-reveal:focus-visible .wha-folder-outline,
-html[data-theme="light"] body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-touched .wha-folder-outline,
-html[data-theme="light"] body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-scroll-revealed .wha-folder-outline {
-  color: #ffffff;
-  filter:
-    drop-shadow(0 0 1px rgba(184, 20, 42, 0.24)) drop-shadow(0 16px 32px rgba(184, 20, 42, 0.12));
+html[data-theme="light"] body:not(.is-editing) .wha-folder-card.has-hover-reveal:hover .wha-folder-3d-shell,
+html[data-theme="light"] body:not(.is-editing) .wha-folder-card.has-hover-reveal:focus-visible .wha-folder-3d-shell,
+html[data-theme="light"] body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-touched .wha-folder-3d-shell,
+html[data-theme="light"] body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-scroll-revealed .wha-folder-3d-shell {
+  filter: drop-shadow(0 14px 28px rgba(184, 20, 42, 0.16));
 }
 
 html[data-theme="light"] body:not(.is-editing) .wha-folder-card.has-hover-reveal:hover .wha-card-title,
