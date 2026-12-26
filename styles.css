@@ -1047,13 +1047,13 @@ html[data-theme="light"] .hero-moru-red-orb {
   will-change: transform;
 }
 
-/* Circular Inner Optical Lens Aperture (exact measured 50%, 50%, diameter 63.77% of lense_top_clear.png)
-   Clips the opaque RGB Cauchy prism refraction canvas cleanly to the crystal glass opening */
+/* Circular Inner Optical Lens Aperture (exact flush fit to frameless 2mm cut-crystal disc: 50%, 50%, 72.8% of lense_top_clear.png)
+   Clips the opaque RGB Cauchy prism refraction canvas cleanly right up to the razor-cut crystal bevel edge */
 .winaid-lens-aperture {
   position: absolute;
-  left: 18.11%;
+  left: 13.6%;
   top: 50%;
-  width: 63.77%;
+  width: 72.8%;
   aspect-ratio: 1 / 1;
   transform: translateY(-50%);
   border-radius: 50%;
@@ -1103,15 +1103,15 @@ html[data-theme="light"] .hero-moru-red-orb {
   color: #f4f3f0;
 }
 
-/* Crystal-Clear Liquid-Glass Rim Bevel & Sweeping Specular Highlight (matches lense.mov transparency) */
+/* Crystal-Clear Frameless Optical Rim Sheen & Scroll-Driven Specular Glare */
 .winaid-lens-sheen {
   position: absolute;
   inset: 0;
   border-radius: 50%;
   pointer-events: none;
   box-shadow:
-    inset 0 0 14px rgba(255, 255, 255, 0.14),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+    inset 0 0 18px rgba(255, 255, 255, 0.08),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.14);
 }
 
 .winaid-lens-sheen::after {
@@ -1181,14 +1181,14 @@ html[data-theme="light"] .hero-moru-red-orb {
   will-change: transform, filter;
 }
 
-/* Elliptical Optical Glass Aperture on Landed Side Lens (measured flush inside lense_side_2_clear.png metal rim)
+/* Elliptical Optical Glass Aperture on Landed Frameless Side Lens (flush inside lense_side_2_clear.png upper crystal rim)
    Applies the exact same #camera-lens-prism Cauchy optical prism refraction as Top-View! */
 .winaid-side-lens-aperture {
   position: absolute;
-  left: 14.5%;
-  top: 36.2%;
-  width: 71.0%;
-  height: 31.8%;
+  left: 12.8%;
+  top: 27.2%;
+  width: 74.4%;
+  height: 40.8%;
   border-radius: 50%;
   overflow: hidden;
   z-index: 1;
@@ -4107,7 +4107,13 @@ html[data-theme="light"] .winaid-floor-word {
   color: rgba(0, 0, 0, 0.28);
 }
 
-html[data-theme="light"] .winaid-lens-aperture,
+html[data-theme="light"] .winaid-lens-aperture {
+  background-color: #efeeed;
+  box-shadow:
+    0 3px 14px rgba(0, 0, 0, 0.085),
+    0 0 0 1px rgba(0, 0, 0, 0.09);
+}
+
 html[data-theme="light"] .winaid-side-lens-aperture,
 html[data-theme="light"] .winaid-lens-prism-canvas {
   background-color: #efeeed;
@@ -4115,8 +4121,8 @@ html[data-theme="light"] .winaid-lens-prism-canvas {
 
 html[data-theme="light"] .winaid-lens-sheen {
   box-shadow:
-    inset 0 0 14px rgba(255, 255, 255, 0.65),
-    inset 0 0 0 1px rgba(0, 0, 0, 0.14);
+    inset 0 0 16px rgba(255, 255, 255, 0.55),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.10);
 }
 
 html[data-theme="light"] .winaid-lens-refract-word {
