@@ -194,12 +194,12 @@ button {
   will-change: transform;
 }
 
-/* Individual Frosted Burgundy-Tinted Glass Accordion Folder Sheet (seamless right bleed across wide viewports) */
+/* Individual Frosted Burgundy-Tinted Glass Accordion Folder Sheet (seamless right & bottom bleed on ultrawide & mobile portrait) */
 .glass-sheet {
   position: absolute;
   right: -60%;
-  bottom: -2%;
-  transform-origin: 13.2% 84%;
+  bottom: -180%;
+  transform-origin: 13.2% calc(84% * var(--sheet-ky, 0.28));
   transform-style: preserve-3d;
   will-change: transform, opacity;
   filter: drop-shadow(-10px 14px 24px rgba(0, 0, 0, 0.44));
@@ -209,39 +209,45 @@ button {
   left: 18.2%;
   top: 3.4%;
   z-index: 1;
+  --sheet-ky: 0.356;
 }
 
 .glass-sheet-1 {
   left: 16.8%;
   top: 12.2%;
   z-index: 2;
+  --sheet-ky: 0.335;
 }
 
 .glass-sheet-2 {
   left: 16.4%;
   top: 22.4%;
   z-index: 3;
+  --sheet-ky: 0.309;
 }
 
 .glass-sheet-3 {
   left: 16.0%;
   top: 32.8%;
   z-index: 4;
+  --sheet-ky: 0.280;
 }
 
 .glass-sheet-4 {
   left: 15.4%;
   top: 42.6%;
   z-index: 5;
+  --sheet-ky: 0.250;
 }
 
 .glass-sheet-5 {
   left: 14.4%;
   top: 56.6%;
   z-index: 6;
+  --sheet-ky: 0.203;
 }
 
-/* Real GPU Frosted Burgundy-Tinted Translucent Glass Fill */
+/* Real GPU Frosted Burgundy-Tinted Translucent Glass Fill (exact existing color preserved & extended seamlessly to bottom) */
 .glass-sheet-fill {
   position: absolute;
   inset: 0;
@@ -251,9 +257,10 @@ button {
   background:
     linear-gradient(150deg,
       rgba(255, 228, 233, 0.14) 0%,
-      rgba(154, 46, 58, 0.22) 24%,
-      rgba(96, 24, 33, 0.30) 56%,
-      rgba(36, 10, 14, 0.44) 100%);
+      rgba(154, 46, 58, 0.22) 11%,
+      rgba(96, 24, 33, 0.30) 26%,
+      rgba(36, 10, 14, 0.44) 48%,
+      rgba(32, 9, 13, 0.46) 100%);
   box-shadow:
     inset 0 1px 0 rgba(255, 238, 242, 0.36),
     inset 1px 0 0 rgba(255, 228, 234, 0.24);
@@ -265,9 +272,10 @@ button {
   background:
     linear-gradient(155deg,
       rgba(255, 226, 232, 0.12) 0%,
-      rgba(138, 38, 50, 0.24) 30%,
-      rgba(74, 18, 26, 0.36) 72%,
-      rgba(28, 8, 12, 0.50) 100%);
+      rgba(138, 38, 50, 0.24) 14%,
+      rgba(74, 18, 26, 0.36) 34%,
+      rgba(28, 8, 12, 0.50) 54%,
+      rgba(24, 7, 11, 0.52) 100%);
 }
 
 .glass-sheet-1 .glass-sheet-fill {
@@ -281,9 +289,10 @@ button {
   background:
     linear-gradient(148deg,
       rgba(255, 230, 235, 0.16) 0%,
-      rgba(158, 48, 60, 0.22) 28%,
-      rgba(92, 22, 31, 0.31) 64%,
-      rgba(34, 10, 14, 0.45) 100%);
+      rgba(158, 48, 60, 0.22) 13%,
+      rgba(92, 22, 31, 0.31) 30%,
+      rgba(34, 10, 14, 0.45) 50%,
+      rgba(30, 9, 13, 0.48) 100%);
 }
 
 .glass-sheet-3 .glass-sheet-fill {
@@ -297,9 +306,10 @@ button {
   background:
     linear-gradient(152deg,
       rgba(255, 232, 236, 0.17) 0%,
-      rgba(164, 52, 64, 0.23) 26%,
-      rgba(98, 25, 34, 0.32) 60%,
-      rgba(36, 10, 14, 0.46) 100%);
+      rgba(164, 52, 64, 0.23) 12%,
+      rgba(98, 25, 34, 0.32) 28%,
+      rgba(36, 10, 14, 0.46) 48%,
+      rgba(32, 9, 13, 0.48) 100%);
 }
 
 .glass-sheet-5 .glass-sheet-fill {
@@ -310,9 +320,10 @@ button {
   background:
     linear-gradient(146deg,
       rgba(255, 236, 240, 0.19) 0%,
-      rgba(168, 52, 64, 0.25) 26%,
-      rgba(102, 26, 35, 0.33) 58%,
-      rgba(38, 10, 14, 0.48) 100%);
+      rgba(168, 52, 64, 0.25) 11%,
+      rgba(102, 26, 35, 0.33) 26%,
+      rgba(38, 10, 14, 0.48) 46%,
+      rgba(34, 9, 13, 0.50) 100%);
 }
 
 /* Sweeping diagonal specular light reflection across frosted glass (inspired by reference image) */
@@ -336,15 +347,15 @@ button {
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 46% 58% at 16% 38%, rgba(255, 236, 240, 0.14) 0%, transparent 62%),
-    radial-gradient(ellipse 36% 48% at 48% 18%, rgba(255, 212, 220, 0.12) 0%, transparent 58%);
+    radial-gradient(ellipse 46% 14% at 16% 8%, rgba(255, 236, 240, 0.14) 0%, transparent 62%),
+    radial-gradient(ellipse 36% 11% at 48% 4%, rgba(255, 212, 220, 0.12) 0%, transparent 58%);
 }
 
 /* Subtle Frosted Inner Dossier Silhouettes (bleed softly through front glass layers via backdrop-filter) */
 .glass-ghost-doc {
   position: absolute;
   left: 4.2%;
-  top: 22%;
+  top: calc(22% * var(--sheet-ky, 0.30));
   width: 22%;
   pointer-events: none;
   opacity: 0.42;
@@ -352,7 +363,7 @@ button {
 
 .glass-ghost-doc.is-front-ghost {
   left: 4.8%;
-  top: 24%;
+  top: calc(24% * var(--sheet-ky, 0.203));
   width: 13.2%;
   opacity: 0.28;
 }
@@ -3581,9 +3592,10 @@ html[data-theme="light"] .glass-sheet-fill {
   background:
     linear-gradient(150deg,
       rgba(168, 46, 58, 0.42) 0%,
-      rgba(128, 30, 42, 0.56) 36%,
-      rgba(86, 20, 28, 0.68) 74%,
-      rgba(56, 14, 20, 0.76) 100%);
+      rgba(128, 30, 42, 0.56) 16%,
+      rgba(86, 20, 28, 0.68) 34%,
+      rgba(56, 14, 20, 0.76) 52%,
+      rgba(50, 12, 18, 0.78) 100%);
   box-shadow:
     inset 0 1px 0 rgba(255, 242, 245, 0.52),
     inset 1px 0 0 rgba(255, 232, 238, 0.34);
@@ -3593,9 +3605,10 @@ html[data-theme="light"] .glass-sheet-5 .glass-sheet-fill {
   background:
     linear-gradient(146deg,
       rgba(176, 50, 62, 0.52) 0%,
-      rgba(132, 32, 44, 0.66) 36%,
-      rgba(92, 22, 31, 0.76) 72%,
-      rgba(62, 14, 20, 0.84) 100%);
+      rgba(132, 32, 44, 0.66) 15%,
+      rgba(92, 22, 31, 0.76) 32%,
+      rgba(62, 14, 20, 0.84) 50%,
+      rgba(56, 12, 18, 0.86) 100%);
 }
 
 html[data-theme="light"] .hero-scroll-arrow {
