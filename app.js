@@ -143,6 +143,23 @@
   const toastEl = document.getElementById("toast");
   const magnifierCursor = document.getElementById("magnifier-cursor");
 
+  // Helper: render Instrument Serif connected 'fi' OpenType ligature safely even inside -0.04em tracking
+  function renderHeroTitleWithLigature(el, text) {
+    if (!el || typeof text !== "string") return;
+    const parts = text.split(/(fi)/g);
+    el.textContent = "";
+    parts.forEach((part) => {
+      if (part === "fi") {
+        const span = document.createElement("span");
+        span.className = "hero-fi-ligature";
+        span.textContent = "fi";
+        el.appendChild(span);
+      } else if (part) {
+        el.appendChild(document.createTextNode(part));
+      }
+    });
+  }
+
   // ------------------------------------------------------------------------
   // 1. Render Editable Content & Sync Chapters
   // ------------------------------------------------------------------------
@@ -152,14 +169,22 @@
     document.querySelectorAll(".editable-field[data-path]").forEach((el) => {
       const val = getByPath(content, el.dataset.path);
       if (typeof val === "string") {
-        el.textContent = val;
+        if (el.classList.contains("hero-title-word")) {
+          renderHeroTitleWithLigature(el, val);
+        } else {
+          el.textContent = val;
+        }
       }
     });
 
     document.querySelectorAll("[data-mirror]").forEach((el) => {
       const val = getByPath(content, el.dataset.mirror);
       if (typeof val === "string") {
-        el.textContent = val;
+        if (el.classList.contains("hero-title-word")) {
+          renderHeroTitleWithLigature(el, val);
+        } else {
+          el.textContent = val;
+        }
       }
     });
 
@@ -466,7 +491,11 @@
       if (other !== el) other.textContent = newText;
     });
     document.querySelectorAll(`[data-mirror="${path}"]`).forEach((mirror) => {
-      mirror.textContent = newText;
+      if (mirror.classList.contains("hero-title-word")) {
+        renderHeroTitleWithLigature(mirror, newText);
+      } else {
+        mirror.textContent = newText;
+      }
     });
 
     measureTabFallMetrics();
@@ -509,6 +538,10 @@
       syncMagnifierVisibility();
       showToast("편집 모드 활성화 — 텍스트를 클릭해 바로 수정하세요.");
     } else {
+      document.querySelectorAll(".hero-title-word").forEach((el) => {
+        const val = getByPath(content, el.dataset.path || el.dataset.mirror || "hero.titleWord");
+        if (typeof val === "string") renderHeroTitleWithLigature(el, val);
+      });
       measureTabFallMetrics();
       updateRunwayLayout();
       updateVisuals(currentScrollPx);

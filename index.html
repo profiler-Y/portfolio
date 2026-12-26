@@ -125,11 +125,22 @@
                   color-interpolation-filters="sRGB">
                   <feGaussianBlur id="winaid-vblur-fe" in="SourceGraphic" stdDeviation="0 0" />
                 </filter>
+                <!-- Physical Vertical Cylindrical Flute (Moru Glass) Optical Refraction Filter for Hero Title Behind Glass -->
+                <filter id="moru-flute-refract" x="-4%" y="-4%" width="108%" height="108%"
+                  color-interpolation-filters="sRGB">
+                  <feImage x="0" y="0" width="8" height="4" preserveAspectRatio="none"
+                    href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAECAYAAAA+oDmkAAAEDmlDQ1BrQ0dDb2xvclNwYWNlR2VuZXJpY1JHQgAAOI2NVV1oHFUUPpu5syskzoPUpqaSDv41lLRsUtGE2uj+ZbNt3CyTbLRBkMns3Z1pJjPj/KRpKT4UQRDBqOCT4P9bwSchaqvtiy2itFCiBIMo+ND6R6HSFwnruTOzu5O4a73L3PnmnO9+595z7t4LkLgsW5beJQIsGq4t5dPis8fmxMQ6dMF90A190C0rjpUqlSYBG+PCv9rt7yDG3tf2t/f/Z+uuUEcBiN2F2Kw4yiLiZQD+FcWyXYAEQfvICddi+AnEO2ycIOISw7UAVxieD/Cyz5mRMohfRSwoqoz+xNuIB+cj9loEB3Pw2448NaitKSLLRck2q5pOI9O9g/t/tkXda8Tbg0+PszB9FN8DuPaXKnKW4YcQn1Xk3HSIry5ps8UQ/2W5aQnxIwBdu7yFcgrxPsRjVXu8HOh0qao30cArp9SZZxDfg3h1wTzKxu5E/LUxX5wKdX5SnAzmDx4A4OIqLbB69yMesE1pKojLjVdoNsfyiPi45hZmAn3uLWdpOtfQOaVmikEs7ovj8hFWpz7EV6mel0L9Xy23FMYlPYZenAx0yDB1/PX6dledmQjikjkXCxqMJS9WtfFCyH9XtSekEF+2dH+P4tzITduTygGfv58a5VCTH5PtXD7EFZiNyUDBhHnsFTBgE0SQIA9pfFtgo6cKGuhooeilaKH41eDs38Ip+f4At1Rq/sjr6NEwQqb/I/DQqsLvaFUjvAx+eWirddAJZnAj1DFJL0mSg/gcIpPkMBkhoyCSJ8lTZIxk0TpKDjXHliJzZPO50dR5ASNSnzeLvIvod0HG/mdkmOC0z8VKnzcQ2M/Yz2vKldduXjp9bleLu0ZWn7vWc+l0JGcaai10yNrUnXLP/8Jf59ewX+c3Wgz+B34Df+vbVrc16zTMVgp9um9bxEfzPU5kPqUtVWxhs6OiWTVW+gIfywB9uXi7CGcGW/zk98k/kmvJ95IfJn/j3uQ+4c5zn3Kfcd+AyF3gLnJfcl9xH3OfR2rUee80a+6vo7EK5mmXUdyfQlrYLTwoZIU9wsPCZEtP6BWGhAlhL3p2N6sTjRdduwbHsG9kq32sgBepc+xurLPW4T9URpYGJ3ym4+8zA05u44QjST8ZIoVtu3qE7fWmdn5LPdqvgcZz8Ww8BWJ8X3w0PhQ/wnCDGd+LvlHs8dRy6bLLDuKMaZ20tZrqisPJ5ONiCq8yKhYM5cCgKOu66Lsc0aYOtZdo5QCwezI4wm9J/v0X23mlZXOfBjj8Jzv3WrY5D+CsA9D7aMs2gGfjve8ArD6mePZSeCfEYt8CONWDw8FXTxrPqx/r9Vt4biXeANh8vV7/+/16ffMD1N8AuKD/A/8leAvFY9bLAAAAOGVYSWZNTQAqAAAACAABh2kABAAAAAEAAAAaAAAAAAACoAIABAAAAAEAAABAoAMABAAAAAEAAAAEAAAAAMjqngMAAABtSURBVDgR7ZELCsAgDEPr/rvnDuKx93fJaKDsCq7wSItaU01LzmU2s8iEWozIB6eHdqB1GmgCjOLc0AuczgElu7NBI+un5pr26qx6sS/76y6k7/30IU/0R5/yTP+ahRrnZM6zVcf/AFV/P4Z/AET4H6POD2+DAAAAAElFTkSuQmCC"
+                    result="moruTile" />
+                  <feTile in="moruTile" result="moruRibs" />
+                  <feDisplacementMap in="SourceGraphic" in2="moruRibs" scale="13" xChannelSelector="R"
+                    yChannelSelector="G" result="refracted" />
+                  <feGaussianBlur in="refracted" stdDeviation="1.35 0.35" />
+                </filter>
               </defs>
             </svg>
 
             <div class="hero-3d-stack" id="hero-3d-stack">
-              <!-- Rest State: Single Untouched Full-Resolution 3D Render (zero clip seams, smooth Dark/Light crossfade) -->
+              <!-- Rest State: Single Untouched Full-Resolution 3D Render + Split-Depth "Profiler ©" Behind Front Moru Glass -->
               <div class="hero-3d-rest" id="hero-3d-rest">
                 <img src="assets/hero_glass_dark.jpg" alt="Thin crystal glass and glowing red Moru glass dossier"
                   class="hero-3d-photo is-dark" width="1344" height="756" decoding="sync" />
@@ -137,9 +148,33 @@
                   class="hero-3d-photo is-light" width="1344" height="756" decoding="sync" />
                 <div class="hero-3d-bottom-tail is-dark" aria-hidden="true"></div>
                 <div class="hero-3d-bottom-tail is-light" aria-hidden="true"></div>
+
+                <!-- Right portion of "Profiler ©" (x >= 38.4%) tucked BEHIND 1st front Moru glass with live vertical-rib optical refraction -->
+                <div class="hero-title-behind-clip" aria-hidden="true">
+                  <div class="hero-title-lockup is-behind" id="hero-title-lockup-behind">
+                    <span class="hero-title-word" data-mirror="hero.titleWord">Pro<span class="hero-fi-ligature">fi</span>ler</span><span
+                      class="hero-title-copy">©</span>
+                  </div>
+                </div>
+
+                <!-- Real photographic front Moru glass vertical specular ridges & 2mm left bevel edge composited IN FRONT of recessed title -->
+                <div class="hero-moru-front-surface" aria-hidden="true">
+                  <img src="assets/hero_glass_dark.jpg" alt="" class="hero-3d-photo is-dark" width="1344" height="756" decoding="sync" />
+                  <img src="assets/hero_glass_light.jpg" alt="" class="hero-3d-photo is-light" width="1344" height="756" decoding="sync" />
+                </div>
+
                 <div class="hero-moru-red-sweep" aria-hidden="true">
                   <div class="hero-moru-red-orb"></div>
                 </div>
+
+                <!-- Left portion of "Profiler ©" (x < 38.4%) sharp & unobstructed in front of the 1st Moru glass edge -->
+                <div class="hero-title-front-clip">
+                  <div class="hero-title-lockup is-front" id="hero-title-lockup" aria-label="Profiler">
+                    <span class="hero-title-word is-front-word editable-field" data-path="hero.titleWord">Pro<span
+                        class="hero-fi-ligature">fi</span>ler</span><span class="hero-title-copy" aria-hidden="true">©</span>
+                  </div>
+                </div>
+
                 <div class="hero-glass-sheen" aria-hidden="true"></div>
               </div>
 
@@ -269,16 +304,10 @@
           </div>
         </div>
 
-        <!-- Layer 2: Hero Overlay (Oversized Editorial "Profiler ©" Lockup + Falling Editable Tab Words over 3D Glass Folder) -->
+        <!-- Layer 2: Hero Overlay (Falling Editable Tab Words over 3D Glass Folder) -->
         <div class="hero-layer" id="hero-layer">
           <div class="hero-stage-shell">
             <div class="hero-plate-stage" id="hero-plate-stage">
-              <!-- Oversized Editorial Hero Title Lockup (matches title-01.png Light & title-02.png Dark) -->
-              <div class="hero-title-lockup" id="hero-title-lockup" aria-label="Profiler">
-                <span class="hero-title-word editable-field" data-path="hero.titleWord">Profiler</span><span
-                  class="hero-title-copy" aria-hidden="true">©</span>
-              </div>
-
               <!-- 5 Interactive & Editable Folder Tab Words (Instrument Serif Regular) -->
               <nav class="folder-tabs" id="folder-tabs" aria-label="Portfolio dossier tabs">
                 <a href="#qa" class="folder-tab tab-qa" data-tab-index="0">

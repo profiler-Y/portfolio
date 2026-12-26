@@ -335,7 +335,7 @@ html[data-theme="light"] .hero-3d-bottom-tail.is-light {
 .hero-moru-red-sweep {
   position: absolute;
   inset: 0;
-  z-index: 3;
+  z-index: 4;
   pointer-events: none;
   clip-path: polygon(39.0% 60.4%, 79.8% 55.0%, 80.7% 48.6%, 94.6% 47.6%, 95.4% 53.2%, 100% 52.6%, 100% 245%, 39.0% 245%);
   mix-blend-mode: screen;
@@ -407,6 +407,7 @@ html[data-theme="light"] .hero-moru-red-orb {
 .hero-glass-sheen {
   position: absolute;
   inset: -12%;
+  z-index: 6;
   pointer-events: none;
   mix-blend-mode: screen;
   opacity: 0.36;
@@ -1308,12 +1309,46 @@ html[data-theme="light"] .hero-moru-red-orb {
   overflow: visible;
 }
 
-/* Oversized Editorial Bottom-Left "Profiler ©" Lockup (exact 5692x3200 match to title-01.png & title-02.png) */
+/* Oversized Editorial Bottom-Left "Profiler ©" Lockup (exact 5692x3200 match to title-01.png & title-02.png)
+   Split depth along 1st front Moru glass bevel edge (x = 38.4%):
+     - Left half (x < 38.4%): crisp, sharp in front
+     - Right half (x >= 38.4%): tucked BEHIND the 1st Moru glass with live vertical cylindrical flute refraction
+*/
+.hero-title-behind-clip {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  clip-path: polygon(38.4% 59.8%, 79.6% 54.4%, 80.5% 48.0%, 94.8% 47.0%, 95.6% 52.6%, 100% 52.0%, 100% 100%, 38.4% 100%);
+}
+
+.hero-moru-front-surface {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  clip-path: polygon(38.4% 59.8%, 79.6% 54.4%, 80.5% 48.0%, 94.8% 47.0%, 95.6% 52.6%, 100% 52.0%, 100% 100%, 38.4% 100%);
+  mix-blend-mode: screen;
+  opacity: 0.68;
+}
+
+html[data-theme="light"] .hero-moru-front-surface {
+  mix-blend-mode: lighten;
+  opacity: 0.56;
+}
+
+.hero-title-front-clip {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  clip-path: polygon(0% 0%, 100% 0%, 100% 52.0%, 95.6% 52.6%, 94.8% 47.0%, 80.5% 48.0%, 79.6% 54.4%, 38.4% 59.8%, 38.4% 100%, 0% 100%);
+}
+
 .hero-title-lockup {
   position: absolute;
   left: 0.54%;
   bottom: 3.6%;
-  z-index: 5;
   display: inline-flex;
   align-items: baseline;
   color: var(--ink-white);
@@ -1324,6 +1359,16 @@ html[data-theme="light"] .hero-moru-red-orb {
   will-change: opacity, transform;
 }
 
+/* Right half behind 1st Moru glass: real vertical cylindrical flute refraction + subtle frosted glass depth */
+.hero-title-lockup.is-behind {
+  filter: url(#moru-flute-refract);
+  opacity: 0.72;
+}
+
+html[data-theme="light"] .hero-title-lockup.is-behind {
+  opacity: 0.54;
+}
+
 .hero-title-word {
   font-family: var(--font-serif);
   font-weight: 400;
@@ -1332,6 +1377,17 @@ html[data-theme="light"] .hero-moru-red-orb {
   line-height: 0.78;
   letter-spacing: -0.04em;
   white-space: nowrap;
+  font-variant-ligatures: common-ligatures contextual;
+  font-feature-settings: "liga" 1, "clig" 1, "kern" 1;
+}
+
+/* Re-enable Instrument Serif's connected 'fi' OpenType ligature despite -0.04em tracking */
+.hero-fi-ligature {
+  display: inline;
+  letter-spacing: 0;
+  margin-right: -0.04em;
+  font-variant-ligatures: common-ligatures contextual;
+  font-feature-settings: "liga" 1, "clig" 1, "dlig" 1, "kern" 1;
 }
 
 .hero-title-copy {
@@ -1345,12 +1401,12 @@ html[data-theme="light"] .hero-moru-red-orb {
   display: inline-block;
 }
 
-body.is-editing .hero-title-word {
+body.is-editing .hero-title-word.is-front-word {
   pointer-events: auto;
   cursor: text;
 }
 
-/* Instant one-scroll switch: hide title smoothly as 3D glass folder begins spilling */
+/* Instant one-scroll switch: hide both front & behind-Moru title layers cleanly as 3D glass spills */
 .sticky-stage.is-video-active .hero-title-lockup {
   opacity: 0;
   transform: translate3d(0, 28px, 0);
