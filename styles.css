@@ -1203,6 +1203,10 @@ html[data-theme="light"] .hero-moru-red-orb {
   filter: url(#camera-lens-prism-side);
 }
 
+.winaid-mag-photo.is-side-light {
+  display: none;
+}
+
 .winaid-side-lens-refract-wrap {
   position: absolute;
   left: 50%;
@@ -4131,6 +4135,14 @@ html[data-theme="light"] .winaid-lens-prism-canvas {
 
 html[data-theme="light"] .winaid-side-lens-aperture .winaid-lens-prism-canvas {
   filter: url(#camera-lens-prism-side-light);
+}
+
+html[data-theme="light"] .winaid-mag-photo.is-side-dark {
+  display: none;
+}
+
+html[data-theme="light"] .winaid-mag-photo.is-side-light {
+  display: block;
 }
 
 html[data-theme="light"] .winaid-lens-sheen {
