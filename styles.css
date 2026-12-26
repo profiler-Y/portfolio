@@ -377,9 +377,11 @@ html[data-theme="light"] .hero-3d-bottom-tail.is-light {
   0% {
     transform: translate3d(-26%, 0%, 0) scaleX(0.95);
   }
+
   50% {
     transform: translate3d(28%, -2%, 0) scaleX(1.06);
   }
+
   100% {
     transform: translate3d(-26%, 0%, 0) scaleX(0.95);
   }
@@ -1048,7 +1050,7 @@ html[data-theme="light"] .hero-moru-red-orb {
 }
 
 /* Circular Inner Optical Lens Aperture (exact flush fit to frameless 2mm cut-crystal disc: 50%, 50%, 72.8% of lense_top_clear.png)
-   Clips the opaque RGB Cauchy prism refraction canvas cleanly right up to the razor-cut crystal bevel edge */
+   Clips the 7-band continuous spectral Snell prism refraction cleanly right up to the razor-cut crystal bevel edge */
 .winaid-lens-aperture {
   position: absolute;
   left: 13.6%;
@@ -1103,15 +1105,15 @@ html[data-theme="light"] .hero-moru-red-orb {
   color: #f4f3f0;
 }
 
-/* Crystal-Clear Frameless Optical Rim Sheen & Scroll-Driven Specular Glare */
+/* Crystal-Clear Frameless Optical Rim Depth & Scroll-Driven Specular Glare */
 .winaid-lens-sheen {
   position: absolute;
   inset: 0;
   border-radius: 50%;
   pointer-events: none;
   box-shadow:
-    inset 0 0 18px rgba(255, 255, 255, 0.08),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+    inset 0 0 22px rgba(0, 0, 0, 0.34),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08);
 }
 
 .winaid-lens-sheen::after {
@@ -1182,11 +1184,11 @@ html[data-theme="light"] .hero-moru-red-orb {
 }
 
 /* Elliptical Optical Glass Aperture on Landed Frameless Side Lens (flush inside lense_side_2_clear.png upper crystal rim)
-   Applies the exact same #camera-lens-prism Cauchy optical prism refraction as Top-View! */
+   Applies the exact same #camera-lens-prism 7-band continuous spectral optical refraction as Top-View! */
 .winaid-side-lens-aperture {
   position: absolute;
   left: 12.8%;
-  top: 27.2%;
+  top: 27.8%;
   width: 74.4%;
   height: 40.8%;
   border-radius: 50%;
@@ -1882,7 +1884,7 @@ body.is-editing .tab-performance:hover .tab-label {
   transition: opacity 0.28s ease;
 }
 
-.profile-card > * {
+.profile-card>* {
   position: relative;
   z-index: 2;
 }
@@ -2539,8 +2541,8 @@ body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-scroll-revealed .wha-
       transparent 100%);
 }
 
-.js-card-junior > *,
-.js-card-senior > * {
+.js-card-junior>*,
+.js-card-senior>* {
   position: relative;
   z-index: 2;
 }
@@ -3344,7 +3346,7 @@ body.is-editing .zoom-in-header .editable-field {
       transparent 100%);
 }
 
-.chapter-card > * {
+.chapter-card>* {
   position: relative;
   z-index: 1;
 }
@@ -4114,15 +4116,19 @@ html[data-theme="light"] .winaid-lens-aperture {
     0 0 0 1px rgba(0, 0, 0, 0.09);
 }
 
-html[data-theme="light"] .winaid-side-lens-aperture,
+html[data-theme="light"] .winaid-side-lens-aperture {
+  background-color: #efeeed;
+}
+
 html[data-theme="light"] .winaid-lens-prism-canvas {
   background-color: #efeeed;
+  filter: url(#camera-lens-prism-light);
 }
 
 html[data-theme="light"] .winaid-lens-sheen {
   box-shadow:
-    inset 0 0 16px rgba(255, 255, 255, 0.55),
-    inset 0 0 0 1px rgba(0, 0, 0, 0.10);
+    inset 0 0 18px rgba(255, 255, 255, 0.42),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.09);
 }
 
 html[data-theme="light"] .winaid-lens-refract-word {
@@ -4275,15 +4281,13 @@ html[data-theme="light"] .wha-folder-card.has-hover-reveal .wha-folder-plane::af
 html[data-theme="light"] .wha-folder-outline {
   color: rgba(255, 255, 255, 0.92);
   filter:
-    drop-shadow(0 0 1px rgba(0, 0, 0, 0.18))
-    drop-shadow(0 14px 28px rgba(0, 0, 0, 0.085));
+    drop-shadow(0 0 1px rgba(0, 0, 0, 0.18)) drop-shadow(0 14px 28px rgba(0, 0, 0, 0.085));
 }
 
 html[data-theme="light"] .wha-folder-card:hover .wha-folder-outline {
   color: #ffffff;
   filter:
-    drop-shadow(0 0 1px rgba(0, 0, 0, 0.22))
-    drop-shadow(0 18px 34px rgba(0, 0, 0, 0.11));
+    drop-shadow(0 0 1px rgba(0, 0, 0, 0.22)) drop-shadow(0 18px 34px rgba(0, 0, 0, 0.11));
 }
 
 html[data-theme="light"] .wha-folder-card.is-receiving .wha-folder-outline {
@@ -4304,8 +4308,7 @@ html[data-theme="light"] body:not(.is-editing) .wha-folder-card.has-hover-reveal
 html[data-theme="light"] body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-scroll-revealed .wha-folder-outline {
   color: #ffffff;
   filter:
-    drop-shadow(0 0 1px rgba(184, 20, 42, 0.24))
-    drop-shadow(0 16px 32px rgba(184, 20, 42, 0.12));
+    drop-shadow(0 0 1px rgba(184, 20, 42, 0.24)) drop-shadow(0 16px 32px rgba(184, 20, 42, 0.12));
 }
 
 html[data-theme="light"] body:not(.is-editing) .wha-folder-card.has-hover-reveal:hover .wha-card-title,
