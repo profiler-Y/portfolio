@@ -139,15 +139,15 @@
       return d + pivot;
     }
 
-    // Sheet parameters matching hero_glass.png exact staggered 6-tab geometry
+    // Sheet parameters: expanded asymmetric right-bleed composition (starts at left ~14..18%, sweeps seamlessly off right edge!)
     float evalSheetSDF(vec2 p, int idx) {
       vec2 q = sheetLocalIso(p, idx);
-      if (idx == 0) return sdFolderSheet(q, 0.149, 0.851, 0.228, 0.224, 0.414, 0.159);
-      if (idx == 1) return sdFolderSheet(q, 0.141, 0.859, 0.302, 0.535, 0.728, 0.244);
-      if (idx == 2) return sdFolderSheet(q, 0.133, 0.867, 0.376, 0.614, 0.822, 0.318);
-      if (idx == 3) return sdFolderSheet(q, 0.125, 0.875, 0.451, 0.371, 0.587, 0.389);
-      if (idx == 4) return sdFolderSheet(q, 0.117, 0.883, 0.534, 0.574, 0.799, 0.471);
-      return sdFolderSheet(q, 0.108, 0.892, 0.625, 0.582, 0.808, 0.554);
+      if (idx == 0) return sdFolderSheet(q, 0.184, 2.60, 0.106, 0.360, 0.545, 0.044);
+      if (idx == 1) return sdFolderSheet(q, 0.174, 2.60, 0.200, 0.578, 0.748, 0.132);
+      if (idx == 2) return sdFolderSheet(q, 0.166, 2.60, 0.304, 0.728, 2.600, 0.232);
+      if (idx == 3) return sdFolderSheet(q, 0.158, 2.60, 0.412, 0.432, 0.625, 0.338);
+      if (idx == 4) return sdFolderSheet(q, 0.150, 2.60, 0.514, 0.680, 0.882, 0.436);
+      return sdFolderSheet(q, 0.140, 2.60, 0.642, 0.678, 0.882, 0.568);
     }
 
     // Analytical gradient normal of sheet SDF via central differences
@@ -158,26 +158,26 @@
       return normalize(vec2(dx, dy) + vec2(1e-6));
     }
 
-    // Deep, moody, saturated crimson-ruby light core radiating from bottom-center (matches hero_glass.png!)
+    // Deep, moody, saturated crimson-ruby light core radiating from bottom-center of expanded right-bleed Moru cover
     vec3 evalRedCoreLight(vec2 uv) {
       float breathe = 0.95 + 0.05 * sin(uTime * 0.85);
-      vec2 corePos = vec2(0.50 + uMouse.x * 0.045, 0.99 + uMouse.y * 0.015);
-      vec2 d = (uv - corePos) * vec2(3.65, 3.35);
+      vec2 corePos = vec2(0.55 + uMouse.x * 0.045, 0.99 + uMouse.y * 0.015);
+      vec2 d = (uv - corePos) * vec2(3.15, 3.25);
       float r2 = dot(d, d);
 
-      // Tight intense crimson heart -> rich deep ruby -> falls smoothly to pitch-black glass at left/right & top tab!
-      float coreHot  = exp(-r2 * 2.4);
-      float coreMid  = exp(-r2 * 0.85);
-      float coreWide = exp(-r2 * 0.34);
+      // Tight intense crimson heart -> rich deep ruby -> falls smoothly to dark obsidian-silver glass at left flank & top tab!
+      float coreHot  = exp(-r2 * 2.3);
+      float coreMid  = exp(-r2 * 0.82);
+      float coreWide = exp(-r2 * 0.30);
 
-      // Horizontal containment envelope so far-left, far-right & Performance tab stay dark obsidian-silver glass
-      float horizEnv = smoothstep(0.14, 0.34, uv.x) * smoothstep(0.86, 0.66, uv.x);
-      float vertEnv  = smoothstep(0.56, 0.78, uv.y);
+      // Keep left edge & top Performance tab crisp dark obsidian-silver glass; let ruby glow softly toward right bleed
+      float horizEnv = smoothstep(0.16, 0.36, uv.x) * smoothstep(1.18, 0.82, uv.x);
+      float vertEnv  = smoothstep(0.58, 0.80, uv.y);
 
       vec3 col = vec3(0.0);
-      col += vec3(1.00, 0.055, 0.085) * coreHot * 1.10;
-      col += vec3(0.72, 0.020, 0.045) * coreMid * 0.82;
-      col += vec3(0.32, 0.006, 0.018) * coreWide * 0.45 * horizEnv;
+      col += vec3(1.00, 0.055, 0.085) * coreHot * 1.12;
+      col += vec3(0.72, 0.020, 0.045) * coreMid * 0.84;
+      col += vec3(0.32, 0.006, 0.018) * coreWide * 0.48 * horizEnv;
 
       return col * (0.18 + 0.82 * vertEnv) * breathe;
     }
@@ -219,11 +219,11 @@
       float diag = (uvLoc.x * 0.72 + uvLoc.y * 0.55) - (0.58 + float(idx) * 0.04 + uMouse.x * 0.08);
       glassCol += vec3(0.92, 0.94, 0.98) * exp(-diag * diag * 44.0) * mix(0.022, 0.065, uLight);
 
-      // Faint ghosted fluted internal reflection visible through clear back sheets 2, 3, 4
+      // Faint ghosted fluted internal reflection visible through clear back sheets 2, 3, 4 (fixed flute pitch)
       if (idx >= 2) {
-        float flutePhase = fract((uvLoc.x - 0.108) / (0.892 - 0.108) * 38.0);
+        float flutePhase = fract((uvLoc.x - 0.140) / 0.0206);
         float fluteBounce = pow(sin(flutePhase * 3.14159), 6.0);
-        float nearFront = smoothstep(0.36, 0.62, uvLoc.y) * smoothstep(0.14, 0.24, uvLoc.x) * smoothstep(0.86, 0.76, uvLoc.x);
+        float nearFront = smoothstep(0.34, 0.64, uvLoc.y) * smoothstep(0.16, 0.28, uvLoc.x);
         float strength = (idx == 4) ? 0.065 : ((idx == 3) ? 0.036 : 0.018);
         vec3 bounceCol = mix(vec3(0.74, 0.78, 0.84), vec3(-0.35, -0.35, -0.32), uLight);
         glassCol += bounceCol * fluteBounce * nearFront * strength;
@@ -285,11 +285,12 @@
       vec2 uvLoc = vec2(qIso.x, qIso.y * ASPECT);
       float edgeDist = max(0.0, -d);
 
-      // 38 crisp vertical cylindrical glass rods locked to Sheet 5's local coordinates (rotates & spills WITH the sheet!)
-      const float NUM_FLUTES = 38.0;
-      float normX = (uvLoc.x - 0.108) / (0.892 - 0.108);
-      float fluteIdx = floor(normX * NUM_FLUTES);
-      float u = fract(normX * NUM_FLUTES) * 2.0 - 1.0;
+      // Continuous crisp vertical cylindrical glass rods (fixed 0.0206 stage-width pitch -> seamless across ultrawide right bleed!)
+      const float FLUTE_PITCH = 0.0206;
+      float fluteCoord = (uvLoc.x - 0.140) / FLUTE_PITCH;
+      float fluteIdx = floor(fluteCoord);
+      float u = fract(fluteCoord) * 2.0 - 1.0;
+      float normX = clamp((uvLoc.x - 0.140) / 0.860, 0.0, 1.0);
 
       float edgeBlend = smoothstep(0.0012, 0.0095, edgeDist);
       float cylX = u * 0.94 * edgeBlend;

@@ -1286,30 +1286,30 @@ body.is-editing .folder-tab:hover .tab-label {
   opacity: 1;
 }
 
-/* Exact pixel-measured coordinates aligned inside the 5 staggered glass tabs of hero_glass.png (2688x1512) */
+/* Expanded asymmetric right-bleed coordinates aligned inside the 5 staggered WebGL glass tabs */
 .tab-qa {
-  left: 55.6%;
-  top: 26.2%;
+  left: 60.4%;
+  top: 15.2%;
 }
 
 .tab-future-vision {
-  left: 63.6%;
-  top: 33.4%;
+  left: 75.2%;
+  top: 25.0%;
 }
 
 .tab-role-expansion {
-  left: 39.2%;
-  top: 40.6%;
+  left: 45.4%;
+  top: 35.6%;
 }
 
 .tab-proactive {
-  left: 59.6%;
-  top: 48.8%;
+  left: 70.4%;
+  top: 45.6%;
 }
 
 .tab-performance {
-  left: 60.2%;
-  top: 57.6%;
+  left: 70.2%;
+  top: 58.8%;
 }
 
 /* Subtle Vertical Scroll Cue along right edge (seamlessly hands off to Film HUD) */
