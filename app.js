@@ -68,6 +68,10 @@
   const filmLayer = document.getElementById("film-layer");
   const glassStudioBackdrop = filmLayer ? filmLayer.querySelector(".glass-studio-backdrop") : null;
   const glassDossierStage = document.getElementById("glass-dossier-stage");
+  const heroGlassCanvas = document.getElementById("hero-glass-canvas");
+  const heroGlassGL = (typeof window.createHeroGlassGL === "function" && heroGlassCanvas)
+    ? window.createHeroGlassGL(heroGlassCanvas, heroPlateStage)
+    : null;
   const glassStack3d = document.getElementById("glass-stack-3d");
   const heroGlassPlate = document.getElementById("hero-glass-plate");
   const glassSheets = Array.from(document.querySelectorAll(".glass-sheet"));
@@ -689,6 +693,10 @@
 
     const mouseRotY = px * (3.2 * (1 - whipUp));
     const mouseRotX = -py * (2.2 * (1 - whipUp));
+
+    if (heroGlassGL) {
+      heroGlassGL.update(px, py, fanT, whipUp, vProg < 0.22);
+    }
 
     if (glassStack3d) {
       const stackShiftX = (-1.2 * fanT).toFixed(2);
@@ -2238,6 +2246,7 @@
     measureTabFallMetrics();
     updateRunwayLayout();
     syncConvexFilterBounds();
+    if (heroGlassGL) heroGlassGL.resize();
     onScroll();
   }
 

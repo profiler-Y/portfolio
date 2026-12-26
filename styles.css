@@ -167,7 +167,18 @@ button {
   background: #101010;
 }
 
-/* Coordinate-locked 16:9 Stage (1:1 lock with hero_glass.png 2688x1512, tabs & logo) */
+/* Full-Viewport Pure-Code WebGL GLSL Glass & Moru Dossier Canvas (zero edge seam on any viewport!) */
+.hero-glass-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* Coordinate-locked 16:9 Stage (1:1 lock with hero tabs, logo & speed lines) */
 .glass-dossier-stage {
   position: relative;
   z-index: 2;
