@@ -7,14 +7,16 @@
    ========================================================================== */
 
 :root {
-  --bg-studio: #1a1a1a;
-  --bg-studio-deep: #141414;
+  --color-black: #000000;
+  --color-white: #efeeed;
+  --bg-studio: var(--color-black);
+  --bg-studio-deep: var(--color-black);
   --burgundy-base: #5c1a1d;
   --burgundy-deep: #431215;
-  --ink-white: #f2f1ef;
+  --ink-white: var(--color-white);
   --ink-silver: #cfd3d8;
-  --ink-silver-muted: rgba(212, 217, 222, 0.82);
-  --ink-tab: #0a0404;
+  --ink-silver-muted: rgba(239, 238, 237, 0.78);
+  --ink-tab: #000000;
 
   --font-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
   --font-sans: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont,
@@ -164,14 +166,14 @@ button {
   opacity: 1;
 }
 
-/* Exact Seamless #141416 Studio Backdrop matching hero_glass_dark.jpg edges (zero seam on ultrawide & mobile) */
+/* Exact Seamless #000000 Studio Backdrop matching hero_glass_dark.jpg edges (zero seam on ultrawide & mobile) */
 .glass-studio-backdrop {
   position: absolute;
   inset: 0;
   z-index: 0;
   pointer-events: none;
   overflow: hidden;
-  background: #141416;
+  background: var(--color-black);
   transition: background-color 0.36s ease;
 }
 
@@ -813,7 +815,7 @@ html[data-theme="light"] .hero-3d-bottom-tail.is-light {
   pointer-events: none;
   overflow: hidden;
   opacity: 0;
-  background-color: #1a1a1a;
+  background-color: var(--bg-studio);
   will-change: opacity;
 }
 
@@ -850,7 +852,7 @@ html[data-theme="light"] .hero-3d-bottom-tail.is-light {
   z-index: 2;
   opacity: 0;
   pointer-events: none;
-  background-color: #1a1a1a;
+  background-color: var(--bg-studio);
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   will-change: transform, opacity;
 }
@@ -881,7 +883,7 @@ html[data-theme="light"] .hero-3d-bottom-tail.is-light {
   inset: -75%;
   z-index: 1;
   pointer-events: none;
-  background-color: #1a1a1a;
+  background-color: var(--bg-studio);
 }
 
 /* 1C Left-Aligned Editorial Floor Typography ("Profiling / Why we work" — zero shadows) */
@@ -1000,14 +1002,14 @@ html[data-theme="light"] .hero-3d-bottom-tail.is-light {
   border-radius: 50%;
   overflow: hidden;
   z-index: 1;
-  background-color: #1a1a1a;
+  background-color: var(--bg-studio);
 }
 
 /* Full-bleed opaque prism refraction layer inside aperture (runs lense.mov-style Cauchy RGB prism bevel filter) */
 .winaid-lens-prism-canvas {
   position: absolute;
   inset: 0;
-  background-color: #1a1a1a;
+  background-color: var(--bg-studio);
   filter: url(#camera-lens-prism);
   will-change: filter;
 }
@@ -1132,7 +1134,7 @@ html[data-theme="light"] .hero-3d-bottom-tail.is-light {
   border-radius: 50%;
   overflow: hidden;
   z-index: 1;
-  background-color: #1a1a1a;
+  background-color: var(--bg-studio);
   opacity: 0;
   will-change: opacity;
 }
@@ -1544,12 +1546,11 @@ body.is-editing .folder-tab:hover .tab-label {
   height: 100%;
   z-index: 16;
   background: linear-gradient(to right,
-      rgba(20, 20, 20, 0) 0px,
-      rgba(20, 20, 20, 0.14) calc(var(--cards-start-x, 460px) * 0.55),
-      rgba(20, 20, 20, 0.88) calc(var(--cards-start-x, 460px) - 24px),
-      #141414 var(--cards-start-x, 460px),
-      #121212 45%,
-      #101010 100%);
+      rgba(0, 0, 0, 0) 0px,
+      rgba(0, 0, 0, 0.14) calc(var(--cards-start-x, 460px) * 0.55),
+      rgba(0, 0, 0, 0.88) calc(var(--cards-start-x, 460px) - 24px),
+      #000000 var(--cards-start-x, 460px),
+      #000000 100%);
   transform: translate3d(100vw, 0, 0);
   pointer-events: none;
   will-change: transform;
@@ -2962,7 +2963,7 @@ body.is-editing .eb-caption.editable-field:focus {
 }
 
 /* ==========================================================================
-   Match-Cut Zoom Transition: 001 Performance + Polaroid on pure #1a1a1a
+   Match-Cut Zoom Transition: 001 Performance + Polaroid on unified studio bg
    ========================================================================== */
 .zoom-in-layer {
   position: absolute;
@@ -2970,7 +2971,7 @@ body.is-editing .eb-caption.editable-field:focus {
   z-index: 21;
   display: grid;
   place-items: center;
-  background-color: #1a1a1a;
+  background-color: var(--bg-studio);
   overflow: hidden;
   pointer-events: none;
   visibility: hidden;
@@ -3041,14 +3042,14 @@ body.is-editing .zoom-in-header .editable-field {
   position: relative;
   z-index: 25;
   width: 100%;
-  background-color: #1a1a1a;
+  background-color: var(--bg-studio);
   padding: clamp(24px, 4vh, 52px) 0 clamp(64px, 9vh, 112px);
 }
 
 .performance-iframe-wrap {
   width: 100%;
   margin: 0 auto;
-  background-color: #1a1a1a;
+  background-color: var(--bg-studio);
 }
 
 .performance-dashboard-iframe {
@@ -3056,7 +3057,7 @@ body.is-editing .zoom-in-header .editable-field {
   width: 100%;
   height: 1800px;
   border: none;
-  background-color: #1a1a1a;
+  background-color: var(--bg-studio);
   overflow: hidden;
   color-scheme: dark;
 }
@@ -3064,7 +3065,7 @@ body.is-editing .zoom-in-header .editable-field {
 .chapters-section {
   position: relative;
   z-index: 25;
-  background-color: #1a1a1a;
+  background-color: var(--bg-studio);
   padding: clamp(72px, 11vh, 130px) var(--header-pad-x) 48px;
 }
 
@@ -3773,30 +3774,30 @@ body.is-editing .editable-field:focus {
 
 /* ==========================================================================
    Editorial Light Mode Theme ([data-theme="light"])
-   Gallery warm alabaster (#f3f2ee) + crystal frosted glassmorphism +
-   Winaid bright studio floor + seamless burgundy glass folder contrast
+   Unified gallery white (#efeeed) + pure black ink (#000000) +
+   crystal frosted glassmorphism + seamless Hero & horizontal chapters
    ========================================================================== */
 html[data-theme="light"] {
   color-scheme: light;
-  --bg-studio: #f3f2ee;
-  --bg-studio-deep: #e8e6e0;
-  --ink-white: #171616;
-  --ink-silver: #454442;
-  --ink-silver-muted: rgba(34, 32, 32, 0.72);
+  --bg-studio: var(--color-white);
+  --bg-studio-deep: var(--color-white);
+  --ink-white: var(--color-black);
+  --ink-silver: #3a3a3a;
+  --ink-silver-muted: rgba(0, 0, 0, 0.68);
 }
 
 html[data-theme="light"] .site-header .header-col {
-  color: #171616;
+  color: #000000;
 }
 
 html[data-theme="light"] .header-center,
 html[data-theme="light"] .header-right {
-  color: rgba(23, 22, 22, 0.78);
+  color: rgba(0, 0, 0, 0.78);
 }
 
-/* Light Mode Gallery White (#f2f1ed exact match to hero_glass_light.jpg edges!) */
+/* Light Mode Unified White (#efeeed exact match to hero_glass_light.jpg edges!) */
 html[data-theme="light"] .glass-studio-backdrop {
-  background: #f2f1ed;
+  background: #efeeed;
 }
 
 html[data-theme="light"] .hero-glass-sheen {
@@ -3842,9 +3843,9 @@ html[data-theme="light"] .hud-fill {
   background: #5b1c1f;
 }
 
-/* Winaid Flat Alabaster Gallery Studio Drop & Floor (pure flat #f3f2ee, zero gradients, zero shadows) */
+/* Winaid Unified White Studio Drop & Floor (pure flat #efeeed, zero gradients, zero shadows) */
 html[data-theme="light"] .winaid-fall-env {
-  background-color: #f3f2ee;
+  background-color: #efeeed;
 }
 
 html[data-theme="light"] .winaid-fall-streaks {
@@ -3852,71 +3853,77 @@ html[data-theme="light"] .winaid-fall-streaks {
     repeating-linear-gradient(90deg,
       transparent 0px,
       transparent 96px,
-      rgba(23, 22, 22, 0.05) 97px,
+      rgba(0, 0, 0, 0.05) 97px,
       transparent 98px,
       transparent 224px,
-      rgba(23, 22, 22, 0.035) 225px,
+      rgba(0, 0, 0, 0.035) 225px,
       transparent 226px);
 }
 
 html[data-theme="light"] .winaid-cyclorama-wall {
-  background-color: #f3f2ee;
-  border-bottom: 1px solid rgba(23, 22, 22, 0.09);
+  background-color: #efeeed;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.09);
 }
 
 html[data-theme="light"] .winaid-floor-surface {
-  background-color: #f3f2ee;
+  background-color: #efeeed;
 }
 
 html[data-theme="light"] .winaid-floor-word {
-  color: rgba(23, 22, 22, 0.28);
+  color: rgba(0, 0, 0, 0.28);
 }
 
 html[data-theme="light"] .winaid-lens-aperture,
 html[data-theme="light"] .winaid-side-lens-aperture,
 html[data-theme="light"] .winaid-lens-prism-canvas {
-  background-color: #f3f2ee;
+  background-color: #efeeed;
 }
 
 html[data-theme="light"] .winaid-lens-sheen {
   box-shadow:
     inset 0 0 14px rgba(255, 255, 255, 0.65),
-    inset 0 0 0 1px rgba(23, 22, 22, 0.14);
+    inset 0 0 0 1px rgba(0, 0, 0, 0.14);
 }
 
 html[data-theme="light"] .winaid-lens-refract-word {
-  color: #171616;
+  color: #000000;
 }
 
 html[data-theme="light"] .winaid-impact-ripple {
-  border-color: rgba(23, 22, 22, 0.34);
+  border-color: rgba(0, 0, 0, 0.34);
 }
 
-/* Horizontal Chapters + Radial Hairlines + Crystal White Glassmorphism Cards */
+/* Horizontal Chapters + Radial Hairlines + Crystal White Glassmorphism Cards (seamless #efeeed — zero dark band!) */
 html[data-theme="light"] .horizontal-layer {
-  background-color: #f3f2ee;
+  background: linear-gradient(to right,
+      rgba(239, 238, 237, 0) 0px,
+      rgba(239, 238, 237, 0.14) calc(var(--cards-start-x, 460px) * 0.55),
+      rgba(239, 238, 237, 0.88) calc(var(--cards-start-x, 460px) - 24px),
+      #efeeed var(--cards-start-x, 460px),
+      #efeeed 100%);
 }
 
 html[data-theme="light"] .chapters-kicker,
 html[data-theme="light"] .h-intro-note {
-  color: rgba(23, 22, 22, 0.64);
+  color: rgba(0, 0, 0, 0.64);
 }
 
 html[data-theme="light"] .h-scroll-hint {
-  color: rgba(23, 22, 22, 0.82);
+  color: rgba(0, 0, 0, 0.82);
 }
 
 html[data-theme="light"] .p-ray-line {
-  stroke: rgba(23, 22, 22, 0.48);
+  stroke: rgba(0, 0, 0, 0.48);
 }
 
 html[data-theme="light"] .p-ray-dot,
 html[data-theme="light"] .p-ray-origin {
-  fill: #171616;
+  fill: #000000;
 }
 
 html[data-theme="light"] .p-ray-telemetry {
-  fill: rgba(23, 22, 22, 0.72);
+  fill: rgba(0, 0, 0, 0.72);
+  stroke: rgba(239, 238, 237, 0.88);
 }
 
 html[data-theme="light"] .profile-card {
@@ -4113,19 +4120,19 @@ html[data-theme="light"] .evidence-hotspot:focus-visible {
   box-shadow: 0 12px 32px rgba(28, 24, 22, 0.14);
 }
 
-/* Match-Cut Zoom-Out + Embedded Performance Section + Chapters in Light Mode */
+/* Match-Cut Zoom-Out + Embedded Performance Section + Chapters in Light Mode (#efeeed) */
 html[data-theme="light"] .zoom-in-layer,
 html[data-theme="light"] .performance-section,
 html[data-theme="light"] .performance-iframe-wrap,
 html[data-theme="light"] .performance-dashboard-iframe,
 html[data-theme="light"] .chapters-section {
-  background-color: #f3f2ee;
+  background-color: #efeeed;
   color-scheme: light;
 }
 
 html[data-theme="light"] .zoom-in-num,
 html[data-theme="light"] .zoom-in-title {
-  color: #171616;
+  color: #000000;
 }
 
 html[data-theme="light"] .zoom-in-polaroid-img {

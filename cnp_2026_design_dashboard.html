@@ -42,9 +42,9 @@
             sans: ['"Pretendard Variable"', 'Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'Roboto', 'sans-serif'],
           },
           colors: {
-            canvas: '#121212',
-            surface: '#171717',
-            surfaceElev: '#1B1B1B',
+            canvas: '#000000',
+            surface: '#0e0e0e',
+            surfaceElev: '#161616',
             burgundy: '#6B272B',
             burgundyBright: '#9E4046',
             burgundyText: '#C96A70',
@@ -62,16 +62,16 @@
 
   <style>
     :root {
-      --bg-canvas: #121212;
-      --bg-surface: #171717;
-      --bg-surface-elev: #1B1B1B;
+      --bg-canvas: #000000;
+      --bg-surface: #0e0e0e;
+      --bg-surface-elev: #161616;
       --burgundy-fill: #6B272B;
       --burgundy-accent: #9E4046;
       --burgundy-text: #C96A70;
       --steel-blue: #7F9FB6;
       --warm-taupe: #C59B76;
       --muted-silver: #7C8288;
-      --text-primary: #F2EFE9;
+      --text-primary: #efeeed;
       --text-secondary: #9B9A97;
       --text-muted: #666562;
       --hairline: rgba(255, 255, 255, 0.12);
@@ -330,15 +330,15 @@
       -webkit-backdrop-filter: blur(8px);
     }
 
-    /* 포트폴리오 iframe 임베드 모드 최적화 (#1a1a1a 다크 배경 고정, 중복 헤더/인쇄 버튼 숨김, 이중 스크롤 방지) */
+    /* 포트폴리오 iframe 임베드 모드 최적화 (#000000 다크 배경 고정, 중복 헤더/인쇄 버튼 숨김, 이중 스크롤 방지) */
     html.is-embedded {
       color-scheme: dark;
-      background-color: #1a1a1a !important;
+      background-color: #000000 !important;
       overflow: hidden !important;
     }
 
     html.is-embedded body {
-      background-color: #1a1a1a !important;
+      background-color: #000000 !important;
       min-height: 0 !important;
       height: auto !important;
       overflow: hidden !important;
@@ -360,29 +360,29 @@
       padding-top: var(--embed-modal-top, 24px);
     }
 
-    /* 라이트모드 글래스모피즘 테마 (포트폴리오 스위치와 실시간 동기화) */
+    /* 라이트모드 글래스모피즘 테마 (포트폴리오 스위치와 실시간 동기화 — #efeeed 화이트 / #000000 블랙) */
     html[data-theme="light"] {
       color-scheme: light;
-      --bg-canvas: #f3f2ee;
+      --bg-canvas: #efeeed;
       --bg-surface: rgba(255, 255, 255, 0.72);
       --bg-surface-elev: rgba(255, 255, 255, 0.56);
-      --text-primary: #171616;
-      --text-secondary: #565452;
-      --text-muted: #7a7874;
-      --hairline: rgba(23, 22, 22, 0.12);
-      --hairline-hover: rgba(23, 22, 22, 0.28);
+      --text-primary: #000000;
+      --text-secondary: #4a4a4a;
+      --text-muted: #707070;
+      --hairline: rgba(0, 0, 0, 0.12);
+      --hairline-hover: rgba(0, 0, 0, 0.28);
     }
 
     html[data-theme="light"],
     html[data-theme="light"] body,
     html.is-embedded[data-theme="light"],
     html.is-embedded[data-theme="light"] body {
-      background-color: #f3f2ee !important;
-      color: #171616 !important;
+      background-color: #efeeed !important;
+      color: #000000 !important;
     }
 
     html[data-theme="light"] .text-ink {
-      color: #171616 !important;
+      color: #000000 !important;
     }
 
     html[data-theme="light"] .text-inkSub {
