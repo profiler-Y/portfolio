@@ -926,12 +926,12 @@
     }
 
     // Real Synchronized 1.26x Optically Magnified "WHY" Refracted Inside the Real Silver Glass Rim!
-    // Exact measured lens center offset inside 62cqw magnifier2_top.png = -13.63cqw from center
+    // Exact measured lens center offset inside 62cqw magnifier4_top.png = -13.31cqw from center
     if (winaidLensRefractWrap) {
       const refractOp = smoothstep(0.26, 0.84, craneT);
       const rad = (magRotZ * Math.PI) / 180;
-      const vx = 13.63 * Math.cos(rad) - magDx;
-      const vy = 13.63 * Math.sin(rad) - magDy;
+      const vx = 13.31 * Math.cos(rad) - magDx;
+      const vy = 13.31 * Math.sin(rad) - magDy;
       const magPower = 1.26;
       winaidLensRefractWrap.style.opacity = refractOp.toFixed(4);
       winaidLensRefractWrap.style.transform =

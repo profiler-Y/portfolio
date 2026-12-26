@@ -747,12 +747,12 @@ button {
   will-change: transform;
 }
 
-/* Circular Inner Optical Lens Aperture (exact measured 28.01%, 50.4%, r=21.54% of magnifier2_top.png) */
+/* Circular Inner Optical Lens Aperture (exact measured 28.53%, 50.8%, r=22.99% of magnifier4_top.png) */
 .winaid-lens-aperture {
   position: absolute;
-  left: 6.47%;
-  top: 50.4%;
-  width: 43.08%;
+  left: 5.54%;
+  top: 50.8%;
+  width: 45.98%;
   aspect-ratio: 1 / 1;
   transform: translateY(-50%);
   border-radius: 50%;
