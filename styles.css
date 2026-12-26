@@ -739,7 +739,8 @@ button {
   filter: none;
 }
 
-.winaid-mag-photo.is-top {
+.winaid-mag-photo.is-top,
+.winaid-mag-photo.is-side {
   position: relative;
   z-index: 2;
 }
@@ -897,6 +898,36 @@ button {
   height: 100%;
   transform-origin: 50% 78%;
   will-change: transform, filter;
+}
+
+/* Elliptical Optical Glass Aperture on Landed Side Lens (measured flush inside lense_side_2_clear.png metal rim)
+   Applies the exact same #camera-lens-prism Cauchy optical prism refraction as Top-View! */
+.winaid-side-lens-aperture {
+  position: absolute;
+  left: 14.5%;
+  top: 36.2%;
+  width: 71.0%;
+  height: 31.8%;
+  border-radius: 50%;
+  overflow: hidden;
+  z-index: 1;
+  background-color: #1a1a1a;
+  opacity: 0;
+  will-change: opacity;
+}
+
+.winaid-side-lens-refract-wrap {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform-origin: 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  pointer-events: none;
+  user-select: none;
+  will-change: transform;
 }
 
 /* Editorial end caption as the silver charm settles on the dark studio surface */
@@ -3666,6 +3697,7 @@ html[data-theme="light"] .winaid-floor-word {
 }
 
 html[data-theme="light"] .winaid-lens-aperture,
+html[data-theme="light"] .winaid-side-lens-aperture,
 html[data-theme="light"] .winaid-lens-prism-canvas {
   background-color: #f3f2ee;
 }

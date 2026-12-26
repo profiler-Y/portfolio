@@ -92,6 +92,8 @@
   const winaidSideMagWrap = document.getElementById("winaid-side-mag-wrap");
   const winaidSideMagShadow = document.getElementById("winaid-side-mag-shadow");
   const winaidSideMagBody = document.getElementById("winaid-side-mag-body");
+  const winaidSideLensAperture = document.getElementById("winaid-side-lens-aperture");
+  const winaidSideLensRefractWrap = document.getElementById("winaid-side-lens-refract-wrap");
   const scrollCue = document.getElementById("scroll-cue");
   const heroScrollArrow = document.getElementById("hero-scroll-arrow");
   const filmHud = document.getElementById("film-hud");
@@ -935,6 +937,19 @@
       winaidSideMagBody.style.transform =
         `translate3d(0, ${sideY.toFixed(2)}cqw, 0) rotateZ(${craneTiltRot.toFixed(2)}deg) scaleY(${scaleY.toFixed(4)})`;
       winaidSideMagBody.style.filter = slamVBlur > 0.35 ? "url(#winaid-vblur)" : "none";
+
+      // Synchronized elliptical prism refraction inside the landed side lens (activates right on floor contact!)
+      if (winaidSideLensAperture && winaidSideLensRefractWrap) {
+        const contactOn = smoothstep(0.456, 0.486, p);
+        winaidSideLensAperture.style.opacity = contactOn.toFixed(4);
+        const sideMagX = 1.18 + craneT * 0.06;
+        const sideMagY = 0.27 + craneT * 0.62;
+        const sideVx = -39.5 * sideMagX;
+        const sideVy = (0.35 - craneT * 0.35);
+        winaidSideLensRefractWrap.style.transform =
+          `translate3d(${sideVx.toFixed(2)}cqw, ${sideVy.toFixed(2)}cqw, 0) ` +
+          `scale(${sideMagX.toFixed(3)}, ${sideMagY.toFixed(3)}) translate(0, -50%)`;
+      }
 
       // Contact shadow starts faint & wide while falling high above, then snaps dark & razor-tight on floor hit!
       if (winaidSideMagShadow) {
