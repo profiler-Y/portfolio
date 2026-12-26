@@ -107,8 +107,12 @@
   const chaptersList = document.getElementById("chapters-list");
   const horizontalLayer = document.getElementById("horizontal-layer");
   const horizontalTrack = document.getElementById("horizontal-track");
+  const introSlideEl = document.getElementById("h-intro-slide");
+  const introCopy = document.getElementById("intro-copy");
   const introHeading = document.getElementById("intro-heading");
   const introNote = document.getElementById("intro-note");
+  const hScrollHint = document.getElementById("h-scroll-hint");
+  const winaidFloorTypo = document.querySelector(".winaid-floor-typo");
   const profilingRaysSvg = document.getElementById("profiling-rays-svg");
   const horizontalHud = document.getElementById("horizontal-hud");
   const hHudFill = document.getElementById("h-hud-fill");
@@ -1569,7 +1573,7 @@
     return { rays, originDot };
   })();
 
-  function updateProfilingRays(hOffset, vw) {
+  function updateProfilingRays(hOffset, vw, suckProg) {
     if (!profilingRays || !profilingRaysSvg || !winaidLensRimAnchor || !introHeading || !stickyStage) return;
 
     if (hOffset <= 8 || !winaidLayer) {
@@ -1586,9 +1590,11 @@
     const headLeft = headRect.left - stageRect.left;
     const headRight = headRect.right - stageRect.left;
 
+    // Fade rays smoothly as intro copy glides inside the camera lens aperture
+    const suckFade = 1 - smoothstep(0.32, 0.78, suckProg || 0);
+
     // Keep tracking continuously alive while "Profiling why we work" is anywhere on screen
-    // (never cut off when the left square box exits off-screen; only fade once the heading itself exits left)
-    if (headLeft > vw * 0.99 || headRight <= 0) {
+    if (headLeft > vw * 0.99 || headRight <= 0 || suckFade <= 0.002) {
       profilingRaysSvg.style.opacity = "0";
       raysInteractiveActive = false;
       return;
@@ -1597,7 +1603,7 @@
     // Shoot radially out as "Profiling why we work" glides in from right (vw*0.96 -> vw*0.56)
     const masterProg = clamp01((vw * 0.96 - headLeft) / Math.max(120, vw * 0.40));
     const exitFade = smoothstep(0, 90, headRight);
-    const layerOpacity = clamp01(masterProg * 2.2) * exitFade;
+    const layerOpacity = clamp01(masterProg * 2.2) * exitFade * suckFade;
 
     if (layerOpacity <= 0.002) {
       profilingRaysSvg.style.opacity = "0";
@@ -1751,19 +1757,20 @@
     const panProg = clamp01((dProg - 0.145) / (0.920 - 0.145));
     const panY = panProg * (vh * 2);
 
-    // Keep Top-View Magnifying Glass following cleanly alongside "Profiling why we work"
+    // Keep Top-View Camera Lens following cleanly alongside "Profiling why we work"
     // right up until the Self-Profiling cards begin entering from the right!
+    const cardsStartX = packMetrics.cardsStartX || vw * 0.36;
+    let lensStageShift = 0;
     if (winaidLayer) {
-      const cardsStartX = packMetrics.cardsStartX || vw * 0.36;
       const cardsScreenX = (vw - hOffset) + cardsStartX;
       const followRange = Math.max(140, cardsStartX + vw * 0.14);
       const followProg = clamp01(hOffset / followRange);
       const followShift = followProg * (vw * 0.23);
       const exitShift = Math.max(0, vw * 0.86 - cardsScreenX) * 1.18;
-      const stageShift = Math.min(vw + 60, followShift + exitShift);
-      winaidLayer.style.transform = hOffset > 0.5 ? `translate3d(${(-stageShift).toFixed(2)}px, 0, 0)` : "none";
-      winaidLayer.style.visibility = (currentFilmProgress < 0.04 || stageShift >= vw + 40) ? "hidden" : "visible";
-      if (hOffset > 10 && stageShift >= vw * 0.58) {
+      lensStageShift = Math.min(vw + 60, followShift + exitShift);
+      winaidLayer.style.transform = hOffset > 0.5 ? `translate3d(${(-lensStageShift).toFixed(2)}px, 0, 0)` : "none";
+      winaidLayer.style.visibility = (currentFilmProgress < 0.04 || lensStageShift >= vw + 40) ? "hidden" : "visible";
+      if (hOffset > 10 && lensStageShift >= vw * 0.58) {
         winaidInteractiveActive = false;
       }
     }
@@ -1775,8 +1782,54 @@
       horizontalLayer.classList.toggle("is-active", hOffset > 20 && panProg < 0.55);
     }
 
-    // Radiate ultra-thin forensic hairlines from the left tracking box onto "Profiling why we work"
-    updateProfilingRays(hOffset, vw);
+    // Pull & shrink "Profiling / why we work / 일하는 마음을 프로파일링 하다." cleanly into the exact center of the camera lens!
+    const suckStart = Math.max(110, cardsStartX * 0.48);
+    const suckEnd = Math.max(suckStart + 180, cardsStartX * 1.04);
+    const suckRaw = (isEditing || hOffset <= 8) ? 0 : clamp01((hOffset - suckStart) / (suckEnd - suckStart));
+    const suckEase = reducedMotion ? (suckRaw > 0.35 ? 1 : 0) : easeInOutCubic(suckRaw);
+
+    if (introCopy && introSlideEl && winaidLensRimAnchor) {
+      if (suckEase <= 0.0005 || isEditing) {
+        introCopy.style.transform = "none";
+        introCopy.style.opacity = "1";
+      } else {
+        const lensRect = winaidLensRimAnchor.getBoundingClientRect();
+        const slideRect = introSlideEl.getBoundingClientRect();
+        const lensCx = lensRect.left + lensRect.width * 0.5;
+        const lensCy = lensRect.top + lensRect.height * 0.5;
+        const natCx = slideRect.left + introCopy.offsetLeft + introCopy.offsetWidth * 0.5;
+        const natCy = slideRect.top + introCopy.offsetTop + introCopy.offsetHeight * 0.5;
+
+        const pullX = (lensCx - natCx) * suckEase;
+        const pullY = (lensCy - natCy) * suckEase;
+        const targetScale = vw <= 640 ? 0.28 : 0.24;
+        const curScale = 1 - (1 - targetScale) * suckEase;
+        // Fade gently only once the camera lens itself exits off the left edge of the viewport
+        const lensExitOp = smoothstep(-lensRect.width * 0.6, 20, lensRect.right);
+
+        introCopy.style.transform =
+          `translate3d(${pullX.toFixed(2)}px, ${pullY.toFixed(2)}px, 0) scale(${curScale.toFixed(4)})`;
+        introCopy.style.opacity = lensExitOp.toFixed(4);
+      }
+    }
+
+    // Gently clear the giant floor letters inside the lens as the tiny micro-focused intro title enters center focus
+    if (winaidLensRefractWrap && hOffset > 8) {
+      const baseOp = parseFloat(winaidLensRefractWrap.style.opacity || "1") || 0;
+      const dimmedOp = baseOp * (1 - suckEase * 0.86);
+      winaidLensRefractWrap.style.opacity = dimmedOp.toFixed(4);
+    }
+    if (winaidFloorTypo) {
+      winaidFloorTypo.style.opacity = (1 - suckEase * 0.68).toFixed(4);
+    }
+    if (hScrollHint) {
+      const hintOp = 1 - smoothstep(0.0, 0.45, suckRaw);
+      hScrollHint.style.opacity = hintOp.toFixed(4);
+      hScrollHint.style.transform = hintOp < 0.999 ? `translate3d(${(-14 * (1 - hintOp)).toFixed(1)}px, 0, 0)` : "none";
+    }
+
+    // Radiate ultra-thin forensic hairlines from the left camera lens rim onto "Profiling why we work"
+    updateProfilingRays(hOffset, vw, suckRaw);
 
     // Seamless vertical wall.png -> Evidence_Board-001.png
     if (wallEvidenceLayer) {
