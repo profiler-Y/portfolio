@@ -532,6 +532,9 @@
 
   function setEditMode(nextState) {
     isEditing = nextState;
+    if (isEditing && typeof resetLensTextScramble === "function") {
+      resetLensTextScramble(true);
+    }
     document.body.classList.toggle("is-editing", isEditing);
     btnEditToggle.setAttribute("aria-pressed", String(isEditing));
     btnEditLabel.textContent = isEditing ? "Done Editing" : "Edit Text";
@@ -1739,6 +1742,209 @@
     });
   }
 
+  // ------------------------------------------------------------------------
+  // Progressive Text Scramble / Decode Reveal inside the Crystal Lens
+  // (Dash placeholders -> random glyph scramble -> left-to-right lock-in,
+  //  modeled directly after typing.mov 3.4s -> 4.0s)
+  // ------------------------------------------------------------------------
+  const SCRAMBLE_LATIN_LOWER = "abcdefghijklmnopqrstuvwxyz";
+  const SCRAMBLE_LATIN_UPPER = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  const SCRAMBLE_KO_POOL =
+    "가나다라마바사아자차카타파하거너더러머버서어저고노도로모보소오조구누두루무부수우주일마음프로파일링답찾기성피구담분길이사";
+
+  let lensScrambleRaf = null;
+  let lensScramblePlayed = false;
+
+  function getIntroScrambleTargets() {
+    const line1El = introHeading ? introHeading.querySelector('[data-path="chaptersIntro.headingLine1"]') : null;
+    const line2El = introHeading ? introHeading.querySelector('[data-path="chaptersIntro.headingLine2"]') : null;
+    const noteEl = introNote || document.getElementById("intro-note");
+    return [
+      {
+        el: line1El,
+        text: String(getByPath(content, "chaptersIntro.headingLine1") || "Profiling"),
+        isSerif: true,
+        isKorean: false,
+        startMs: 0,
+        durMs: 360,
+        wave: 3
+      },
+      {
+        el: line2El,
+        text: String(getByPath(content, "chaptersIntro.headingLine2") || "why we work"),
+        isSerif: true,
+        isKorean: false,
+        startMs: 150,
+        durMs: 440,
+        wave: 3
+      },
+      {
+        el: noteEl,
+        text: String(getByPath(content, "chaptersIntro.noteKo") || "일하는 마음을 프로파일링 하다.").trim(),
+        isSerif: false,
+        isKorean: true,
+        startMs: 340,
+        durMs: 580,
+        wave: 4
+      }
+    ].filter((item) => item.el);
+  }
+
+  function pickScrambleGlyph(origChar, isKorean) {
+    if (/\s/.test(origChar)) return origChar;
+    if (isKorean || /[\uAC00-\uD7A3]/.test(origChar)) {
+      return SCRAMBLE_KO_POOL[Math.floor(Math.random() * SCRAMBLE_KO_POOL.length)];
+    }
+    if (/[A-Z]/.test(origChar)) {
+      return SCRAMBLE_LATIN_UPPER[Math.floor(Math.random() * SCRAMBLE_LATIN_UPPER.length)];
+    }
+    if (/[a-z]/.test(origChar)) {
+      return SCRAMBLE_LATIN_LOWER[Math.floor(Math.random() * SCRAMBLE_LATIN_LOWER.length)];
+    }
+    return origChar;
+  }
+
+  function renderScrambleLine(item, lockedCount, activeChars) {
+    const { el, text, isSerif, isKorean } = item;
+    const total = text.length;
+    if (lockedCount >= total) {
+      if (isSerif) {
+        renderWithFiLigature(el, text);
+      } else {
+        el.textContent = text;
+      }
+      return;
+    }
+
+    const lockedStr = text.slice(0, lockedCount);
+    const activeEnd = Math.min(total, lockedCount + activeChars.length);
+    const dashChar = isKorean ? "—" : "–";
+    let dashStr = "";
+    for (let i = activeEnd; i < total; i++) {
+      dashStr += /\s/.test(text[i]) ? " " : dashChar;
+    }
+
+    el.textContent = "";
+    if (lockedStr) {
+      if (isSerif && lockedStr.includes("fi")) {
+        const frag = document.createElement("span");
+        renderWithFiLigature(frag, lockedStr);
+        while (frag.firstChild) el.appendChild(frag.firstChild);
+      } else {
+        el.appendChild(document.createTextNode(lockedStr));
+      }
+    }
+    if (activeChars) {
+      const actSpan = document.createElement("span");
+      actSpan.className = "scramble-active";
+      actSpan.textContent = activeChars;
+      el.appendChild(actSpan);
+    }
+    if (dashStr) {
+      const dashSpan = document.createElement("span");
+      dashSpan.className = "scramble-dash";
+      dashSpan.textContent = dashStr;
+      el.appendChild(dashSpan);
+    }
+  }
+
+  function resetLensTextScramble(rearm) {
+    if (lensScrambleRaf) {
+      cancelAnimationFrame(lensScrambleRaf);
+      lensScrambleRaf = null;
+    }
+    const items = getIntroScrambleTargets();
+    items.forEach((item) => {
+      if (item.isSerif) {
+        renderWithFiLigature(item.el, item.text);
+      } else {
+        item.el.textContent = item.text;
+      }
+      item.el.style.opacity = "";
+    });
+    if (introCopyAnchor) introCopyAnchor.style.minWidth = "";
+    if (introCopy) {
+      introCopy.style.minWidth = "";
+      introCopy.classList.remove("is-scrambling");
+    }
+    if (rearm) lensScramblePlayed = false;
+  }
+
+  function startLensTextScramble() {
+    if (isEditing || reducedMotion || lensScramblePlayed) return;
+    const items = getIntroScrambleTargets();
+    if (!items.length) return;
+
+    lensScramblePlayed = true;
+    if (lensScrambleRaf) cancelAnimationFrame(lensScrambleRaf);
+
+    // Lock natural box width briefly so dash placeholders never shift lens dead-center alignment!
+    if (introCopyAnchor && introCopy) {
+      const natW = Math.ceil(introCopyAnchor.getBoundingClientRect().width);
+      if (natW > 40) {
+        introCopyAnchor.style.minWidth = `${natW}px`;
+        introCopy.style.minWidth = `${natW}px`;
+      }
+      introCopy.classList.add("is-scrambling");
+    }
+
+    const t0 = performance.now();
+    const totalMs = Math.max(...items.map((it) => it.startMs + it.durMs)) + 40;
+    const TICK_MS = 38;
+    let lastTick = -1;
+
+    // Immediately show dash placeholders on start frame (exact typing.mov beat 1!)
+    items.forEach((it) => {
+      renderScrambleLine(it, 0, "");
+      if (it.isKorean) it.el.style.opacity = "0.55";
+    });
+
+    function step(now) {
+      if (isEditing) {
+        resetLensTextScramble(true);
+        return;
+      }
+      const elapsed = now - t0;
+      const tickIdx = Math.floor(elapsed / TICK_MS);
+
+      if (tickIdx !== lastTick) {
+        lastTick = tickIdx;
+        items.forEach((it) => {
+          const total = it.text.length;
+          if (elapsed < it.startMs) {
+            renderScrambleLine(it, 0, "");
+            if (it.isKorean) it.el.style.opacity = "0.55";
+            return;
+          }
+          const prog = clamp01((elapsed - it.startMs) / it.durMs);
+          if (prog >= 1) {
+            renderScrambleLine(it, total, "");
+            if (it.isKorean) it.el.style.opacity = "";
+            return;
+          }
+          const lockedCount = Math.floor(prog * total);
+          const activeLen = Math.min(it.wave, total - lockedCount);
+          let activeStr = "";
+          for (let i = 0; i < activeLen; i++) {
+            activeStr += pickScrambleGlyph(it.text[lockedCount + i], it.isKorean);
+          }
+          renderScrambleLine(it, lockedCount, activeStr);
+          if (it.isKorean) {
+            it.el.style.opacity = (0.55 + prog * 0.45).toFixed(3);
+          }
+        });
+      }
+
+      if (elapsed < totalMs) {
+        lensScrambleRaf = requestAnimationFrame(step);
+      } else {
+        resetLensTextScramble(false);
+      }
+    }
+
+    lensScrambleRaf = requestAnimationFrame(step);
+  }
+
   function updateZoomMatchCut(zoomProg, vw, vh) {
     if (!evidenceStageBox || !zoomInLayer || !zoomInStageBox) return;
 
@@ -1877,6 +2083,13 @@
           `translate3d(${pullX.toFixed(2)}px, ${pullY.toFixed(2)}px, 0) scale(${curScale.toFixed(4)})`;
         introCopy.style.opacity = lensExitOp.toFixed(4);
       }
+    }
+
+    // Trigger typing.mov-style Progressive Text Scramble / Decode Reveal right as copy settles inside the lens!
+    if (!isEditing && !reducedMotion && suckRaw >= 0.68 && !lensScramblePlayed) {
+      startLensTextScramble();
+    } else if (suckRaw < 0.20 && (lensScramblePlayed || lensScrambleRaf)) {
+      resetLensTextScramble(true);
     }
 
     // Gently clear the giant floor letters inside the lens as the tiny micro-focused intro title enters center focus

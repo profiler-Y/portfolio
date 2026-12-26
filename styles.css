@@ -1793,6 +1793,27 @@ body.is-editing .tab-performance:hover .tab-label {
   color: rgba(207, 211, 216, 0.68);
 }
 
+/* Progressive Text Scramble / Decode Reveal states inside the crystal lens (inspired by typing.mov) */
+.h-intro-copy.is-scrambling .chapters-heading,
+.h-intro-copy.is-scrambling .h-intro-note {
+  white-space: nowrap;
+}
+
+.scramble-active {
+  opacity: 0.72;
+}
+
+.scramble-dash {
+  opacity: 0.28;
+  font-family: var(--font-sans);
+  font-weight: 300;
+  letter-spacing: 0.04em;
+}
+
+html[data-theme="light"] .scramble-dash {
+  opacity: 0.24;
+}
+
 .h-scroll-hint {
   display: inline-flex;
   align-items: center;
