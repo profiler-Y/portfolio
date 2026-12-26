@@ -1183,14 +1183,14 @@ html[data-theme="light"] .hero-moru-red-orb {
   will-change: transform, filter;
 }
 
-/* Elliptical Optical Glass Aperture on Landed Frameless Side Lens (flush inside lense_side_2_clear.png upper crystal rim)
-   Uses dedicated aspect-ratio-matched #camera-lens-prism-side so 4:1 foreshortened letters stay crisp & refined! */
+/* Elliptical Optical Glass Aperture on Landed 2mm Ultra-Thin Convex Side Lens (flush inside upper rim of lense_side_2_clear.png)
+   Uses dedicated convex-edge #camera-lens-prism-side so center stays razor-crisp while outer convex dome splits cleanly! */
 .winaid-side-lens-aperture {
   position: absolute;
   left: 12.8%;
-  top: 27.8%;
+  top: 28.5%;
   width: 74.4%;
-  height: 40.8%;
+  height: 41.0%;
   border-radius: 50%;
   overflow: hidden;
   z-index: 1;
