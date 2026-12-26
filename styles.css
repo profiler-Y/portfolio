@@ -2217,18 +2217,9 @@ body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-scroll-revealed .wha-
   padding: 0 clamp(36px, 5.5vw, 96px);
 }
 
-/* Seamless red_paper.png burgundy wall crossfade right before Senior card #1 detaches */
+/* Disabled legacy burgundy wall — background stays unified studio black (Dark) / studio white (Light) */
 .senior-red-bg {
-  position: absolute;
-  top: -24svh;
-  bottom: -24svh;
-  left: -2px;
-  right: -2px;
-  z-index: 0;
-  background-color: #5b1c1f;
-  opacity: 0;
-  pointer-events: none;
-  will-change: opacity;
+  display: none;
 }
 
 .js-grid {
@@ -2506,10 +2497,11 @@ body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-scroll-revealed .wha-
   z-index: 18;
   display: flex;
   flex-direction: column;
-  background-color: #5b1c1f;
+  background-color: var(--bg-studio);
   transform: translate3d(0, 100svh, 0);
   pointer-events: none;
   will-change: transform;
+  transition: background-color 0.36s ease;
 }
 
 .wall-evidence-layer.is-active {
@@ -2523,8 +2515,9 @@ body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-scroll-revealed .wha-
   height: 100svh;
   display: grid;
   place-items: center;
-  background-color: #5b1c1f;
+  background-color: var(--bg-studio);
   overflow: hidden;
+  transition: background-color 0.36s ease;
 }
 
 .wall-stage-box {
@@ -2542,9 +2535,10 @@ body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-scroll-revealed .wha-
   height: auto;
   transform: translateX(-50%);
   z-index: 2;
-  color: #000000;
+  color: var(--ink-white);
   pointer-events: none;
   display: block;
+  transition: color 0.36s ease;
 }
 
 /* Editable Instrument Serif English display typography (exact placement & scale from wall.png) */
@@ -2569,8 +2563,9 @@ body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-scroll-revealed .wha-
   font-size: 4.82cqw;
   line-height: 0.96;
   letter-spacing: -0.028em;
-  color: #000000;
+  color: var(--ink-white);
   white-space: nowrap;
+  transition: color 0.36s ease;
 }
 
 body.is-editing .wall-en-line {
@@ -2598,7 +2593,7 @@ body.is-editing .wall-en-line {
   opacity: 0;
   transform: translate(-50%, -50%) translateY(10px);
   will-change: transform, opacity;
-  text-shadow: 0 1px 6px rgba(25, 6, 8, 0.36);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.42);
 }
 
 body.is-editing .wall-ko-line {
@@ -2628,8 +2623,9 @@ body.is-editing .wall-ko-line {
   height: 100svh;
   display: grid;
   place-items: center;
-  background-color: #5b1c1f;
+  background-color: var(--bg-studio);
   overflow: hidden;
+  transition: background-color 0.36s ease;
 }
 
 .evidence-stage-box {
@@ -2723,7 +2719,7 @@ body.is-editing .evidence-hotspots {
 
 .eb-string-shadow {
   fill: none;
-  stroke: rgba(12, 4, 5, 0.24);
+  stroke: rgba(0, 0, 0, 0.36);
   stroke-width: 0.65;
   vector-effect: non-scaling-stroke;
   stroke-linecap: round;
@@ -2731,7 +2727,7 @@ body.is-editing .evidence-hotspots {
 
 .eb-string-line {
   fill: none;
-  stroke: rgba(14, 10, 11, 0.9);
+  stroke: rgba(242, 241, 239, 0.58);
   stroke-width: 0.45;
   vector-effect: non-scaling-stroke;
   stroke-linecap: round;
@@ -2780,7 +2776,7 @@ body.is-editing .evidence-text-overlay .editable-field {
   font-size: 3.58cqw;
   line-height: 0.96;
   letter-spacing: -0.014em;
-  color: #ffffff;
+  color: var(--ink-white);
 }
 
 .eb-header-sub {
@@ -2790,7 +2786,7 @@ body.is-editing .evidence-text-overlay .editable-field {
   font-size: 1.08cqw;
   line-height: 1.2;
   letter-spacing: -0.02em;
-  color: rgba(235, 224, 225, 0.56);
+  color: rgba(242, 241, 239, 0.56);
 }
 
 .eb-item-head {
@@ -2807,7 +2803,7 @@ body.is-editing .evidence-text-overlay .editable-field {
   font-size: 0.78cqw;
   line-height: 1;
   letter-spacing: 0.015em;
-  color: #f3f3f3;
+  color: rgba(242, 241, 239, 0.88);
   margin-top: 0.32cqw;
 }
 
@@ -2817,7 +2813,7 @@ body.is-editing .evidence-text-overlay .editable-field {
   font-size: 2.30cqw;
   line-height: 0.98;
   letter-spacing: -0.012em;
-  color: #ffffff;
+  color: var(--ink-white);
 }
 
 /* Exact measured positions matching Evidence_Board-001.png (2048x1151) */
@@ -4085,32 +4081,36 @@ html[data-theme="light"] .falling-paper-card {
     0 14px 36px rgba(28, 24, 22, 0.11);
 }
 
-/* Keep crisp contrast once #5b1c1f burgundy wall fades in on Senior slide */
-html[data-theme="light"] .senior-slide.is-red-bg .js-header-senior .js-en,
-html[data-theme="light"] .senior-slide.is-red-bg .js-ko {
-  color: #f2f1ef;
+/* Wall & Evidence Board in Light Mode (unified studio white + dark ink & crisp hairlines) */
+html[data-theme="light"] .wall-ko-line {
+  color: #4f6f87;
+  text-shadow: none;
 }
 
-html[data-theme="light"] .senior-slide.is-red-bg .js-header-junior .js-en,
-html[data-theme="light"] .senior-slide.is-red-bg .js-cat {
-  color: rgba(242, 241, 239, 0.66);
+html[data-theme="light"] .eb-header-sub {
+  color: rgba(23, 22, 22, 0.58);
 }
 
-html[data-theme="light"] .senior-slide.is-red-bg .js-arrow-svg {
-  color: rgba(242, 241, 239, 0.72);
+html[data-theme="light"] .eb-num {
+  color: rgba(23, 22, 22, 0.72);
 }
 
-html[data-theme="light"] .senior-slide.is-red-bg .js-card-junior {
-  background: linear-gradient(148deg, rgba(255, 232, 236, 0.12) 0%, rgba(34, 10, 14, 0.28) 100%);
-  border-color: rgba(255, 232, 236, 0.30);
+html[data-theme="light"] .eb-string-line {
+  stroke: rgba(23, 22, 22, 0.68);
 }
 
-html[data-theme="light"] .senior-slide.is-red-bg .js-card-junior .js-card-ko {
-  color: #f2f1ef;
+html[data-theme="light"] .eb-string-shadow {
+  stroke: rgba(23, 22, 22, 0.10);
 }
 
-html[data-theme="light"] .senior-slide.is-red-bg .js-card-junior .js-card-en {
-  color: rgba(232, 224, 224, 0.72);
+html[data-theme="light"] .eb-pin-ring {
+  stroke: rgba(23, 22, 22, 0.55);
+}
+
+html[data-theme="light"] .evidence-hotspot:hover,
+html[data-theme="light"] .evidence-hotspot:focus-visible {
+  border-color: rgba(23, 22, 22, 0.28);
+  box-shadow: 0 12px 32px rgba(28, 24, 22, 0.14);
 }
 
 /* Match-Cut Zoom-Out + Embedded Performance Section + Chapters in Light Mode */

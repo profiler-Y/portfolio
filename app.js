@@ -1741,13 +1741,12 @@
     const vw = window.innerWidth || 1280;
     const vh = window.innerHeight || 800;
 
-    // Beat 0 (dProg: 0.000 -> 0.145): Smoothly crossfade Junior->Senior background into red_paper.png right before paper drops
-    const redBgOpacity = smoothstep(0.000, 0.140, dProg);
+    // Keep Junior->Senior on unified Dark black / Light white studio background (no burgundy wall crossfade)
     if (seniorRedBg) {
-      seniorRedBg.style.opacity = redBgOpacity.toFixed(4);
+      seniorRedBg.style.opacity = "0";
     }
     if (seniorSlide) {
-      seniorSlide.classList.toggle("is-red-bg", redBgOpacity > 0.35);
+      seniorSlide.classList.remove("is-red-bg");
     }
 
     // Beat 1+ (dProg: 0.145 -> 0.920): Vertical pan from red_paper Junior/Senior -> wall.png -> Evidence_Board-001.png
