@@ -1788,9 +1788,10 @@ body.is-editing .tab-performance:hover .tab-label {
   margin: 0 0 28px;
   font-family: var(--font-sans);
   font-weight: 500;
-  font-size: clamp(13px, 1.05vw, 15px);
-  line-height: 1.65;
-  color: rgba(207, 211, 216, 0.68);
+  font-size: clamp(18px, 1.6vw, 23px);
+  line-height: 1.5;
+  letter-spacing: -0.02em;
+  color: rgba(239, 238, 237, 0.78);
 }
 
 /* Progressive Text Scramble / Decode Reveal states inside the crystal lens (inspired by typing.mov) */
@@ -4190,9 +4191,12 @@ html[data-theme="light"] .horizontal-layer {
       #efeeed 100%);
 }
 
-html[data-theme="light"] .chapters-kicker,
-html[data-theme="light"] .h-intro-note {
+html[data-theme="light"] .chapters-kicker {
   color: rgba(0, 0, 0, 0.64);
+}
+
+html[data-theme="light"] .h-intro-note {
+  color: rgba(0, 0, 0, 0.74);
 }
 
 html[data-theme="light"] .h-scroll-hint {
