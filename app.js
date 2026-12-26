@@ -841,6 +841,7 @@
       vBlurY = reducedMotion ? 0 : Math.max(entryVBlur, plungeVBlur);
 
       const showAir = smoothstep(0.090, 0.125, vProg) * (1 - smoothstep(0.372, 0.398, vProg));
+      winaidAirMagWrap.style.visibility = showAir > 0.002 ? "visible" : "hidden";
       winaidAirMagWrap.style.opacity = showAir.toFixed(4);
       winaidAirMagWrap.style.transform =
         `translate3d(${xPos.toFixed(2)}cqw, ${yPos.toFixed(2)}cqw, 0) ` +
@@ -992,6 +993,7 @@
       const sideOut = 1 - smoothstep(0.14, 0.48, craneT);
       const sideOpacity = sideIn * sideOut;
 
+      winaidSideMagWrap.style.visibility = sideOpacity > 0.002 ? "visible" : "hidden";
       winaidSideMagWrap.style.opacity = sideOpacity.toFixed(4);
       winaidSideMagWrap.style.transform =
         `translate3d(${lensScreenX.toFixed(2)}cqw, ${lensScreenY.toFixed(2)}cqw, 0) translate(-50%, -50%) scale(${sideCraneScale.toFixed(4)})`;
@@ -1033,6 +1035,7 @@
     const topMagIn = smoothstep(0.12, 0.44, craneT);
 
     if (winaidFloorMagStage) {
+      winaidFloorMagStage.style.visibility = topMagIn > 0.002 ? "visible" : "hidden";
       winaidFloorMagStage.style.opacity = topMagIn.toFixed(4);
       winaidFloorMagStage.style.transform =
         `translate(calc(-50% + ${magDx.toFixed(2)}cqw), calc(-50% + ${magDy.toFixed(2)}cqw))`;
@@ -1110,24 +1113,11 @@
 
   function computeMagnifierZoneActive() {
     if (!selfProfilingGrid || !magState.inHorizontal) return false;
-    const gridLeft = selfProfilingGrid.getBoundingClientRect().left;
+    const vw = window.innerWidth || 1280;
+    const gridLeft = (vw - lastHTrackOffset) + (packMetrics.cardsStartX || vw * 0.36);
     // Active once Profiling why we work title is passed (gridLeft <= 12) OR cursor enters the cards region
     if (gridLeft <= 12) return true;
     return magState.hasPointer && magState.tx >= gridLeft - 12;
-  }
-
-  function updateConvexFilterPosition() {
-    if (!convexLensMap) return;
-    const d = magState.lensD;
-    const r = d * 0.5;
-    convexLensMap.setAttribute("x", (magState.cx - r).toFixed(1));
-    convexLensMap.setAttribute("y", (magState.cy - r).toFixed(1));
-    convexLensMap.setAttribute("width", d.toFixed(1));
-    convexLensMap.setAttribute("height", d.toFixed(1));
-    if (convexLensDisp) {
-      const dispScale = magState.hovering ? 54 : 46;
-      convexLensDisp.setAttribute("scale", String(dispScale));
-    }
   }
 
   function syncMagnifierVisibility() {
@@ -1136,15 +1126,6 @@
     const show = magState.zoneActive && magState.hasPointer && !magState.overDock && !isEditing;
     document.body.classList.toggle("is-magnifier-cursor", magState.zoneActive && !isEditing);
     magnifierCursor.classList.toggle("is-visible", show);
-    if (stickyStage) {
-      stickyStage.classList.toggle("has-convex-lens", show && !reducedMotion);
-    }
-    if (show) {
-      updateConvexFilterPosition();
-    } else if (convexLensMap) {
-      convexLensMap.setAttribute("x", "-300");
-      convexLensMap.setAttribute("y", "-300");
-    }
   }
 
   function animateMagnifier() {
@@ -1153,9 +1134,9 @@
     const targetD = magState.hovering ? LENS_BASE_D * 1.14 : LENS_BASE_D;
     const dd = targetD - magState.lensD;
 
-    magState.cx += dx * 0.42;
-    magState.cy += dy * 0.42;
-    magState.lensD += dd * 0.25;
+    magState.cx += dx * 0.48;
+    magState.cy += dy * 0.48;
+    magState.lensD += dd * 0.28;
 
     if (magnifierCursor) {
       const lx = magState.cx - MAG_HALF;
@@ -1163,11 +1144,7 @@
       magnifierCursor.style.transform = `translate3d(${lx.toFixed(2)}px, ${ly.toFixed(2)}px, 0)`;
     }
 
-    if (magState.zoneActive && magState.hasPointer && !magState.overDock && !isEditing && !reducedMotion) {
-      updateConvexFilterPosition();
-    }
-
-    if (Math.abs(dx) > 0.15 || Math.abs(dy) > 0.15 || Math.abs(dd) > 0.2) {
+    if (Math.abs(dx) > 0.25 || Math.abs(dy) > 0.25 || Math.abs(dd) > 0.3) {
       magState.raf = requestAnimationFrame(animateMagnifier);
     } else {
       magState.cx = magState.tx;
@@ -1175,9 +1152,6 @@
       magState.lensD = targetD;
       if (magnifierCursor) {
         magnifierCursor.style.transform = `translate3d(${(magState.cx - MAG_HALF).toFixed(2)}px, ${(magState.cy - MAG_HALF).toFixed(2)}px, 0)`;
-      }
-      if (magState.zoneActive && magState.hasPointer && !magState.overDock && !isEditing && !reducedMotion) {
-        updateConvexFilterPosition();
       }
       magState.raf = null;
     }
@@ -1232,6 +1206,18 @@
   let targetScrollPx = 0;
   let currentScrollPx = 0;
   let currentFilmProgress = 0;
+  let lastHTrackOffset = 0;
+
+  // Cached layout measurements updated only on load/resize to guarantee ZERO forced reflows during 60fps scroll
+  const layoutCache = {
+    runwayTop: 0,
+    ebW: 1280,
+    ebH: 720,
+    ziW: 1280,
+    ziH: 716,
+    perfTop: 999999,
+    hlItems: []
+  };
 
   // Precomputed SVG black investigation strings (exact pin-to-pin layout from Evidence_Board-002.png)
   const STRING_SCHEDULE = [
@@ -1502,6 +1488,14 @@
       cardsPinOffset,
       cards
     };
+
+    // Cache Junior->Senior red highlighter track-space centers once (zero per-frame getBoundingClientRect!)
+    layoutCache.hlItems = jsRows
+      ? Array.from(jsRows.querySelectorAll(".js-red-highlight")).map((el) => {
+        const r = el.getBoundingClientRect();
+        return { el, trackCenterX: (r.left - trackRect.left) + r.width * 0.5 };
+      })
+      : [];
   }
 
   function mapHorizontalScroll(hScroll) {
@@ -1709,12 +1703,19 @@
     syncHeroTitleOpticalAlign();
     measureCardPackMetrics();
     measureFallingPaperOrigin();
+
+    // Refresh zero-reflow scroll cache once after layout settles
+    layoutCache.runwayTop = runway ? Math.round(runway.getBoundingClientRect().top + window.scrollY) : 0;
+    layoutCache.ebW = (evidenceStageBox && evidenceStageBox.offsetWidth) || Math.min(vw, vh * 5692 / 3200);
+    layoutCache.ebH = (evidenceStageBox && evidenceStageBox.offsetHeight) || (layoutCache.ebW * 3200 / 5692);
+    layoutCache.ziW = (zoomInStageBox && zoomInStageBox.offsetWidth) || Math.min(vw, vh * 6988 / 3909);
+    layoutCache.ziH = (zoomInStageBox && zoomInStageBox.offsetHeight) || (layoutCache.ziW * 3909 / 6988);
+    layoutCache.perfTop = performanceSection ? Math.round(performanceSection.getBoundingClientRect().top + window.scrollY) : 999999;
   }
 
   function computeScrollPx() {
-    const rect = runway.getBoundingClientRect();
     const maxScroll = verticalDist + horizontalDist + dropDist + stringDist + zoomDist;
-    return Math.max(0, Math.min(maxScroll, -rect.top));
+    return Math.max(0, Math.min(maxScroll, window.scrollY - layoutCache.runwayTop));
   }
 
   function formatTime(seconds) {
@@ -1794,8 +1795,11 @@
   function updateProfilingRays(hOffset, vw, suckProg) {
     if (!profilingRays || !profilingRaysSvg || !winaidLensRimAnchor || !introHeading || !stickyStage) return;
 
-    if (hOffset <= 8 || !winaidLayer) {
-      profilingRaysSvg.style.opacity = "0";
+    const cardsStartX = packMetrics.cardsStartX || vw * 0.36;
+    if (hOffset <= 8 || !winaidLayer || (suckProg || 0) >= 0.78 || hOffset > cardsStartX * 1.45) {
+      if (profilingRaysSvg.style.opacity !== "0") {
+        profilingRaysSvg.style.opacity = "0";
+      }
       raysInteractiveActive = false;
       return;
     }
@@ -2232,11 +2236,20 @@
   function updateZoomMatchCut(zoomProg, vw, vh) {
     if (!evidenceStageBox || !zoomInLayer || !zoomInStageBox) return;
 
-    // Exact centered 16:9 artboard dimensions for both Evidence_Board-002 and zoom_in_001
-    const ebW = evidenceStageBox.offsetWidth || Math.min(vw, vh * 5692 / 3200);
-    const ebH = evidenceStageBox.offsetHeight || (ebW * 3200 / 5692);
-    const ziW = zoomInStageBox.offsetWidth || Math.min(vw, vh * 6988 / 3909);
-    const ziH = zoomInStageBox.offsetHeight || (ziW * 3909 / 6988);
+    if (zoomProg <= 0.0005) {
+      if (evidenceStageBox.style.transform !== "none") evidenceStageBox.style.transform = "none";
+      if (zoomInLayer.style.visibility !== "hidden") {
+        zoomInLayer.style.visibility = "hidden";
+        zoomInLayer.style.opacity = "0";
+      }
+      return;
+    }
+
+    // Exact centered 16:9 artboard dimensions from resize cache (zero forced reflow per scroll frame!)
+    const ebW = layoutCache.ebW;
+    const ebH = layoutCache.ebH;
+    const ziW = layoutCache.ziW;
+    const ziH = layoutCache.ziH;
 
     // Measured 001 Performance polaroid offsets from each artboard's center (50%, 50%)
     const ebRelX = (0.19188 - 0.5) * ebW;
@@ -2296,6 +2309,7 @@
 
     // Split raw horizontal scroll into pinned 3D card-rack unfold window + smooth horizontal track translation
     const { hTrackOffset, cardUnfoldProg } = mapHorizontalScroll(hOffset);
+    lastHTrackOffset = hTrackOffset;
 
     // Keep Junior->Senior on unified Dark black / Light white studio background (no burgundy wall crossfade)
     if (seniorRedBg) {
@@ -2336,6 +2350,7 @@
       const x = vw - hTrackOffset;
       horizontalLayer.dataset.panY = panY.toFixed(2);
       horizontalLayer.style.transform = `translate3d(${x.toFixed(2)}px, ${(-panY).toFixed(2)}px, 0)`;
+      horizontalLayer.style.visibility = (hOffset <= 1 || panProg >= 0.999) ? "hidden" : "visible";
       horizontalLayer.classList.toggle("is-active", hOffset > 20 && panProg < 0.55);
     }
 
@@ -2349,6 +2364,9 @@
       if (suckEase <= 0.0005 || isEditing) {
         introCopy.style.transform = "none";
         introCopy.style.opacity = "1";
+      } else if (lensStageShift >= vw + 40) {
+        // Lens already exited off-screen left — skip DOM getBoundingClientRect() completely!
+        introCopy.style.opacity = "0";
       } else {
         // Measure live circular lens center from actual lense_top_clear.png <img> (exact 50%, 50% circular center!)
         // and untransformed natural text center from never-transformed #intro-copy-anchor (100% immune to offsetParent bugs!)
@@ -2402,11 +2420,14 @@
     // Radiate ultra-thin forensic hairlines from the left camera lens rim onto "Profiling why we work"
     updateProfilingRays(hTrackOffset, vw, suckRaw);
 
-    // Seamless vertical wall.png -> Evidence_Board-001.png
+    // Seamless vertical wall.png -> Evidence_Board-001.png (stay visibility:hidden until vertical pan actually begins!)
     if (wallEvidenceLayer) {
-      const wallY = vh - panY;
-      wallEvidenceLayer.style.transform = `translate3d(0, ${wallY.toFixed(2)}px, 0)`;
-      wallEvidenceLayer.style.visibility = zoomProg >= 0.58 ? "hidden" : "visible";
+      const wallVisible = panProg > 0.001 && zoomProg < 0.58;
+      wallEvidenceLayer.style.visibility = wallVisible ? "visible" : "hidden";
+      if (wallVisible) {
+        const wallY = vh - panY;
+        wallEvidenceLayer.style.transform = `translate3d(0, ${wallY.toFixed(2)}px, 0)`;
+      }
       wallEvidenceLayer.classList.toggle("is-active", panProg > 0.20 && zoomProg < 0.40);
     }
 
@@ -2442,25 +2463,22 @@
       hHudFill.style.width = `${(hProg * 100).toFixed(2)}%`;
     }
 
-    // Activate Frameless Optical Convex Lens from cards onward, disabling smoothly inside #performance dashboard
-    const inPerformance = performanceSection ? performanceSection.getBoundingClientRect().top < vh * 0.85 : false;
+    // Activate Frameless Optical Convex Lens from cards onward, disabling smoothly inside #performance dashboard (zero reflow!)
+    const inPerformance = (window.scrollY + vh * 0.85) > layoutCache.perfTop;
     magState.inHorizontal = hOffset > 20 && !inPerformance;
     syncMagnifierVisibility();
 
     // Animate the 8 Self-Profiling cards: 3D sideways rack -> sequential 1..8 unfold -> tuck into Self-Profiling folder
     updateCardsIntoFolder(hTrackOffset, cardUnfoldProg);
 
-    // Scroll-driven crimson highlighter sweep under "문화 개선으로 조직 성장 기여"
-    // Completes 100% by the time Junior -> Senior centers on screen (right before red_paper & paper detach!)
-    if (jsRows) {
-      const hlEls = jsRows.querySelectorAll(".js-red-highlight");
-      hlEls.forEach((el) => {
+    // Scroll-driven crimson highlighter sweep under "문화 개선으로 조직 성장 기여" (zero per-frame getBoundingClientRect!)
+    if (layoutCache.hlItems.length) {
+      layoutCache.hlItems.forEach(({ el, trackCenterX }) => {
         if (reducedMotion || dProg > 0) {
           el.style.setProperty("--hl-progress", "1");
           return;
         }
-        const rect = el.getBoundingClientRect();
-        const centerX = rect.left + rect.width * 0.5;
+        const centerX = (vw - hTrackOffset) + trackCenterX;
         const hlProg = smoothstep(vw * 0.96, vw * 0.70, centerX);
         el.style.setProperty("--hl-progress", hlProg.toFixed(4));
       });
@@ -2601,7 +2619,7 @@
   }
 
   function getRunwayTop() {
-    return runway ? (runway.getBoundingClientRect().top + window.scrollY) : 0;
+    return layoutCache.runwayTop;
   }
 
   function cancelOneScrollDrop() {
@@ -2803,7 +2821,7 @@
       rafId = null;
       return;
     }
-    const ease = reducedMotion ? 1 : 0.20;
+    const ease = reducedMotion ? 1 : 0.34;
     const diff = targetScrollPx - currentScrollPx;
     const pdx = pointerOffset.tx - pointerOffset.cx;
     const pdy = pointerOffset.ty - pointerOffset.cy;
@@ -2840,7 +2858,6 @@
   function onResize() {
     measureTabFallMetrics();
     updateRunwayLayout();
-    syncConvexFilterBounds();
     onScroll();
   }
 
