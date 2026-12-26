@@ -1940,15 +1940,16 @@
   let rafId = null;
 
   // ------------------------------------------------------------------------
-  // 6b. One-Scroll Cinematic Winaid Gravity Drop Controller
-  //     A single downward scroll from Hero plays the full real-time gravity drop
-  //     (Whip-Pan -> Mid-Air Tumble -> Terminal-Velocity Floor Slam -> 2-Bounce Rest)
-  //     straight down to the landed Eye-Level floor pose (vProg = 0.568).
+  // 6b. One-Scroll Cinematic Stage Controller
+  //     Stop 0 (0.000): Hero
+  //     Stop 1 (0.568): Eye-Level floor landing (1 downward scroll from Hero)
+  //     Stop 2 (0.910): 90° Overhead Top-View prism lens (1 fast downward scroll from floor landing!)
   // ------------------------------------------------------------------------
   const DROP_LAND_VPROG = 0.568;
+  const TOP_VIEW_VPROG = 0.910;
   const dropAnim = {
     active: false,
-    dir: "down",
+    mode: "",
     raf: null,
     startTime: 0,
     duration: 1350,
@@ -1991,11 +1992,14 @@
       dropAnim.raf = null;
     }
     dropAnim.active = false;
+    dropAnim.mode = "";
   }
 
-  function triggerOneScrollDrop(direction) {
+  function triggerOneScrollDrop(mode) {
     if (isEditing || verticalDist <= 0) return;
-    if (dropAnim.active && dropAnim.dir === direction) return;
+    // Normalize legacy "down" / "up" calls
+    const resolvedMode = mode === "down" ? "drop" : (mode === "up" ? "back-to-hero" : mode);
+    if (dropAnim.active && dropAnim.mode === resolvedMode) return;
 
     cancelOneScrollDrop();
     if (rafId !== null) {
@@ -2006,27 +2010,45 @@
     const runwayTop = getRunwayTop();
     const curV = clamp01(currentScrollPx / verticalDist);
 
+    let toV = DROP_LAND_VPROG;
+    let duration = 1350;
+    if (resolvedMode === "drop") {
+      toV = DROP_LAND_VPROG;
+      duration = 1350;
+    } else if (resolvedMode === "topview") {
+      toV = TOP_VIEW_VPROG;
+      duration = 560; // Fast, snappy single-scroll 90° camera crane to Top-View!
+    } else if (resolvedMode === "back-to-land") {
+      toV = DROP_LAND_VPROG;
+      duration = 500;
+    } else {
+      toV = 0;
+      duration = 700;
+    }
+
     dropAnim.active = true;
-    dropAnim.dir = direction;
+    dropAnim.mode = resolvedMode;
     dropAnim.startTime = performance.now();
     dropAnim.fromV = curV;
-    dropAnim.toV = direction === "down" ? DROP_LAND_VPROG : 0;
-    dropAnim.duration = reducedMotion
-      ? 220
-      : (direction === "down" ? 1350 : 720);
+    dropAnim.toV = toV;
+    dropAnim.duration = reducedMotion ? 180 : duration;
 
     const step = (now) => {
       const elapsed = now - dropAnim.startTime;
       const t = clamp01(elapsed / dropAnim.duration);
 
       let v;
-      if (dropAnim.dir === "down") {
+      if (dropAnim.mode === "drop") {
         // Blend smoothly from current progress onto the Winaid gravity curve
         const curveV = evalWinaidDropCurve(t);
         v = dropAnim.fromV + (curveV / DROP_LAND_VPROG) * (DROP_LAND_VPROG - dropAnim.fromV);
+      } else if (dropAnim.mode === "topview") {
+        // Snappy cinema crane curve: fast responsive lift-off, crisp magnetic settle in Top-View
+        const easeFastCrane = 1 - Math.pow(1 - t, 3.4);
+        v = dropAnim.fromV + (dropAnim.toV - dropAnim.fromV) * easeFastCrane;
       } else {
-        const easeUp = easeInOutCubic(t);
-        v = dropAnim.fromV * (1 - easeUp);
+        const easeBack = easeInOutCubic(t);
+        v = dropAnim.fromV + (dropAnim.toV - dropAnim.fromV) * easeBack;
       }
 
       const px = v * verticalDist;
@@ -2039,13 +2061,46 @@
         dropAnim.raf = requestAnimationFrame(step);
       } else {
         dropAnim.active = false;
+        dropAnim.mode = "";
         dropAnim.raf = null;
-        // Brief guard so lingering trackpad inertia from the same flick doesn't overshoot past floor landing
-        dropAnim.cooldownUntil = performance.now() + 260;
+        // Brief guard so lingering trackpad inertia from the same flick doesn't overshoot the stop
+        dropAnim.cooldownUntil = performance.now() + 240;
       }
     };
 
     dropAnim.raf = requestAnimationFrame(step);
+  }
+
+  function handleVerticalStepTrigger(dir) {
+    if (verticalDist <= 0) return false;
+    const scrollPx = computeScrollPx();
+    const landPx = verticalDist * DROP_LAND_VPROG;
+    const topPx = verticalDist * TOP_VIEW_VPROG;
+
+    if (dir === "down") {
+      // 1) Before floor landing -> one-scroll drop straight to floor landing!
+      if (scrollPx < landPx - 28) {
+        triggerOneScrollDrop("drop");
+        return true;
+      }
+      // 2) At floor landing (or mid-crane) -> one fast scroll straight into 90° Top-View!
+      if (scrollPx < topPx - 28) {
+        triggerOneScrollDrop("topview");
+        return true;
+      }
+    } else if (dir === "up") {
+      // 1) At Top-View (or mid-crane) -> one fast scroll back down to Eye-Level floor landing!
+      if (scrollPx > landPx + 36 && scrollPx <= topPx + 40) {
+        triggerOneScrollDrop("back-to-land");
+        return true;
+      }
+      // 2) At floor landing (or mid-drop) -> one scroll back to Hero!
+      if (scrollPx > 10 && scrollPx <= landPx + 36) {
+        triggerOneScrollDrop("back-to-hero");
+        return true;
+      }
+    }
+    return false;
   }
 
   function tick() {
@@ -2114,20 +2169,12 @@
       const absY = Math.abs(e.deltaY);
 
       if (absY >= absX && absY > 2 && verticalDist > 0) {
-        const scrollPx = computeScrollPx();
-        const landPx = verticalDist * DROP_LAND_VPROG;
-
-        // Downward scroll anywhere before floor landing -> one-scroll drop straight to floor!
-        if (e.deltaY > 0 && scrollPx < landPx - 28) {
+        if (e.deltaY > 0 && handleVerticalStepTrigger("down")) {
           e.preventDefault();
-          triggerOneScrollDrop("down");
           return;
         }
-
-        // Upward scroll from inside the drop zone or right at floor landing -> return smoothly to Hero!
-        if (e.deltaY < 0 && scrollPx > 10 && scrollPx <= landPx + 36) {
+        if (e.deltaY < 0 && handleVerticalStepTrigger("up")) {
           e.preventDefault();
-          triggerOneScrollDrop("up");
           return;
         }
       }
@@ -2159,32 +2206,24 @@
       return;
     }
     const dy = touchStartY - e.touches[0].clientY; // positive = swipe up (scroll down)
-    const scrollPx = computeScrollPx();
-    const landPx = verticalDist * DROP_LAND_VPROG;
-    if (dy > 24 && scrollPx < landPx - 28) {
+    if (dy > 24 && handleVerticalStepTrigger("down")) {
       touchStartY = null;
       e.preventDefault();
-      triggerOneScrollDrop("down");
-    } else if (dy < -24 && scrollPx > 10 && scrollPx <= landPx + 36) {
+    } else if (dy < -24 && handleVerticalStepTrigger("up")) {
       touchStartY = null;
       e.preventDefault();
-      triggerOneScrollDrop("up");
     }
   }, { passive: false });
 
-  // Keyboard support: ArrowDown / PageDown / Space on Hero triggers the one-scroll drop
+  // Keyboard support: ArrowDown / PageDown / Space steps Hero -> Floor Landing -> Top-View
   window.addEventListener("keydown", (e) => {
     if (isEditing) return;
     const active = document.activeElement;
     if (active && (active.isContentEditable || active.tagName === "INPUT" || active.tagName === "TEXTAREA")) return;
-    const scrollPx = computeScrollPx();
-    const landPx = verticalDist * DROP_LAND_VPROG;
-    if ((e.key === "ArrowDown" || e.key === "PageDown" || e.key === " ") && scrollPx < landPx - 28) {
+    if ((e.key === "ArrowDown" || e.key === "PageDown" || e.key === " ") && handleVerticalStepTrigger("down")) {
       e.preventDefault();
-      triggerOneScrollDrop("down");
-    } else if ((e.key === "ArrowUp" || e.key === "PageUp") && scrollPx > 10 && scrollPx <= landPx + 36) {
+    } else if ((e.key === "ArrowUp" || e.key === "PageUp") && handleVerticalStepTrigger("up")) {
       e.preventDefault();
-      triggerOneScrollDrop("up");
     }
   });
 

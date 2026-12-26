@@ -634,11 +634,14 @@ button {
   letter-spacing: -0.02em;
   text-align: left;
   white-space: nowrap;
-  color: rgba(244, 243, 240, 0.30);
+  color: rgba(244, 243, 240, 0.34);
 }
 
+/* 장평 +20 (120% horizontal glyph scale, anchored left-center for 1:1 lens alignment) */
 .winaid-floor-line {
   display: block;
+  transform: scaleX(1.2);
+  transform-origin: 0 50%;
 }
 
 /* Crisp Optical Impact Ring on Slam (no shadows) */
@@ -701,8 +704,8 @@ button {
   will-change: transform;
 }
 
-/* Circular Inner Optical Lens Aperture (exact measured 50%, 50%, diameter 63.77% of lense_top.png)
-   Applies physical Snell's Law light refraction (#camera-lens-refract) with zero chromatic color fringing */
+/* Circular Inner Optical Lens Aperture (exact measured 50%, 50%, diameter 63.77% of lense_top_clear.png)
+   Clips the opaque RGB Cauchy prism refraction canvas cleanly to the crystal glass opening */
 .winaid-lens-aperture {
   position: absolute;
   left: 18.11%;
@@ -714,11 +717,18 @@ button {
   overflow: hidden;
   z-index: 1;
   background-color: #1a1a1a;
-  filter: url(#camera-lens-refract);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
 }
 
-/* Synchronized 1.24x Optically Magnified & Snell-Refracted Floor Typography Inside the Lens */
+/* Full-bleed opaque prism refraction layer inside aperture (runs lense.mov-style Cauchy RGB prism bevel filter) */
+.winaid-lens-prism-canvas {
+  position: absolute;
+  inset: 0;
+  background-color: #1a1a1a;
+  filter: url(#camera-lens-prism);
+  will-change: filter;
+}
+
+/* Synchronized 1.24x Optically Magnified & Prism-Refracted Floor Typography Inside the Lens */
 .winaid-lens-refract-wrap {
   position: absolute;
   left: 50%;
@@ -748,18 +758,29 @@ button {
   color: #f4f3f0;
 }
 
-/* Pure-White Curved Glass Light Specular Sheen (optical light refraction highlight, zero color fringing) */
+/* Crystal-Clear Liquid-Glass Rim Bevel & Sweeping Specular Highlight (matches lense.mov transparency) */
 .winaid-lens-sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  box-shadow:
+    inset 0 0 14px rgba(255, 255, 255, 0.14),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+}
+
+.winaid-lens-sheen::after {
+  content: "";
   position: absolute;
   inset: -32%;
   pointer-events: none;
   background:
     linear-gradient(126deg,
-      transparent 28%,
-      rgba(255, 255, 255, 0.03) 40%,
-      rgba(255, 255, 255, 0.18) 48%,
-      rgba(255, 255, 255, 0.04) 55%,
-      transparent 66%);
+      transparent 30%,
+      rgba(255, 255, 255, 0.02) 41%,
+      rgba(255, 255, 255, 0.14) 48%,
+      rgba(255, 255, 255, 0.03) 54%,
+      transparent 64%);
   transform: translate3d(var(--lens-sheen-x, 0%), var(--lens-sheen-y, 0%), 0);
   will-change: transform;
 }
@@ -3548,12 +3569,18 @@ html[data-theme="light"] .winaid-floor-surface {
 }
 
 html[data-theme="light"] .winaid-floor-word {
-  color: rgba(23, 22, 22, 0.24);
+  color: rgba(23, 22, 22, 0.28);
 }
 
-html[data-theme="light"] .winaid-lens-aperture {
+html[data-theme="light"] .winaid-lens-aperture,
+html[data-theme="light"] .winaid-lens-prism-canvas {
   background-color: #f3f2ee;
-  box-shadow: inset 0 0 0 1px rgba(23, 22, 22, 0.14);
+}
+
+html[data-theme="light"] .winaid-lens-sheen {
+  box-shadow:
+    inset 0 0 14px rgba(255, 255, 255, 0.65),
+    inset 0 0 0 1px rgba(23, 22, 22, 0.14);
 }
 
 html[data-theme="light"] .winaid-lens-refract-word {
