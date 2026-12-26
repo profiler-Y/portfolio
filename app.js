@@ -89,7 +89,6 @@
   const winaidFloorMagStage = document.getElementById("winaid-floor-mag-stage");
   const winaidTopMagRig = document.getElementById("winaid-top-mag-rig");
   const winaidTopPhoto = document.getElementById("winaid-top-photo");
-  const winaidTopHand = document.getElementById("winaid-top-hand");
   const winaidLensRimAnchor = document.getElementById("winaid-lens-rim-anchor");
   const winaidLensRefractWrap = document.getElementById("winaid-lens-refract-wrap");
   const winaidSideMagWrap = document.getElementById("winaid-side-mag-wrap");
@@ -1029,11 +1028,6 @@
     // ----------------------------------------------------------------------
     const topMagIn = smoothstep(0.12, 0.44, craneT);
 
-    // Store latest Top-View rig coordinates so horizontal hand-drag can pull the lens cleanly downward
-    winaidBaseMagDx = magDx;
-    winaidBaseMagDy = magDy;
-    winaidBaseMagRotZ = magRotZ;
-
     if (winaidFloorMagStage) {
       winaidFloorMagStage.style.opacity = topMagIn.toFixed(4);
       winaidFloorMagStage.style.transform =
@@ -1044,12 +1038,6 @@
 
     if (winaidTopMagRig) {
       winaidTopMagRig.style.transform = `rotateZ(${magRotZ.toFixed(2)}deg)`;
-    }
-
-    // Keep hand hidden during Top-View orbit; it enters briefly right after lens-focus text to drag the lens downward!
-    if (winaidTopHand) {
-      winaidTopHand.style.opacity = "0";
-      winaidTopHand.style.transform = "translate3d(34%, 42%, 0) rotateZ(12deg) scale(1.06)";
     }
 
     // Real Synchronized 1.24x Optically Magnified & Prism-Refracted Left-Aligned "Profiling / Why we work"
@@ -1238,9 +1226,6 @@
   let targetScrollPx = 0;
   let currentScrollPx = 0;
   let currentFilmProgress = 0;
-  let winaidBaseMagDx = 11.0;
-  let winaidBaseMagDy = 2.5;
-  let winaidBaseMagRotZ = 4.0;
 
   // Precomputed SVG black investigation strings (exact pin-to-pin layout from Evidence_Board-002.png)
   const STRING_SCHEDULE = [
@@ -2037,57 +2022,21 @@
     const panProg = clamp01((dProg - 0.145) / (0.920 - 0.145));
     const panY = panProg * (vh * 2);
 
-    // Keep Top-View Camera Lens positioned cleanly with "Profiling why we work" up to lens-focus (suckEnd),
-    // then right before the Self-Profiling cards arrive: hand briefly enters, grabs the lens, and drags it DOWN off-screen!
+    // Keep Top-View Camera Lens following cleanly alongside "Profiling why we work"
+    // right up until the Self-Profiling cards begin entering from the right!
     const cardsStartX = packMetrics.cardsStartX || vw * 0.36;
-    const suckStart = Math.max(110, cardsStartX * 0.48);
-    const suckEnd = Math.max(suckStart + 180, cardsStartX * 1.04);
-    const suckRaw = (isEditing || hOffset <= 8) ? 0 : clamp01((hOffset - suckStart) / (suckEnd - suckStart));
-    const suckEase = reducedMotion ? (suckRaw > 0.35 ? 1 : 0) : easeInOutCubic(suckRaw);
-
-    // Post-lens-focus Hand Grab & Downward Drag window (completes cleanly right before Self-Profiling cards sweep across center!)
-    const pullStart = suckEnd + 8;
-    const pullSpan = Math.max(240, vw * 0.34);
-    const pullProg = (isEditing || hOffset <= pullStart) ? 0 : clamp01((hOffset - pullStart) / pullSpan);
-    const dragRaw = clamp01((pullProg - 0.28) / 0.72);
-    const dragEase = reducedMotion ? dragRaw : Math.pow(dragRaw, 1.75);
-
+    let lensStageShift = 0;
     if (winaidLayer) {
-      const followRange = Math.max(140, suckEnd);
+      const cardsScreenX = (vw - hOffset) + cardsStartX;
+      const followRange = Math.max(140, cardsStartX + vw * 0.14);
       const followProg = clamp01(hOffset / followRange);
       const followShift = followProg * (vw * 0.23);
-      winaidLayer.style.transform = hOffset > 0.5 ? `translate3d(${(-followShift).toFixed(2)}px, 0, 0)` : "none";
-      winaidLayer.style.visibility = (currentFilmProgress < 0.04 || dragRaw >= 0.995) ? "hidden" : "visible";
-      if (hOffset > 10 && pullProg > 0.15) {
+      const exitShift = Math.max(0, vw * 0.86 - cardsScreenX) * 1.18;
+      lensStageShift = Math.min(vw + 60, followShift + exitShift);
+      winaidLayer.style.transform = hOffset > 0.5 ? `translate3d(${(-lensStageShift).toFixed(2)}px, 0, 0)` : "none";
+      winaidLayer.style.visibility = (currentFilmProgress < 0.04 || lensStageShift >= vw + 40) ? "hidden" : "visible";
+      if (hOffset > 10 && lensStageShift >= vw * 0.58) {
         winaidInteractiveActive = false;
-      }
-    }
-
-    // Beat A (pullProg 0.00 -> 0.36): Sculptural hand reaches in briefly from bottom-right to grip the crystal lens
-    // Beat B (pullProg 0.28 -> 1.00): Hand drags the crystal lens + decoded text smoothly DOWNWARD off the bottom edge!
-    if (winaidTopHand && pullProg > 0.0005) {
-      const handReachRaw = clamp01(pullProg / 0.36);
-      const handReach = reducedMotion ? (handReachRaw > 0.2 ? 1 : 0) : (1 - Math.pow(1 - handReachRaw, 3));
-      const handOp = smoothstep(0.00, 0.20, pullProg);
-      const hTx = (1 - handReach) * 34;
-      const hTy = (1 - handReach) * 42;
-      const hRot = (1 - handReach) * 12;
-      const hSc = 1 + (1 - handReach) * 0.06;
-      winaidTopHand.style.opacity = handOp.toFixed(4);
-      winaidTopHand.style.transform =
-        `translate3d(${hTx.toFixed(2)}%, ${hTy.toFixed(2)}%, 0) rotateZ(${hRot.toFixed(2)}deg) scale(${hSc.toFixed(4)})`;
-    }
-
-    if (winaidFloorMagStage && pullProg > 0.0005) {
-      // Subtle tactile settle (+1.2cqw) when fingers grip, then smooth weighted drag straight downward (+88cqw) off bottom!
-      const grabNudgeY = Math.sin(clamp01(pullProg / 0.34) * Math.PI * 0.5) * 1.2;
-      const dragY = grabNudgeY + dragEase * 88;
-      const dragX = dragEase * 5.5;
-      const dragRot = dragEase * 9.0;
-      winaidFloorMagStage.style.transform =
-        `translate(calc(-50% + ${(winaidBaseMagDx + dragX).toFixed(2)}cqw), calc(-50% + ${(winaidBaseMagDy + dragY).toFixed(2)}cqw))`;
-      if (winaidTopMagRig) {
-        winaidTopMagRig.style.transform = `rotateZ(${(winaidBaseMagRotZ + dragRot).toFixed(2)}deg)`;
       }
     }
 
@@ -2098,12 +2047,18 @@
       horizontalLayer.classList.toggle("is-active", hOffset > 20 && panProg < 0.55);
     }
 
+    // Pull & shrink "Profiling / why we work / 일하는 마음을 프로파일링 하다." cleanly into the exact center of the camera lens!
+    const suckStart = Math.max(110, cardsStartX * 0.48);
+    const suckEnd = Math.max(suckStart + 180, cardsStartX * 1.04);
+    const suckRaw = (isEditing || hOffset <= 8) ? 0 : clamp01((hOffset - suckStart) / (suckEnd - suckStart));
+    const suckEase = reducedMotion ? (suckRaw > 0.35 ? 1 : 0) : easeInOutCubic(suckRaw);
+
     if (introCopy && introCopyAnchor && (winaidTopPhoto || winaidFloorMagStage)) {
       if (suckEase <= 0.0005 || isEditing) {
         introCopy.style.transform = "none";
         introCopy.style.opacity = "1";
       } else {
-        // Measure live circular lens center from actual lense_top_clear.png <img> (tracks downward hand-drag 1:1!)
+        // Measure live circular lens center from actual lense_top_clear.png <img> (exact 50%, 50% circular center!)
         // and untransformed natural text center from never-transformed #intro-copy-anchor (100% immune to offsetParent bugs!)
         const lensRect = (winaidTopPhoto || winaidFloorMagStage).getBoundingClientRect();
         const anchorRect = introCopyAnchor.getBoundingClientRect();
@@ -2122,7 +2077,7 @@
         );
         const targetScale = Math.min(desiredScale, Math.max(0.38, maxFitScale));
         const curScale = 1 - (1 - targetScale) * suckEase;
-        const lensExitOp = smoothstep(vh + lensRect.height * 0.30, vh * 0.72, lensCy) * (1 - smoothstep(0.88, 0.995, dragRaw));
+        const lensExitOp = smoothstep(-lensRect.width * 0.6, 20, lensRect.right);
 
         introCopy.style.transform =
           `translate3d(${pullX.toFixed(2)}px, ${pullY.toFixed(2)}px, 0) scale(${curScale.toFixed(4)})`;
@@ -2140,11 +2095,11 @@
     // Gently clear the giant floor letters inside the lens as the tiny micro-focused intro title enters center focus
     if (winaidLensRefractWrap && hOffset > 8) {
       const baseOp = parseFloat(winaidLensRefractWrap.style.opacity || "1") || 0;
-      const dimmedOp = baseOp * (1 - suckEase * 0.86) * (1 - smoothstep(0.10, 0.55, pullProg));
+      const dimmedOp = baseOp * (1 - suckEase * 0.86);
       winaidLensRefractWrap.style.opacity = dimmedOp.toFixed(4);
     }
     if (winaidFloorTypo) {
-      winaidFloorTypo.style.opacity = ((1 - suckEase * 0.68) * (1 - smoothstep(0.08, 0.52, pullProg))).toFixed(4);
+      winaidFloorTypo.style.opacity = (1 - suckEase * 0.68).toFixed(4);
     }
     if (hScrollHint) {
       const hintOp = 1 - smoothstep(0.0, 0.45, suckRaw);
