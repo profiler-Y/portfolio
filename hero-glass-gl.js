@@ -20,8 +20,9 @@
     uniform vec4 uStageRect;     // (leftPx, topPx, widthPx, heightPx) in framebuffer pixels
     uniform vec2 uMouse;         // (-1..1, -1..1) smooth pointer
     uniform float uTime;         // gentle ambient breathing
-    uniform float uFan;          // 0..1 3D sheet separation on scroll start
-    uniform float uWhip;         // 0..1 upward whip-pan exit
+    uniform float uFan;          // 0..1 3D spilling/fanning glass file cascade on scroll
+    uniform float uWhip;         // 0..1 staggered upward whip-pan exit
+    uniform float uLight;        // 0.0 = Dark Mode (#101010), 1.0 = Light Mode (#f3f2ee)
 
     const float ASPECT = 1.77875; // 5692 / 3200
 
@@ -102,14 +103,40 @@
       return smin(dBody, dTab, 0.0115);
     }
 
+    // Per-sheet 3D spilling/fanning transform in isotropic coordinates (gives authentic cascading glass files motion!)
+    vec2 sheetLocalIso(vec2 p, int idx) {
+      float fi = float(idx);
+      float rel = fi - 2.5;
+      float whipStagger = clamp(uWhip * (1.18 - fi * 0.055), 0.0, 1.4);
+
+      // Horizontal fan spread + subtle mouse parallax
+      float tx = (rel * 0.062 + fi * 0.008) * uFan
+               + (rel * 0.115) * whipStagger
+               + uMouse.x * rel * 0.0024 * (1.0 - uWhip);
+
+      // Brief heavy downward-forward spill dip as glass folders break loose, then staggered rapid whip-pan upward!
+      float dipY = sin(clamp(uFan, 0.0, 1.0) * 3.14159) * (0.018 + fi * 0.015);
+      float fanY = (-0.016 * rel) * uFan + dipY;
+      float whipY = -(0.54 + fi * 0.21) * whipStagger;
+      float ty = (fanY + whipY + uMouse.y * rel * 0.0014 * (1.0 - uWhip)) / ASPECT;
+
+      vec2 q = p - vec2(tx, ty);
+
+      // Pivot rotation + perspective depth scale so each glass sheet fans & spills apart in 3D space!
+      float angle = (-0.048 + rel * 0.044) * uFan + (-0.04 + rel * 0.088) * whipStagger;
+      float sc = 1.0 + rel * 0.046 * uFan + fi * 0.042 * whipStagger;
+
+      vec2 pivot = vec2(0.50, 0.68 / ASPECT);
+      vec2 d = (q - pivot) / max(0.55, sc);
+      float c = cos(-angle);
+      float s = sin(-angle);
+      d = vec2(c * d.x - s * d.y, s * d.x + c * d.y);
+      return d + pivot;
+    }
+
     // Sheet parameters matching hero_glass.png exact staggered 6-tab geometry
     float evalSheetSDF(vec2 p, int idx) {
-      // Subtle 3D fan parallax + whip-pan stagger per sheet
-      float fi = float(idx);
-      float yShift = (-0.012 * fi * uFan - (0.68 + fi * 0.09) * uWhip) / ASPECT;
-      float xShift = uMouse.x * (fi - 2.5) * 0.0024 * (1.0 - uWhip);
-      vec2 q = p - vec2(xShift, yShift + uMouse.y * (fi - 2.5) * 0.0014 * (1.0 - uWhip));
-
+      vec2 q = sheetLocalIso(p, idx);
       if (idx == 0) return sdFolderSheet(q, 0.149, 0.851, 0.228, 0.224, 0.414, 0.159);
       if (idx == 1) return sdFolderSheet(q, 0.141, 0.859, 0.302, 0.535, 0.728, 0.244);
       if (idx == 2) return sdFolderSheet(q, 0.133, 0.867, 0.376, 0.614, 0.822, 0.318);
@@ -150,20 +177,23 @@
       return col * (0.18 + 0.82 * vertEnv) * breathe;
     }
 
-    // Composite one crisp, crystal-clear dark obsidian glass sheet (Sheets 0..4 — matches hero_glass.png!)
+    // Composite one crisp, crystal-clear architectural glass sheet (Sheets 0..4 — Dark Obsidian & Light Alabaster!)
     vec3 compositeClearSheet(vec3 bgCol, vec2 p, vec2 uv, int idx) {
       float d = evalSheetSDF(p, idx);
-      float aa = 1.25 / max(640.0, uStageRect.z);
+      float blurBoost = sin(clamp(uWhip, 0.0, 1.0) * 3.14159) * 0.0045;
+      float aa = (1.25 / max(640.0, uStageRect.z)) + blurBoost;
 
       // Subtle physical occlusion shadow behind each sheet
-      float shadowMask = smoothstep(0.018, -0.001, d) * (1.0 - smoothstep(-aa, aa, d));
-      bgCol *= (1.0 - shadowMask * 0.38);
+      float shadowMask = smoothstep(0.018 + blurBoost, -0.001, d) * (1.0 - smoothstep(-aa, aa, d));
+      bgCol *= (1.0 - shadowMask * mix(0.38, 0.085, uLight));
 
-      if (d > 0.005) return bgCol;
+      if (d > 0.006 + blurBoost) return bgCol;
       float insideMask = 1.0 - smoothstep(-aa, aa, d);
       if (insideMask <= 0.001) return bgCol;
 
       vec2 n = sheetNormal(p, idx);
+      vec2 qIso = sheetLocalIso(p, idx);
+      vec2 uvLoc = vec2(qIso.x, qIso.y * ASPECT);
       float edgeDist = max(0.0, -d);
 
       // Overhead softbox direction (tilts subtly with pointer)
@@ -171,74 +201,90 @@
       float topCatch = clamp(dot(n, lightDir), 0.0, 1.0);
       float sideCatch = abs(n.x);
 
-      // 1) Crystal-clear dark optical glass transmission (clean dark transparency, zero milky haze!)
-      vec3 glassCol = bgCol * 0.76 + vec3(0.014, 0.014, 0.015);
+      // 1) Crystal-clear optical glass transmission (Dark obsidian vs Bright gallery crystal!)
+      vec3 darkGlass = bgCol * 0.76 + vec3(0.014, 0.014, 0.015);
+      vec3 lightGlass = mix(bgCol * 0.968, vec3(0.99, 0.99, 0.985), 0.16);
+      vec3 glassCol = mix(darkGlass, lightGlass, uLight);
 
-      // Very delicate studio top specular sheen right near the upper glass bevel
+      // Delicate studio top specular sheen right near the upper glass bevel
       float topBand = exp(-edgeDist * 48.0) * (0.04 + 0.08 * topCatch);
-      glassCol += vec3(0.84, 0.87, 0.92) * topBand * 0.34;
+      glassCol += vec3(0.84, 0.87, 0.92) * topBand * mix(0.34, 0.42, uLight);
 
       // Subtle diagonal glass surface reflection
-      float diag = (uv.x * 0.72 + uv.y * 0.55) - (0.58 + float(idx) * 0.04 + uMouse.x * 0.08);
-      glassCol += vec3(0.88, 0.91, 0.96) * exp(-diag * diag * 44.0) * 0.022;
+      float diag = (uvLoc.x * 0.72 + uvLoc.y * 0.55) - (0.58 + float(idx) * 0.04 + uMouse.x * 0.08);
+      glassCol += vec3(0.92, 0.94, 0.98) * exp(-diag * diag * 44.0) * mix(0.022, 0.065, uLight);
 
       // Faint ghosted fluted internal reflection visible through clear back sheets 2, 3, 4
       if (idx >= 2) {
-        float flutePhase = fract((uv.x - 0.108) / (0.892 - 0.108) * 38.0);
+        float flutePhase = fract((uvLoc.x - 0.108) / (0.892 - 0.108) * 38.0);
         float fluteBounce = pow(sin(flutePhase * 3.14159), 6.0);
-        float nearFront = smoothstep(0.36, 0.62, uv.y) * smoothstep(0.14, 0.24, uv.x) * smoothstep(0.86, 0.76, uv.x);
+        float nearFront = smoothstep(0.36, 0.62, uvLoc.y) * smoothstep(0.14, 0.24, uvLoc.x) * smoothstep(0.86, 0.76, uvLoc.x);
         float strength = (idx == 4) ? 0.065 : ((idx == 3) ? 0.036 : 0.018);
-        glassCol += vec3(0.74, 0.78, 0.84) * fluteBounce * nearFront * strength;
+        vec3 bounceCol = mix(vec3(0.74, 0.78, 0.84), vec3(-0.35, -0.35, -0.32), uLight);
+        glassCol += bounceCol * fluteBounce * nearFront * strength;
       }
 
       // Very subtle deep-ruby internal caustic bounce on Sheet 4 right above the crimson core
       if (idx >= 3) {
-        vec3 redBounce = evalRedCoreLight(vec2(uv.x, uv.y + 0.28));
+        vec3 redBounce = evalRedCoreLight(vec2(uvLoc.x, uvLoc.y + 0.28));
         float redMask = (idx == 4) ? 0.14 : 0.04;
-        glassCol += redBounce * redMask * smoothstep(0.34, 0.62, uv.y);
+        float causticY = smoothstep(0.34, 0.62, uvLoc.y);
+        // Dark mode adds red glow; Light mode tints crystal softly warm crimson
+        vec3 darkCaustic = glassCol + redBounce * redMask * causticY;
+        vec3 lightCaustic = mix(glassCol, vec3(0.94, 0.62, 0.64), clamp(redBounce.r * redMask * 1.4 * causticY, 0.0, 0.22));
+        glassCol = mix(darkCaustic, lightCaustic, uLight);
       }
 
-      // 2) Razor-Crisp Physical Cut-Glass Bevel Thickness (matches hero_glass.png thin crystal double-edge!)
+      // 2) Razor-Crisp Physical Cut-Glass Bevel Thickness (works in BOTH Dark & Light Mode!)
       float outerLip   = exp(-pow((edgeDist - 0.0005) / 0.00085, 2.0));
       float darkTrench = exp(-pow((edgeDist - 0.0024) / 0.0011, 2.0));
       float innerRim   = exp(-pow((edgeDist - 0.0044) / 0.0012, 2.0));
 
-      glassCol *= (1.0 - darkTrench * 0.68);
+      // Internal refraction trench darkens cut glass edge (deep obsidian in Dark Mode, crisp graphite-glass in Light Mode!)
+      glassCol *= (1.0 - darkTrench * mix(0.68, 0.26, uLight));
 
-      // Sharp specular light catching the polished glass rim (brightest on top curves & vertical edges)
+      // Sharp specular light catching the polished glass rim
       float rimIntensity = 0.24 + 0.66 * pow(topCatch, 0.85) + 0.24 * sideCatch;
-      vec3 rimTint = vec3(0.90, 0.92, 0.95);
+      vec3 rimTintDark = vec3(0.90, 0.92, 0.95);
       if (idx == 4) {
-        float bottomCaustic = smoothstep(0.46, 0.56, uv.y) * smoothstep(0.24, 0.50, uv.x) * smoothstep(0.76, 0.50, uv.x);
-        rimTint = mix(rimTint, vec3(0.96, 0.22, 0.24), bottomCaustic * 0.55);
+        float bottomCaustic = smoothstep(0.46, 0.56, uvLoc.y) * smoothstep(0.24, 0.50, uvLoc.x) * smoothstep(0.76, 0.50, uvLoc.x);
+        rimTintDark = mix(rimTintDark, vec3(0.96, 0.22, 0.24), bottomCaustic * 0.55);
       }
+      // In Light Mode: crisp dark hairline glass outline + luminous white top bevel reflection!
+      vec3 darkBevelResult = glassCol
+        + rimTintDark * outerLip * rimIntensity * 0.78
+        + vec3(0.72, 0.76, 0.82) * innerRim * (0.14 + 0.24 * topCatch);
+      vec3 lightBevelResult = mix(glassCol, vec3(0.18, 0.19, 0.22), outerLip * (0.28 + 0.16 * sideCatch))
+        + vec3(1.0) * innerRim * (0.38 + 0.42 * topCatch);
 
-      glassCol += rimTint * outerLip * rimIntensity * 0.78;
-      glassCol += vec3(0.72, 0.76, 0.82) * innerRim * (0.14 + 0.24 * topCatch);
+      glassCol = mix(darkBevelResult, lightBevelResult, uLight);
 
       return mix(bgCol, glassCol, insideMask);
     }
 
-    // Composite Front Sheet 5: Real 38-Rod Crystal Vertical Fluted Moru Glass (matches hero_glass.png!)
+    // Composite Front Sheet 5: Real 38-Rod Crystal Vertical Fluted Moru Glass (Dark Obsidian & Light Crystal Gallery!)
     vec3 compositeMoruFrontSheet(vec3 bgCol, vec2 p, vec2 uv) {
       float d = evalSheetSDF(p, 5);
-      float aa = 1.25 / max(640.0, uStageRect.z);
+      float blurBoost = sin(clamp(uWhip, 0.0, 1.0) * 3.14159) * 0.0055;
+      float aa = (1.25 / max(640.0, uStageRect.z)) + blurBoost;
 
-      float shadowMask = smoothstep(0.022, -0.001, d) * (1.0 - smoothstep(-aa, aa, d));
-      bgCol *= (1.0 - shadowMask * 0.56);
+      float shadowMask = smoothstep(0.022 + blurBoost, -0.001, d) * (1.0 - smoothstep(-aa, aa, d));
+      bgCol *= (1.0 - shadowMask * mix(0.56, 0.14, uLight));
 
-      if (d > 0.005) return bgCol;
+      if (d > 0.006 + blurBoost) return bgCol;
       float insideMask = 1.0 - smoothstep(-aa, aa, d);
       if (insideMask <= 0.001) return bgCol;
 
       vec2 nEdge = sheetNormal(p, 5);
+      vec2 qIso = sheetLocalIso(p, 5);
+      vec2 uvLoc = vec2(qIso.x, qIso.y * ASPECT);
       float edgeDist = max(0.0, -d);
 
-      // 38 crisp vertical cylindrical glass rods across [0.108 .. 0.892]
+      // 38 crisp vertical cylindrical glass rods locked to Sheet 5's local coordinates (rotates & spills WITH the sheet!)
       const float NUM_FLUTES = 38.0;
-      float normX = (uv.x - 0.108) / (0.892 - 0.108);
+      float normX = (uvLoc.x - 0.108) / (0.892 - 0.108);
       float fluteIdx = floor(normX * NUM_FLUTES);
-      float u = fract(normX * NUM_FLUTES) * 2.0 - 1.0; // -1..+1 across each semi-cylinder
+      float u = fract(normX * NUM_FLUTES) * 2.0 - 1.0;
 
       float edgeBlend = smoothstep(0.0012, 0.0095, edgeDist);
       float cylX = u * 0.94 * edgeBlend;
@@ -256,23 +302,14 @@
       // Real Snell's Law refraction (glass IOR = 1.52) through each cylindrical rod
       vec3 refracted = refract(-V, N, 1.0 / 1.52);
       float fluteJitter = sin(fluteIdx * 1.73) * 0.008;
-      vec2 sampleUV = uv + refracted.xy * vec2(0.068, 0.048) + vec2(0.0, fluteJitter);
+      vec2 sampleUV = uvLoc + refracted.xy * vec2(0.068, 0.048) + vec2(0.0, fluteJitter);
 
       vec3 redLight = evalRedCoreLight(sampleUV);
 
-      // Crystal cylinder optics: dark obsidian base + luminous ruby focused down the center of each rod
       float grooveDark = smoothstep(0.96, 0.42, abs(u));
       float rodFocus = 0.22 + 1.05 * pow(max(0.0, 1.0 - u * u), 0.95);
       float grooveRim = exp(-pow((abs(u) - 0.78) / 0.09, 2.0));
 
-      // Dark obsidian glass body (lets dark transparent background read cleanly on edges & Performance tab!)
-      vec3 glassBody = bgCol * (0.24 + 0.34 * grooveDark) + vec3(0.010, 0.009, 0.011);
-
-      // Refracted saturated crimson glow inside each glass cylinder
-      glassBody += redLight * rodFocus * (0.30 + 0.95 * grooveDark);
-      glassBody += redLight * grooveRim * 0.26;
-
-      // Razor-sharp studio glass specular hairlines (high exponent -> crisp crystal, NOT plastic!)
       vec3 L1 = normalize(vec3(-0.34 + uMouse.x * 0.22, -0.45 + uMouse.y * 0.14, 0.82));
       vec3 L2 = normalize(vec3( 0.46 + uMouse.x * 0.18, -0.32, 0.83));
       vec3 H1 = normalize(L1 + V);
@@ -283,40 +320,54 @@
       float specSoft   = pow(max(dot(N, H1), 0.0), 26.0);
       float fresnel    = pow(1.0 - max(dot(N, V), 0.0), 3.6);
 
-      // Cool silver-chrome specular is strongest near top rim, Performance tab, and outer left/right flanks
       float topSpecBoost = 0.48 + 0.90 * exp(-edgeDist * 16.0);
       float edgeChrome   = 0.36 + 0.84 * smoothstep(0.14, 0.46, abs(normX - 0.5));
-      vec3 studioSilver  = vec3(0.88, 0.91, 0.96);
-      vec3 specTint      = mix(studioSilver, vec3(1.0, 0.46, 0.48), clamp(redLight.r * 0.65, 0.0, 0.65));
+      float valleyLine   = exp(-pow((1.0 - abs(u)) / 0.16, 2.0)) * edgeBlend;
 
-      glassBody += studioSilver * specSharp1 * 0.62 * topSpecBoost * edgeChrome;
-      glassBody += specTint     * specSharp2 * 0.42 * topSpecBoost;
-      glassBody += studioSilver * specSoft   * 0.12 * edgeChrome;
-
-      // Iconic scalloped meniscus reflection right along the top edge of every single Moru flute!
-      float meniscusBand = exp(-pow((edgeDist - 0.0042) / 0.0036, 2.0)) * clamp(-nEdge.y, 0.0, 1.0);
-      float centerWarm = smoothstep(0.18, 0.45, 1.0 - abs(normX - 0.5) * 2.0) * smoothstep(0.58, 0.64, uv.y);
-      vec3 meniscusCol = mix(vec3(0.88, 0.91, 0.96), vec3(0.95, 0.12, 0.16), centerWarm * 0.78);
-      glassBody += meniscusCol * meniscusBand * (0.18 + 0.68 * pow(max(0.0, 1.0 - u * u), 0.85));
-
-      // Subtle cool/crimson Fresnel rim reflection along curved cylinders
-      glassBody += mix(studioSilver, vec3(0.95, 0.18, 0.22), clamp(redLight.r * 0.85, 0.0, 0.80)) * fresnel * 0.18 * grooveDark;
-
-      // Deep pitch-black total-internal-reflection valleys separating every glass rod
-      float valleyLine = exp(-pow((1.0 - abs(u)) / 0.16, 2.0)) * edgeBlend;
-      glassBody *= (1.0 - valleyLine * 0.84);
-
-      // Razor-crisp physical thick cut-glass bevel around Sheet 5 perimeter
       float outerLip   = exp(-pow((edgeDist - 0.00055) / 0.0009, 2.0));
       float darkTrench = exp(-pow((edgeDist - 0.0025) / 0.0012, 2.0));
       float innerRim   = exp(-pow((edgeDist - 0.0047) / 0.0013, 2.0));
       float topCatch   = clamp(dot(nEdge, normalize(vec2(-0.14 + uMouse.x * 0.2, -0.98))), 0.0, 1.0);
 
-      glassBody *= (1.0 - darkTrench * 0.66);
-      vec3 frontRimCol = mix(vec3(0.92, 0.94, 0.98), vec3(1.0, 0.24, 0.28), clamp(redLight.r * 0.42, 0.0, 0.45));
-      glassBody += frontRimCol * outerLip * (0.30 + 0.66 * topCatch + 0.28 * abs(nEdge.x));
-      glassBody += studioSilver * innerRim * (0.14 + 0.24 * topCatch);
+      // --- DARK MODE MORU GLASS (exact hero_glass.png obsidian-chrome + glowing ruby) ---
+      vec3 darkMoru = bgCol * (0.24 + 0.34 * grooveDark) + vec3(0.010, 0.009, 0.011);
+      darkMoru += redLight * rodFocus * (0.30 + 0.95 * grooveDark);
+      darkMoru += redLight * grooveRim * 0.26;
 
+      vec3 studioSilver = vec3(0.88, 0.91, 0.96);
+      vec3 specTint = mix(studioSilver, vec3(1.0, 0.46, 0.48), clamp(redLight.r * 0.65, 0.0, 0.65));
+      darkMoru += studioSilver * specSharp1 * 0.62 * topSpecBoost * edgeChrome;
+      darkMoru += specTint     * specSharp2 * 0.42 * topSpecBoost;
+      darkMoru += studioSilver * specSoft   * 0.12 * edgeChrome;
+
+      float meniscusBand = exp(-pow((edgeDist - 0.0042) / 0.0036, 2.0)) * clamp(-nEdge.y, 0.0, 1.0);
+      float centerWarm = smoothstep(0.18, 0.45, 1.0 - abs(normX - 0.5) * 2.0) * smoothstep(0.58, 0.64, uvLoc.y);
+      vec3 meniscusCol = mix(vec3(0.88, 0.91, 0.96), vec3(0.95, 0.12, 0.16), centerWarm * 0.78);
+      darkMoru += meniscusCol * meniscusBand * (0.18 + 0.68 * pow(max(0.0, 1.0 - u * u), 0.85));
+      darkMoru += mix(studioSilver, vec3(0.95, 0.18, 0.22), clamp(redLight.r * 0.85, 0.0, 0.80)) * fresnel * 0.18 * grooveDark;
+      darkMoru *= (1.0 - valleyLine * 0.84);
+      darkMoru *= (1.0 - darkTrench * 0.66);
+      vec3 frontRimCol = mix(vec3(0.92, 0.94, 0.98), vec3(1.0, 0.24, 0.28), clamp(redLight.r * 0.42, 0.0, 0.45));
+      darkMoru += frontRimCol * outerLip * (0.30 + 0.66 * topCatch + 0.28 * abs(nEdge.x));
+      darkMoru += studioSilver * innerRim * (0.14 + 0.24 * topCatch);
+
+      // --- LIGHT MODE MORU GLASS (bright translucent crystal fluted glass + luminous crimson inner glow over #f3f2ee!) ---
+      vec3 lightMoru = mix(bgCol * 0.95, vec3(0.985, 0.982, 0.978), 0.22);
+      // Translucent ruby-crimson light refracted through bright crystal rods (vibrant & luminous, never muddy!)
+      float redAmt = clamp(redLight.r * rodFocus * (0.28 + 0.62 * grooveDark), 0.0, 0.86);
+      vec3 crystalRuby = mix(vec3(0.94, 0.44, 0.46), vec3(0.84, 0.11, 0.16), smoothstep(0.15, 0.80, redLight.r));
+      lightMoru = mix(lightMoru, crystalRuby, redAmt * 0.76);
+      // Crisp cool-slate optical flute valleys & bright sunlit crystal rod crowns
+      lightMoru *= (1.0 - valleyLine * 0.24);
+      lightMoru += vec3(1.0) * (specSharp1 * 0.55 + specSharp2 * 0.35 + specSoft * 0.16);
+      lightMoru = mix(lightMoru, vec3(0.98, 0.24, 0.28), meniscusBand * centerWarm * 0.35);
+      lightMoru += vec3(1.0) * meniscusBand * (1.0 - centerWarm * 0.6) * 0.42;
+      // Cut-glass perimeter bevel in Light Mode
+      lightMoru *= (1.0 - darkTrench * 0.24);
+      lightMoru = mix(lightMoru, vec3(0.16, 0.16, 0.18), outerLip * (0.36 + 0.18 * abs(nEdge.x)));
+      lightMoru += vec3(1.0) * innerRim * (0.42 + 0.38 * topCatch);
+
+      vec3 glassBody = mix(darkMoru, lightMoru, uLight);
       return mix(bgCol, glassBody, insideMask);
     }
 
@@ -326,12 +377,14 @@
       vec2 uv = (pPx - uStageRect.xy) / max(vec2(1.0), uStageRect.zw);
       vec2 pIso = vec2(uv.x, uv.y / ASPECT);
 
-      // Pure seamless #101010 dark obsidian studio backdrop (matches hero_glass.png exact tone)
-      vec3 col = vec3(0.063, 0.063, 0.065);
+      // Seamless studio backdrop: Dark Mode (#101010) <-> Light Mode (#f3f2ee)
+      vec3 darkBg  = vec3(0.063, 0.063, 0.065);
+      vec3 lightBg = vec3(0.953, 0.949, 0.933);
+      vec3 col = mix(darkBg, lightBg, uLight);
 
-      // Subtle ambient radial studio falloff only behind the glass stack (keeps edges uniform #101010!)
+      // Subtle ambient radial studio depth behind dark glass stack only (keeps Light Mode pure flat #f3f2ee!)
       vec2 dBg = (uv - vec2(0.50, 0.65)) * vec2(1.25, 1.45);
-      col += vec3(0.018, 0.018, 0.020) * exp(-dot(dBg, dBg) * 2.2) * (1.0 - uWhip);
+      col += vec3(0.018, 0.018, 0.020) * exp(-dot(dBg, dBg) * 2.2) * (1.0 - uWhip) * (1.0 - uLight);
 
       // Composite all 5 crystal-clear architectural back glass sheets (back-to-front: 0 -> 4)
       col = compositeClearSheet(col, pIso, uv, 0);
@@ -343,12 +396,13 @@
       // Composite front 38-rod fluted Moru glass cover with glowing crimson internal refraction (Sheet 5)
       col = compositeMoruFrontSheet(col, pIso, uv);
 
-      // Filmic highlight rolloff preserving deep #101010 studio blacks (slope 1.0 near 0)
-      col = col / (1.0 + col * 0.42);
+      // Filmic highlight rolloff in Dark Mode; exact clean #f3f2ee gamut preservation in Light Mode
+      vec3 darkMapped = col / (1.0 + col * 0.42);
+      col = mix(darkMapped, clamp(col, 0.0, 1.0), uLight);
       col = clamp(col, 0.0, 1.0);
 
       // Subtle photographic micro-grain
-      float grain = (hash12(gl_FragCoord.xy + fract(uTime) * 17.0) - 0.5) * 0.016;
+      float grain = (hash12(gl_FragCoord.xy + fract(uTime) * 17.0) - 0.5) * mix(0.016, 0.008, uLight);
       col = clamp(col + grain, 0.0, 1.0);
 
       // Smooth fade-out near end of Beat 1 Whip-Pan
@@ -410,12 +464,16 @@
     const uTime       = gl.getUniformLocation(prog, "uTime");
     const uFan        = gl.getUniformLocation(prog, "uFan");
     const uWhip       = gl.getUniformLocation(prog, "uWhip");
+    const uLight      = gl.getUniformLocation(prog, "uLight");
 
+    const initLight = document.documentElement.dataset.theme === "light" ? 1 : 0;
     const state = {
       mx: 0,
       my: 0,
       fan: 0,
       whip: 0,
+      light: initLight,
+      targetLight: initLight,
       visible: true,
       dpr: 1,
       w: 0,
@@ -480,27 +538,39 @@
       gl.uniform1f(uTime, timeSec);
       gl.uniform1f(uFan, state.fan);
       gl.uniform1f(uWhip, state.whip);
+      gl.uniform1f(uLight, state.light);
       gl.drawArrays(gl.TRIANGLES, 0, 6);
     }
 
     resize();
     render(0);
 
-    // Gentle ambient crimson breathing loop while Hero is visible (pauses automatically when scrolled past Hero!)
+    // Gentle ambient crimson breathing + smooth theme transition loop while Hero is visible
     const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const t0 = performance.now();
     function loop(now) {
-      if (state.visible && !reduced) {
+      const ld = state.targetLight - state.light;
+      if (Math.abs(ld) > 0.002) {
+        state.light = reduced ? state.targetLight : (state.light + ld * 0.16);
+      } else {
+        state.light = state.targetLight;
+      }
+      if (state.visible && (!reduced || Math.abs(ld) > 0.002)) {
         render((now - t0) * 0.001);
       }
       requestAnimationFrame(loop);
     }
-    if (!reduced) {
-      requestAnimationFrame(loop);
-    }
+    requestAnimationFrame(loop);
 
     return {
       resize,
+      setLightMode(isLight) {
+        state.targetLight = isLight ? 1 : 0;
+        if (reduced) state.light = state.targetLight;
+        if (state.visible) {
+          render((performance.now() - t0) * 0.001);
+        }
+      },
       update(mx, my, fan, whip, visible) {
         state.mx = mx;
         state.my = my;

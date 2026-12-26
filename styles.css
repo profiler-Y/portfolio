@@ -3720,33 +3720,28 @@ html[data-theme="light"] .header-right {
   color: rgba(23, 22, 22, 0.78);
 }
 
-/* Keep Hero dark studio seamless with hero_glass.png (#101010) in Light Mode; switch cleanly to bright alabaster once scrolled! */
-html[data-theme="light"] .site-header:not(.is-scrolled) .header-col {
-  color: #f2f1ef;
-}
-
-html[data-theme="light"] .site-header:not(.is-scrolled) .header-center,
-html[data-theme="light"] .site-header:not(.is-scrolled) .header-right {
-  color: rgba(242, 241, 239, 0.78);
-}
-
+/* Light Mode Gallery White (#f3f2ee) Hero matching live WebGL GLSL crystal clear + luminous crimson Moru glass */
 html[data-theme="light"] .glass-studio-backdrop {
-  background: #101010;
+  background: #f3f2ee;
+}
+
+html[data-theme="light"] .hero-logo-overlay {
+  filter: invert(1) hue-rotate(180deg) contrast(1.16);
 }
 
 html[data-theme="light"] .hero-scroll-arrow {
-  color: rgba(242, 241, 239, 0.9);
+  color: rgba(23, 22, 22, 0.86);
 }
 
 html[data-theme="light"] .hero-scroll-arrow:hover,
 html[data-theme="light"] .hero-scroll-arrow:focus-visible {
-  color: #ffffff;
+  color: #8c1220;
 }
 
 html[data-theme="light"] .tab-label,
 html[data-theme="light"] .tab-performance .tab-label {
-  color: rgba(249, 245, 245, 0.94);
-  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.65);
+  color: #171616;
+  text-shadow: 0 1px 10px rgba(255, 255, 255, 0.65);
 }
 
 html[data-theme="light"] .scroll-cue {

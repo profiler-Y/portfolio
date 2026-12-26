@@ -422,6 +422,9 @@
     if (themeSwitchLabel) {
       themeSwitchLabel.textContent = isLight ? "Light" : "Dark";
     }
+    if (heroGlassGL && typeof heroGlassGL.setLightMode === "function") {
+      heroGlassGL.setLightMode(isLight);
+    }
     if (persist) {
       try {
         localStorage.setItem(THEME_STORAGE_KEY, currentTheme);
