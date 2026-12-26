@@ -1825,6 +1825,17 @@ html[data-theme="light"] .scramble-dash {
   opacity: 0.24;
 }
 
+.hero-title-word .scramble-dash {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  opacity: 0.26;
+}
+
+.hero-title-copy {
+  transition: opacity 0.26s ease;
+}
+
 .h-scroll-hint {
   display: inline-flex;
   align-items: center;

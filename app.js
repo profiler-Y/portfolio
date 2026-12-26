@@ -534,6 +534,9 @@
     if (isEditing && typeof resetLensTextScramble === "function") {
       resetLensTextScramble(true);
     }
+    if (isEditing && typeof resetHeroTitleScramble === "function") {
+      resetHeroTitleScramble();
+    }
     document.body.classList.toggle("is-editing", isEditing);
     btnEditToggle.setAttribute("aria-pressed", String(isEditing));
     btnEditLabel.textContent = isEditing ? "Done Editing" : "Edit Text";
@@ -1944,6 +1947,135 @@
     lensScrambleRaf = requestAnimationFrame(step);
   }
 
+  // ------------------------------------------------------------------------
+  // 7c. Synchronized Dual-Layer Text Scramble / Decode Reveal on Hero "Profiler ©"
+  //     (Updates both front unobstructed layer & behind-Moru-glass refracted layer
+  //      with identical glyphs per tick so the split title decodes as one unified word!)
+  // ------------------------------------------------------------------------
+  let heroScrambleRaf = null;
+  let heroScrambleArmed = false;
+
+  function getHeroScrambleElements() {
+    const frontWord = document.querySelector("#hero-title-lockup .hero-title-word");
+    const behindWord = document.querySelector("#hero-title-lockup-behind .hero-title-word");
+    const copies = Array.from(document.querySelectorAll(".hero-title-lockup .hero-title-copy"));
+    const words = [frontWord, behindWord].filter(Boolean);
+    const text = String(getByPath(content, "hero.titleWord") || "Profiler");
+    return { words, copies, text };
+  }
+
+  function renderHeroScrambleWord(el, text, lockedCount, activeChars) {
+    const total = text.length;
+    if (lockedCount >= total) {
+      renderWithFiLigature(el, text);
+      return;
+    }
+    const lockedStr = text.slice(0, lockedCount);
+    const activeEnd = Math.min(total, lockedCount + activeChars.length);
+    let dashStr = "";
+    for (let i = activeEnd; i < total; i++) {
+      dashStr += /\s/.test(text[i]) ? " " : "–";
+    }
+
+    el.textContent = "";
+    if (lockedStr) {
+      if (lockedStr.includes("fi")) {
+        const frag = document.createElement("span");
+        frag.className = "hero-title-word";
+        renderWithFiLigature(frag, lockedStr);
+        while (frag.firstChild) el.appendChild(frag.firstChild);
+      } else {
+        el.appendChild(document.createTextNode(lockedStr));
+      }
+    }
+    if (activeChars) {
+      const actSpan = document.createElement("span");
+      actSpan.className = "scramble-active";
+      actSpan.textContent = activeChars;
+      el.appendChild(actSpan);
+    }
+    if (dashStr) {
+      const dashSpan = document.createElement("span");
+      dashSpan.className = "scramble-dash";
+      dashSpan.textContent = dashStr;
+      el.appendChild(dashSpan);
+    }
+  }
+
+  function resetHeroTitleScramble() {
+    if (heroScrambleRaf) {
+      cancelAnimationFrame(heroScrambleRaf);
+      heroScrambleRaf = null;
+    }
+    const { words, copies, text } = getHeroScrambleElements();
+    words.forEach((el) => renderWithFiLigature(el, text));
+    copies.forEach((cp) => { cp.style.opacity = ""; });
+  }
+
+  function startHeroTitleScramble() {
+    if (isEditing || reducedMotion) return;
+    const { words, copies, text } = getHeroScrambleElements();
+    if (!words.length || !text) return;
+
+    if (heroScrambleRaf) {
+      cancelAnimationFrame(heroScrambleRaf);
+      heroScrambleRaf = null;
+    }
+
+    const t0 = performance.now();
+    const HOLD_DASH_MS = 110;
+    const DECODE_MS = 740;
+    const TOTAL_MS = HOLD_DASH_MS + DECODE_MS + 60;
+    const TICK_MS = 42;
+    const WAVE = 3;
+    let lastTick = -1;
+
+    // Beat 1: Dash placeholders across both split layers simultaneously
+    words.forEach((el) => renderHeroScrambleWord(el, text, 0, ""));
+    copies.forEach((cp) => { cp.style.opacity = "0"; });
+
+    function step(now) {
+      if (isEditing) {
+        resetHeroTitleScramble();
+        return;
+      }
+      const elapsed = now - t0;
+      const tickIdx = Math.floor(elapsed / TICK_MS);
+
+      if (tickIdx !== lastTick) {
+        lastTick = tickIdx;
+        const total = text.length;
+        if (elapsed < HOLD_DASH_MS) {
+          words.forEach((el) => renderHeroScrambleWord(el, text, 0, ""));
+        } else {
+          const prog = clamp01((elapsed - HOLD_DASH_MS) / DECODE_MS);
+          if (prog >= 1) {
+            words.forEach((el) => renderWithFiLigature(el, text));
+            copies.forEach((cp) => { cp.style.opacity = "1"; });
+          } else {
+            const lockedCount = Math.floor(prog * total);
+            const activeLen = Math.min(WAVE, total - lockedCount);
+            let activeStr = "";
+            for (let i = 0; i < activeLen; i++) {
+              activeStr += pickScrambleGlyph(text[lockedCount + i], false);
+            }
+            words.forEach((el) => renderHeroScrambleWord(el, text, lockedCount, activeStr));
+            const copyOp = smoothstep(0.76, 1.0, prog);
+            copies.forEach((cp) => { cp.style.opacity = copyOp.toFixed(3); });
+          }
+        }
+      }
+
+      if (elapsed < TOTAL_MS) {
+        heroScrambleRaf = requestAnimationFrame(step);
+      } else {
+        resetHeroTitleScramble();
+      }
+    }
+
+    heroScrambleRaf = requestAnimationFrame(step);
+  }
+
   function updateZoomMatchCut(zoomProg, vw, vh) {
     if (!evidenceStageBox || !zoomInLayer || !zoomInStageBox) return;
 
@@ -2214,6 +2346,15 @@
     // Hide outgoing Hero 3D glass layer cleanly once all 6 files have spilled off the bottom
     if (filmLayer) {
       filmLayer.style.visibility = vProg >= 0.26 ? "hidden" : "visible";
+    }
+
+    // Scroll-triggered Text Scramble / Decode Reveal replay whenever returning to the Hero top
+    if (vProg > 0.14) {
+      heroScrambleArmed = true;
+      if (heroScrambleRaf) resetHeroTitleScramble();
+    } else if (vProg <= 0.025 && heroScrambleArmed && !isEditing && !reducedMotion) {
+      heroScrambleArmed = false;
+      startHeroTitleScramble();
     }
 
     // Subtle progress HUD during Winaid drop & 90° top-view crane orbit
@@ -2612,13 +2753,19 @@
     });
   }
 
-  // Re-measure once webfont (Instrument Serif) finishes loading so heights/widths are exact
+  // Re-measure once webfont (Instrument Serif) finishes loading so heights/widths are exact,
+  // and fire initial Hero "Profiler ©" Text Scramble / Decode Reveal on top arrival
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(() => {
       measureTabFallMetrics();
       updateRunwayLayout();
       updateVisuals(currentScrollPx);
+      if ((window.scrollY || 0) < 40 && !isEditing && !reducedMotion) {
+        startHeroTitleScramble();
+      }
     });
+  } else if ((window.scrollY || 0) < 40 && !isEditing && !reducedMotion) {
+    startHeroTitleScramble();
   }
 
   // ------------------------------------------------------------------------
