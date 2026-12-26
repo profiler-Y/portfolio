@@ -114,78 +114,78 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* 히어로 2mm 투명 크리스탈 글래스 카드 */
+    /* Apple Liquid Glass 메인/서브/아이템 카드 (다크 옵시디언) */
     .dossier-card {
       position: relative;
       background:
-        linear-gradient(152deg,
-          rgba(255, 255, 255, 0.048) 0%,
-          rgba(255, 255, 255, 0.012) 44%,
-          rgba(255, 255, 255, 0.004) 76%,
-          rgba(255, 255, 255, 0.022) 100%);
-      -webkit-backdrop-filter: blur(12px) saturate(118%);
-      backdrop-filter: blur(12px) saturate(118%);
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      border-radius: 16px;
+        linear-gradient(180deg,
+          rgba(255, 255, 255, 0.082) 0%,
+          rgba(255, 255, 255, 0.024) 26%,
+          rgba(255, 255, 255, 0.010) 72%,
+          rgba(255, 255, 255, 0.072) 100%);
+      -webkit-backdrop-filter: blur(22px) saturate(145%);
+      backdrop-filter: blur(22px) saturate(145%);
+      border: 1.25px solid rgba(255, 255, 255, 0.22);
+      border-radius: 24px;
       box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.54),
-        inset 1px 0 0 rgba(255, 255, 255, 0.30),
-        inset 0 -1px 0 rgba(255, 255, 255, 0.12),
-        0 14px 36px rgba(0, 0, 0, 0.52);
+        0 18px 42px rgba(0, 0, 0, 0.78),
+        inset 0 2px 3px rgba(255, 255, 255, 0.38),
+        inset 0 -3px 8px rgba(255, 255, 255, 0.30),
+        inset 0 -1px 1.5px rgba(255, 255, 255, 0.74),
+        inset 3px 0 8px rgba(255, 255, 255, 0.12),
+        inset -3px 0 8px rgba(255, 255, 255, 0.12);
       transition: border-color 0.25s ease, box-shadow 0.25s ease;
     }
 
     .dossier-card:hover {
-      border-color: rgba(255, 255, 255, 0.44);
+      border-color: rgba(255, 255, 255, 0.38);
     }
 
-    /* 2mm 투명 크리스탈 내부 패널 & 서브 카드 */
     .glass-subpanel {
       background:
-        linear-gradient(152deg,
-          rgba(255, 255, 255, 0.042) 0%,
-          rgba(255, 255, 255, 0.010) 54%,
-          rgba(255, 255, 255, 0.004) 100%);
-      -webkit-backdrop-filter: blur(10px) saturate(115%);
-      backdrop-filter: blur(10px) saturate(115%);
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      border-radius: 12px;
+        linear-gradient(180deg,
+          rgba(255, 255, 255, 0.068) 0%,
+          rgba(255, 255, 255, 0.018) 32%,
+          rgba(255, 255, 255, 0.008) 74%,
+          rgba(255, 255, 255, 0.056) 100%);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      backdrop-filter: blur(18px) saturate(140%);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 18px;
       box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.42),
-        inset 1px 0 0 rgba(255, 255, 255, 0.22),
-        0 10px 26px rgba(0, 0, 0, 0.40);
+        0 10px 26px rgba(0, 0, 0, 0.56),
+        inset 0 1.5px 2px rgba(255, 255, 255, 0.32),
+        inset 0 -2px 6px rgba(255, 255, 255, 0.24),
+        inset 0 -1px 1px rgba(255, 255, 255, 0.62);
     }
 
     .glass-item-card {
       background:
-        linear-gradient(152deg,
-          rgba(255, 255, 255, 0.052) 0%,
-          rgba(255, 255, 255, 0.014) 52%,
-          rgba(255, 255, 255, 0.005) 100%);
-      -webkit-backdrop-filter: blur(12px) saturate(118%);
-      backdrop-filter: blur(12px) saturate(118%);
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      border-radius: 12px;
+        linear-gradient(180deg,
+          rgba(255, 255, 255, 0.082) 0%,
+          rgba(255, 255, 255, 0.022) 28%,
+          rgba(255, 255, 255, 0.010) 72%,
+          rgba(255, 255, 255, 0.068) 100%);
+      -webkit-backdrop-filter: blur(18px) saturate(145%);
+      backdrop-filter: blur(18px) saturate(145%);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 18px;
       box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.52),
-        inset 1px 0 0 rgba(255, 255, 255, 0.28),
-        inset 0 -1px 0 rgba(255, 255, 255, 0.12),
-        0 10px 26px rgba(0, 0, 0, 0.44);
+        0 12px 28px rgba(0, 0, 0, 0.62),
+        inset 0 1.5px 3px rgba(255, 255, 255, 0.36),
+        inset 0 -2.5px 6px rgba(255, 255, 255, 0.28),
+        inset 0 -1px 1px rgba(255, 255, 255, 0.70);
       transition: border-color 0.25s ease, background 0.25s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
     }
 
     .glass-item-card:hover {
-      border-color: rgba(255, 255, 255, 0.54);
-      background:
-        linear-gradient(152deg,
-          rgba(255, 255, 255, 0.092) 0%,
-          rgba(255, 255, 255, 0.026) 52%,
-          rgba(255, 255, 255, 0.01) 100%);
+      border-color: rgba(255, 255, 255, 0.44);
       transform: translateY(-2px);
       box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.74),
-        inset 1px 0 0 rgba(255, 255, 255, 0.42),
-        0 16px 34px rgba(0, 0, 0, 0.56);
+        0 16px 36px rgba(0, 0, 0, 0.72),
+        inset 0 2px 3px rgba(255, 255, 255, 0.50),
+        inset 0 -3px 8px rgba(255, 255, 255, 0.38),
+        inset 0 -1px 1.5px #ffffff;
     }
 
     /* 아카이벌 글래스 파일 폴더 탭 실루엣 (상단 3열 KPI 카드) */
@@ -237,98 +237,101 @@
       transform: translateY(-3px);
     }
 
-    /* KPI 1: 실사 모루유리 + 유리 뒤 루비 레드 광원 (단색 버건디 바탕 제거) */
+    /* KPI 1: Apple Liquid Glass + 은은한 내부 루비 광원 (Continue 스타일) */
     .folder-burgundy .folder-tab {
-      background:
-        linear-gradient(150deg, rgba(255, 255, 255, 0.14) 0%, rgba(16, 18, 22, 0.56) 100%),
-        url("assets/moru_tile_dark.jpg") center / cover no-repeat;
-      background-blend-mode: screen, normal;
-      border-color: rgba(255, 255, 255, 0.38);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.04) 100%);
+      border-color: rgba(255, 255, 255, 0.28);
       border-bottom: none;
       color: rgba(239, 238, 237, 0.92);
     }
 
     .folder-burgundy .folder-body {
       overflow: hidden;
+      border-radius: 0 22px 22px 22px;
       background:
-        radial-gradient(ellipse 66% 74% at 56% 68%,
-          rgba(255, 24, 44, 0.68) 0%,
-          rgba(205, 14, 34, 0.34) 42%,
-          transparent 76%),
-        url("assets/moru_tile_dark.jpg") center / cover no-repeat;
-      background-blend-mode: screen, normal;
-      border-color: rgba(255, 255, 255, 0.42);
+        radial-gradient(ellipse 74% 78% at 54% 68%,
+          rgba(236, 26, 52, 0.38) 0%,
+          rgba(175, 16, 36, 0.16) 48%,
+          transparent 82%),
+        linear-gradient(180deg,
+          rgba(255, 255, 255, 0.095) 0%,
+          rgba(255, 255, 255, 0.025) 28%,
+          rgba(255, 255, 255, 0.012) 72%,
+          rgba(255, 255, 255, 0.08) 100%);
+      border-color: rgba(255, 255, 255, 0.28);
       box-shadow:
-        inset 0 1.5px 0 rgba(255, 255, 255, 0.86),
-        inset 1.5px 0 0 rgba(255, 255, 255, 0.52),
-        inset 0 0 0 3.5px rgba(255, 255, 255, 0.08),
-        inset 0 0 0 4.5px rgba(255, 255, 255, 0.16),
-        0 18px 42px rgba(0, 0, 0, 0.68);
+        0 18px 42px rgba(0, 0, 0, 0.78),
+        inset 0 2px 3px rgba(255, 255, 255, 0.42),
+        inset 0 -3px 8px rgba(255, 255, 255, 0.34),
+        inset 0 -1px 1.5px rgba(255, 255, 255, 0.80);
     }
 
     .folder-burgundy:hover .folder-body,
     .folder-burgundy:hover .folder-tab {
-      border-color: rgba(255, 255, 255, 0.68);
+      border-color: rgba(255, 255, 255, 0.48);
     }
 
-    /* KPI 2: 실사 3D 투명 크리스탈 글래스 폴더 */
+    /* KPI 2: Apple Liquid Glass 클리어 폴더 */
     .folder-steel .folder-tab {
-      background: linear-gradient(150deg, rgba(255, 255, 255, 0.14) 0%, rgba(18, 20, 24, 0.52) 100%);
-      border-color: rgba(255, 255, 255, 0.34);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.03) 100%);
+      border-color: rgba(255, 255, 255, 0.24);
       border-bottom: none;
       color: #efeeed;
     }
 
     .folder-steel .folder-body {
+      border-radius: 0 22px 22px 22px;
       background:
-        linear-gradient(155deg,
-          rgba(255, 255, 255, 0.11) 0%,
-          rgba(255, 255, 255, 0.025) 38%,
-          rgba(10, 12, 16, 0.44) 76%,
-          rgba(255, 255, 255, 0.06) 100%);
-      border-color: rgba(255, 255, 255, 0.36);
+        linear-gradient(180deg,
+          rgba(255, 255, 255, 0.085) 0%,
+          rgba(255, 255, 255, 0.024) 26%,
+          rgba(255, 255, 255, 0.010) 72%,
+          rgba(255, 255, 255, 0.075) 100%);
+      border-color: rgba(255, 255, 255, 0.24);
       box-shadow:
-        inset 0 1.5px 0 rgba(255, 255, 255, 0.82),
-        inset 1.5px 0 0 rgba(255, 255, 255, 0.48),
-        inset 0 0 0 3.5px rgba(255, 255, 255, 0.06),
-        inset 0 0 0 4.5px rgba(255, 255, 255, 0.14),
-        0 18px 42px rgba(0, 0, 0, 0.66);
+        0 18px 42px rgba(0, 0, 0, 0.78),
+        inset 0 2px 3px rgba(255, 255, 255, 0.38),
+        inset 0 -3px 8px rgba(255, 255, 255, 0.30),
+        inset 0 -1px 1.5px rgba(255, 255, 255, 0.74);
     }
 
     .folder-steel:hover .folder-body,
     .folder-steel:hover .folder-tab {
-      border-color: rgba(255, 255, 255, 0.62);
+      border-color: rgba(255, 255, 255, 0.44);
     }
 
-    /* KPI 3: 실사 모루유리 + 은은한 루비 레드 잔광 글래스 폴더 */
+    /* KPI 3: Apple Liquid Glass + 옅은 루비 잔광 폴더 */
     .folder-burgundy-line .folder-tab {
-      background: linear-gradient(150deg, rgba(255, 255, 255, 0.14) 0%, rgba(18, 20, 24, 0.52) 100%);
-      border-color: rgba(255, 255, 255, 0.36);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.03) 100%);
+      border-color: rgba(255, 255, 255, 0.24);
       border-bottom: none;
       color: #efeeed;
     }
 
     .folder-burgundy-line .folder-body {
       overflow: hidden;
+      border-radius: 0 22px 22px 22px;
       background:
-        radial-gradient(ellipse 60% 66% at 62% 72%,
-          rgba(255, 24, 44, 0.36) 0%,
-          rgba(190, 14, 32, 0.16) 44%,
-          transparent 76%),
-        url("assets/moru_tile_dark.jpg") center / cover no-repeat;
-      background-blend-mode: screen, normal;
-      border-color: rgba(255, 255, 255, 0.36);
+        radial-gradient(ellipse 68% 72% at 62% 72%,
+          rgba(236, 26, 52, 0.22) 0%,
+          rgba(175, 16, 36, 0.09) 48%,
+          transparent 80%),
+        linear-gradient(180deg,
+          rgba(255, 255, 255, 0.085) 0%,
+          rgba(255, 255, 255, 0.024) 26%,
+          rgba(255, 255, 255, 0.010) 72%,
+          rgba(255, 255, 255, 0.075) 100%);
+      border-color: rgba(255, 255, 255, 0.24);
       box-shadow:
-        inset 0 1.5px 0 rgba(255, 255, 255, 0.82),
-        inset 1.5px 0 0 rgba(255, 255, 255, 0.48),
-        inset 0 0 0 3.5px rgba(255, 255, 255, 0.06),
-        inset 0 0 0 4.5px rgba(255, 255, 255, 0.14),
-        0 18px 42px rgba(0, 0, 0, 0.66);
+        0 18px 42px rgba(0, 0, 0, 0.78),
+        inset 0 2px 3px rgba(255, 255, 255, 0.38),
+        inset 0 -3px 8px rgba(255, 255, 255, 0.30),
+        inset 0 -1px 1.5px rgba(255, 255, 255, 0.74);
     }
 
     .folder-burgundy-line:hover .folder-body,
     .folder-burgundy-line:hover .folder-tab {
-      border-color: rgba(255, 255, 255, 0.62);
+      border-color: rgba(255, 255, 255, 0.44);
     }
 
     /* SVG 도넛 차트 세그먼트 인터랙션 */
@@ -446,127 +449,141 @@
 
     html[data-theme="light"] .dossier-card {
       background:
-        linear-gradient(155deg,
-          rgba(255, 255, 255, 0.74) 0%,
-          rgba(246, 245, 244, 0.42) 42%,
-          rgba(222, 224, 228, 0.26) 78%,
-          rgba(255, 255, 255, 0.56) 100%);
-      border: 1px solid rgba(112, 116, 124, 0.38);
+        linear-gradient(180deg,
+          rgba(255, 255, 255, 0.48) 0%,
+          rgba(255, 255, 255, 0.14) 24%,
+          rgba(255, 255, 255, 0.05) 70%,
+          rgba(255, 255, 255, 0.40) 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.90);
       box-shadow:
-        inset 0 2px 0 #ffffff,
-        inset 2px 0 0 rgba(255, 255, 255, 0.96),
-        inset 0 0 0 3.5px rgba(255, 255, 255, 0.62),
-        inset 0 0 0 4.5px rgba(132, 136, 144, 0.22),
-        inset 0 -2px 5px rgba(105, 110, 120, 0.14),
-        0 16px 36px rgba(20, 22, 26, 0.10);
+        0 0 0 1px rgba(0, 0, 0, 0.06),
+        0 14px 30px rgba(0, 0, 0, 0.085),
+        0 3px 8px rgba(0, 0, 0, 0.045),
+        inset 0 2px 3px #ffffff,
+        inset 0 5px 10px rgba(0, 0, 0, 0.045),
+        inset 0 -3px 6px rgba(255, 255, 255, 0.98),
+        inset 0 -1.5px 1px #ffffff,
+        inset 3px 0 6px rgba(255, 255, 255, 0.74),
+        inset -3px 0 6px rgba(255, 255, 255, 0.74);
     }
 
     html[data-theme="light"] .glass-subpanel {
       background:
-        linear-gradient(155deg,
-          rgba(255, 255, 255, 0.68) 0%,
-          rgba(242, 242, 243, 0.38) 54%,
-          rgba(226, 228, 232, 0.24) 100%);
-      border: 1px solid rgba(112, 116, 124, 0.30);
+        linear-gradient(180deg,
+          rgba(255, 255, 255, 0.42) 0%,
+          rgba(255, 255, 255, 0.12) 28%,
+          rgba(255, 255, 255, 0.04) 72%,
+          rgba(255, 255, 255, 0.34) 100%);
+      border: 1.25px solid rgba(255, 255, 255, 0.86);
       box-shadow:
-        inset 0 1.5px 0 #ffffff,
-        inset 1.5px 0 0 rgba(255, 255, 255, 0.92),
-        inset 0 0 0 3px rgba(255, 255, 255, 0.48),
-        0 10px 24px rgba(20, 22, 26, 0.07);
+        0 0 0 1px rgba(0, 0, 0, 0.05),
+        0 10px 22px rgba(0, 0, 0, 0.065),
+        inset 0 2px 3px #ffffff,
+        inset 0 -2.5px 5px rgba(255, 255, 255, 0.96),
+        inset 0 -1px 1px #ffffff;
     }
 
     html[data-theme="light"] .glass-item-card {
       background:
-        linear-gradient(155deg,
-          rgba(255, 255, 255, 0.74) 0%,
-          rgba(246, 245, 244, 0.44) 46%,
-          rgba(224, 226, 230, 0.28) 100%);
-      border: 1px solid rgba(112, 116, 124, 0.36);
+        linear-gradient(180deg,
+          rgba(255, 255, 255, 0.48) 0%,
+          rgba(255, 255, 255, 0.14) 26%,
+          rgba(255, 255, 255, 0.05) 72%,
+          rgba(255, 255, 255, 0.38) 100%);
+      border: 1.25px solid rgba(255, 255, 255, 0.88);
       box-shadow:
-        inset 0 2px 0 #ffffff,
-        inset 2px 0 0 rgba(255, 255, 255, 0.96),
-        inset 0 0 0 3.5px rgba(255, 255, 255, 0.58),
-        inset 0 0 0 4.5px rgba(132, 136, 144, 0.20),
-        0 12px 28px rgba(20, 22, 26, 0.08);
+        0 0 0 1px rgba(0, 0, 0, 0.055),
+        0 12px 26px rgba(0, 0, 0, 0.075),
+        inset 0 2px 3px #ffffff,
+        inset 0 4px 8px rgba(0, 0, 0, 0.04),
+        inset 0 -3px 6px rgba(255, 255, 255, 0.98),
+        inset 0 -1.5px 1px #ffffff;
     }
 
     html[data-theme="light"] .glass-item-card:hover {
-      border-color: rgba(84, 88, 96, 0.54);
+      border-color: #ffffff;
       box-shadow:
-        inset 0 2px 0 #ffffff,
-        inset 2px 0 0 #ffffff,
-        inset 0 0 0 3.5px rgba(255, 255, 255, 0.74),
-        0 18px 36px rgba(20, 22, 26, 0.13);
+        0 0 0 1px rgba(0, 0, 0, 0.085),
+        0 16px 34px rgba(0, 0, 0, 0.11),
+        inset 0 2px 4px #ffffff,
+        inset 0 -3px 7px #ffffff;
     }
 
     html[data-theme="light"] .folder-burgundy .folder-tab {
-      background:
-        linear-gradient(150deg, rgba(255, 255, 255, 0.76) 0%, rgba(232, 234, 238, 0.54) 100%),
-        url("assets/moru_tile_light.jpg") center / cover no-repeat;
-      background-blend-mode: screen, normal;
-      border-color: rgba(108, 112, 120, 0.42);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.24) 100%);
+      border-color: rgba(255, 255, 255, 0.90);
       color: #000000;
     }
 
     html[data-theme="light"] .folder-burgundy .folder-body {
       background:
-        radial-gradient(ellipse 66% 74% at 56% 68%,
-          rgba(255, 26, 46, 0.54) 0%,
-          rgba(242, 68, 84, 0.26) 44%,
-          rgba(255, 255, 255, 0) 78%),
-        url("assets/moru_tile_light.jpg") center / cover no-repeat;
-      background-blend-mode: multiply, normal;
-      border-color: rgba(108, 112, 120, 0.44);
+        radial-gradient(ellipse 74% 78% at 54% 68%,
+          rgba(232, 34, 62, 0.20) 0%,
+          rgba(232, 54, 78, 0.08) 48%,
+          rgba(255, 255, 255, 0) 82%),
+        linear-gradient(180deg,
+          rgba(255, 255, 255, 0.52) 0%,
+          rgba(255, 255, 255, 0.16) 26%,
+          rgba(255, 255, 255, 0.06) 72%,
+          rgba(255, 255, 255, 0.44) 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.92);
       box-shadow:
-        inset 0 2px 0 #ffffff,
-        inset 2px 0 0 rgba(255, 255, 255, 0.96),
-        inset 0 0 0 3.5px rgba(255, 255, 255, 0.62),
-        inset 0 0 0 4.5px rgba(128, 132, 140, 0.24),
-        0 16px 36px rgba(20, 22, 26, 0.12);
+        0 0 0 1px rgba(0, 0, 0, 0.06),
+        0 14px 30px rgba(0, 0, 0, 0.085),
+        inset 0 2px 3px #ffffff,
+        inset 0 5px 10px rgba(0, 0, 0, 0.045),
+        inset 0 -3px 6px #ffffff,
+        inset 0 -1.5px 1px #ffffff;
     }
 
     html[data-theme="light"] .folder-steel .folder-tab {
-      background: linear-gradient(150deg, rgba(255, 255, 255, 0.84) 0%, rgba(232, 234, 238, 0.60) 100%);
-      border-color: rgba(108, 112, 120, 0.40);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.24) 100%);
+      border-color: rgba(255, 255, 255, 0.90);
       color: #000000;
     }
 
     html[data-theme="light"] .folder-steel .folder-body {
       background:
-        linear-gradient(155deg,
-          rgba(255, 255, 255, 0.78) 0%,
-          rgba(244, 245, 247, 0.48) 46%,
-          rgba(222, 224, 228, 0.30) 100%);
-      border-color: rgba(108, 112, 120, 0.40);
+        linear-gradient(180deg,
+          rgba(255, 255, 255, 0.50) 0%,
+          rgba(255, 255, 255, 0.16) 26%,
+          rgba(255, 255, 255, 0.06) 72%,
+          rgba(255, 255, 255, 0.42) 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.92);
       box-shadow:
-        inset 0 2px 0 #ffffff,
-        inset 2px 0 0 rgba(255, 255, 255, 0.96),
-        inset 0 0 0 3.5px rgba(255, 255, 255, 0.62),
-        inset 0 0 0 4.5px rgba(128, 132, 140, 0.22),
-        0 16px 36px rgba(20, 22, 26, 0.10);
+        0 0 0 1px rgba(0, 0, 0, 0.06),
+        0 14px 30px rgba(0, 0, 0, 0.085),
+        inset 0 2px 3px #ffffff,
+        inset 0 5px 10px rgba(0, 0, 0, 0.045),
+        inset 0 -3px 6px #ffffff,
+        inset 0 -1.5px 1px #ffffff;
     }
 
     html[data-theme="light"] .folder-burgundy-line .folder-tab {
-      background: linear-gradient(150deg, rgba(255, 255, 255, 0.84) 0%, rgba(232, 234, 238, 0.60) 100%);
-      border-color: rgba(108, 112, 120, 0.40);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.24) 100%);
+      border-color: rgba(255, 255, 255, 0.90);
       color: #b8142a;
     }
 
     html[data-theme="light"] .folder-burgundy-line .folder-body {
       background:
-        radial-gradient(ellipse 60% 66% at 62% 72%,
-          rgba(255, 26, 46, 0.32) 0%,
-          rgba(242, 68, 84, 0.14) 44%,
-          rgba(255, 255, 255, 0) 76%),
-        url("assets/moru_tile_light.jpg") center / cover no-repeat;
-      background-blend-mode: multiply, normal;
-      border-color: rgba(108, 112, 120, 0.40);
+        radial-gradient(ellipse 68% 72% at 62% 72%,
+          rgba(232, 34, 62, 0.13) 0%,
+          rgba(232, 54, 78, 0.05) 48%,
+          rgba(255, 255, 255, 0) 80%),
+        linear-gradient(180deg,
+          rgba(255, 255, 255, 0.50) 0%,
+          rgba(255, 255, 255, 0.16) 26%,
+          rgba(255, 255, 255, 0.06) 72%,
+          rgba(255, 255, 255, 0.42) 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.92);
       box-shadow:
-        inset 0 2px 0 #ffffff,
-        inset 2px 0 0 rgba(255, 255, 255, 0.96),
-        inset 0 0 0 3.5px rgba(255, 255, 255, 0.62),
-        inset 0 0 0 4.5px rgba(128, 132, 140, 0.22),
-        0 16px 36px rgba(20, 22, 26, 0.10);
+        0 0 0 1px rgba(0, 0, 0, 0.06),
+        0 14px 30px rgba(0, 0, 0, 0.085),
+        inset 0 2px 3px #ffffff,
+        inset 0 5px 10px rgba(0, 0, 0, 0.045),
+        inset 0 -3px 6px #ffffff,
+        inset 0 -1.5px 1px #ffffff;
     }
 
     html[data-theme="light"] .archival-grid-bg {

@@ -1863,13 +1863,13 @@
 
         const pullX = (lensCx - natCx) * suckEase;
         const pullY = (lensCy - natCy) * suckEase;
-        // 3x larger focal size inside the circular camera lens (0.26 -> 0.78 on desktop), capped cleanly to inner glass aperture
-        const desiredScale = vw <= 640 ? 0.66 : 0.78;
+        // Balanced B-scale focal size (0.55 on desktop) inside the circular camera lens, capped cleanly to inner glass aperture
+        const desiredScale = vw <= 640 ? 0.48 : 0.55;
         const maxFitScale = Math.min(
-          (lensRect.width * 0.66) / Math.max(1, anchorRect.width),
-          (lensRect.height * 0.56) / Math.max(1, anchorRect.height)
+          (lensRect.width * 0.60) / Math.max(1, anchorRect.width),
+          (lensRect.height * 0.50) / Math.max(1, anchorRect.height)
         );
-        const targetScale = Math.min(desiredScale, Math.max(0.42, maxFitScale));
+        const targetScale = Math.min(desiredScale, Math.max(0.38, maxFitScale));
         const curScale = 1 - (1 - targetScale) * suckEase;
         const lensExitOp = smoothstep(-lensRect.width * 0.6, 20, lensRect.right);
 
