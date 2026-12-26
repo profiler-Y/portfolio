@@ -557,13 +557,14 @@
 
   if (backToTopBtn) {
     backToTopBtn.addEventListener("click", () => {
+      cancelOneScrollDrop();
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
   }
 
   if (heroScrollArrow) {
     heroScrollArrow.addEventListener("click", () => {
-      window.scrollTo({ top: Math.round(window.innerHeight * 0.42), behavior: "smooth" });
+      triggerOneScrollDrop("down");
     });
   }
 
@@ -1894,7 +1895,120 @@
 
   let rafId = null;
 
+  // ------------------------------------------------------------------------
+  // 6b. One-Scroll Cinematic Winaid Gravity Drop Controller
+  //     A single downward scroll from Hero plays the full real-time gravity drop
+  //     (Whip-Pan -> Mid-Air Tumble -> Terminal-Velocity Floor Slam -> 2-Bounce Rest)
+  //     straight down to the landed Eye-Level floor pose (vProg = 0.568).
+  // ------------------------------------------------------------------------
+  const DROP_LAND_VPROG = 0.568;
+  const dropAnim = {
+    active: false,
+    dir: "down",
+    raf: null,
+    startTime: 0,
+    duration: 1350,
+    fromV: 0,
+    toV: DROP_LAND_VPROG,
+    cooldownUntil: 0
+  };
+
+  function evalWinaidDropCurve(t) {
+    // Custom cinema tempo curve for downward gravity drop (0 -> DROP_LAND_VPROG):
+    // 0.00..0.24: Snappy Whip-Pan release (0.000 -> 0.155)
+    // 0.24..0.56: Dramatic mid-air tracking tumble (0.155 -> 0.340)
+    // 0.56..0.77: Fast gravity acceleration & terminal-velocity floor slam (0.340 -> 0.468)
+    // 0.77..1.00: Crisp 2-bounce metallic settle & Eye-Level hold (0.468 -> 0.568)
+    if (t <= 0) return 0;
+    if (t >= 1) return DROP_LAND_VPROG;
+    if (t < 0.24) {
+      const u = t / 0.24;
+      return 0.155 * (1 - Math.pow(1 - u, 2.2));
+    }
+    if (t < 0.56) {
+      const u = (t - 0.24) / 0.32;
+      return 0.155 + 0.185 * u;
+    }
+    if (t < 0.77) {
+      const u = (t - 0.56) / 0.21;
+      return 0.340 + 0.128 * Math.pow(u, 1.45);
+    }
+    const u = (t - 0.77) / 0.23;
+    return 0.468 + (DROP_LAND_VPROG - 0.468) * (1 - Math.pow(1 - u, 1.8));
+  }
+
+  function getRunwayTop() {
+    return runway ? (runway.getBoundingClientRect().top + window.scrollY) : 0;
+  }
+
+  function cancelOneScrollDrop() {
+    if (dropAnim.raf !== null) {
+      cancelAnimationFrame(dropAnim.raf);
+      dropAnim.raf = null;
+    }
+    dropAnim.active = false;
+  }
+
+  function triggerOneScrollDrop(direction) {
+    if (isEditing || verticalDist <= 0) return;
+    if (dropAnim.active && dropAnim.dir === direction) return;
+
+    cancelOneScrollDrop();
+    if (rafId !== null) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+
+    const runwayTop = getRunwayTop();
+    const curV = clamp01(currentScrollPx / verticalDist);
+
+    dropAnim.active = true;
+    dropAnim.dir = direction;
+    dropAnim.startTime = performance.now();
+    dropAnim.fromV = curV;
+    dropAnim.toV = direction === "down" ? DROP_LAND_VPROG : 0;
+    dropAnim.duration = reducedMotion
+      ? 220
+      : (direction === "down" ? 1350 : 720);
+
+    const step = (now) => {
+      const elapsed = now - dropAnim.startTime;
+      const t = clamp01(elapsed / dropAnim.duration);
+
+      let v;
+      if (dropAnim.dir === "down") {
+        // Blend smoothly from current progress onto the Winaid gravity curve
+        const curveV = evalWinaidDropCurve(t);
+        v = dropAnim.fromV + (curveV / DROP_LAND_VPROG) * (DROP_LAND_VPROG - dropAnim.fromV);
+      } else {
+        const easeUp = easeInOutCubic(t);
+        v = dropAnim.fromV * (1 - easeUp);
+      }
+
+      const px = v * verticalDist;
+      targetScrollPx = px;
+      currentScrollPx = px;
+      window.scrollTo({ top: Math.round(runwayTop + px), behavior: "instant" });
+      updateVisuals(currentScrollPx);
+
+      if (t < 1) {
+        dropAnim.raf = requestAnimationFrame(step);
+      } else {
+        dropAnim.active = false;
+        dropAnim.raf = null;
+        // Brief guard so lingering trackpad inertia from the same flick doesn't overshoot past floor landing
+        dropAnim.cooldownUntil = performance.now() + 260;
+      }
+    };
+
+    dropAnim.raf = requestAnimationFrame(step);
+  }
+
   function tick() {
+    if (dropAnim.active) {
+      rafId = null;
+      return;
+    }
     const ease = reducedMotion ? 1 : 0.20;
     const diff = targetScrollPx - currentScrollPx;
     const pdx = pointerOffset.tx - pointerOffset.cx;
@@ -1919,6 +2033,7 @@
   }
 
   function onScroll() {
+    if (dropAnim.active) return;
     targetScrollPx = computeScrollPx();
     const vTarget = verticalDist > 0 ? clamp01(targetScrollPx / verticalDist) : 0;
     const videoActive = (window.scrollY > 2 || vTarget > 0.001) && (!isEditing || vTarget >= 0.78);
@@ -1935,11 +2050,45 @@
     onScroll();
   }
 
-  // Forward horizontal trackpad swipes ONLY while inside Horizontal #1 (Profiling why we work -> Junior/Senior)
+  // Wheel handler:
+  // 1) One downward scroll from Hero -> plays full Winaid magnifying glass drop straight to floor landing!
+  // 2) One upward scroll from landed floor -> returns cleanly to Hero!
+  // 3) Horizontal trackpad swipes inside Horizontal #1 -> forwarded smoothly.
   window.addEventListener(
     "wheel",
     (e) => {
-      if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 2) {
+      if (isEditing) return;
+
+      const now = performance.now();
+      // Swallow leftover wheel/trackpad momentum while drop animation or post-landing cooldown is active
+      if (dropAnim.active || now < dropAnim.cooldownUntil) {
+        e.preventDefault();
+        return;
+      }
+
+      const absX = Math.abs(e.deltaX);
+      const absY = Math.abs(e.deltaY);
+
+      if (absY >= absX && absY > 2 && verticalDist > 0) {
+        const scrollPx = computeScrollPx();
+        const landPx = verticalDist * DROP_LAND_VPROG;
+
+        // Downward scroll anywhere before floor landing -> one-scroll drop straight to floor!
+        if (e.deltaY > 0 && scrollPx < landPx - 28) {
+          e.preventDefault();
+          triggerOneScrollDrop("down");
+          return;
+        }
+
+        // Upward scroll from inside the drop zone or right at floor landing -> return smoothly to Hero!
+        if (e.deltaY < 0 && scrollPx > 10 && scrollPx <= landPx + 36) {
+          e.preventDefault();
+          triggerOneScrollDrop("up");
+          return;
+        }
+      }
+
+      if (absX > absY && absX > 2) {
         const y = window.scrollY;
         const inZone1 = y >= verticalDist - 40 && y <= verticalDist + horizontalDist + 20;
         if (inZone1) {
@@ -1950,6 +2099,50 @@
     },
     { passive: false }
   );
+
+  // Touch swipe support on mobile/tablet: single swipe down on Hero drops magnifying glass to floor
+  let touchStartY = null;
+  window.addEventListener("touchstart", (e) => {
+    if (e.touches && e.touches.length === 1) {
+      touchStartY = e.touches[0].clientY;
+    }
+  }, { passive: true });
+
+  window.addEventListener("touchmove", (e) => {
+    if (isEditing || touchStartY === null || !e.touches || e.touches.length !== 1) return;
+    if (dropAnim.active || performance.now() < dropAnim.cooldownUntil) {
+      e.preventDefault();
+      return;
+    }
+    const dy = touchStartY - e.touches[0].clientY; // positive = swipe up (scroll down)
+    const scrollPx = computeScrollPx();
+    const landPx = verticalDist * DROP_LAND_VPROG;
+    if (dy > 24 && scrollPx < landPx - 28) {
+      touchStartY = null;
+      e.preventDefault();
+      triggerOneScrollDrop("down");
+    } else if (dy < -24 && scrollPx > 10 && scrollPx <= landPx + 36) {
+      touchStartY = null;
+      e.preventDefault();
+      triggerOneScrollDrop("up");
+    }
+  }, { passive: false });
+
+  // Keyboard support: ArrowDown / PageDown / Space on Hero triggers the one-scroll drop
+  window.addEventListener("keydown", (e) => {
+    if (isEditing) return;
+    const active = document.activeElement;
+    if (active && (active.isContentEditable || active.tagName === "INPUT" || active.tagName === "TEXTAREA")) return;
+    const scrollPx = computeScrollPx();
+    const landPx = verticalDist * DROP_LAND_VPROG;
+    if ((e.key === "ArrowDown" || e.key === "PageDown" || e.key === " ") && scrollPx < landPx - 28) {
+      e.preventDefault();
+      triggerOneScrollDrop("down");
+    } else if ((e.key === "ArrowUp" || e.key === "PageUp") && scrollPx > 10 && scrollPx <= landPx + 36) {
+      e.preventDefault();
+      triggerOneScrollDrop("up");
+    }
+  });
 
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("resize", onResize, { passive: true });
