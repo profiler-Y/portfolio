@@ -125,6 +125,8 @@
   const fpEn = document.getElementById("fp-en");
   const backToTopBtn = document.getElementById("back-to-top");
 
+  const btnThemeToggle = document.getElementById("btn-theme-toggle");
+  const themeSwitchLabel = document.getElementById("theme-switch-label");
   const btnEditToggle = document.getElementById("btn-edit-toggle");
   const btnEditLabel = document.getElementById("btn-edit-label");
   const editorActions = document.getElementById("editor-actions");
@@ -378,6 +380,51 @@
     if (isEditing) {
       applyEditableAttributes(true);
     }
+  }
+
+  // ------------------------------------------------------------------------
+  // 1b. Dark / Light Theme Switch Controller (synced with localStorage & iframe)
+  // ------------------------------------------------------------------------
+  const THEME_STORAGE_KEY = "profiler_theme_v1";
+  let currentTheme = document.documentElement.dataset.theme === "light" ? "light" : "dark";
+
+  function syncThemeToIframe(theme) {
+    if (!performanceIframe || !performanceIframe.contentWindow) return;
+    try {
+      performanceIframe.contentWindow.postMessage({ type: "cnp-parent-theme", theme }, "*");
+    } catch {
+      // Ignore cross-frame messaging issues before iframe ready
+    }
+  }
+
+  function applyTheme(theme, persist) {
+    currentTheme = theme === "light" ? "light" : "dark";
+    document.documentElement.dataset.theme = currentTheme;
+    const isLight = currentTheme === "light";
+
+    if (btnThemeToggle) {
+      btnThemeToggle.setAttribute("aria-checked", String(isLight));
+      btnThemeToggle.setAttribute("aria-label", isLight ? "다크모드 전환" : "라이트모드 전환");
+    }
+    if (themeSwitchLabel) {
+      themeSwitchLabel.textContent = isLight ? "Light" : "Dark";
+    }
+    if (persist) {
+      try {
+        localStorage.setItem(THEME_STORAGE_KEY, currentTheme);
+      } catch {
+        // Ignore storage quota issues
+      }
+    }
+    syncThemeToIframe(currentTheme);
+  }
+
+  applyTheme(currentTheme, false);
+
+  if (btnThemeToggle) {
+    btnThemeToggle.addEventListener("click", () => {
+      applyTheme(currentTheme === "light" ? "dark" : "light", true);
+    });
   }
 
   // ------------------------------------------------------------------------
@@ -2184,6 +2231,7 @@
     performanceIframe.addEventListener("load", () => {
       if (performanceIframe.contentWindow) {
         performanceIframe.contentWindow.postMessage({ type: "cnp-dashboard-ping" }, "*");
+        syncThemeToIframe(currentTheme);
       }
     });
   }
