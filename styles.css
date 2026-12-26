@@ -1870,7 +1870,7 @@ html[data-theme="light"] .scramble-dash {
   }
 }
 
-/* 8-Card Self-Profiling 4x2 Grid (matches self_profiling_001.png & self_profiling_002.png) */
+/* 8-Card Self-Profiling 4x2 Grid (with 3D Sideways Glass Rack -> Sequential Unfold stage) */
 .self-profiling-grid {
   position: relative;
   z-index: 3;
@@ -1880,6 +1880,9 @@ html[data-theme="light"] .scramble-dash {
   grid-template-rows: repeat(2, clamp(248px, 34svh, 326px));
   gap: clamp(12px, 1.2vw, 18px);
   padding-right: clamp(48px, 6.5vw, 110px);
+  perspective: 1450px;
+  perspective-origin: 50% 50%;
+  transform-style: flat;
 }
 
 .profile-card {
@@ -1913,8 +1916,9 @@ html[data-theme="light"] .scramble-dash {
     inset -1.5px 0 3px rgba(0, 0, 0, 0.36);
   overflow: hidden;
   transform-origin: center center;
+  backface-visibility: visible;
   will-change: transform, opacity;
-  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), background 0.28s ease, box-shadow 0.28s ease;
+  transition: background 0.28s ease, box-shadow 0.28s ease;
 }
 
 /* Soft diffused internal 3D cushion light behind frosted glass (no glossy line) */
@@ -1930,6 +1934,54 @@ html[data-theme="light"] .scramble-dash {
       transparent 78%);
   opacity: 0.9;
   transition: opacity 0.28s ease;
+}
+
+/* 3D Standing Frosted-Glass Slab Rim & Directional Studio Reflection (active while queued sideways) */
+.profile-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: var(--stand, 0);
+  background:
+    linear-gradient(90deg,
+      rgba(255, 255, 255, 0.34) 0%,
+      rgba(235, 238, 245, 0.14) 9%,
+      rgba(255, 255, 255, 0.03) 34%,
+      rgba(0, 0, 0, 0.34) 100%);
+  box-shadow:
+    inset 4px 0 7px rgba(255, 255, 255, 0.78),
+    inset 1px 0 0 rgba(255, 255, 255, 0.92),
+    inset 0 2.5px 4px rgba(255, 255, 255, 0.42),
+    inset -2px 0 6px rgba(0, 0, 0, 0.62);
+}
+
+.profile-card[data-rack-side="right"]::after {
+  background:
+    linear-gradient(270deg,
+      rgba(255, 255, 255, 0.34) 0%,
+      rgba(235, 238, 245, 0.14) 9%,
+      rgba(255, 255, 255, 0.03) 34%,
+      rgba(0, 0, 0, 0.34) 100%);
+  box-shadow:
+    inset -4px 0 7px rgba(255, 255, 255, 0.78),
+    inset -1px 0 0 rgba(255, 255, 255, 0.92),
+    inset 0 2.5px 4px rgba(255, 255, 255, 0.42),
+    inset 2px 0 6px rgba(0, 0, 0, 0.62);
+}
+
+.profile-card.is-unfolding {
+  box-shadow:
+    0 4px 0 0 rgba(10, 11, 14, 0.96),
+    0 5px 0 0 rgba(200, 206, 216, 0.48),
+    0 24px 52px rgba(0, 0, 0, 0.88),
+    0 0 36px rgba(230, 36, 58, calc(var(--unfold-glow, 0) * 0.24)),
+    inset 0 2.5px 4px rgba(255, 255, 255, 0.62),
+    inset 0 8px 18px rgba(230, 36, 58, calc(var(--unfold-glow, 0) * 0.14)),
+    inset 1.5px 0 3px rgba(255, 255, 255, 0.32),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.56);
 }
 
 .profile-card>* {
@@ -4227,6 +4279,46 @@ html[data-theme="light"] .profile-card::before {
       rgba(255, 255, 255, 0.28) 0%,
       transparent 78%);
   opacity: 0.9;
+}
+
+html[data-theme="light"] .profile-card::after {
+  background:
+    linear-gradient(90deg,
+      rgba(255, 255, 255, 0.82) 0%,
+      rgba(255, 255, 255, 0.32) 11%,
+      rgba(220, 222, 228, 0.08) 38%,
+      rgba(90, 94, 102, 0.24) 100%);
+  box-shadow:
+    inset 4px 0 6px rgba(255, 255, 255, 0.98),
+    inset 1.5px 0 0 rgba(120, 124, 132, 0.32),
+    inset 0 2.5px 4px rgba(255, 255, 255, 0.92),
+    inset -2px 0 6px rgba(0, 0, 0, 0.16);
+}
+
+html[data-theme="light"] .profile-card[data-rack-side="right"]::after {
+  background:
+    linear-gradient(270deg,
+      rgba(255, 255, 255, 0.82) 0%,
+      rgba(255, 255, 255, 0.32) 11%,
+      rgba(220, 222, 228, 0.08) 38%,
+      rgba(90, 94, 102, 0.24) 100%);
+  box-shadow:
+    inset -4px 0 6px rgba(255, 255, 255, 0.98),
+    inset -1.5px 0 0 rgba(120, 124, 132, 0.32),
+    inset 0 2.5px 4px rgba(255, 255, 255, 0.92),
+    inset 2px 0 6px rgba(0, 0, 0, 0.16);
+}
+
+html[data-theme="light"] .profile-card.is-unfolding {
+  box-shadow:
+    0 4px 0 0 rgba(42, 44, 48, 0.72),
+    0 6px 2px -0.5px rgba(20, 21, 24, 0.44),
+    0 22px 42px rgba(0, 0, 0, 0.16),
+    0 0 32px rgba(184, 20, 42, calc(var(--unfold-glow, 0) * 0.18)),
+    inset 0 2.5px 4px #ffffff,
+    inset 0 8px 16px rgba(184, 20, 42, calc(var(--unfold-glow, 0) * 0.08)),
+    inset 1.5px 0 3px rgba(255, 255, 255, 0.85),
+    inset 0 -3px 5px rgba(0, 0, 0, 0.14);
 }
 
 html[data-theme="light"] .profile-card:hover {

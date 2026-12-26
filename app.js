@@ -358,6 +358,8 @@
     content.selfProfiling.forEach((item, idx) => {
       const card = document.createElement("article");
       card.className = "profile-card";
+      card.dataset.cardIndex = String(idx);
+      card.dataset.rackSide = idx < 4 ? "left" : "right";
 
       card.innerHTML = `
         <div class="profile-card-copy">
@@ -1221,6 +1223,8 @@
   //    -> 1. 001 Performance Zoom-In -> 2. zoom_in_001.png Match-Cut -> 3. Zoom-Out
   // ------------------------------------------------------------------------
   let verticalDist = 3600;
+  let trackDist = 2400;
+  let cardsUnfoldDist = 0;
   let horizontalDist = 2400;
   let dropDist = 2600;
   let stringDist = 1600;
@@ -1337,10 +1341,10 @@
     const trackRect = horizontalTrack.getBoundingClientRect();
     const cardRect = sourceCard.getBoundingClientRect();
 
-    // Card X in track space; at end of horizontal scroll (hOffset === horizontalDist),
-    // horizontalLayer left edge sits at (vw - horizontalDist)
+    // Card X in track space; at end of horizontal scroll (hTrackOffset === trackDist),
+    // horizontalLayer left edge sits at (vw - trackDist)
     const cardLeftInTrack = cardRect.left - trackRect.left;
-    const startLeft = (vw - horizontalDist) + cardLeftInTrack;
+    const startLeft = (vw - trackDist) + cardLeftInTrack;
     const startTop = (cardRect.top - trackRect.top) + (trackRect.top - stageRect.top) + (horizontalLayer ? parseFloat(horizontalLayer.dataset.panY || "0") : 0);
 
     paperMetrics = {
@@ -1358,7 +1362,9 @@
     }
   }
 
-  // Measured geometry for the 8 Self-Profiling cards flying into the Self-Profiling folder
+  // Measured geometry for the 8 Self-Profiling cards:
+  // 1) Sideways 3D glass rack queue -> sequential 1..8 scroll unfold into 4x2 grid
+  // 2) Subsequent flight & tuck into the Self-Profiling 3D folder
   let packMetrics = {
     ready: false,
     folderEl: null,
@@ -1366,6 +1372,7 @@
     orbitFolder: null,
     orbitCenterX: 0,
     cardsStartX: 460,
+    cardsPinOffset: 0,
     cards: []
   };
 
@@ -1376,9 +1383,16 @@
     if (!cardEls.length || !folderEl) return;
 
     // Temporarily clear transforms so resting track-space coordinates are 100% exact
-    cardEls.forEach((c) => { c.style.transform = "none"; });
+    cardEls.forEach((c) => {
+      c.style.transform = "none";
+      c.style.zIndex = "";
+      c.style.removeProperty("--stand");
+      c.style.removeProperty("--unfold-glow");
+      c.classList.remove("is-unfolding");
+    });
     folderEl.style.transform = "none";
 
+    const vw = window.innerWidth || 1280;
     const trackRect = horizontalTrack.getBoundingClientRect();
     const cardsStartX = Math.max(120, selfProfilingGrid.getBoundingClientRect().left - trackRect.left);
     if (horizontalLayer) {
@@ -1398,20 +1412,79 @@
       orbitFolder.style.setProperty("--orbit-r", `${Math.round(ow * 0.67)}px`);
     }
 
+    // Measure exact bounding box of the 8 resting cards (excluding grid padding-right)
+    const rawRects = cardEls.map((el) => el.getBoundingClientRect());
+    let minLeft = Infinity;
+    let maxRight = -Infinity;
+    let minTop = Infinity;
+    let maxBottom = -Infinity;
+    rawRects.forEach((r) => {
+      const l = r.left - trackRect.left;
+      const ri = r.right - trackRect.left;
+      const t = r.top - trackRect.top;
+      const b = r.bottom - trackRect.top;
+      if (l < minLeft) minLeft = l;
+      if (ri > maxRight) maxRight = ri;
+      if (t < minTop) minTop = t;
+      if (b > maxBottom) maxBottom = b;
+    });
+
+    const cardsCenterX = (minLeft + maxRight) * 0.5;
+    const cardsCenterY = (minTop + maxBottom) * 0.5;
+    const cardsBlockW = Math.max(240, maxRight - minLeft);
+    const cardW = rawRects[0] ? rawRects[0].width : 220;
+
+    // Pin horizontalTrack right when the 8-card block centers dead-center in the viewport
+    const cardsPinOffset = Math.max(0, Math.min(trackDist, cardsCenterX + vw * 0.5));
+
+    // Sideways 3D glass rack spacing: all 8 cards lined up horizontally shoulder-to-shoulder
+    const maxRackSpan = Math.min(vw * 0.78, cardsBlockW * 0.78);
+    const rackStepX = Math.min(cardW * 0.41, maxRackSpan / Math.max(1, cardEls.length - 1));
+    const rackScale = vw <= 640 ? 0.92 : 1.12;
+    const halfCount = (cardEls.length - 1) * 0.5;
+
     const cards = cardEls.map((el, idx) => {
-      const r = el.getBoundingClientRect();
+      const r = rawRects[idx];
       const cx = (r.left - trackRect.left) + r.width * 0.5;
       const cy = (r.top - trackRect.top) + r.height * 0.5;
       const row = Math.floor(idx / 4); // 0 = top row, 1 = bottom row
       const col = idx % 4;             // 0..3 left to right
-      // Rightmost columns (closest to the folder) enter first in a smooth staggered sweep
+
+      // 1) Sideways 3D rack target (exact symmetrical perspective lineup from reference image)
+      const isLeft = idx < 4;
+      const depthFromEdge = isLeft ? idx : (cardEls.length - 1 - idx); // 0 outer -> 3 center
+      const norm = halfCount > 0 ? (idx - halfCount) / halfCount : 0;  // -1 .. +1
+      const rackX = cardsCenterX + (idx - halfCount) * rackStepX;
+      const rackY = cardsCenterY;
+      const absRotY = 56 + depthFromEdge * 6.5; // 56°, 62.5°, 69°, 75.5°
+      const rackRotY = isLeft ? absRotY : -absRotY;
+      const rackZ = -28 + 54 * (norm * norm);   // subtle concave depth arc
+      const rackRotX = 4.5;
+      const rackZIndex = 1 + depthFromEdge;     // physically accurate painter's order (leading edge overlaps outer neighbor's receding back)
+
+      // Sequential 1..8 unfold timing across cardUnfoldProg (0.04 -> 0.90)
+      const unfoldStart = 0.04 + idx * 0.085;
+      const unfoldDur = 0.265;
+
+      // 2) Subsequent folder-pack timing (rightmost columns enter folder first)
       const orderFromRight = 3 - col;  // 0 for col 3, 3 for col 0
       const start = orderFromRight * 0.115 + row * 0.045;
       const duration = 0.52;
       return {
         el,
+        idx,
         row,
         col,
+        isLeft,
+        rackDx: rackX - cx,
+        rackDy: rackY - cy,
+        rackZ,
+        rackRotY,
+        rackRotX,
+        rackScale,
+        rackZIndex,
+        unfoldStart,
+        unfoldDur,
         dx: folderCenterX - cx,
         dy: folderCenterY - cy,
         start,
@@ -1426,31 +1499,56 @@
       orbitFolder,
       orbitCenterX,
       cardsStartX,
+      cardsPinOffset,
       cards
     };
   }
 
-  function updateCardsIntoFolder(hOffset) {
+  function mapHorizontalScroll(hScroll) {
+    if (!packMetrics.ready || cardsUnfoldDist <= 0 || isEditing || reducedMotion) {
+      return { hTrackOffset: Math.min(trackDist, hScroll), cardUnfoldProg: 1 };
+    }
+    const pin = packMetrics.cardsPinOffset;
+    if (hScroll <= pin) {
+      return { hTrackOffset: hScroll, cardUnfoldProg: 0 };
+    }
+    if (hScroll < pin + cardsUnfoldDist) {
+      return {
+        hTrackOffset: pin,
+        cardUnfoldProg: clamp01((hScroll - pin) / cardsUnfoldDist)
+      };
+    }
+    return {
+      hTrackOffset: Math.min(trackDist, hScroll - cardsUnfoldDist),
+      cardUnfoldProg: 1
+    };
+  }
+
+  function updateCardsIntoFolder(hTrackOffset, cardUnfoldProg) {
     if (!packMetrics.ready) return;
     const vw = window.innerWidth || 1280;
-    const { folderEl, folderCenterX, orbitFolder, orbitCenterX, cards } = packMetrics;
+    const { folderEl, folderCenterX, orbitFolder, orbitCenterX, cardsPinOffset, cards } = packMetrics;
 
     // Auto-reveal Work-Profiling burgundy fill & 3D Coming Soon orbit ring as soon as it scrolls into view
     if (orbitFolder) {
       if (isEditing) {
         orbitFolder.classList.remove("is-scroll-revealed");
       } else {
-        const orbitScreenX = (vw - hOffset) + orbitCenterX;
+        const orbitScreenX = (vw - hTrackOffset) + orbitCenterX;
         orbitFolder.classList.toggle("is-scroll-revealed", orbitScreenX <= vw * 0.80);
       }
     }
 
-    // Keep all 8 cards upright and stationary while in Edit Text mode
+    // Keep all 8 cards upright and stationary while in Edit Text mode or reduced-motion
     if (isEditing || reducedMotion) {
       cards.forEach(({ el }) => {
         el.style.transform = "none";
         el.style.opacity = "1";
+        el.style.zIndex = "";
         el.style.pointerEvents = "auto";
+        el.style.setProperty("--stand", "0");
+        el.style.setProperty("--unfold-glow", "0");
+        el.classList.remove("is-unfolding");
       });
       if (folderEl) {
         folderEl.style.transform = "";
@@ -1459,15 +1557,68 @@
       return;
     }
 
-    // Current viewport X position of the Self-Profiling folder center
-    const folderScreenX = (vw - hOffset) + folderCenterX;
-    // Start sweeping cards in as the Self-Profiling folder enters from the right edge,
-    // finish cleanly right as Why -> How -> Archive centers on screen
-    const startX = vw * 1.06;
+    // Phase 1: 8 Cards lined up sideways in a 3D glass rack -> sequentially unfold (1 -> 8) into 4x2 grid
+    if (cardUnfoldProg < 0.9995) {
+      cards.forEach((c) => {
+        const u = clamp01((cardUnfoldProg - c.unfoldStart) / c.unfoldDur);
+
+        if (u >= 0.9995) {
+          c.el.style.transform = "none";
+          c.el.style.opacity = "1";
+          c.el.style.zIndex = "";
+          c.el.style.pointerEvents = "auto";
+          c.el.style.setProperty("--stand", "0");
+          c.el.style.setProperty("--unfold-glow", "0");
+          c.el.classList.remove("is-unfolding");
+          return;
+        }
+
+        const easePos = 1 - Math.pow(1 - u, 3);
+        const easeRot = easeInOutCubic(u);
+        const invPos = 1 - easePos;
+        const invRot = 1 - easeRot;
+        const swingArc = Math.sin(u * Math.PI);
+
+        const tx = c.rackDx * invPos;
+        const ty = c.rackDy * invPos - swingArc * 18;
+        const tz = c.rackZ * invPos + swingArc * 115;
+        const rotY = c.rackRotY * invRot;
+        const rotX = c.rackRotX * invRot;
+        const rotZ = (c.isLeft ? -1 : 1) * swingArc * 2.2;
+        const scale = 1 + (c.rackScale - 1) * invPos + swingArc * 0.03;
+
+        c.el.style.transform =
+          `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, ${tz.toFixed(2)}px) ` +
+          `rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) rotateZ(${rotZ.toFixed(2)}deg) ` +
+          `scale(${scale.toFixed(4)})`;
+        c.el.style.opacity = "1";
+        c.el.style.zIndex = u > 0.005 ? String(20 + c.idx) : String(c.rackZIndex);
+        c.el.style.pointerEvents = u > 0.85 ? "auto" : "none";
+        c.el.style.setProperty("--stand", invRot.toFixed(4));
+        c.el.style.setProperty("--unfold-glow", swingArc.toFixed(4));
+        c.el.classList.toggle("is-unfolding", u > 0.01 && u < 0.96);
+      });
+
+      if (folderEl) {
+        folderEl.style.transform = "";
+        folderEl.classList.remove("is-receiving", "is-filled");
+      }
+      return;
+    }
+
+    // Phase 2: All 8 cards unfolded flat -> sweep into the Self-Profiling 3D folder as Why -> How -> Archive enters
+    const folderScreenX = (vw - hTrackOffset) + folderCenterX;
+    const folderScreenXAtPin = (vw - cardsPinOffset) + folderCenterX;
+    const startX = Math.min(vw * 1.06, folderScreenXAtPin - 24);
     const endX = vw * 0.28;
     const packProg = clamp01((startX - folderScreenX) / Math.max(240, startX - endX));
 
     cards.forEach((c) => {
+      c.el.style.zIndex = "";
+      c.el.style.setProperty("--stand", "0");
+      c.el.style.setProperty("--unfold-glow", "0");
+      c.el.classList.remove("is-unfolding");
+
       const u = clamp01((packProg - c.start) / c.duration);
 
       if (u <= 0.0005) {
@@ -1548,7 +1699,9 @@
     const vh = window.innerHeight || 800;
     const vw = window.innerWidth || 1280;
     verticalDist = Math.round(vh * (vw <= 640 ? 3.4 : 4.1));
-    horizontalDist = horizontalTrack ? Math.max(vw, horizontalTrack.scrollWidth) : vw;
+    trackDist = horizontalTrack ? Math.max(vw, horizontalTrack.scrollWidth) : vw;
+    cardsUnfoldDist = (isEditing || reducedMotion) ? 0 : Math.round(vh * (vw <= 640 ? 1.35 : 1.75));
+    horizontalDist = trackDist + cardsUnfoldDist;
     dropDist = Math.round(vh * (vw <= 640 ? 3.2 : 3.9));
     stringDist = Math.round(vh * (vw <= 640 ? 0.65 : 0.78));
     zoomDist = Math.round(vh * (vw <= 640 ? 3.2 : 3.8));
@@ -2141,6 +2294,9 @@
     const vw = window.innerWidth || 1280;
     const vh = window.innerHeight || 800;
 
+    // Split raw horizontal scroll into pinned 3D card-rack unfold window + smooth horizontal track translation
+    const { hTrackOffset, cardUnfoldProg } = mapHorizontalScroll(hOffset);
+
     // Keep Junior->Senior on unified Dark black / Light white studio background (no burgundy wall crossfade)
     if (seniorRedBg) {
       seniorRedBg.style.opacity = "0";
@@ -2163,21 +2319,21 @@
     const cardsStartX = packMetrics.cardsStartX || vw * 0.36;
     let lensStageShift = 0;
     if (winaidLayer) {
-      const cardsScreenX = (vw - hOffset) + cardsStartX;
+      const cardsScreenX = (vw - hTrackOffset) + cardsStartX;
       const followRange = Math.max(140, cardsStartX + vw * 0.14);
-      const followProg = clamp01(hOffset / followRange);
+      const followProg = clamp01(hTrackOffset / followRange);
       const followShift = followProg * (vw * 0.23);
       const exitShift = Math.max(0, vw * 0.86 - cardsScreenX) * 1.18;
       lensStageShift = Math.min(vw + 60, followShift + exitShift);
-      winaidLayer.style.transform = hOffset > 0.5 ? `translate3d(${(-lensStageShift).toFixed(2)}px, 0, 0)` : "none";
+      winaidLayer.style.transform = hTrackOffset > 0.5 ? `translate3d(${(-lensStageShift).toFixed(2)}px, 0, 0)` : "none";
       winaidLayer.style.visibility = (currentFilmProgress < 0.04 || lensStageShift >= vw + 40) ? "hidden" : "visible";
-      if (hOffset > 10 && lensStageShift >= vw * 0.58) {
+      if (hTrackOffset > 10 && lensStageShift >= vw * 0.58) {
         winaidInteractiveActive = false;
       }
     }
 
     if (horizontalLayer) {
-      const x = vw - hOffset;
+      const x = vw - hTrackOffset;
       horizontalLayer.dataset.panY = panY.toFixed(2);
       horizontalLayer.style.transform = `translate3d(${x.toFixed(2)}px, ${(-panY).toFixed(2)}px, 0)`;
       horizontalLayer.classList.toggle("is-active", hOffset > 20 && panProg < 0.55);
@@ -2186,7 +2342,7 @@
     // Pull & shrink "Profiling / why we work / 일하는 마음을 프로파일링 하다." cleanly into the exact center of the camera lens!
     const suckStart = Math.max(110, cardsStartX * 0.48);
     const suckEnd = Math.max(suckStart + 180, cardsStartX * 1.04);
-    const suckRaw = (isEditing || hOffset <= 8) ? 0 : clamp01((hOffset - suckStart) / (suckEnd - suckStart));
+    const suckRaw = (isEditing || hTrackOffset <= 8) ? 0 : clamp01((hTrackOffset - suckStart) / (suckEnd - suckStart));
     const suckEase = reducedMotion ? (suckRaw > 0.35 ? 1 : 0) : easeInOutCubic(suckRaw);
 
     if (introCopy && introCopyAnchor && (winaidTopPhoto || winaidFloorMagStage)) {
@@ -2229,7 +2385,7 @@
     }
 
     // Gently clear the giant floor letters inside the lens as the tiny micro-focused intro title enters center focus
-    if (winaidLensRefractWrap && hOffset > 8) {
+    if (winaidLensRefractWrap && hTrackOffset > 8) {
       const baseOp = parseFloat(winaidLensRefractWrap.style.opacity || "1") || 0;
       const dimmedOp = baseOp * (1 - suckEase * 0.86);
       winaidLensRefractWrap.style.opacity = dimmedOp.toFixed(4);
@@ -2244,7 +2400,7 @@
     }
 
     // Radiate ultra-thin forensic hairlines from the left camera lens rim onto "Profiling why we work"
-    updateProfilingRays(hOffset, vw, suckRaw);
+    updateProfilingRays(hTrackOffset, vw, suckRaw);
 
     // Seamless vertical wall.png -> Evidence_Board-001.png
     if (wallEvidenceLayer) {
@@ -2291,8 +2447,8 @@
     magState.inHorizontal = hOffset > 20 && !inPerformance;
     syncMagnifierVisibility();
 
-    // Animate the 8 Self-Profiling cards arcing & tucking into the Self-Profiling folder
-    updateCardsIntoFolder(hOffset);
+    // Animate the 8 Self-Profiling cards: 3D sideways rack -> sequential 1..8 unfold -> tuck into Self-Profiling folder
+    updateCardsIntoFolder(hTrackOffset, cardUnfoldProg);
 
     // Scroll-driven crimson highlighter sweep under "문화 개선으로 조직 성장 기여"
     // Completes 100% by the time Junior -> Senior centers on screen (right before red_paper & paper detach!)
