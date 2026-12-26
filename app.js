@@ -1462,9 +1462,9 @@
       const rackRotX = 4.5;
       const rackZIndex = 1 + depthFromEdge;     // physically accurate painter's order (leading edge overlaps outer neighbor's receding back)
 
-      // Sequential 1..8 unfold timing across cardUnfoldProg (0.04 -> 0.90)
-      const unfoldStart = 0.04 + idx * 0.085;
-      const unfoldDur = 0.265;
+      // Sequential 1..8 unfold timing across cardUnfoldProg (0.01 -> 0.975 for instant response on 1-scroll unfold!)
+      const unfoldStart = 0.01 + idx * 0.095;
+      const unfoldDur = 0.30;
 
       // 2) Subsequent folder-pack timing (rightmost columns enter folder first)
       const orderFromRight = 3 - col;  // 0 for col 3, 3 for col 0
@@ -2540,6 +2540,8 @@
   //     Stop 1 (0.568): Eye-Level floor landing (1 downward scroll from Hero)
   //     Stop 2 (0.910): 90° Overhead Top-View prism lens (1 fast downward scroll from floor landing!)
   //     Stop 3 (lensFocusPx): "Profiling why we work" swoops dead-center into lens at 3x size in 1 scroll!
+  //     Stop 4 (cardsRackPx): 8 cards lined up sideways dead-center in 3D frosted-glass rack!
+  //     Stop 5 (cardsUnfoldEndPx): All 8 cards cascade open sequentially (1 -> 8) in ONE single scroll!
   // ------------------------------------------------------------------------
   const DROP_LAND_VPROG = 0.568;
   const TOP_VIEW_VPROG = 0.910;
@@ -2562,6 +2564,16 @@
     const suckStart = Math.max(110, cardsStartX * 0.48);
     const suckEnd = Math.max(suckStart + 180, cardsStartX * 1.04);
     return verticalDist + Math.min(horizontalDist, suckEnd);
+  }
+
+  function getCardsRackPx() {
+    if (!packMetrics.ready || cardsUnfoldDist <= 0) return getLensFocusPx();
+    return verticalDist + packMetrics.cardsPinOffset;
+  }
+
+  function getCardsUnfoldEndPx() {
+    if (!packMetrics.ready || cardsUnfoldDist <= 0) return getLensFocusPx();
+    return verticalDist + packMetrics.cardsPinOffset + cardsUnfoldDist;
   }
 
   function evalWinaidDropCurve(t) {
@@ -2619,6 +2631,8 @@
     const landPx = verticalDist * DROP_LAND_VPROG;
     const topPx = verticalDist * TOP_VIEW_VPROG;
     const focusPx = getLensFocusPx();
+    const rackPx = getCardsRackPx();
+    const unfoldEndPx = getCardsUnfoldEndPx();
 
     let toPx = landPx;
     let toV = DROP_LAND_VPROG;
@@ -2635,6 +2649,22 @@
       toPx = focusPx;
       toV = 1;
       duration = 620; // Single silky scroll bringing "Profiling why we work" dead-center into the lens!
+    } else if (resolvedMode === "cards-rack") {
+      toPx = rackPx;
+      toV = 1;
+      duration = 640; // Single scroll gliding the 8 sideways-queued 3D glass cards dead-center!
+    } else if (resolvedMode === "cards-unfold") {
+      toPx = unfoldEndPx;
+      toV = 1;
+      duration = 920; // Single scroll cascading all 8 cards open sequentially (1 -> 8) into 4x2 grid!
+    } else if (resolvedMode === "back-to-rack") {
+      toPx = rackPx;
+      toV = 1;
+      duration = 760; // Single upward scroll folding all 8 cards smoothly back into the 3D rack!
+    } else if (resolvedMode === "back-to-lens-focus") {
+      toPx = focusPx;
+      toV = 1;
+      duration = 600;
     } else if (resolvedMode === "back-to-topview") {
       toPx = topPx;
       toV = TOP_VIEW_VPROG;
@@ -2668,10 +2698,14 @@
         const curveV = evalWinaidDropCurve(t);
         const v = dropAnim.fromV + (curveV / DROP_LAND_VPROG) * (DROP_LAND_VPROG - dropAnim.fromV);
         px = v * verticalDist;
-      } else if (dropAnim.mode === "topview" || dropAnim.mode === "lens-focus") {
+      } else if (dropAnim.mode === "topview" || dropAnim.mode === "lens-focus" || dropAnim.mode === "cards-rack") {
         // Snappy cinema curve: fast responsive lift-off, crisp magnetic settle
-        const easeFast = 1 - Math.pow(1 - t, 3.2);
+        const easeFast = 1 - Math.pow(1 - t, 3.0);
         px = dropAnim.fromPx + (dropAnim.toPx - dropAnim.fromPx) * easeFast;
+      } else if (dropAnim.mode === "cards-unfold") {
+        // Even, rhythmic domino wave so cards 1..8 peel open one after another at crisp equal cadence!
+        const easeDomino = 0.45 * t + 0.55 * easeInOutCubic(t);
+        px = dropAnim.fromPx + (dropAnim.toPx - dropAnim.fromPx) * easeDomino;
       } else {
         const easeBack = easeInOutCubic(t);
         px = dropAnim.fromPx + (dropAnim.toPx - dropAnim.fromPx) * easeBack;
@@ -2685,11 +2719,13 @@
       if (t < 1) {
         dropAnim.raf = requestAnimationFrame(step);
       } else {
+        const finishedMode = dropAnim.mode;
         dropAnim.active = false;
         dropAnim.mode = "";
         dropAnim.raf = null;
         // Brief guard so lingering trackpad inertia from the same flick doesn't overshoot the stop
-        dropAnim.cooldownUntil = performance.now() + 240;
+        const guardMs = (finishedMode === "cards-rack" || finishedMode === "cards-unfold") ? 280 : 240;
+        dropAnim.cooldownUntil = performance.now() + guardMs;
       }
     };
 
@@ -2702,6 +2738,9 @@
     const landPx = verticalDist * DROP_LAND_VPROG;
     const topPx = verticalDist * TOP_VIEW_VPROG;
     const focusPx = getLensFocusPx();
+    const hasCardRack = packMetrics.ready && cardsUnfoldDist > 0;
+    const rackPx = getCardsRackPx();
+    const unfoldEndPx = getCardsUnfoldEndPx();
 
     if (dir === "down") {
       // 1) Before floor landing -> one-scroll drop straight to floor landing!
@@ -2719,18 +2758,38 @@
         triggerOneScrollDrop("lens-focus");
         return true;
       }
+      // 4) At Lens Focus -> one single scroll gliding the 8 sideways-lined 3D cards dead-center!
+      if (hasCardRack && scrollPx < rackPx - 28) {
+        triggerOneScrollDrop("cards-rack");
+        return true;
+      }
+      // 5) At 3D Sideways Card Rack -> ONE single scroll unfolds all 8 cards sequentially (1 -> 8) into 4x2 grid!
+      if (hasCardRack && scrollPx < unfoldEndPx - 28) {
+        triggerOneScrollDrop("cards-unfold");
+        return true;
+      }
     } else if (dir === "up") {
-      // 1) At lens-focus (or mid-pull) -> one single scroll back to 90° Top-View!
+      // 1) At unfolded 8-card grid -> one single upward scroll folds all 8 cards back into 3D sideways rack!
+      if (hasCardRack && scrollPx > rackPx + 36 && scrollPx <= unfoldEndPx + 48) {
+        triggerOneScrollDrop("back-to-rack");
+        return true;
+      }
+      // 2) At 3D sideways card rack -> one single upward scroll returns cleanly to Lens Focus!
+      if (hasCardRack && scrollPx > focusPx + 36 && scrollPx <= rackPx + 36) {
+        triggerOneScrollDrop("back-to-lens-focus");
+        return true;
+      }
+      // 3) At lens-focus (or mid-pull) -> one single scroll back to 90° Top-View!
       if (scrollPx > topPx + 36 && scrollPx <= focusPx + 42) {
         triggerOneScrollDrop("back-to-topview");
         return true;
       }
-      // 2) At Top-View (or mid-crane) -> one fast scroll back down to Eye-Level floor landing!
+      // 4) At Top-View (or mid-crane) -> one fast scroll back down to Eye-Level floor landing!
       if (scrollPx > landPx + 36 && scrollPx <= topPx + 36) {
         triggerOneScrollDrop("back-to-land");
         return true;
       }
-      // 3) At floor landing (or mid-drop) -> one scroll back to Hero!
+      // 5) At floor landing (or mid-drop) -> one scroll back to Hero!
       if (scrollPx > 10 && scrollPx <= landPx + 36) {
         triggerOneScrollDrop("back-to-hero");
         return true;
