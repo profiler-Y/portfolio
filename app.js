@@ -1950,72 +1950,13 @@
       });
     }
 
-    // Detached Falling Paper Card ("조직이 더 잘 일할 수 있도록 만드는 사람")
-    // Starts detaching right after red_paper.png completes (dProg: 0.145 -> 0.880), flutters past wall.png -> exits bottom
-    if (paperMetrics.ready && fallingPaperCard && paperMetrics.sourceCard) {
-      const fallT = clamp01((dProg - 0.145) / (0.880 - 0.145));
-
-      if (fallT <= 0.001 || isEditing) {
-        paperMetrics.sourceCard.classList.remove("is-detached");
-        fallingPaperCard.style.visibility = "hidden";
-        fallingPaperCard.style.opacity = "0";
-      } else {
-        paperMetrics.sourceCard.classList.add("is-detached");
-
-        const startLeft = paperMetrics.startLeft;
-        const startTop = paperMetrics.startTop;
-        const cardW = paperMetrics.width;
-        const cardH = paperMetrics.height;
-
-        fallingPaperCard.style.width = `${cardW.toFixed(1)}px`;
-        fallingPaperCard.style.minHeight = `${cardH.toFixed(1)}px`;
-
-        if (fallT >= 0.999) {
-          fallingPaperCard.style.visibility = "hidden";
-          fallingPaperCard.style.opacity = "0";
-        } else {
-          fallingPaperCard.style.visibility = "visible";
-
-          // Drift smoothly toward center of wall.png (aligned with the 3 downward arrows) with leaf-flutter sway
-          const centerLeft = (vw - cardW) * 0.5;
-          const driftX = smoothstep(0.05, 0.58, fallT);
-          const swayAmp = reducedMotion ? 0 : Math.min(76, vw * 0.058);
-          const swayX = Math.sin(fallT * Math.PI * 2.35) * swayAmp * Math.sin(fallT * Math.PI);
-          const curX = startLeft + (centerLeft - startLeft) * driftX + swayX;
-
-          // Natural paper drop curve: slow peel (0..0.22), steady float across wall.png (0.22..0.66), final plunge off bottom (0.66..1.0)
-          const endY = vh + cardH + 110;
-          const midY = vh * 0.44 - cardH * 0.5;
-          let curY;
-          if (fallT < 0.22) {
-            const t1 = fallT / 0.22;
-            curY = startTop + (midY - startTop) * 0.36 * (t1 * t1);
-          } else if (fallT < 0.66) {
-            const t2 = (fallT - 0.22) / 0.44;
-            const yStart2 = startTop + (midY - startTop) * 0.36;
-            const yEnd2 = vh * 0.62;
-            curY = yStart2 + (yEnd2 - yStart2) * t2;
-          } else {
-            const t3 = (fallT - 0.66) / 0.34;
-            const yStart3 = vh * 0.62;
-            curY = yStart3 + (endY - yStart3) * (t3 * t3);
-          }
-
-          // Realistic 3D fluttering paper tilt & tumble
-          const peelTilt = reducedMotion ? 0 : smoothstep(0, 0.16, fallT) * -7.5;
-          const flutterZ = reducedMotion ? 0 : Math.sin(fallT * Math.PI * 2.35) * 13 * Math.sin(fallT * Math.PI);
-          const flutterX = reducedMotion ? 0 : Math.sin(fallT * Math.PI * 1.9) * 22 * Math.sin(fallT * Math.PI);
-          const flutterY = reducedMotion ? 0 : Math.cos(fallT * Math.PI * 2.1) * 15 * Math.sin(fallT * Math.PI);
-          const scale = 1 - smoothstep(0.15, 0.85, fallT) * 0.08;
-          const opacity = 1 - smoothstep(0.80, 0.98, fallT);
-
-          fallingPaperCard.style.opacity = opacity.toFixed(4);
-          fallingPaperCard.style.transform =
-            `translate3d(${curX.toFixed(2)}px, ${curY.toFixed(2)}px, 0) ` +
-            `rotateX(${flutterX.toFixed(2)}deg) rotateY(${flutterY.toFixed(2)}deg) rotateZ(${(peelTilt + flutterZ).toFixed(2)}deg) ` +
-            `scale(${scale.toFixed(4)})`;
-        }
-      }
+    // Keep Senior card #1 ("조직이 더 잘 일할 수 있도록 만드는 사람") anchored in its grid slot (no detach / fall)
+    if (paperMetrics.sourceCard) {
+      paperMetrics.sourceCard.classList.remove("is-detached");
+    }
+    if (fallingPaperCard) {
+      fallingPaperCard.style.visibility = "hidden";
+      fallingPaperCard.style.opacity = "0";
     }
   }
 

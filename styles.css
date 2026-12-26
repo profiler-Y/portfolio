@@ -1970,7 +1970,7 @@ body.is-editing .tab-performance:hover .tab-label {
 }
 
 .wha-word-accent {
-  color: #8ca7bc;
+  color: #e6243a;
 }
 
 .wha-title-arrow {
@@ -1993,7 +1993,7 @@ body.is-editing .tab-performance:hover .tab-label {
 }
 
 .wha-highlight {
-  color: #8ca7bc;
+  color: #e6243a;
 }
 
 .wha-folders {
@@ -2686,7 +2686,7 @@ body.is-editing .wall-en-line {
   cursor: text;
 }
 
-/* Scroll-revealed #90adc1 Korean overlay text (exact coordinates from wall_002.png) */
+/* Scroll-revealed red Korean overlay text over Structural / Brand / AI display typography */
 .wall-ko-overlay {
   position: absolute;
   inset: 0;
@@ -2701,7 +2701,7 @@ body.is-editing .wall-en-line {
   font-size: 1.08cqw;
   line-height: 1.2;
   letter-spacing: -0.02em;
-  color: #90adc1;
+  color: #e6243a;
   white-space: nowrap;
   opacity: 0;
   transform: translate(-50%, -50%) translateY(10px);
@@ -4083,7 +4083,7 @@ html[data-theme="light"] .profile-card-body {
 /* Why -> How -> Archive Light Frosted Glass Folders */
 html[data-theme="light"] .wha-word-accent,
 html[data-theme="light"] .wha-highlight {
-  color: #4f6f87;
+  color: #b8142a;
 }
 
 html[data-theme="light"] .wha-title-arrow,
@@ -4126,7 +4126,7 @@ html[data-theme="light"] .wha-card-en {
 }
 
 html[data-theme="light"] .wha-folder-card.is-burgundy .wha-card-en {
-  color: #4f6f87;
+  color: #b8142a;
 }
 
 html[data-theme="light"] body:not(.is-editing) .wha-folder-card.has-hover-reveal:hover .wha-card-title,
@@ -4228,9 +4228,9 @@ html[data-theme="light"] .fp-en {
   color: rgba(0, 0, 0, 0.56);
 }
 
-/* Wall & Evidence Board in Light Mode (unified studio white + dark ink & crisp hairlines) */
+/* Wall & Evidence Board in Light Mode (unified studio white + dark ink & crisp red accent) */
 html[data-theme="light"] .wall-ko-line {
-  color: #4f6f87;
+  color: #b8142a;
   text-shadow: none;
 }
 
