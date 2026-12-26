@@ -1184,7 +1184,7 @@ html[data-theme="light"] .hero-moru-red-orb {
 }
 
 /* Elliptical Optical Glass Aperture on Landed Frameless Side Lens (flush inside lense_side_2_clear.png upper crystal rim)
-   Applies the exact same #camera-lens-prism 7-band continuous spectral optical refraction as Top-View! */
+   Uses dedicated aspect-ratio-matched #camera-lens-prism-side so 4:1 foreshortened letters stay crisp & refined! */
 .winaid-side-lens-aperture {
   position: absolute;
   left: 12.8%;
@@ -1197,6 +1197,10 @@ html[data-theme="light"] .hero-moru-red-orb {
   background-color: var(--bg-studio);
   opacity: 0;
   will-change: opacity;
+}
+
+.winaid-side-lens-aperture .winaid-lens-prism-canvas {
+  filter: url(#camera-lens-prism-side);
 }
 
 .winaid-side-lens-refract-wrap {
@@ -4123,6 +4127,10 @@ html[data-theme="light"] .winaid-side-lens-aperture {
 html[data-theme="light"] .winaid-lens-prism-canvas {
   background-color: #efeeed;
   filter: url(#camera-lens-prism-light);
+}
+
+html[data-theme="light"] .winaid-side-lens-aperture .winaid-lens-prism-canvas {
+  filter: url(#camera-lens-prism-side-light);
 }
 
 html[data-theme="light"] .winaid-lens-sheen {
