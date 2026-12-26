@@ -2018,9 +2018,14 @@
       seniorSlide.classList.remove("is-red-bg");
     }
 
-    // Beat 1+ (dProg: 0.145 -> 0.920): Vertical pan from red_paper Junior/Senior -> wall.png -> Evidence_Board-001.png
+    // Beat 1+ (dProg: 0.145 -> 0.920): Vertical pan from Junior/Senior -> wall.png -> Evidence_Board-001.png
     const panProg = clamp01((dProg - 0.145) / (0.920 - 0.145));
     const panY = panProg * (vh * 2);
+
+    // Smoothly hide fixed top header once transitioning from Junior->Senior into the vertical scroll sequence
+    if (siteHeader) {
+      siteHeader.classList.toggle("is-hidden-vertical", panProg > 0.01);
+    }
 
     // Keep Top-View Camera Lens following cleanly alongside "Profiling why we work"
     // right up until the Self-Profiling cards begin entering from the right!
@@ -2589,7 +2594,8 @@
         performanceIframe.style.height = `${Math.ceil(data.height)}px`;
       } else if (data.type === "cnp-dashboard-scroll-to" && typeof data.offsetTop === "number") {
         const iframeTop = performanceIframe.getBoundingClientRect().top + window.scrollY;
-        const headerOffset = siteHeader ? siteHeader.offsetHeight + 16 : 84;
+        const headerHidden = siteHeader && siteHeader.classList.contains("is-hidden-vertical");
+        const headerOffset = (siteHeader && !headerHidden) ? siteHeader.offsetHeight + 16 : 20;
         window.scrollTo({
           top: Math.max(0, Math.round(iframeTop + data.offsetTop - headerOffset)),
           behavior: "smooth"
