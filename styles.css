@@ -157,17 +157,17 @@ button {
   opacity: 1;
 }
 
-/* Pure Flat #1a1a1a Hero Page Backdrop (zero gradients) */
+/* Exact Seamless #101010 Studio Backdrop matching hero_glass.png edges (zero seam on ultrawide & mobile) */
 .glass-studio-backdrop {
   position: absolute;
   inset: 0;
   z-index: 0;
   pointer-events: none;
   overflow: hidden;
-  background: #1a1a1a;
+  background: #101010;
 }
 
-/* Coordinate-locked 5692:3200 3D Glass Stage (exact 1:1 lock with hero tabs & logo) */
+/* Coordinate-locked 16:9 Stage (1:1 lock with hero_glass.png 2688x1512, tabs & logo) */
 .glass-dossier-stage {
   position: relative;
   z-index: 2;
@@ -189,8 +189,59 @@ button {
   position: absolute;
   inset: 0;
   perspective: 1450px;
-  perspective-origin: 54% 52%;
+  perspective-origin: 50% 54%;
   transform-style: preserve-3d;
+  will-change: transform;
+}
+
+/* Photorealistic Studio-Rendered Glass Dossier Plate (hero_glass.png + seamless mobile fluted bottom tail) */
+.hero-glass-plate {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 62%;
+  will-change: transform, opacity;
+}
+
+.hero-glass-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+  pointer-events: none;
+}
+
+/* Seamless vertically-mirrored fluted Moru continuation below 16:9 frame so mobile portrait never cuts off */
+.hero-glass-bottom-tail {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 99.6%;
+  height: 140%;
+  pointer-events: none;
+  background-image: url("assets/hero_glass.png");
+  background-size: 100% 340%;
+  background-repeat: no-repeat;
+  background-position: center bottom;
+  transform: scaleY(-1);
+}
+
+/* Subtle interactive glass specular sheen gliding over hero_glass.png on pointer movement */
+.hero-glass-sheen {
+  position: absolute;
+  inset: -12%;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  opacity: 0.42;
+  background:
+    linear-gradient(118deg,
+      transparent 28%,
+      rgba(255, 255, 255, 0.025) 40%,
+      rgba(255, 255, 255, 0.12) 48%,
+      rgba(255, 255, 255, 0.025) 56%,
+      transparent 68%);
+  transform: translate3d(var(--sheen-x, 0%), var(--sheen-y, 0%), 0);
   will-change: transform;
 }
 
@@ -1204,11 +1255,11 @@ button {
   font-family: var(--font-serif);
   font-weight: 400;
   font-style: normal;
-  font-size: 2.54cqw;
+  font-size: 2.35cqw;
   line-height: 1;
   letter-spacing: -0.014em;
-  color: rgba(249, 242, 243, 0.94);
-  text-shadow: 0 1px 12px rgba(24, 5, 8, 0.55);
+  color: rgba(249, 245, 245, 0.94);
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.65);
   white-space: nowrap;
   transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
 }
@@ -1224,30 +1275,30 @@ body.is-editing .folder-tab:hover .tab-label {
   opacity: 1;
 }
 
-/* Exact pixel-measured coordinates from hero_page_1218.png (5692x3200) */
+/* Exact pixel-measured coordinates aligned inside the 5 staggered glass tabs of hero_glass.png (2688x1512) */
 .tab-qa {
-  left: 62.30%;
-  top: 14.50%;
+  left: 55.6%;
+  top: 26.2%;
 }
 
 .tab-future-vision {
-  left: 76.32%;
-  top: 25.02%;
+  left: 63.6%;
+  top: 33.4%;
 }
 
 .tab-role-expansion {
-  left: 45.80%;
-  top: 35.62%;
+  left: 39.2%;
+  top: 40.6%;
 }
 
 .tab-proactive {
-  left: 70.61%;
-  top: 44.83%;
+  left: 59.6%;
+  top: 48.8%;
 }
 
 .tab-performance {
-  left: 70.31%;
-  top: 59.77%;
+  left: 60.2%;
+  top: 57.6%;
 }
 
 /* Subtle Vertical Scroll Cue along right edge (seamlessly hands off to Film HUD) */
@@ -3658,97 +3709,33 @@ html[data-theme="light"] .header-right {
   color: rgba(23, 22, 22, 0.78);
 }
 
-/* Pure Flat #f3f2ee Hero Backdrop + Colorless Clear Back Glass Sheets + Glowing Red Moru Front Sheet */
+/* Keep Hero dark studio seamless with hero_glass.png (#101010) in Light Mode; switch cleanly to bright alabaster once scrolled! */
+html[data-theme="light"] .site-header:not(.is-scrolled) .header-col {
+  color: #f2f1ef;
+}
+
+html[data-theme="light"] .site-header:not(.is-scrolled) .header-center,
+html[data-theme="light"] .site-header:not(.is-scrolled) .header-right {
+  color: rgba(242, 241, 239, 0.78);
+}
+
 html[data-theme="light"] .glass-studio-backdrop {
-  background: #f3f2ee;
-}
-
-html[data-theme="light"] .glass-sheet {
-  filter: drop-shadow(-8px 10px 20px rgba(23, 22, 22, 0.09));
-}
-
-html[data-theme="light"] .glass-sheet-fill {
-  background:
-    linear-gradient(150deg,
-      rgba(255, 255, 255, 0.42) 0%,
-      rgba(255, 255, 255, 0.22) 24%,
-      rgba(255, 255, 255, 0.10) 56%,
-      rgba(255, 255, 255, 0.18) 100%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.88),
-    inset 1px 0 0 rgba(255, 255, 255, 0.62);
-}
-
-html[data-theme="light"] .glass-bevel-body {
-  stroke: rgba(23, 22, 22, 0.12);
-  filter: none;
-}
-
-html[data-theme="light"] .glass-bevel-core {
-  stroke: rgba(255, 255, 255, 0.72);
-}
-
-html[data-theme="light"] .glass-rim-outer,
-html[data-theme="light"] .glass-rim-left {
-  stroke: rgba(23, 22, 22, 0.28);
-  filter: none;
-}
-
-html[data-theme="light"] .glass-rim-outer.is-front,
-html[data-theme="light"] .glass-rim-left.is-front {
-  stroke: rgba(23, 22, 22, 0.42);
-  filter: none;
-}
-
-html[data-theme="light"] .glass-sheet-fill::before {
-  background: linear-gradient(90deg,
-      rgba(255, 255, 255, 0.94) 0%,
-      rgba(23, 22, 22, 0.16) 44%,
-      rgba(255, 255, 255, 0.72) 78%,
-      transparent 100%);
-}
-
-html[data-theme="light"] .ghost-code {
-  color: rgba(23, 22, 22, 0.42);
-}
-
-html[data-theme="light"] .ghost-card-outline {
-  border-color: rgba(23, 22, 22, 0.16);
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0.08));
-}
-
-html[data-theme="light"] .ghost-lines span {
-  background: rgba(23, 22, 22, 0.18);
-}
-
-html[data-theme="light"] .glass-sheet-5 .glass-sheet-fill {
-  background:
-    linear-gradient(180deg,
-      rgba(22, 16, 17, 0.72) 0%,
-      rgba(16, 11, 12, 0.82) 26%,
-      rgba(12, 9, 10, 0.88) 100%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.56),
-    inset 1px 0 0 rgba(255, 255, 255, 0.36);
+  background: #101010;
 }
 
 html[data-theme="light"] .hero-scroll-arrow {
-  color: rgba(23, 22, 22, 0.86);
+  color: rgba(242, 241, 239, 0.9);
 }
 
 html[data-theme="light"] .hero-scroll-arrow:hover,
 html[data-theme="light"] .hero-scroll-arrow:focus-visible {
-  color: #5b1c1f;
+  color: #ffffff;
 }
 
-html[data-theme="light"] .tab-label {
-  color: #171616;
-  text-shadow: none;
-}
-
+html[data-theme="light"] .tab-label,
 html[data-theme="light"] .tab-performance .tab-label {
-  color: #f7f5f2;
-  text-shadow: 0 2px 10px rgba(34, 8, 12, 0.35);
+  color: rgba(249, 245, 245, 0.94);
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.65);
 }
 
 html[data-theme="light"] .scroll-cue {

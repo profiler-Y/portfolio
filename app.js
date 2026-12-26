@@ -69,6 +69,7 @@
   const glassStudioBackdrop = filmLayer ? filmLayer.querySelector(".glass-studio-backdrop") : null;
   const glassDossierStage = document.getElementById("glass-dossier-stage");
   const glassStack3d = document.getElementById("glass-stack-3d");
+  const heroGlassPlate = document.getElementById("hero-glass-plate");
   const glassSheets = Array.from(document.querySelectorAll(".glass-sheet"));
   const dropSpeedLines = document.getElementById("drop-speed-lines");
   const winaidVBlurFe = document.getElementById("winaid-vblur-fe");
@@ -690,11 +691,23 @@
     const mouseRotX = -py * (2.2 * (1 - whipUp));
 
     if (glassStack3d) {
-      const stackShiftX = (-3.0 * fanT).toFixed(2);
+      const stackShiftX = (-1.2 * fanT).toFixed(2);
       const stackShiftY = (-1.8 * fanT - 122 * whipUp).toFixed(2);
       const whipBlur = reducedMotion ? 0 : Math.sin(whipRaw * Math.PI) * 12;
       glassStack3d.style.transform = `translate3d(${stackShiftX}cqw, ${stackShiftY}cqw, 0)`;
       glassStack3d.style.filter = whipBlur > 0.12 ? `blur(${whipBlur.toFixed(1)}px)` : "none";
+    }
+
+    if (heroGlassPlate) {
+      const plateOp = 1 - smoothstep(0.54, 0.98, whipRaw);
+      const pRotY = reducedMotion ? 0 : (px * 1.4 * (1 - whipUp) - 3.2 * fanT);
+      const pRotX = reducedMotion ? 0 : (-py * 1.0 * (1 - whipUp) + 6.5 * fanT);
+      const pScale = 1 + 0.008 * (1 - whipUp) - 0.04 * whipUp;
+      heroGlassPlate.style.opacity = plateOp.toFixed(4);
+      heroGlassPlate.style.transform =
+        `rotateX(${pRotX.toFixed(2)}deg) rotateY(${pRotY.toFixed(2)}deg) scale(${pScale.toFixed(4)})`;
+      heroGlassPlate.style.setProperty("--sheen-x", `${(-8 + px * 12 + vProg * 60).toFixed(1)}%`);
+      heroGlassPlate.style.setProperty("--sheen-y", `${(py * 6).toFixed(1)}%`);
     }
 
     glassSheets.forEach((sheet, idx) => {
