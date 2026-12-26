@@ -205,12 +205,41 @@ button {
   filter: drop-shadow(-10px 14px 24px rgba(0, 0, 0, 0.44));
 }
 
-.glass-sheet-0 { left: 18.2%; top: 3.4%;  z-index: 1; }
-.glass-sheet-1 { left: 16.8%; top: 12.2%; z-index: 2; }
-.glass-sheet-2 { left: 16.4%; top: 22.4%; z-index: 3; }
-.glass-sheet-3 { left: 16.0%; top: 32.8%; z-index: 4; }
-.glass-sheet-4 { left: 15.4%; top: 42.6%; z-index: 5; }
-.glass-sheet-5 { left: 14.4%; top: 56.6%; z-index: 6; }
+.glass-sheet-0 {
+  left: 18.2%;
+  top: 3.4%;
+  z-index: 1;
+}
+
+.glass-sheet-1 {
+  left: 16.8%;
+  top: 12.2%;
+  z-index: 2;
+}
+
+.glass-sheet-2 {
+  left: 16.4%;
+  top: 22.4%;
+  z-index: 3;
+}
+
+.glass-sheet-3 {
+  left: 16.0%;
+  top: 32.8%;
+  z-index: 4;
+}
+
+.glass-sheet-4 {
+  left: 15.4%;
+  top: 42.6%;
+  z-index: 5;
+}
+
+.glass-sheet-5 {
+  left: 14.4%;
+  top: 56.6%;
+  z-index: 6;
+}
 
 /* Real GPU Frosted Burgundy-Tinted Translucent Glass Fill */
 .glass-sheet-fill {
@@ -360,9 +389,17 @@ button {
   background: rgba(255, 232, 236, 0.22);
 }
 
-.ghost-lines span:nth-child(1) { width: 68%; }
-.ghost-lines span:nth-child(2) { width: 48%; }
-.ghost-lines span:nth-child(3) { width: 34%; }
+.ghost-lines span:nth-child(1) {
+  width: 68%;
+}
+
+.ghost-lines span:nth-child(2) {
+  width: 48%;
+}
+
+.ghost-lines span:nth-child(3) {
+  width: 34%;
+}
 
 /* Luminous Molded Glass Fresnel Rim Tracing Every Rounded Tab Silhouette */
 .glass-rim-svg {
@@ -412,12 +449,40 @@ button {
       transparent 100%);
 }
 
-.drop-speed-lines span:nth-child(1) { left: 18%; height: 28%; }
-.drop-speed-lines span:nth-child(2) { left: 32%; height: 42%; top: 10%; }
-.drop-speed-lines span:nth-child(3) { left: 46%; height: 34%; top: -5%; }
-.drop-speed-lines span:nth-child(4) { left: 57%; height: 46%; top: 16%; }
-.drop-speed-lines span:nth-child(5) { left: 71%; height: 30%; top: 4%; }
-.drop-speed-lines span:nth-child(6) { left: 84%; height: 38%; top: 18%; }
+.drop-speed-lines span:nth-child(1) {
+  left: 18%;
+  height: 28%;
+}
+
+.drop-speed-lines span:nth-child(2) {
+  left: 32%;
+  height: 42%;
+  top: 10%;
+}
+
+.drop-speed-lines span:nth-child(3) {
+  left: 46%;
+  height: 34%;
+  top: -5%;
+}
+
+.drop-speed-lines span:nth-child(4) {
+  left: 57%;
+  height: 46%;
+  top: 16%;
+}
+
+.drop-speed-lines span:nth-child(5) {
+  left: 71%;
+  height: 30%;
+  top: 4%;
+}
+
+.drop-speed-lines span:nth-child(6) {
+  left: 84%;
+  height: 38%;
+  top: 18%;
+}
 
 /* --------------------------------------------------------------------------
    Winaid-Style Photorealistic Brushed Silver Magnifying Glass & 4-Stage Drop
@@ -498,34 +563,28 @@ button {
 .winaid-fall-streaks {
   height: 440vh;
   background-image:
-    repeating-linear-gradient(
-      90deg,
+    repeating-linear-gradient(90deg,
       transparent 0px,
       transparent 78px,
       rgba(255, 244, 248, 0.055) 79px,
       transparent 81px,
       transparent 192px,
       rgba(255, 224, 232, 0.045) 193px,
-      transparent 195px
-    );
-  -webkit-mask-image: repeating-linear-gradient(
-    180deg,
-    transparent 0vh,
-    rgba(0, 0, 0, 0.9) 14vh,
-    transparent 34vh,
-    transparent 52vh,
-    rgba(0, 0, 0, 0.75) 68vh,
-    transparent 88vh
-  );
-  mask-image: repeating-linear-gradient(
-    180deg,
-    transparent 0vh,
-    rgba(0, 0, 0, 0.9) 14vh,
-    transparent 34vh,
-    transparent 52vh,
-    rgba(0, 0, 0, 0.75) 68vh,
-    transparent 88vh
-  );
+      transparent 195px);
+  -webkit-mask-image: repeating-linear-gradient(180deg,
+      transparent 0vh,
+      rgba(0, 0, 0, 0.9) 14vh,
+      transparent 34vh,
+      transparent 52vh,
+      rgba(0, 0, 0, 0.75) 68vh,
+      transparent 88vh);
+  mask-image: repeating-linear-gradient(180deg,
+      transparent 0vh,
+      rgba(0, 0, 0, 0.9) 14vh,
+      transparent 34vh,
+      transparent 52vh,
+      rgba(0, 0, 0, 0.75) 68vh,
+      transparent 88vh);
 }
 
 /* Depth Layer 3: Fast Foreground Optical Bokeh & Atmospheric Studio Dust rushing UPWARD */
@@ -747,13 +806,9 @@ button {
   will-change: transform;
 }
 
-/* Circular Inner Optical Lens Aperture (exact measured 28.53%, 50.8%, r=22.99% of magnifier4_top.png) */
 .winaid-lens-aperture {
   position: absolute;
   left: 5.54%;
-  top: 50.8%;
-  width: 45.98%;
-  aspect-ratio: 1 / 1;
   transform: translateY(-50%);
   border-radius: 50%;
   overflow: hidden;

@@ -108,19 +108,76 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* 에디토리얼 헤어라인 카드 */
+    /* 에디토리얼 글래스모피즘 카드 */
     .dossier-card {
-      background-color: var(--bg-surface);
-      border: 1px solid var(--hairline);
-      border-radius: 4px;
-      transition: border-color 0.22s ease, background-color 0.22s ease;
+      position: relative;
+      background:
+        linear-gradient(152deg,
+          rgba(255, 255, 255, 0.075) 0%,
+          rgba(255, 255, 255, 0.028) 48%,
+          rgba(255, 255, 255, 0.012) 100%);
+      -webkit-backdrop-filter: blur(20px) saturate(145%);
+      backdrop-filter: blur(20px) saturate(145%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 16px;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.24),
+        inset 1px 0 0 rgba(255, 255, 255, 0.10),
+        0 16px 40px rgba(0, 0, 0, 0.36);
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
     }
 
     .dossier-card:hover {
-      border-color: var(--hairline-hover);
+      border-color: rgba(255, 255, 255, 0.24);
     }
 
-    /* 아카이벌 파일 폴더 탭 실루엣 (상단 3열 KPI 카드) */
+    /* 글래스모피즘 내부 패널 & 서브 카드 */
+    .glass-subpanel {
+      background:
+        linear-gradient(148deg,
+          rgba(255, 255, 255, 0.068) 0%,
+          rgba(255, 255, 255, 0.024) 54%,
+          rgba(255, 255, 255, 0.01) 100%);
+      -webkit-backdrop-filter: blur(16px) saturate(140%);
+      backdrop-filter: blur(16px) saturate(140%);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      border-radius: 12px;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.20),
+        0 10px 26px rgba(0, 0, 0, 0.26);
+    }
+
+    .glass-item-card {
+      background:
+        linear-gradient(148deg,
+          rgba(255, 255, 255, 0.085) 0%,
+          rgba(255, 255, 255, 0.032) 52%,
+          rgba(255, 255, 255, 0.012) 100%);
+      -webkit-backdrop-filter: blur(16px) saturate(145%);
+      backdrop-filter: blur(16px) saturate(145%);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 12px;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.24),
+        inset 1px 0 0 rgba(255, 255, 255, 0.09),
+        0 10px 26px rgba(0, 0, 0, 0.28);
+      transition: border-color 0.25s ease, background 0.25s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+    }
+
+    .glass-item-card:hover {
+      border-color: rgba(255, 255, 255, 0.34);
+      background:
+        linear-gradient(148deg,
+          rgba(255, 255, 255, 0.13) 0%,
+          rgba(255, 255, 255, 0.048) 52%,
+          rgba(255, 255, 255, 0.018) 100%);
+      transform: translateY(-2px);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.36),
+        0 16px 34px rgba(0, 0, 0, 0.38);
+    }
+
+    /* 아카이벌 글래스 파일 폴더 탭 실루엣 (상단 3열 KPI 카드) */
     .folder-wrapper {
       position: relative;
       padding-top: 26px;
@@ -136,83 +193,103 @@
       align-items: center;
       font-size: 11px;
       letter-spacing: 0.08em;
-      border-top-left-radius: 4px;
-      border-top: 1px solid var(--hairline);
-      border-left: 1px solid var(--hairline);
-      border-right: 1px solid var(--hairline);
+      border-top-left-radius: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.22);
+      border-left: 1px solid rgba(255, 255, 255, 0.18);
+      border-right: 1px solid rgba(255, 255, 255, 0.18);
+      -webkit-backdrop-filter: blur(18px) saturate(150%);
+      backdrop-filter: blur(18px) saturate(150%);
       z-index: 2;
       clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 100%, 0 100%);
     }
 
     .folder-body {
       position: relative;
-      border: 1px solid var(--hairline);
-      border-radius: 0 4px 4px 4px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 0 14px 14px 14px;
+      -webkit-backdrop-filter: blur(20px) saturate(150%);
+      backdrop-filter: blur(20px) saturate(150%);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.28),
+        inset 1px 0 0 rgba(255, 255, 255, 0.12),
+        0 16px 36px rgba(0, 0, 0, 0.34);
       z-index: 1;
-      transition: border-color 0.22s ease, transform 0.2s ease;
+      transition: border-color 0.24s ease, transform 0.24s ease, box-shadow 0.24s ease;
     }
 
     .folder-clickable {
       cursor: pointer;
-      transition: transform 0.2s ease;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .folder-clickable:hover {
-      transform: translateY(-2px);
+      transform: translateY(-3px);
     }
 
-    /* KPI 1: 버건디 폴더 변형 */
+    /* KPI 1: 프로스트 버건디 글래스 폴더 */
     .folder-burgundy .folder-tab {
-      background-color: var(--burgundy-fill);
-      border-color: rgba(255, 255, 255, 0.16);
+      background: linear-gradient(145deg, rgba(168, 52, 64, 0.56) 0%, rgba(107, 39, 43, 0.52) 100%);
+      border-color: rgba(255, 224, 230, 0.28);
       border-bottom: none;
-      color: rgba(242, 239, 233, 0.88);
+      color: rgba(255, 244, 246, 0.92);
     }
 
     .folder-burgundy .folder-body {
-      background: linear-gradient(145deg, #6B272B 0%, #521D20 100%);
-      border-color: rgba(255, 255, 255, 0.16);
+      background:
+        linear-gradient(145deg,
+          rgba(168, 52, 64, 0.48) 0%,
+          rgba(107, 39, 43, 0.54) 48%,
+          rgba(62, 18, 22, 0.62) 100%);
+      border-color: rgba(255, 224, 230, 0.28);
     }
 
     .folder-burgundy:hover .folder-body,
     .folder-burgundy:hover .folder-tab {
-      border-color: rgba(255, 255, 255, 0.34);
+      border-color: rgba(255, 232, 236, 0.48);
     }
 
-    /* KPI 2: 다크 차콜 + 슬레이트 블루 포인트 */
+    /* KPI 2: 프로스트 슬레이트 블루 글래스 폴더 */
     .folder-steel .folder-tab {
-      background-color: var(--bg-surface);
-      border-color: rgba(127, 159, 182, 0.35);
+      background: linear-gradient(145deg, rgba(127, 159, 182, 0.22) 0%, rgba(28, 36, 42, 0.45) 100%);
+      border-color: rgba(164, 196, 218, 0.34);
       border-bottom: none;
-      color: var(--steel-blue);
+      color: #a6c7de;
     }
 
     .folder-steel .folder-body {
-      background: linear-gradient(155deg, #191E22 0%, #161718 100%);
-      border-color: rgba(127, 159, 182, 0.35);
+      background:
+        linear-gradient(152deg,
+          rgba(127, 159, 182, 0.16) 0%,
+          rgba(32, 42, 50, 0.36) 46%,
+          rgba(22, 24, 28, 0.48) 100%);
+      border-color: rgba(164, 196, 218, 0.32);
     }
 
     .folder-steel:hover .folder-body,
     .folder-steel:hover .folder-tab {
-      border-color: rgba(127, 159, 182, 0.72);
+      border-color: rgba(164, 196, 218, 0.62);
     }
 
-    /* KPI 3: 다크 차콜 + 버건디 헤어라인 포인트 */
+    /* KPI 3: 프로스트 다크 버건디 글래스 폴더 */
     .folder-burgundy-line .folder-tab {
-      background-color: var(--bg-surface);
-      border-color: rgba(158, 64, 70, 0.45);
+      background: linear-gradient(145deg, rgba(168, 68, 76, 0.24) 0%, rgba(36, 20, 22, 0.48) 100%);
+      border-color: rgba(224, 134, 142, 0.38);
       border-bottom: none;
-      color: var(--burgundy-text);
+      color: #e09197;
     }
 
     .folder-burgundy-line .folder-body {
-      background: linear-gradient(155deg, #1E1818 0%, #171717 100%);
-      border-color: rgba(158, 64, 70, 0.45);
+      background:
+        linear-gradient(152deg,
+          rgba(168, 68, 76, 0.16) 0%,
+          rgba(42, 22, 24, 0.38) 48%,
+          rgba(24, 18, 19, 0.48) 100%);
+      border-color: rgba(224, 134, 142, 0.36);
     }
 
     .folder-burgundy-line:hover .folder-body,
     .folder-burgundy-line:hover .folder-tab {
-      border-color: rgba(201, 106, 112, 0.78);
+      border-color: rgba(236, 154, 160, 0.66);
     }
 
     /* SVG 도넛 차트 세그먼트 인터랙션 */
@@ -481,7 +558,7 @@
       <!-- 상단 2열 벤토: 좌측 SVG 도넛 차트 / 우측 4개 카테고리 범례 & 브레이크다운 -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 mb-6">
         <!-- 좌측: SVG 도넛 차트 -->
-        <div class="lg:col-span-5 flex flex-col items-center justify-center p-5 rounded-[4px] bg-surfaceElev border border-white/[0.08]">
+        <div class="lg:col-span-5 flex flex-col items-center justify-center p-5 glass-subpanel">
           <div class="w-full flex items-center justify-between mb-2">
             <span class="text-[11px] font-medium text-inkSub">카테고리 분포</span>
             <button
@@ -505,7 +582,7 @@
         </div>
 
         <!-- 우측: 4개 카테고리 브레이크다운 카드 (클릭 시 하단 리스트 크로스 필터링) -->
-        <div class="lg:col-span-7 flex flex-col justify-between p-5 rounded-[4px] bg-surfaceElev border border-white/[0.08]">
+        <div class="lg:col-span-7 flex flex-col justify-between p-5 glass-subpanel">
           <div class="flex items-center justify-between mb-3">
             <span class="text-[11px] font-medium text-inkSub">카테고리별 비중 <span class="text-inkMuted font-normal ml-1 no-print">(클릭 시 필터링)</span></span>
             <span class="text-[11px] text-inkMuted tabular-nums">4 Categories</span>
@@ -549,7 +626,7 @@
       </div>
 
       <!-- 하단 동적 소계 바 -->
-      <div class="mt-3 pt-3 border-t border-white/[0.12] flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-3.5 py-2.5 rounded-[4px] bg-surfaceElev">
+      <div class="mt-3 pt-3 border-t border-white/[0.12] flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-4 py-2.5 glass-subpanel">
         <span id="subtotalLabel" class="text-xs font-medium text-ink">전체 합계 (11개 항목)</span>
         <div class="flex items-center gap-3 tabular-nums">
           <span class="text-[11px] text-inkSub">표시 항목 소계</span>
@@ -574,7 +651,7 @@
       </div>
 
       <!-- 월별 활동 타임라인 스트립 (4월 ~ 12월, 9열) -->
-      <div class="mb-5 p-4 rounded-[4px] bg-surfaceElev border border-white/[0.08]">
+      <div class="mb-5 p-4 glass-subpanel">
         <div class="flex items-center justify-between mb-3">
           <span class="text-[11px] font-medium text-inkSub">월별 지원 빈도 타임라인 <span class="text-inkMuted font-normal ml-1 no-print">(월 클릭 시 필터링)</span></span>
           <button
@@ -624,7 +701,7 @@
     aria-modal="true"
     aria-labelledby="modalTitle"
   >
-    <div class="w-full max-w-4xl bg-surface border border-white/[0.16] rounded-[4px] shadow-2xl flex flex-col max-h-[92vh] overflow-hidden">
+    <div class="w-full max-w-4xl dossier-card flex flex-col max-h-[92vh] overflow-hidden">
 
       <!-- 모달 헤더 -->
       <div class="flex items-start justify-between gap-4 px-5 py-4 border-b border-white/[0.1] bg-surfaceElev">
@@ -911,7 +988,7 @@
         const hasImg = imgs.length > 0;
 
         const card = document.createElement('article');
-        card.className = 'group rounded-[4px] bg-surfaceElev border border-white/[0.1] hover:border-white/[0.3] transition-all cursor-pointer flex flex-col overflow-hidden';
+        card.className = 'group glass-item-card cursor-pointer flex flex-col overflow-hidden';
         card.setAttribute('tabindex', '0');
         card.setAttribute('role', 'button');
         card.setAttribute('aria-label', `${gb.title} 이미지 보기`);
@@ -1044,10 +1121,10 @@
 
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = `text-left p-3.5 rounded-[4px] border transition-all cursor-pointer flex flex-col justify-between gap-2.5 ${
+        btn.className = `text-left p-3.5 glass-item-card cursor-pointer flex flex-col justify-between gap-2.5 ${
           isActive
-            ? 'bg-surface border-white/[0.35]'
-            : 'bg-surface/60 border-white/[0.08] hover:border-white/[0.24]'
+            ? '!border-white/[0.45]'
+            : ''
         } ${isDimmed ? 'opacity-45' : 'opacity-100'}`;
 
         btn.innerHTML = `
@@ -1239,12 +1316,12 @@
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.disabled = isEmpty;
-        btn.className = `p-2.5 rounded-[4px] border text-left transition-all flex flex-col justify-between gap-2 ${
+        btn.className = `p-2.5 rounded-[10px] border text-left transition-all flex flex-col justify-between gap-2 ${
           isEmpty
-            ? 'border-white/[0.05] bg-transparent opacity-35 cursor-default'
+            ? 'border-white/[0.06] bg-white/[0.015] opacity-35 cursor-default'
             : isSelected
-              ? 'border-steel bg-steel/15 cursor-pointer'
-              : 'border-white/[0.1] bg-surface hover:border-white/[0.28] cursor-pointer'
+              ? 'border-steel/80 bg-steel/20 backdrop-blur-md cursor-pointer'
+              : 'glass-item-card cursor-pointer'
         }`;
 
         btn.innerHTML = `
@@ -1328,7 +1405,7 @@
         const hasImg = imgs.length > 0;
 
         const card = document.createElement('article');
-        card.className = 'group relative pl-4 pr-3.5 py-3 rounded-[4px] bg-surfaceElev border border-white/[0.09] hover:border-white/[0.28] transition-colors flex items-center justify-between gap-3 cursor-pointer';
+        card.className = 'group relative pl-4 pr-3.5 py-3 glass-item-card flex items-center justify-between gap-3 cursor-pointer';
         card.setAttribute('tabindex', '0');
         card.setAttribute('role', 'button');
         card.setAttribute('aria-label', `${log.title} 이미지 보기`);
