@@ -737,10 +737,10 @@
     }
 
     if (!spillActive && hero3dRest) {
-      const rRotY = reducedMotion ? 0 : (px * 1.45);
-      const rRotX = reducedMotion ? 0 : (-py * 1.05);
+      const rRotY = reducedMotion ? 0 : (px * 0.75);
+      const rRotX = reducedMotion ? 0 : (-py * 0.60);
       hero3dRest.style.transform =
-        `rotateX(${rRotX.toFixed(2)}deg) rotateY(${rRotY.toFixed(2)}deg) scale(1.006)`;
+        `rotateX(${rRotX.toFixed(2)}deg) rotateY(${rRotY.toFixed(2)}deg) scale(1.010)`;
       hero3dRest.style.setProperty("--sheen-x", `${(-8 + px * 14).toFixed(1)}%`);
       hero3dRest.style.setProperty("--sheen-y", `${(py * 7).toFixed(1)}%`);
     }

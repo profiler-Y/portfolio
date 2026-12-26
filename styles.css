@@ -171,7 +171,7 @@ button {
   z-index: 15;
   display: flex;
   align-items: flex-end;
-  justify-content: center;
+  justify-content: flex-end;
   background-color: transparent;
   overflow: hidden;
   pointer-events: none;
@@ -256,6 +256,18 @@ button {
   transition: opacity 0.36s ease;
 }
 
+/* Invisible studio-edge feather strictly inside empty left (0..12% < 19.8%) & top (0..10% < 13.8%) margin */
+.hero-3d-rest > .hero-3d-photo {
+  -webkit-mask-image:
+    linear-gradient(to right, transparent 0%, #000 12%, #000 100%),
+    linear-gradient(to bottom, transparent 0%, #000 10%, #000 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent 0%, #000 12%, #000 100%),
+    linear-gradient(to bottom, transparent 0%, #000 10%, #000 100%);
+  mask-composite: intersect;
+}
+
 .hero-3d-photo.is-dark {
   opacity: 1;
 }
@@ -272,19 +284,9 @@ html[data-theme="light"] .hero-3d-photo.is-light {
   opacity: 1;
 }
 
-/* Seamless vertically-mirrored micro-fluted bottom extension for tall mobile portrait screens */
+/* Disabled: stage is always bottom-right anchored flush to viewport edge at every aspect ratio (zero bottom seam!) */
 .hero-3d-bottom-tail {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 99.5%;
-  height: 145%;
-  pointer-events: none;
-  background-size: 100% 340%;
-  background-repeat: no-repeat;
-  background-position: center bottom;
-  transform: scaleY(-1);
-  transition: opacity 0.36s ease;
+  display: none;
 }
 
 .hero-3d-bottom-tail.is-dark {
@@ -1299,7 +1301,7 @@ html[data-theme="light"] .hero-moru-red-orb {
   height: 100%;
   display: flex;
   align-items: flex-end;
-  justify-content: center;
+  justify-content: flex-end;
   position: relative;
   z-index: 2;
 }
@@ -1347,7 +1349,7 @@ html[data-theme="light"] .hero-moru-front-surface {
   inset: 0;
   z-index: 5;
   pointer-events: none;
-  clip-path: polygon(0% 0%, 100% 0%, 100% 53.0%, 95.6% 53.6%, 94.6% 47.9%, 80.7% 49.4%, 79.8% 55.2%, 38.4% 60.2%, 38.4% 100%, 0% 100%);
+  clip-path: polygon(-40% -20%, 100% -20%, 100% 53.0%, 95.6% 53.6%, 94.6% 47.9%, 80.7% 49.4%, 79.8% 55.2%, 38.4% 60.2%, 38.4% 115%, -40% 115%);
 }
 
 .hero-title-lockup {
@@ -3863,14 +3865,6 @@ body.is-editing .editable-field:focus {
 /* ==========================================================================
    Responsive Adjustments (Tablet & Mobile Portrait)
    ========================================================================== */
-@media (max-aspect-ratio: 1/1) {
-
-  .hero-stage-shell,
-  .film-layer {
-    align-items: center;
-  }
-}
-
 @media (max-width: 900px) {
   .site-header {
     grid-template-columns: 1fr 1fr;
@@ -3909,7 +3903,6 @@ body.is-editing .editable-field:focus {
     --header-pad-y: 16px;
   }
 
-  .hero-plate-stage,
   .film-frame-box,
   .winaid-stage-box {
     width: 100vw;
