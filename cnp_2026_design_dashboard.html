@@ -114,81 +114,90 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* Apple Liquid Glass 메인/서브/아이템 카드 (다크 옵시디언) */
+    /* 3D 샌드블라스트 프로스트 글래스 메인/서브/아이템 카드 (다크 옵시디언 — 2D 테두리 선 제거) */
     .dossier-card {
       position: relative;
       background:
-        linear-gradient(180deg,
-          rgba(255, 255, 255, 0.082) 0%,
-          rgba(255, 255, 255, 0.024) 26%,
-          rgba(255, 255, 255, 0.010) 72%,
-          rgba(255, 255, 255, 0.072) 100%);
-      -webkit-backdrop-filter: blur(22px) saturate(145%);
-      backdrop-filter: blur(22px) saturate(145%);
-      border: 1.25px solid rgba(255, 255, 255, 0.22);
-      border-radius: 24px;
+        url("assets/frost_grain.png") repeat,
+        linear-gradient(176deg,
+          rgba(42, 44, 50, 0.88) 0%,
+          rgba(26, 28, 33, 0.84) 52%,
+          rgba(16, 17, 21, 0.90) 100%);
+      -webkit-backdrop-filter: blur(22px) saturate(135%);
+      backdrop-filter: blur(22px) saturate(135%);
+      border: none;
+      border-radius: 22px;
       box-shadow:
-        0 18px 42px rgba(0, 0, 0, 0.78),
-        inset 0 2px 3px rgba(255, 255, 255, 0.38),
-        inset 0 -3px 8px rgba(255, 255, 255, 0.30),
-        inset 0 -1px 1.5px rgba(255, 255, 255, 0.74),
-        inset 3px 0 8px rgba(255, 255, 255, 0.12),
-        inset -3px 0 8px rgba(255, 255, 255, 0.12);
-      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+        0 3.5px 0 0 rgba(10, 11, 14, 0.96),
+        0 4.5px 0 0 rgba(158, 166, 178, 0.32),
+        0 18px 38px rgba(0, 0, 0, 0.82),
+        inset 0 2px 3px rgba(255, 255, 255, 0.42),
+        inset 0 6px 14px rgba(255, 255, 255, 0.07),
+        inset 1.5px 0 3px rgba(255, 255, 255, 0.20),
+        inset 0 -3px 6px rgba(0, 0, 0, 0.54);
+      transition: box-shadow 0.25s ease;
     }
 
     .dossier-card:hover {
-      border-color: rgba(255, 255, 255, 0.38);
+      box-shadow:
+        0 4px 0 0 rgba(10, 11, 14, 0.98),
+        0 5px 0 0 rgba(186, 194, 206, 0.42),
+        0 22px 44px rgba(0, 0, 0, 0.86),
+        inset 0 2.5px 3.5px rgba(255, 255, 255, 0.52),
+        inset 0 -3px 6px rgba(0, 0, 0, 0.56);
     }
 
     .glass-subpanel {
       background:
-        linear-gradient(180deg,
-          rgba(255, 255, 255, 0.068) 0%,
-          rgba(255, 255, 255, 0.018) 32%,
-          rgba(255, 255, 255, 0.008) 74%,
-          rgba(255, 255, 255, 0.056) 100%);
-      -webkit-backdrop-filter: blur(18px) saturate(140%);
-      backdrop-filter: blur(18px) saturate(140%);
-      border: 1px solid rgba(255, 255, 255, 0.18);
+        url("assets/frost_grain.png") repeat,
+        linear-gradient(176deg,
+          rgba(36, 38, 44, 0.84) 0%,
+          rgba(22, 23, 28, 0.80) 54%,
+          rgba(14, 15, 19, 0.88) 100%);
+      -webkit-backdrop-filter: blur(18px) saturate(130%);
+      backdrop-filter: blur(18px) saturate(130%);
+      border: none;
       border-radius: 18px;
       box-shadow:
-        0 10px 26px rgba(0, 0, 0, 0.56),
-        inset 0 1.5px 2px rgba(255, 255, 255, 0.32),
-        inset 0 -2px 6px rgba(255, 255, 255, 0.24),
-        inset 0 -1px 1px rgba(255, 255, 255, 0.62);
+        0 2.5px 0 0 rgba(10, 11, 14, 0.94),
+        0 3.5px 0 0 rgba(140, 148, 160, 0.24),
+        0 10px 24px rgba(0, 0, 0, 0.62),
+        inset 0 1.5px 2.5px rgba(255, 255, 255, 0.32),
+        inset 0 -2.5px 5px rgba(0, 0, 0, 0.48);
     }
 
     .glass-item-card {
       background:
-        linear-gradient(180deg,
-          rgba(255, 255, 255, 0.082) 0%,
-          rgba(255, 255, 255, 0.022) 28%,
-          rgba(255, 255, 255, 0.010) 72%,
-          rgba(255, 255, 255, 0.068) 100%);
-      -webkit-backdrop-filter: blur(18px) saturate(145%);
-      backdrop-filter: blur(18px) saturate(145%);
-      border: 1px solid rgba(255, 255, 255, 0.22);
+        url("assets/frost_grain.png") repeat,
+        linear-gradient(176deg,
+          rgba(44, 46, 52, 0.88) 0%,
+          rgba(28, 30, 35, 0.84) 52%,
+          rgba(18, 19, 23, 0.90) 100%);
+      -webkit-backdrop-filter: blur(18px) saturate(135%);
+      backdrop-filter: blur(18px) saturate(135%);
+      border: none;
       border-radius: 18px;
       box-shadow:
-        0 12px 28px rgba(0, 0, 0, 0.62),
-        inset 0 1.5px 3px rgba(255, 255, 255, 0.36),
-        inset 0 -2.5px 6px rgba(255, 255, 255, 0.28),
-        inset 0 -1px 1px rgba(255, 255, 255, 0.70);
-      transition: border-color 0.25s ease, background 0.25s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+        0 3px 0 0 rgba(10, 11, 14, 0.96),
+        0 4px 0 0 rgba(154, 162, 174, 0.30),
+        0 14px 28px rgba(0, 0, 0, 0.72),
+        inset 0 2px 3px rgba(255, 255, 255, 0.40),
+        inset 1px 0 2px rgba(255, 255, 255, 0.18),
+        inset 0 -3px 5px rgba(0, 0, 0, 0.52);
+      transition: background 0.25s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
     }
 
     .glass-item-card:hover {
-      border-color: rgba(255, 255, 255, 0.44);
-      transform: translateY(-2px);
+      transform: translateY(-3px);
       box-shadow:
-        0 16px 36px rgba(0, 0, 0, 0.72),
-        inset 0 2px 3px rgba(255, 255, 255, 0.50),
-        inset 0 -3px 8px rgba(255, 255, 255, 0.38),
-        inset 0 -1px 1.5px #ffffff;
+        0 4px 0 0 rgba(10, 11, 14, 0.98),
+        0 5px 0 0 rgba(190, 198, 210, 0.44),
+        0 18px 36px rgba(0, 0, 0, 0.80),
+        inset 0 2.5px 3.5px rgba(255, 255, 255, 0.54),
+        inset 0 -3px 6px rgba(0, 0, 0, 0.56);
     }
 
-    /* 아카이벌 글래스 파일 폴더 탭 실루엣 (상단 3열 KPI 카드) */
+    /* 3D 샌드블라스트 프로스트 글래스 파일 폴더 탭 실루엣 (상단 3열 KPI 카드 — 라인 제거) */
     .folder-wrapper {
       position: relative;
       padding-top: 26px;
@@ -204,28 +213,30 @@
       align-items: center;
       font-size: 11px;
       letter-spacing: 0.08em;
-      border-top-left-radius: 10px;
-      border-top: 1px solid rgba(255, 255, 255, 0.22);
-      border-left: 1px solid rgba(255, 255, 255, 0.18);
-      border-right: 1px solid rgba(255, 255, 255, 0.18);
-      -webkit-backdrop-filter: blur(18px) saturate(150%);
-      backdrop-filter: blur(18px) saturate(150%);
+      border-top-left-radius: 11px;
+      border: none;
+      -webkit-backdrop-filter: blur(18px) saturate(135%);
+      backdrop-filter: blur(18px) saturate(135%);
+      box-shadow: inset 0 2px 2.5px rgba(255, 255, 255, 0.42), inset 1.5px 0 2px rgba(255, 255, 255, 0.20);
       z-index: 2;
       clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 100%, 0 100%);
     }
 
     .folder-body {
       position: relative;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      border-radius: 0 14px 14px 14px;
-      -webkit-backdrop-filter: blur(20px) saturate(150%);
-      backdrop-filter: blur(20px) saturate(150%);
+      border: none;
+      border-radius: 0 20px 20px 20px;
+      -webkit-backdrop-filter: blur(20px) saturate(135%);
+      backdrop-filter: blur(20px) saturate(135%);
       box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.28),
-        inset 1px 0 0 rgba(255, 255, 255, 0.12),
-        0 16px 36px rgba(0, 0, 0, 0.34);
+        0 3.5px 0 0 rgba(10, 11, 14, 0.96),
+        0 4.5px 0 0 rgba(158, 166, 178, 0.34),
+        0 18px 38px rgba(0, 0, 0, 0.82),
+        inset 0 2px 3px rgba(255, 255, 255, 0.42),
+        inset 1.5px 0 3px rgba(255, 255, 255, 0.20),
+        inset 0 -3px 6px rgba(0, 0, 0, 0.54);
       z-index: 1;
-      transition: border-color 0.24s ease, transform 0.24s ease, box-shadow 0.24s ease;
+      transition: transform 0.24s ease, box-shadow 0.24s ease;
     }
 
     .folder-clickable {
@@ -234,104 +245,68 @@
     }
 
     .folder-clickable:hover {
-      transform: translateY(-3px);
+      transform: translateY(-4px);
     }
 
-    /* KPI 1: Apple Liquid Glass + 은은한 내부 루비 광원 (Continue 스타일) */
+    /* KPI 1: 3D 프로스트 글래스 + 내부 루비 광원 */
     .folder-burgundy .folder-tab {
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.04) 100%);
-      border-color: rgba(255, 255, 255, 0.28);
-      border-bottom: none;
+      background:
+        url("assets/frost_grain.png") repeat,
+        linear-gradient(180deg, rgba(50, 52, 58, 0.92) 0%, rgba(36, 38, 44, 0.88) 100%);
       color: rgba(239, 238, 237, 0.92);
     }
 
     .folder-burgundy .folder-body {
       overflow: hidden;
-      border-radius: 0 22px 22px 22px;
       background:
+        url("assets/frost_grain.png") repeat,
         radial-gradient(ellipse 74% 78% at 54% 68%,
-          rgba(236, 26, 52, 0.38) 0%,
-          rgba(175, 16, 36, 0.16) 48%,
+          rgba(236, 26, 52, 0.36) 0%,
+          rgba(175, 16, 36, 0.15) 48%,
           transparent 82%),
-        linear-gradient(180deg,
-          rgba(255, 255, 255, 0.095) 0%,
-          rgba(255, 255, 255, 0.025) 28%,
-          rgba(255, 255, 255, 0.012) 72%,
-          rgba(255, 255, 255, 0.08) 100%);
-      border-color: rgba(255, 255, 255, 0.28);
-      box-shadow:
-        0 18px 42px rgba(0, 0, 0, 0.78),
-        inset 0 2px 3px rgba(255, 255, 255, 0.42),
-        inset 0 -3px 8px rgba(255, 255, 255, 0.34),
-        inset 0 -1px 1.5px rgba(255, 255, 255, 0.80);
+        linear-gradient(176deg,
+          rgba(46, 48, 54, 0.90) 0%,
+          rgba(30, 31, 37, 0.86) 52%,
+          rgba(18, 19, 24, 0.92) 100%);
     }
 
-    .folder-burgundy:hover .folder-body,
-    .folder-burgundy:hover .folder-tab {
-      border-color: rgba(255, 255, 255, 0.48);
-    }
-
-    /* KPI 2: Apple Liquid Glass 클리어 폴더 */
+    /* KPI 2: 3D 프로스트 글래스 클리어 폴더 */
     .folder-steel .folder-tab {
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.03) 100%);
-      border-color: rgba(255, 255, 255, 0.24);
-      border-bottom: none;
+      background:
+        url("assets/frost_grain.png") repeat,
+        linear-gradient(180deg, rgba(48, 50, 56, 0.90) 0%, rgba(34, 36, 42, 0.86) 100%);
       color: #efeeed;
     }
 
     .folder-steel .folder-body {
-      border-radius: 0 22px 22px 22px;
       background:
-        linear-gradient(180deg,
-          rgba(255, 255, 255, 0.085) 0%,
-          rgba(255, 255, 255, 0.024) 26%,
-          rgba(255, 255, 255, 0.010) 72%,
-          rgba(255, 255, 255, 0.075) 100%);
-      border-color: rgba(255, 255, 255, 0.24);
-      box-shadow:
-        0 18px 42px rgba(0, 0, 0, 0.78),
-        inset 0 2px 3px rgba(255, 255, 255, 0.38),
-        inset 0 -3px 8px rgba(255, 255, 255, 0.30),
-        inset 0 -1px 1.5px rgba(255, 255, 255, 0.74);
+        url("assets/frost_grain.png") repeat,
+        linear-gradient(176deg,
+          rgba(44, 46, 52, 0.88) 0%,
+          rgba(28, 30, 35, 0.84) 52%,
+          rgba(18, 19, 23, 0.90) 100%);
     }
 
-    .folder-steel:hover .folder-body,
-    .folder-steel:hover .folder-tab {
-      border-color: rgba(255, 255, 255, 0.44);
-    }
-
-    /* KPI 3: Apple Liquid Glass + 옅은 루비 잔광 폴더 */
+    /* KPI 3: 3D 프로스트 글래스 + 옅은 루비 잔광 폴더 */
     .folder-burgundy-line .folder-tab {
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.03) 100%);
-      border-color: rgba(255, 255, 255, 0.24);
-      border-bottom: none;
+      background:
+        url("assets/frost_grain.png") repeat,
+        linear-gradient(180deg, rgba(48, 50, 56, 0.90) 0%, rgba(34, 36, 42, 0.86) 100%);
       color: #efeeed;
     }
 
     .folder-burgundy-line .folder-body {
       overflow: hidden;
-      border-radius: 0 22px 22px 22px;
       background:
+        url("assets/frost_grain.png") repeat,
         radial-gradient(ellipse 68% 72% at 62% 72%,
           rgba(236, 26, 52, 0.22) 0%,
           rgba(175, 16, 36, 0.09) 48%,
           transparent 80%),
-        linear-gradient(180deg,
-          rgba(255, 255, 255, 0.085) 0%,
-          rgba(255, 255, 255, 0.024) 26%,
-          rgba(255, 255, 255, 0.010) 72%,
-          rgba(255, 255, 255, 0.075) 100%);
-      border-color: rgba(255, 255, 255, 0.24);
-      box-shadow:
-        0 18px 42px rgba(0, 0, 0, 0.78),
-        inset 0 2px 3px rgba(255, 255, 255, 0.38),
-        inset 0 -3px 8px rgba(255, 255, 255, 0.30),
-        inset 0 -1px 1.5px rgba(255, 255, 255, 0.74);
-    }
-
-    .folder-burgundy-line:hover .folder-body,
-    .folder-burgundy-line:hover .folder-tab {
-      border-color: rgba(255, 255, 255, 0.44);
+        linear-gradient(176deg,
+          rgba(44, 46, 52, 0.88) 0%,
+          rgba(28, 30, 35, 0.84) 52%,
+          rgba(18, 19, 23, 0.90) 100%);
     }
 
     /* SVG 도넛 차트 세그먼트 인터랙션 */
@@ -449,141 +424,137 @@
 
     html[data-theme="light"] .dossier-card {
       background:
-        linear-gradient(180deg,
-          rgba(255, 255, 255, 0.48) 0%,
-          rgba(255, 255, 255, 0.14) 24%,
-          rgba(255, 255, 255, 0.05) 70%,
-          rgba(255, 255, 255, 0.40) 100%);
-      border: 1.5px solid rgba(255, 255, 255, 0.90);
+        url("assets/frost_grain.png") repeat,
+        linear-gradient(176deg,
+          rgba(235, 234, 230, 0.90) 0%,
+          rgba(226, 225, 221, 0.84) 50%,
+          rgba(216, 215, 211, 0.90) 100%);
+      border: none;
       box-shadow:
-        0 0 0 1px rgba(0, 0, 0, 0.06),
-        0 14px 30px rgba(0, 0, 0, 0.085),
-        0 3px 8px rgba(0, 0, 0, 0.045),
-        inset 0 2px 3px #ffffff,
-        inset 0 5px 10px rgba(0, 0, 0, 0.045),
-        inset 0 -3px 6px rgba(255, 255, 255, 0.98),
-        inset 0 -1.5px 1px #ffffff,
-        inset 3px 0 6px rgba(255, 255, 255, 0.74),
-        inset -3px 0 6px rgba(255, 255, 255, 0.74);
+        0 3.5px 0 0 rgba(48, 50, 54, 0.68),
+        0 5px 1.5px -0.5px rgba(24, 25, 28, 0.42),
+        0 16px 32px rgba(0, 0, 0, 0.105),
+        0 6px 12px rgba(0, 0, 0, 0.055),
+        inset 0 2.5px 3px rgba(255, 255, 255, 0.98),
+        inset 0 6px 12px rgba(255, 255, 255, 0.42),
+        inset 1.5px 0 2.5px rgba(255, 255, 255, 0.72),
+        inset 0 -3px 5px rgba(0, 0, 0, 0.13);
     }
 
     html[data-theme="light"] .glass-subpanel {
       background:
-        linear-gradient(180deg,
-          rgba(255, 255, 255, 0.42) 0%,
-          rgba(255, 255, 255, 0.12) 28%,
-          rgba(255, 255, 255, 0.04) 72%,
-          rgba(255, 255, 255, 0.34) 100%);
-      border: 1.25px solid rgba(255, 255, 255, 0.86);
+        url("assets/frost_grain.png") repeat,
+        linear-gradient(176deg,
+          rgba(232, 231, 227, 0.86) 0%,
+          rgba(223, 222, 218, 0.80) 52%,
+          rgba(214, 213, 209, 0.86) 100%);
+      border: none;
       box-shadow:
-        0 0 0 1px rgba(0, 0, 0, 0.05),
-        0 10px 22px rgba(0, 0, 0, 0.065),
-        inset 0 2px 3px #ffffff,
-        inset 0 -2.5px 5px rgba(255, 255, 255, 0.96),
-        inset 0 -1px 1px #ffffff;
+        0 2.5px 0 0 rgba(52, 54, 58, 0.56),
+        0 4px 1.5px -0.5px rgba(24, 25, 28, 0.34),
+        0 10px 22px rgba(0, 0, 0, 0.08),
+        inset 0 2px 2.5px rgba(255, 255, 255, 0.96),
+        inset 0 -2.5px 4px rgba(0, 0, 0, 0.11);
     }
 
     html[data-theme="light"] .glass-item-card {
       background:
-        linear-gradient(180deg,
-          rgba(255, 255, 255, 0.48) 0%,
-          rgba(255, 255, 255, 0.14) 26%,
-          rgba(255, 255, 255, 0.05) 72%,
-          rgba(255, 255, 255, 0.38) 100%);
-      border: 1.25px solid rgba(255, 255, 255, 0.88);
+        url("assets/frost_grain.png") repeat,
+        linear-gradient(176deg,
+          rgba(235, 234, 230, 0.90) 0%,
+          rgba(226, 225, 221, 0.84) 50%,
+          rgba(216, 215, 211, 0.90) 100%);
+      border: none;
       box-shadow:
-        0 0 0 1px rgba(0, 0, 0, 0.055),
-        0 12px 26px rgba(0, 0, 0, 0.075),
-        inset 0 2px 3px #ffffff,
-        inset 0 4px 8px rgba(0, 0, 0, 0.04),
-        inset 0 -3px 6px rgba(255, 255, 255, 0.98),
-        inset 0 -1.5px 1px #ffffff;
+        0 3px 0 0 rgba(48, 50, 54, 0.64),
+        0 4.5px 1.5px -0.5px rgba(24, 25, 28, 0.38),
+        0 14px 26px rgba(0, 0, 0, 0.095),
+        inset 0 2.5px 3px rgba(255, 255, 255, 0.98),
+        inset 1.5px 0 2.5px rgba(255, 255, 255, 0.70),
+        inset 0 -2.5px 4.5px rgba(0, 0, 0, 0.12);
     }
 
     html[data-theme="light"] .glass-item-card:hover {
-      border-color: #ffffff;
       box-shadow:
-        0 0 0 1px rgba(0, 0, 0, 0.085),
-        0 16px 34px rgba(0, 0, 0, 0.11),
-        inset 0 2px 4px #ffffff,
-        inset 0 -3px 7px #ffffff;
+        0 4px 0 0 rgba(42, 44, 48, 0.72),
+        0 6px 2px -0.5px rgba(20, 21, 24, 0.44),
+        0 18px 34px rgba(0, 0, 0, 0.13),
+        inset 0 2.5px 3.5px #ffffff,
+        inset 0 -3px 5px rgba(0, 0, 0, 0.14);
     }
 
-    html[data-theme="light"] .folder-burgundy .folder-tab {
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.24) 100%);
-      border-color: rgba(255, 255, 255, 0.90);
+    html[data-theme="light"] .folder-burgundy .folder-tab,
+    html[data-theme="light"] .folder-steel .folder-tab,
+    html[data-theme="light"] .folder-burgundy-line .folder-tab {
+      background:
+        url("assets/frost_grain.png") repeat,
+        linear-gradient(180deg, rgba(238, 237, 233, 0.94) 0%, rgba(228, 227, 223, 0.90) 100%);
+      border: none;
+      box-shadow: inset 0 2px 2.5px #ffffff, inset 1.5px 0 2px rgba(255, 255, 255, 0.75);
       color: #000000;
+    }
+
+    html[data-theme="light"] .folder-burgundy-line .folder-tab {
+      color: #b8142a;
     }
 
     html[data-theme="light"] .folder-burgundy .folder-body {
       background:
+        url("assets/frost_grain.png") repeat,
         radial-gradient(ellipse 74% 78% at 54% 68%,
-          rgba(232, 34, 62, 0.20) 0%,
+          rgba(232, 34, 62, 0.22) 0%,
           rgba(232, 54, 78, 0.08) 48%,
           rgba(255, 255, 255, 0) 82%),
-        linear-gradient(180deg,
-          rgba(255, 255, 255, 0.52) 0%,
-          rgba(255, 255, 255, 0.16) 26%,
-          rgba(255, 255, 255, 0.06) 72%,
-          rgba(255, 255, 255, 0.44) 100%);
-      border: 1.5px solid rgba(255, 255, 255, 0.92);
+        linear-gradient(176deg,
+          rgba(236, 235, 231, 0.92) 0%,
+          rgba(227, 226, 222, 0.86) 50%,
+          rgba(216, 215, 211, 0.92) 100%);
+      border: none;
       box-shadow:
-        0 0 0 1px rgba(0, 0, 0, 0.06),
-        0 14px 30px rgba(0, 0, 0, 0.085),
-        inset 0 2px 3px #ffffff,
-        inset 0 5px 10px rgba(0, 0, 0, 0.045),
-        inset 0 -3px 6px #ffffff,
-        inset 0 -1.5px 1px #ffffff;
-    }
-
-    html[data-theme="light"] .folder-steel .folder-tab {
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.24) 100%);
-      border-color: rgba(255, 255, 255, 0.90);
-      color: #000000;
+        0 3.5px 0 0 rgba(48, 50, 54, 0.68),
+        0 5px 1.5px -0.5px rgba(24, 25, 28, 0.42),
+        0 16px 32px rgba(0, 0, 0, 0.105),
+        inset 0 2.5px 3px #ffffff,
+        inset 1.5px 0 2.5px rgba(255, 255, 255, 0.74),
+        inset 0 -3px 5px rgba(0, 0, 0, 0.13);
     }
 
     html[data-theme="light"] .folder-steel .folder-body {
       background:
-        linear-gradient(180deg,
-          rgba(255, 255, 255, 0.50) 0%,
-          rgba(255, 255, 255, 0.16) 26%,
-          rgba(255, 255, 255, 0.06) 72%,
-          rgba(255, 255, 255, 0.42) 100%);
-      border: 1.5px solid rgba(255, 255, 255, 0.92);
+        url("assets/frost_grain.png") repeat,
+        linear-gradient(176deg,
+          rgba(235, 234, 230, 0.90) 0%,
+          rgba(226, 225, 221, 0.84) 50%,
+          rgba(216, 215, 211, 0.90) 100%);
+      border: none;
       box-shadow:
-        0 0 0 1px rgba(0, 0, 0, 0.06),
-        0 14px 30px rgba(0, 0, 0, 0.085),
-        inset 0 2px 3px #ffffff,
-        inset 0 5px 10px rgba(0, 0, 0, 0.045),
-        inset 0 -3px 6px #ffffff,
-        inset 0 -1.5px 1px #ffffff;
-    }
-
-    html[data-theme="light"] .folder-burgundy-line .folder-tab {
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.24) 100%);
-      border-color: rgba(255, 255, 255, 0.90);
-      color: #b8142a;
+        0 3.5px 0 0 rgba(48, 50, 54, 0.68),
+        0 5px 1.5px -0.5px rgba(24, 25, 28, 0.42),
+        0 16px 32px rgba(0, 0, 0, 0.105),
+        inset 0 2.5px 3px #ffffff,
+        inset 1.5px 0 2.5px rgba(255, 255, 255, 0.74),
+        inset 0 -3px 5px rgba(0, 0, 0, 0.13);
     }
 
     html[data-theme="light"] .folder-burgundy-line .folder-body {
       background:
+        url("assets/frost_grain.png") repeat,
         radial-gradient(ellipse 68% 72% at 62% 72%,
-          rgba(232, 34, 62, 0.13) 0%,
+          rgba(232, 34, 62, 0.14) 0%,
           rgba(232, 54, 78, 0.05) 48%,
           rgba(255, 255, 255, 0) 80%),
-        linear-gradient(180deg,
-          rgba(255, 255, 255, 0.50) 0%,
-          rgba(255, 255, 255, 0.16) 26%,
-          rgba(255, 255, 255, 0.06) 72%,
-          rgba(255, 255, 255, 0.42) 100%);
-      border: 1.5px solid rgba(255, 255, 255, 0.92);
+        linear-gradient(176deg,
+          rgba(235, 234, 230, 0.90) 0%,
+          rgba(226, 225, 221, 0.84) 50%,
+          rgba(216, 215, 211, 0.90) 100%);
+      border: none;
       box-shadow:
-        0 0 0 1px rgba(0, 0, 0, 0.06),
-        0 14px 30px rgba(0, 0, 0, 0.085),
-        inset 0 2px 3px #ffffff,
-        inset 0 5px 10px rgba(0, 0, 0, 0.045),
-        inset 0 -3px 6px #ffffff,
-        inset 0 -1.5px 1px #ffffff;
+        0 3.5px 0 0 rgba(48, 50, 54, 0.68),
+        0 5px 1.5px -0.5px rgba(24, 25, 28, 0.42),
+        0 16px 32px rgba(0, 0, 0, 0.105),
+        inset 0 2.5px 3px #ffffff,
+        inset 1.5px 0 2.5px rgba(255, 255, 255, 0.74),
+        inset 0 -3px 5px rgba(0, 0, 0, 0.13);
     }
 
     html[data-theme="light"] .archival-grid-bg {

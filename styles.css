@@ -1878,49 +1878,45 @@ html[data-theme="light"] .scramble-dash {
   flex-direction: column;
   justify-content: space-between;
   padding: clamp(20px, 2.7vh, 30px) clamp(18px, 1.55vw, 24px) clamp(14px, 1.8vh, 20px);
-  -webkit-backdrop-filter: blur(22px) saturate(145%);
-  backdrop-filter: blur(22px) saturate(145%);
-  /* Apple Liquid Glass — Smooth Clear Obsidian Droplet + Sculpted Meniscus Specular Rim */
+  -webkit-backdrop-filter: blur(22px) saturate(135%);
+  backdrop-filter: blur(22px) saturate(135%);
+  /* 3D Sculpted Sandblasted Frosted Glass Plate (matches Marketing ref & 3D folders — zero 2D borders!) */
   background:
-    linear-gradient(180deg,
-      rgba(255, 255, 255, 0.088) 0%,
-      rgba(255, 255, 255, 0.026) 24%,
-      rgba(255, 255, 255, 0.010) 70%,
-      rgba(255, 255, 255, 0.078) 100%);
-  border: 1.25px solid rgba(255, 255, 255, 0.24);
-  border-radius: 24px;
+    url("assets/frost_grain.png") repeat,
+    linear-gradient(174deg,
+      rgba(44, 46, 52, 0.88) 0%,
+      rgba(28, 30, 35, 0.84) 50%,
+      rgba(18, 19, 23, 0.90) 100%);
+  border: none;
+  border-radius: 22px;
   box-shadow:
-    0 18px 42px rgba(0, 0, 0, 0.78),
-    0 4px 12px rgba(0, 0, 0, 0.52),
-    inset 0 2px 3px rgba(255, 255, 255, 0.42),
-    inset 0 6px 14px rgba(255, 255, 255, 0.05),
-    inset 0 -3px 8px rgba(255, 255, 255, 0.34),
-    inset 0 -1px 1.5px rgba(255, 255, 255, 0.78),
-    inset 3px 0 8px rgba(255, 255, 255, 0.14),
-    inset -3px 0 8px rgba(255, 255, 255, 0.14);
+    0 3.5px 0 0 rgba(10, 11, 14, 0.96),
+    0 4.5px 0 0 rgba(160, 168, 180, 0.34),
+    0 18px 38px rgba(0, 0, 0, 0.82),
+    0 6px 14px rgba(0, 0, 0, 0.56),
+    inset 0 2px 3px rgba(255, 255, 255, 0.44),
+    inset 0 6px 14px rgba(255, 255, 255, 0.08),
+    inset 1.5px 0 3px rgba(255, 255, 255, 0.22),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.54),
+    inset -1.5px 0 3px rgba(0, 0, 0, 0.36);
   overflow: hidden;
   transform-origin: center center;
   will-change: transform, opacity;
-  transition: border-color 0.28s ease, background 0.28s ease, box-shadow 0.28s ease;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), background 0.28s ease, box-shadow 0.28s ease;
 }
 
-/* Soft curved upper-lip liquid specular reflection arc (no harsh stripes) */
+/* Soft diffused internal 3D cushion light behind frosted glass (no glossy line) */
 .profile-card::before {
   content: "";
   position: absolute;
-  left: 6%;
-  right: 6%;
-  top: 2px;
-  height: 36%;
+  inset: 0;
   z-index: 1;
   pointer-events: none;
-  border-radius: 999px;
   background:
-    linear-gradient(180deg,
-      rgba(255, 255, 255, 0.16) 0%,
-      rgba(255, 255, 255, 0.03) 55%,
-      transparent 100%);
-  opacity: 0.85;
+    radial-gradient(ellipse 74% 52% at 50% 24%,
+      rgba(255, 255, 255, 0.065) 0%,
+      transparent 78%);
+  opacity: 0.9;
   transition: opacity 0.28s ease;
 }
 
@@ -1930,15 +1926,16 @@ html[data-theme="light"] .scramble-dash {
 }
 
 .profile-card:hover {
-  border-color: rgba(255, 255, 255, 0.44);
   box-shadow:
-    0 22px 50px rgba(0, 0, 0, 0.84),
-    0 6px 16px rgba(0, 0, 0, 0.58),
-    inset 0 2px 4px rgba(255, 255, 255, 0.56),
-    inset 0 -3px 9px rgba(255, 255, 255, 0.44),
-    inset 0 -1px 1.5px #ffffff,
-    inset 3px 0 10px rgba(255, 255, 255, 0.20),
-    inset -3px 0 10px rgba(255, 255, 255, 0.20);
+    0 4px 0 0 rgba(10, 11, 14, 0.98),
+    0 5px 0 0 rgba(190, 198, 210, 0.46),
+    0 24px 48px rgba(0, 0, 0, 0.88),
+    0 8px 18px rgba(0, 0, 0, 0.62),
+    inset 0 2.5px 4px rgba(255, 255, 255, 0.58),
+    inset 0 8px 16px rgba(255, 255, 255, 0.11),
+    inset 1.5px 0 3px rgba(255, 255, 255, 0.30),
+    inset 0 -3.5px 7px rgba(0, 0, 0, 0.58),
+    inset -1.5px 0 3px rgba(0, 0, 0, 0.40);
 }
 
 .profile-card:hover::before {
@@ -2489,41 +2486,38 @@ body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-scroll-revealed .wha-
 .js-card-junior {
   position: relative;
   isolation: isolate;
-  -webkit-backdrop-filter: blur(22px) saturate(145%);
-  backdrop-filter: blur(22px) saturate(145%);
+  -webkit-backdrop-filter: blur(22px) saturate(135%);
+  backdrop-filter: blur(22px) saturate(135%);
   background:
-    linear-gradient(180deg,
-      rgba(255, 255, 255, 0.082) 0%,
-      rgba(255, 255, 255, 0.022) 26%,
-      rgba(255, 255, 255, 0.008) 72%,
-      rgba(255, 255, 255, 0.072) 100%);
-  border: 1.25px solid rgba(255, 255, 255, 0.22);
+    url("assets/frost_grain.png") repeat,
+    linear-gradient(176deg,
+      rgba(40, 42, 48, 0.86) 0%,
+      rgba(26, 27, 32, 0.82) 52%,
+      rgba(16, 17, 21, 0.88) 100%);
+  border: none;
   box-shadow:
-    0 16px 38px rgba(0, 0, 0, 0.74),
-    0 4px 10px rgba(0, 0, 0, 0.50),
+    0 3.5px 0 0 rgba(10, 11, 14, 0.96),
+    0 4.5px 0 0 rgba(148, 156, 168, 0.28),
+    0 16px 34px rgba(0, 0, 0, 0.78),
+    0 6px 14px rgba(0, 0, 0, 0.54),
     inset 0 2px 3px rgba(255, 255, 255, 0.38),
-    inset 0 -3px 8px rgba(255, 255, 255, 0.30),
-    inset 0 -1px 1.5px rgba(255, 255, 255, 0.72),
-    inset 3px 0 8px rgba(255, 255, 255, 0.12),
-    inset -3px 0 8px rgba(255, 255, 255, 0.12);
+    inset 0 6px 14px rgba(255, 255, 255, 0.06),
+    inset 1.5px 0 3px rgba(255, 255, 255, 0.18),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.50),
+    inset -1.5px 0 3px rgba(0, 0, 0, 0.34);
 }
 
 .js-card-junior::before,
 .js-card-senior::before {
   content: "";
   position: absolute;
-  left: 5%;
-  right: 5%;
-  top: 2px;
-  height: 38%;
+  inset: 0;
   z-index: 1;
   pointer-events: none;
-  border-radius: 999px;
   background:
-    linear-gradient(180deg,
-      rgba(255, 255, 255, 0.16) 0%,
-      rgba(255, 255, 255, 0.025) 58%,
-      transparent 100%);
+    radial-gradient(ellipse 68% 58% at 50% 24%,
+      rgba(255, 255, 255, 0.055) 0%,
+      transparent 78%);
 }
 
 .js-card-junior>*,
@@ -2535,23 +2529,25 @@ body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-scroll-revealed .wha-
 .js-card-senior {
   position: relative;
   isolation: isolate;
-  -webkit-backdrop-filter: blur(22px) saturate(145%);
-  backdrop-filter: blur(22px) saturate(145%);
+  -webkit-backdrop-filter: blur(22px) saturate(135%);
+  backdrop-filter: blur(22px) saturate(135%);
   background:
-    linear-gradient(180deg,
-      rgba(255, 255, 255, 0.115) 0%,
-      rgba(255, 255, 255, 0.036) 28%,
-      rgba(255, 255, 255, 0.016) 70%,
-      rgba(255, 255, 255, 0.10) 100%);
-  border: 1.25px solid rgba(255, 255, 255, 0.32);
+    url("assets/frost_grain.png") repeat,
+    linear-gradient(176deg,
+      rgba(48, 50, 56, 0.90) 0%,
+      rgba(32, 33, 39, 0.86) 52%,
+      rgba(20, 21, 26, 0.92) 100%);
+  border: none;
   box-shadow:
-    0 18px 42px rgba(0, 0, 0, 0.78),
-    0 4px 12px rgba(0, 0, 0, 0.54),
-    inset 0 2px 4px rgba(255, 255, 255, 0.48),
-    inset 0 -3px 9px rgba(255, 255, 255, 0.38),
-    inset 0 -1px 1.5px rgba(255, 255, 255, 0.86),
-    inset 3px 0 8px rgba(255, 255, 255, 0.16),
-    inset -3px 0 8px rgba(255, 255, 255, 0.16);
+    0 3.5px 0 0 rgba(10, 11, 14, 0.98),
+    0 4.5px 0 0 rgba(176, 184, 196, 0.38),
+    0 18px 40px rgba(0, 0, 0, 0.84),
+    0 6px 14px rgba(0, 0, 0, 0.58),
+    inset 0 2.5px 3.5px rgba(255, 255, 255, 0.50),
+    inset 0 6px 14px rgba(255, 255, 255, 0.09),
+    inset 1.5px 0 3px rgba(255, 255, 255, 0.26),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.56),
+    inset -1.5px 0 3px rgba(0, 0, 0, 0.38);
 }
 
 /* Senior Row 1: Continue-pill style soft volumetric ruby glow inside clear Liquid Glass */
@@ -2652,20 +2648,25 @@ body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-scroll-revealed .wha-
 }
 
 .js-row:hover .js-card-junior {
-  border-color: rgba(255, 255, 255, 0.38);
-  transform: translateY(-2px);
+  transform: translateY(-3px);
+  box-shadow:
+    0 4px 0 0 rgba(10, 11, 14, 0.98),
+    0 5px 0 0 rgba(174, 182, 194, 0.38),
+    0 20px 42px rgba(0, 0, 0, 0.84),
+    inset 0 2.5px 3.5px rgba(255, 255, 255, 0.48),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.54);
 }
 
 .js-row:hover .js-card-senior {
-  border-color: rgba(255, 255, 255, 0.52);
-  transform: translateY(-2px);
+  transform: translateY(-3px);
   box-shadow:
-    0 22px 48px rgba(0, 0, 0, 0.84),
-    inset 0 2px 4px rgba(255, 255, 255, 0.60),
-    inset 0 -3px 10px rgba(255, 255, 255, 0.48),
-    inset 0 -1px 1.5px #ffffff,
-    inset 3px 0 10px rgba(255, 255, 255, 0.22),
-    inset -3px 0 10px rgba(255, 255, 255, 0.22);
+    0 4px 0 0 rgba(10, 11, 14, 0.98),
+    0 5px 0 0 rgba(202, 210, 222, 0.48),
+    0 24px 48px rgba(0, 0, 0, 0.88),
+    inset 0 2.5px 4px rgba(255, 255, 255, 0.62),
+    inset 0 8px 16px rgba(255, 255, 255, 0.11),
+    inset 1.5px 0 3px rgba(255, 255, 255, 0.32),
+    inset 0 -3.5px 7px rgba(0, 0, 0, 0.58);
 }
 
 .js-row:hover .js-arrow-svg {
@@ -3292,43 +3293,39 @@ body.is-editing .zoom-in-header .editable-field {
   align-items: baseline;
   gap: clamp(16px, 3vw, 44px);
   padding: clamp(24px, 3.6vh, 38px) clamp(22px, 2.6vw, 36px);
-  border-radius: 24px;
-  -webkit-backdrop-filter: blur(22px) saturate(145%);
-  backdrop-filter: blur(22px) saturate(145%);
+  border-radius: 22px;
+  -webkit-backdrop-filter: blur(22px) saturate(135%);
+  backdrop-filter: blur(22px) saturate(135%);
   background:
-    linear-gradient(180deg,
-      rgba(255, 255, 255, 0.085) 0%,
-      rgba(255, 255, 255, 0.024) 26%,
-      rgba(255, 255, 255, 0.010) 72%,
-      rgba(255, 255, 255, 0.075) 100%);
-  border: 1.25px solid rgba(255, 255, 255, 0.24);
+    url("assets/frost_grain.png") repeat,
+    linear-gradient(176deg,
+      rgba(44, 46, 52, 0.88) 0%,
+      rgba(28, 30, 35, 0.84) 52%,
+      rgba(18, 19, 23, 0.90) 100%);
+  border: none;
   box-shadow:
-    0 18px 42px rgba(0, 0, 0, 0.78),
-    0 4px 12px rgba(0, 0, 0, 0.50),
-    inset 0 2px 3px rgba(255, 255, 255, 0.40),
-    inset 0 -3px 8px rgba(255, 255, 255, 0.32),
-    inset 0 -1px 1.5px rgba(255, 255, 255, 0.76),
-    inset 3px 0 8px rgba(255, 255, 255, 0.14),
-    inset -3px 0 8px rgba(255, 255, 255, 0.14);
+    0 3.5px 0 0 rgba(10, 11, 14, 0.96),
+    0 4.5px 0 0 rgba(160, 168, 180, 0.34),
+    0 18px 38px rgba(0, 0, 0, 0.82),
+    0 6px 14px rgba(0, 0, 0, 0.56),
+    inset 0 2px 3px rgba(255, 255, 255, 0.44),
+    inset 0 6px 14px rgba(255, 255, 255, 0.08),
+    inset 1.5px 0 3px rgba(255, 255, 255, 0.22),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.54);
   scroll-margin-top: 96px;
-  transition: border-color 0.28s ease, background 0.28s ease, transform 0.28s ease, box-shadow 0.28s ease;
+  transition: background 0.28s ease, transform 0.28s ease, box-shadow 0.28s ease;
 }
 
 .chapter-card::before {
   content: "";
   position: absolute;
-  left: 4%;
-  right: 4%;
-  top: 2px;
-  height: 36%;
+  inset: 0;
   z-index: 0;
   pointer-events: none;
-  border-radius: 999px;
   background:
-    linear-gradient(180deg,
-      rgba(255, 255, 255, 0.14) 0%,
-      rgba(255, 255, 255, 0.02) 55%,
-      transparent 100%);
+    radial-gradient(ellipse 68% 54% at 50% 24%,
+      rgba(255, 255, 255, 0.055) 0%,
+      transparent 78%);
 }
 
 .chapter-card>* {
@@ -3337,17 +3334,13 @@ body.is-editing .zoom-in-header .editable-field {
 }
 
 .chapter-card:hover {
-  border-color: rgba(255, 255, 255, 0.54);
-  background:
-    linear-gradient(152deg,
-      rgba(255, 255, 255, 0.095) 0%,
-      rgba(255, 255, 255, 0.025) 56%,
-      rgba(255, 255, 255, 0.01) 100%);
-  transform: translateY(-2px);
+  transform: translateY(-3px);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.76),
-    inset 1px 0 0 rgba(255, 255, 255, 0.42),
-    0 18px 40px rgba(0, 0, 0, 0.62);
+    0 4px 0 0 rgba(10, 11, 14, 0.98),
+    0 5px 0 0 rgba(190, 198, 210, 0.46),
+    0 24px 48px rgba(0, 0, 0, 0.88),
+    inset 0 2.5px 4px rgba(255, 255, 255, 0.58),
+    inset 0 -3.5px 7px rgba(0, 0, 0, 0.58);
 }
 
 .chapter-top-meta {
@@ -4172,49 +4165,46 @@ html[data-theme="light"] .p-ray-telemetry {
   stroke: rgba(239, 238, 237, 0.88);
 }
 
-/* Light Mode Apple Liquid Glass Cards (exact match to Recommendations / Search / Cancel droplet reference on #efeeed) */
+/* Light Mode 3D Sculpted Sandblasted Frosted Glass Cards (exact match to Marketing ref & 3D folders — zero 2D lines!) */
 html[data-theme="light"] .profile-card {
   background:
-    linear-gradient(180deg,
-      rgba(255, 255, 255, 0.46) 0%,
-      rgba(255, 255, 255, 0.14) 22%,
-      rgba(255, 255, 255, 0.05) 68%,
-      rgba(255, 255, 255, 0.38) 100%);
-  border: 1.5px solid rgba(255, 255, 255, 0.90);
+    url("assets/frost_grain.png") repeat,
+    linear-gradient(174deg,
+      rgba(235, 234, 230, 0.90) 0%,
+      rgba(226, 225, 221, 0.84) 50%,
+      rgba(216, 215, 211, 0.90) 100%);
+  border: none;
   box-shadow:
-    0 0 0 1px rgba(0, 0, 0, 0.06),
-    0 14px 30px rgba(0, 0, 0, 0.085),
-    0 3px 8px rgba(0, 0, 0, 0.045),
-    inset 0 2px 3px #ffffff,
-    inset 0 5px 10px rgba(0, 0, 0, 0.045),
-    inset 0 -3px 6px rgba(255, 255, 255, 0.98),
-    inset 0 -1.5px 1px #ffffff,
-    inset 3px 0 6px rgba(255, 255, 255, 0.74),
-    inset -3px 0 6px rgba(255, 255, 255, 0.74),
-    inset 0 0 20px rgba(255, 255, 255, 0.30);
+    0 3.5px 0 0 rgba(48, 50, 54, 0.68),
+    0 5px 1.5px -0.5px rgba(24, 25, 28, 0.42),
+    0 16px 32px rgba(0, 0, 0, 0.105),
+    0 6px 12px rgba(0, 0, 0, 0.055),
+    inset 0 2.5px 3px rgba(255, 255, 255, 0.98),
+    inset 0 6px 12px rgba(255, 255, 255, 0.42),
+    inset 1.5px 0 2.5px rgba(255, 255, 255, 0.72),
+    inset 0 -3px 5px rgba(0, 0, 0, 0.13),
+    inset -1.5px 0 3px rgba(0, 0, 0, 0.06);
 }
 
 html[data-theme="light"] .profile-card::before {
   background:
-    linear-gradient(180deg,
-      rgba(255, 255, 255, 0.85) 0%,
-      rgba(255, 255, 255, 0.22) 48%,
-      transparent 100%);
+    radial-gradient(ellipse 74% 52% at 50% 24%,
+      rgba(255, 255, 255, 0.28) 0%,
+      transparent 78%);
   opacity: 0.9;
 }
 
 html[data-theme="light"] .profile-card:hover {
-  border-color: #ffffff;
   box-shadow:
-    0 0 0 1px rgba(0, 0, 0, 0.085),
-    0 18px 38px rgba(0, 0, 0, 0.115),
-    0 4px 10px rgba(0, 0, 0, 0.055),
-    inset 0 2px 4px #ffffff,
-    inset 0 5px 10px rgba(0, 0, 0, 0.04),
-    inset 0 -3px 7px #ffffff,
-    inset 0 -1.5px 1px #ffffff,
-    inset 4px 0 8px rgba(255, 255, 255, 0.88),
-    inset -4px 0 8px rgba(255, 255, 255, 0.88);
+    0 4px 0 0 rgba(42, 44, 48, 0.74),
+    0 6px 2px -0.5px rgba(20, 21, 24, 0.46),
+    0 20px 38px rgba(0, 0, 0, 0.135),
+    0 8px 14px rgba(0, 0, 0, 0.07),
+    inset 0 2.5px 3.5px #ffffff,
+    inset 0 8px 14px rgba(255, 255, 255, 0.50),
+    inset 1.5px 0 3px rgba(255, 255, 255, 0.82),
+    inset 0 -3px 5px rgba(0, 0, 0, 0.14),
+    inset -1.5px 0 3px rgba(0, 0, 0, 0.07);
 }
 
 html[data-theme="light"] .profile-card-title {
@@ -4329,31 +4319,30 @@ html[data-theme="light"] .js-row:hover .js-arrow-svg {
 
 html[data-theme="light"] .js-card-junior {
   background:
-    linear-gradient(180deg,
-      rgba(255, 255, 255, 0.44) 0%,
-      rgba(255, 255, 255, 0.12) 22%,
-      rgba(255, 255, 255, 0.04) 70%,
-      rgba(255, 255, 255, 0.36) 100%);
-  border: 1.5px solid rgba(255, 255, 255, 0.88);
+    url("assets/frost_grain.png") repeat,
+    linear-gradient(176deg,
+      rgba(234, 233, 229, 0.88) 0%,
+      rgba(225, 224, 220, 0.82) 50%,
+      rgba(215, 214, 210, 0.88) 100%);
+  border: none;
   box-shadow:
-    0 0 0 1px rgba(0, 0, 0, 0.055),
-    0 12px 28px rgba(0, 0, 0, 0.075),
-    0 3px 8px rgba(0, 0, 0, 0.04),
-    inset 0 2px 3px #ffffff,
-    inset 0 5px 10px rgba(0, 0, 0, 0.04),
-    inset 0 -3px 6px rgba(255, 255, 255, 0.98),
-    inset 0 -1.5px 1px #ffffff,
-    inset 3px 0 6px rgba(255, 255, 255, 0.72),
-    inset -3px 0 6px rgba(255, 255, 255, 0.72);
+    0 3.5px 0 0 rgba(52, 54, 58, 0.64),
+    0 5px 1.5px -0.5px rgba(24, 25, 28, 0.38),
+    0 14px 28px rgba(0, 0, 0, 0.095),
+    0 5px 10px rgba(0, 0, 0, 0.05),
+    inset 0 2.5px 3px rgba(255, 255, 255, 0.96),
+    inset 0 6px 12px rgba(255, 255, 255, 0.38),
+    inset 1.5px 0 2.5px rgba(255, 255, 255, 0.70),
+    inset 0 -3px 5px rgba(0, 0, 0, 0.12),
+    inset -1.5px 0 3px rgba(0, 0, 0, 0.055);
 }
 
 html[data-theme="light"] .js-card-junior::before,
 html[data-theme="light"] .js-card-senior::before {
   background:
-    linear-gradient(180deg,
-      rgba(255, 255, 255, 0.86) 0%,
-      rgba(255, 255, 255, 0.22) 50%,
-      transparent 100%);
+    radial-gradient(ellipse 68% 58% at 50% 24%,
+      rgba(255, 255, 255, 0.26) 0%,
+      transparent 78%);
 }
 
 html[data-theme="light"] .js-card-junior .js-card-ko {
@@ -4367,33 +4356,32 @@ html[data-theme="light"] .js-card-junior .js-card-en {
 html[data-theme="light"] .js-card-senior,
 html[data-theme="light"] .falling-paper-card {
   background:
-    linear-gradient(180deg,
-      rgba(255, 255, 255, 0.58) 0%,
-      rgba(255, 255, 255, 0.20) 24%,
-      rgba(255, 255, 255, 0.08) 70%,
-      rgba(255, 255, 255, 0.48) 100%);
-  border: 1.5px solid #ffffff;
+    url("assets/frost_grain.png") repeat,
+    linear-gradient(176deg,
+      rgba(238, 237, 233, 0.92) 0%,
+      rgba(228, 227, 223, 0.86) 50%,
+      rgba(218, 217, 213, 0.92) 100%);
+  border: none;
   box-shadow:
-    0 0 0 1px rgba(0, 0, 0, 0.065),
-    0 14px 32px rgba(0, 0, 0, 0.09),
-    0 3px 8px rgba(0, 0, 0, 0.045),
-    inset 0 2px 3px #ffffff,
-    inset 0 5px 10px rgba(0, 0, 0, 0.045),
-    inset 0 -3px 7px #ffffff,
-    inset 0 -1.5px 1px #ffffff,
-    inset 3px 0 7px rgba(255, 255, 255, 0.82),
-    inset -3px 0 7px rgba(255, 255, 255, 0.82);
+    0 3.5px 0 0 rgba(46, 48, 52, 0.70),
+    0 5px 1.5px -0.5px rgba(22, 23, 26, 0.44),
+    0 16px 32px rgba(0, 0, 0, 0.11),
+    0 6px 12px rgba(0, 0, 0, 0.06),
+    inset 0 2.5px 3.5px #ffffff,
+    inset 0 6px 14px rgba(255, 255, 255, 0.46),
+    inset 1.5px 0 2.5px rgba(255, 255, 255, 0.78),
+    inset 0 -3px 5px rgba(0, 0, 0, 0.13),
+    inset -1.5px 0 3px rgba(0, 0, 0, 0.06);
 }
 
 html[data-theme="light"] .js-row:hover .js-card-senior {
-  border-color: #ffffff;
   box-shadow:
-    0 0 0 1px rgba(0, 0, 0, 0.09),
-    0 18px 38px rgba(0, 0, 0, 0.115),
-    inset 0 2px 4px #ffffff,
-    inset 0 -3px 8px #ffffff,
-    inset 4px 0 8px rgba(255, 255, 255, 0.90),
-    inset -4px 0 8px rgba(255, 255, 255, 0.90);
+    0 4px 0 0 rgba(40, 42, 46, 0.76),
+    0 6px 2px -0.5px rgba(18, 19, 22, 0.48),
+    0 20px 38px rgba(0, 0, 0, 0.14),
+    inset 0 2.5px 4px #ffffff,
+    inset 0 8px 14px rgba(255, 255, 255, 0.52),
+    inset 0 -3px 5px rgba(0, 0, 0, 0.14);
 }
 
 html[data-theme="light"] .js-row:first-child .js-card-senior::after {
@@ -4471,43 +4459,38 @@ html[data-theme="light"] .zoom-in-polaroid-img {
 
 html[data-theme="light"] .chapter-card {
   background:
-    linear-gradient(180deg,
-      rgba(255, 255, 255, 0.48) 0%,
-      rgba(255, 255, 255, 0.14) 24%,
-      rgba(255, 255, 255, 0.05) 70%,
-      rgba(255, 255, 255, 0.40) 100%);
-  border: 1.5px solid rgba(255, 255, 255, 0.90);
+    url("assets/frost_grain.png") repeat,
+    linear-gradient(176deg,
+      rgba(235, 234, 230, 0.90) 0%,
+      rgba(226, 225, 221, 0.84) 50%,
+      rgba(216, 215, 211, 0.90) 100%);
+  border: none;
   box-shadow:
-    0 0 0 1px rgba(0, 0, 0, 0.06),
-    0 14px 30px rgba(0, 0, 0, 0.085),
-    0 3px 8px rgba(0, 0, 0, 0.045),
-    inset 0 2px 3px #ffffff,
-    inset 0 5px 10px rgba(0, 0, 0, 0.045),
-    inset 0 -3px 6px rgba(255, 255, 255, 0.98),
-    inset 0 -1.5px 1px #ffffff,
-    inset 3px 0 6px rgba(255, 255, 255, 0.74),
-    inset -3px 0 6px rgba(255, 255, 255, 0.74);
+    0 3.5px 0 0 rgba(48, 50, 54, 0.68),
+    0 5px 1.5px -0.5px rgba(24, 25, 28, 0.42),
+    0 16px 32px rgba(0, 0, 0, 0.105),
+    0 6px 12px rgba(0, 0, 0, 0.055),
+    inset 0 2.5px 3px rgba(255, 255, 255, 0.98),
+    inset 0 6px 12px rgba(255, 255, 255, 0.42),
+    inset 1.5px 0 2.5px rgba(255, 255, 255, 0.72),
+    inset 0 -3px 5px rgba(0, 0, 0, 0.13),
+    inset -1.5px 0 3px rgba(0, 0, 0, 0.06);
 }
 
 html[data-theme="light"] .chapter-card::before {
   background:
-    linear-gradient(180deg,
-      rgba(255, 255, 255, 0.85) 0%,
-      rgba(255, 255, 255, 0.22) 50%,
-      transparent 100%);
+    radial-gradient(ellipse 68% 54% at 50% 24%,
+      rgba(255, 255, 255, 0.26) 0%,
+      transparent 78%);
 }
 
 html[data-theme="light"] .chapter-card:hover {
-  border-color: rgba(0, 0, 0, 0.30);
-  background:
-    linear-gradient(152deg,
-      rgba(255, 255, 255, 0.64) 0%,
-      rgba(255, 255, 255, 0.24) 52%,
-      rgba(255, 255, 255, 0.08) 100%);
   box-shadow:
-    inset 0 1.5px 0 #ffffff,
-    inset 1.5px 0 0 rgba(255, 255, 255, 0.92),
-    0 16px 36px rgba(0, 0, 0, 0.085);
+    0 4px 0 0 rgba(42, 44, 48, 0.74),
+    0 6px 2px -0.5px rgba(20, 21, 24, 0.46),
+    0 20px 38px rgba(0, 0, 0, 0.135),
+    inset 0 2.5px 4px #ffffff,
+    inset 0 -3px 5px rgba(0, 0, 0, 0.14);
 }
 
 html[data-theme="light"] .chapter-file-tag,
