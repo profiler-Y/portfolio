@@ -19,6 +19,7 @@ window.PORTFOLIO_CONTENT = {
     rightLine2: "all rights reserved."
   },
   hero: {
+    titleWord: "Profiler",
     tabs: [
       { id: "qa", label: "Q&A" },
       { id: "future-vision", label: "Future Vision" },
