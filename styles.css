@@ -337,7 +337,7 @@ html[data-theme="light"] .hero-3d-bottom-tail.is-light {
   inset: 0;
   z-index: 4;
   pointer-events: none;
-  clip-path: polygon(39.0% 60.4%, 79.8% 55.0%, 80.7% 48.6%, 94.6% 47.6%, 95.4% 53.2%, 100% 52.6%, 100% 245%, 39.0% 245%);
+  clip-path: polygon(39.0% 60.4%, 79.8% 55.2%, 80.7% 49.4%, 94.6% 47.9%, 95.6% 53.6%, 100% 53.0%, 100% 245%, 39.0% 245%);
   mix-blend-mode: screen;
   -webkit-mask-image: repeating-linear-gradient(90deg,
       rgba(0, 0, 0, 1) 0px,
@@ -1319,7 +1319,7 @@ html[data-theme="light"] .hero-moru-red-orb {
   inset: 0;
   z-index: 2;
   pointer-events: none;
-  clip-path: polygon(38.4% 59.8%, 79.6% 54.4%, 80.5% 48.0%, 94.8% 47.0%, 95.6% 52.6%, 100% 52.0%, 100% 100%, 38.4% 100%);
+  clip-path: polygon(38.4% 60.2%, 79.8% 55.2%, 80.7% 49.4%, 94.6% 47.9%, 95.6% 53.6%, 100% 53.0%, 100% 100%, 38.4% 100%);
 }
 
 .hero-moru-front-surface {
@@ -1327,7 +1327,7 @@ html[data-theme="light"] .hero-moru-red-orb {
   inset: 0;
   z-index: 3;
   pointer-events: none;
-  clip-path: polygon(38.4% 59.8%, 79.6% 54.4%, 80.5% 48.0%, 94.8% 47.0%, 95.6% 52.6%, 100% 52.0%, 100% 100%, 38.4% 100%);
+  clip-path: polygon(38.4% 60.2%, 79.8% 55.2%, 80.7% 49.4%, 94.6% 47.9%, 95.6% 53.6%, 100% 53.0%, 100% 100%, 38.4% 100%);
   mix-blend-mode: screen;
   opacity: 0.68;
 }
@@ -1342,7 +1342,7 @@ html[data-theme="light"] .hero-moru-front-surface {
   inset: 0;
   z-index: 5;
   pointer-events: none;
-  clip-path: polygon(0% 0%, 100% 0%, 100% 52.0%, 95.6% 52.6%, 94.8% 47.0%, 80.5% 48.0%, 79.6% 54.4%, 38.4% 59.8%, 38.4% 100%, 0% 100%);
+  clip-path: polygon(0% 0%, 100% 0%, 100% 53.0%, 95.6% 53.6%, 94.6% 47.9%, 80.7% 49.4%, 79.8% 55.2%, 38.4% 60.2%, 38.4% 100%, 0% 100%);
 }
 
 .hero-title-lockup {
@@ -1476,8 +1476,11 @@ body.is-editing .hero-title-word.is-front-word {
   transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), color 0.24s ease, opacity 0.22s ease;
 }
 
+/* Performance Tab ONLY: Deep Crystal Deboss (깊은 크리스탈 음각) + exact -3.9deg front-sheet perspective angle */
 .tab-performance .tab-label {
-  color: #bfc5d0;
+  color: #0b0c10;
+  filter: url(#tab-glass-deep-dark);
+  transform: rotate(-3.9deg);
 }
 
 .folder-tab:hover .tab-label,
@@ -1486,9 +1489,19 @@ body.is-editing .hero-title-word.is-front-word {
   color: #ffffff;
 }
 
+.tab-performance:hover .tab-label,
+.tab-performance:focus-visible .tab-label {
+  transform: rotate(-3.9deg) translateY(-0.22cqw);
+  color: #1f222a;
+}
+
 body.is-editing .folder-tab:hover .tab-label {
   transform: rotate(-2.2deg);
   opacity: 1;
+}
+
+body.is-editing .tab-performance:hover .tab-label {
+  transform: rotate(-3.9deg);
 }
 
 /* Exact pixel-measured coordinates aligned inside the 5 staggered 2mm crystal glass tabs of hero_glass_dark/light.jpg */
@@ -1514,7 +1527,7 @@ body.is-editing .folder-tab:hover .tab-label {
 
 .tab-performance {
   left: 81.4%;
-  top: 49.6%;
+  top: 50.1%;
 }
 
 /* Subtle Vertical Scroll Cue along right edge (seamlessly hands off to Film HUD) */
@@ -3931,11 +3944,16 @@ html[data-theme="light"] .hero-title-lockup {
   color: #000000;
 }
 
-html[data-theme="light"] .tab-label,
-html[data-theme="light"] .tab-performance .tab-label {
+html[data-theme="light"] .tab-label {
   color: #5e626a;
   text-shadow: none;
   filter: url(#tab-glass-etch-light);
+}
+
+html[data-theme="light"] .tab-performance .tab-label {
+  color: #1c1e24;
+  text-shadow: none;
+  filter: url(#tab-glass-deep-light);
 }
 
 html[data-theme="light"] .folder-tab:hover .tab-label,

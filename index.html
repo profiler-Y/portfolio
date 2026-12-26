@@ -183,6 +183,49 @@
                     <feMergeNode in="innerShadow" />
                   </feMerge>
                 </filter>
+                <!-- Deep Crystal Deboss (깊은 크리스탈 음각 — Performance Tab over Fluted Moru Glass) -->
+                <filter id="tab-glass-deep-dark" x="-12%" y="-18%" width="124%" height="136%"
+                  color-interpolation-filters="sRGB">
+                  <feComponentTransfer in="SourceGraphic" result="carvedRecess">
+                    <feFuncA type="linear" slope="0.64" />
+                  </feComponentTransfer>
+                  <feOffset in="SourceAlpha" dx="1.05" dy="1.20" result="shifted" />
+                  <!-- Deep upper-left carved shadow wall -->
+                  <feComposite in="SourceAlpha" in2="shifted" operator="out" result="innerWallMask" />
+                  <feGaussianBlur in="innerWallMask" stdDeviation="0.35" result="innerWallSoft" />
+                  <feFlood flood-color="#000000" flood-opacity="0.96" result="darkShade" />
+                  <feComposite in="darkShade" in2="innerWallSoft" operator="in" result="innerShadow" />
+                  <!-- Razor-sharp gleaming lower-right crystal bevel catchlight -->
+                  <feComposite in="shifted" in2="SourceAlpha" operator="out" result="outerLipMask" />
+                  <feGaussianBlur in="outerLipMask" stdDeviation="0.24" result="outerLipSoft" />
+                  <feFlood flood-color="#ffffff" flood-opacity="0.94" result="lightCatch" />
+                  <feComposite in="lightCatch" in2="outerLipSoft" operator="in" result="lowerCatchlight" />
+                  <feMerge>
+                    <feMergeNode in="lowerCatchlight" />
+                    <feMergeNode in="carvedRecess" />
+                    <feMergeNode in="innerShadow" />
+                  </feMerge>
+                </filter>
+                <filter id="tab-glass-deep-light" x="-12%" y="-18%" width="124%" height="136%"
+                  color-interpolation-filters="sRGB">
+                  <feComponentTransfer in="SourceGraphic" result="carvedRecess">
+                    <feFuncA type="linear" slope="0.28" />
+                  </feComponentTransfer>
+                  <feOffset in="SourceAlpha" dx="1.00" dy="1.15" result="shifted" />
+                  <feComposite in="SourceAlpha" in2="shifted" operator="out" result="innerWallMask" />
+                  <feGaussianBlur in="innerWallMask" stdDeviation="0.35" result="innerWallSoft" />
+                  <feFlood flood-color="#0c0e12" flood-opacity="0.64" result="darkShade" />
+                  <feComposite in="darkShade" in2="innerWallSoft" operator="in" result="innerShadow" />
+                  <feComposite in="shifted" in2="SourceAlpha" operator="out" result="outerLipMask" />
+                  <feGaussianBlur in="outerLipMask" stdDeviation="0.22" result="outerLipSoft" />
+                  <feFlood flood-color="#ffffff" flood-opacity="1" result="lightCatch" />
+                  <feComposite in="lightCatch" in2="outerLipSoft" operator="in" result="lowerCatchlight" />
+                  <feMerge>
+                    <feMergeNode in="lowerCatchlight" />
+                    <feMergeNode in="carvedRecess" />
+                    <feMergeNode in="innerShadow" />
+                  </feMerge>
+                </filter>
               </defs>
             </svg>
 
