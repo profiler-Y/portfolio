@@ -114,199 +114,217 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* 3D 샌드블라스트 프로스트 글래스 메인/서브/아이템 카드 (다크 옵시디언 — 2D 테두리 선 제거) */
+    /* 3D 샌드블라스트 프로스트 글래스 메인/서브/아이템 카드 (이미지 2 3D 폴더와 동일한 부드러운 실키 3D 베벨) */
     .dossier-card {
       position: relative;
       background:
-        url("assets/frost_grain.png") repeat,
+        url("assets/frost_grain.png?v=silky1") repeat,
         linear-gradient(176deg,
-          rgba(42, 44, 50, 0.88) 0%,
-          rgba(26, 28, 33, 0.84) 52%,
-          rgba(16, 17, 21, 0.90) 100%);
-      -webkit-backdrop-filter: blur(22px) saturate(135%);
-      backdrop-filter: blur(22px) saturate(135%);
+          rgba(46, 47, 50, 0.92) 0%,
+          rgba(32, 33, 36, 0.90) 48%,
+          rgba(23, 24, 27, 0.94) 100%);
+      background-size: 96px 96px, auto;
+      -webkit-backdrop-filter: blur(22px) saturate(130%);
+      backdrop-filter: blur(22px) saturate(130%);
       border: none;
       border-radius: 22px;
       box-shadow:
-        0 3.5px 0 0 rgba(10, 11, 14, 0.96),
-        0 4.5px 0 0 rgba(158, 166, 178, 0.32),
-        0 18px 38px rgba(0, 0, 0, 0.82),
-        inset 0 2px 3px rgba(255, 255, 255, 0.42),
-        inset 0 6px 14px rgba(255, 255, 255, 0.07),
-        inset 1.5px 0 3px rgba(255, 255, 255, 0.20),
-        inset 0 -3px 6px rgba(0, 0, 0, 0.54);
+        0 3px 0 0 rgba(14, 15, 18, 0.96),
+        0 4.5px 0 0 rgba(168, 174, 184, 0.34),
+        0 20px 44px rgba(0, 0, 0, 0.84),
+        inset 0 2.5px 3.5px rgba(255, 255, 255, 0.42),
+        inset 0 7px 14px rgba(255, 255, 255, 0.07),
+        inset 2px 0 3.5px rgba(255, 255, 255, 0.22),
+        inset -2px 0 3.5px rgba(255, 255, 255, 0.12),
+        inset 0 -3px 5px rgba(0, 0, 0, 0.48);
       transition: box-shadow 0.25s ease;
     }
 
     .dossier-card:hover {
       box-shadow:
-        0 4px 0 0 rgba(10, 11, 14, 0.98),
-        0 5px 0 0 rgba(186, 194, 206, 0.42),
-        0 22px 44px rgba(0, 0, 0, 0.86),
-        inset 0 2.5px 3.5px rgba(255, 255, 255, 0.52),
-        inset 0 -3px 6px rgba(0, 0, 0, 0.56);
+        0 3.5px 0 0 rgba(14, 15, 18, 0.98),
+        0 5px 0 0 rgba(190, 196, 206, 0.42),
+        0 24px 48px rgba(0, 0, 0, 0.88),
+        inset 0 2.5px 4px rgba(255, 255, 255, 0.50),
+        inset 2px 0 4px rgba(255, 255, 255, 0.26),
+        inset -2px 0 4px rgba(255, 255, 255, 0.14),
+        inset 0 -3px 6px rgba(0, 0, 0, 0.52);
     }
 
     .glass-subpanel {
       background:
-        url("assets/frost_grain.png") repeat,
+        url("assets/frost_grain.png?v=silky1") repeat,
         linear-gradient(176deg,
-          rgba(36, 38, 44, 0.84) 0%,
-          rgba(22, 23, 28, 0.80) 54%,
-          rgba(14, 15, 19, 0.88) 100%);
+          rgba(38, 39, 43, 0.88) 0%,
+          rgba(26, 27, 30, 0.86) 52%,
+          rgba(19, 20, 23, 0.92) 100%);
+      background-size: 96px 96px, auto;
+      -webkit-backdrop-filter: blur(18px) saturate(128%);
+      backdrop-filter: blur(18px) saturate(128%);
+      border: none;
+      border-radius: 18px;
+      box-shadow:
+        0 2.5px 0 0 rgba(12, 13, 16, 0.95),
+        0 3.5px 0 0 rgba(150, 156, 166, 0.26),
+        0 12px 26px rgba(0, 0, 0, 0.68),
+        inset 0 2px 3px rgba(255, 255, 255, 0.34),
+        inset 1.5px 0 2.5px rgba(255, 255, 255, 0.16),
+        inset -1.5px 0 2.5px rgba(255, 255, 255, 0.09),
+        inset 0 -2.5px 5px rgba(0, 0, 0, 0.44);
+    }
+
+    .glass-item-card {
+      background:
+        url("assets/frost_grain.png?v=silky1") repeat,
+        linear-gradient(176deg,
+          rgba(48, 49, 53, 0.92) 0%,
+          rgba(34, 35, 39, 0.90) 50%,
+          rgba(24, 25, 28, 0.94) 100%);
+      background-size: 96px 96px, auto;
       -webkit-backdrop-filter: blur(18px) saturate(130%);
       backdrop-filter: blur(18px) saturate(130%);
       border: none;
       border-radius: 18px;
       box-shadow:
-        0 2.5px 0 0 rgba(10, 11, 14, 0.94),
-        0 3.5px 0 0 rgba(140, 148, 160, 0.24),
-        0 10px 24px rgba(0, 0, 0, 0.62),
-        inset 0 1.5px 2.5px rgba(255, 255, 255, 0.32),
-        inset 0 -2.5px 5px rgba(0, 0, 0, 0.48);
-    }
-
-    .glass-item-card {
-      background:
-        url("assets/frost_grain.png") repeat,
-        linear-gradient(176deg,
-          rgba(44, 46, 52, 0.88) 0%,
-          rgba(28, 30, 35, 0.84) 52%,
-          rgba(18, 19, 23, 0.90) 100%);
-      -webkit-backdrop-filter: blur(18px) saturate(135%);
-      backdrop-filter: blur(18px) saturate(135%);
-      border: none;
-      border-radius: 18px;
-      box-shadow:
-        0 3px 0 0 rgba(10, 11, 14, 0.96),
-        0 4px 0 0 rgba(154, 162, 174, 0.30),
-        0 14px 28px rgba(0, 0, 0, 0.72),
-        inset 0 2px 3px rgba(255, 255, 255, 0.40),
-        inset 1px 0 2px rgba(255, 255, 255, 0.18),
-        inset 0 -3px 5px rgba(0, 0, 0, 0.52);
+        0 3px 0 0 rgba(12, 13, 16, 0.96),
+        0 4px 0 0 rgba(164, 170, 180, 0.32),
+        0 14px 30px rgba(0, 0, 0, 0.74),
+        inset 0 2px 3.5px rgba(255, 255, 255, 0.40),
+        inset 1.5px 0 3px rgba(255, 255, 255, 0.20),
+        inset -1.5px 0 3px rgba(255, 255, 255, 0.10),
+        inset 0 -3px 5px rgba(0, 0, 0, 0.46);
       transition: background 0.25s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
     }
 
     .glass-item-card:hover {
       transform: translateY(-3px);
       box-shadow:
-        0 4px 0 0 rgba(10, 11, 14, 0.98),
-        0 5px 0 0 rgba(190, 198, 210, 0.44),
-        0 18px 36px rgba(0, 0, 0, 0.80),
-        inset 0 2.5px 3.5px rgba(255, 255, 255, 0.54),
-        inset 0 -3px 6px rgba(0, 0, 0, 0.56);
+        0 4px 0 0 rgba(12, 13, 16, 0.98),
+        0 5px 0 0 rgba(196, 202, 214, 0.44),
+        0 20px 38px rgba(0, 0, 0, 0.82),
+        inset 0 2.5px 4px rgba(255, 255, 255, 0.54),
+        inset 2px 0 3.5px rgba(255, 255, 255, 0.26),
+        inset -2px 0 3.5px rgba(255, 255, 255, 0.14),
+        inset 0 -3px 6px rgba(0, 0, 0, 0.52);
     }
 
-    /* 3D 샌드블라스트 프로스트 글래스 파일 폴더 탭 실루엣 (상단 3열 KPI 카드 — 라인 제거) */
+    /* 상단 3열 KPI 카드 — 이미지 2(Why->How->Archive)와 동일한 일체형 3D S-커브 폴더 플레이트 */
     .folder-wrapper {
       position: relative;
-      padding-top: 26px;
+      isolation: isolate;
+      padding-top: 32px;
+      overflow: visible;
+    }
+
+    .kpi-folder-3d-shell {
+      position: absolute;
+      top: -12.9%;
+      right: -6.4%;
+      bottom: -16.5%;
+      left: -6.4%;
+      z-index: 1;
+      pointer-events: none;
+      transition: filter 0.32s ease;
+    }
+
+    .kpi-folder-3d-img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: fill;
+      user-select: none;
+      pointer-events: none;
+    }
+
+    .kpi-folder-3d-img.is-kpi-light {
+      display: none;
+    }
+
+    .folder-wrapper::after {
+      content: "";
+      position: absolute;
+      inset: 14% 8% 8% 8%;
+      z-index: 0;
+      pointer-events: none;
+      border-radius: 50%;
+      filter: blur(22px);
+      opacity: 0;
+      transition: opacity 0.36s ease;
     }
 
     .folder-tab {
       position: absolute;
       top: 0;
       left: 0;
-      height: 27px;
-      padding: 0 24px 0 14px;
+      height: 32px;
+      padding: 4px 16px 0 18px;
       display: inline-flex;
       align-items: center;
       font-size: 11px;
       letter-spacing: 0.08em;
-      border-top-left-radius: 11px;
+      background: transparent;
       border: none;
-      -webkit-backdrop-filter: blur(18px) saturate(135%);
-      backdrop-filter: blur(18px) saturate(135%);
-      box-shadow: inset 0 2px 2.5px rgba(255, 255, 255, 0.42), inset 1.5px 0 2px rgba(255, 255, 255, 0.20);
       z-index: 2;
-      clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 100%, 0 100%);
     }
 
     .folder-body {
       position: relative;
+      background: transparent;
       border: none;
-      border-radius: 0 20px 20px 20px;
-      -webkit-backdrop-filter: blur(20px) saturate(135%);
-      backdrop-filter: blur(20px) saturate(135%);
-      box-shadow:
-        0 3.5px 0 0 rgba(10, 11, 14, 0.96),
-        0 4.5px 0 0 rgba(158, 166, 178, 0.34),
-        0 18px 38px rgba(0, 0, 0, 0.82),
-        inset 0 2px 3px rgba(255, 255, 255, 0.42),
-        inset 1.5px 0 3px rgba(255, 255, 255, 0.20),
-        inset 0 -3px 6px rgba(0, 0, 0, 0.54);
-      z-index: 1;
-      transition: transform 0.24s ease, box-shadow 0.24s ease;
+      z-index: 2;
+      transition: transform 0.24s ease;
     }
 
     .folder-clickable {
       cursor: pointer;
-      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .folder-clickable:hover {
-      transform: translateY(-4px);
+      transform: translateY(-5px);
     }
 
-    /* KPI 1: 3D 프로스트 글래스 + 내부 루비 광원 */
+    .folder-clickable:hover .kpi-folder-3d-shell {
+      filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.56));
+    }
+
+    /* KPI 1: 일체형 3D 프로스트 폴더 + 뒤에서 투과되는 루비 확산광 */
     .folder-burgundy .folder-tab {
-      background:
-        url("assets/frost_grain.png") repeat,
-        linear-gradient(180deg, rgba(50, 52, 58, 0.92) 0%, rgba(36, 38, 44, 0.88) 100%);
-      color: rgba(239, 238, 237, 0.92);
+      color: rgba(239, 238, 237, 0.88);
     }
 
-    .folder-burgundy .folder-body {
-      overflow: hidden;
-      background:
-        url("assets/frost_grain.png") repeat,
-        radial-gradient(ellipse 74% 78% at 54% 68%,
-          rgba(236, 26, 52, 0.36) 0%,
-          rgba(175, 16, 36, 0.15) 48%,
-          transparent 82%),
-        linear-gradient(176deg,
-          rgba(46, 48, 54, 0.90) 0%,
-          rgba(30, 31, 37, 0.86) 52%,
-          rgba(18, 19, 24, 0.92) 100%);
+    .folder-burgundy::after {
+      background: radial-gradient(ellipse 72% 68% at 48% 58%,
+        rgba(232, 24, 52, 0.68) 0%,
+        rgba(175, 16, 38, 0.32) 46%,
+        transparent 84%);
+      opacity: 0.72;
     }
 
-    /* KPI 2: 3D 프로스트 글래스 클리어 폴더 */
+    .folder-burgundy:hover::after {
+      opacity: 0.96;
+    }
+
+    /* KPI 2: 일체형 3D 프로스트 클리어 폴더 */
     .folder-steel .folder-tab {
-      background:
-        url("assets/frost_grain.png") repeat,
-        linear-gradient(180deg, rgba(48, 50, 56, 0.90) 0%, rgba(34, 36, 42, 0.86) 100%);
-      color: #efeeed;
+      color: rgba(239, 238, 237, 0.88);
     }
 
-    .folder-steel .folder-body {
-      background:
-        url("assets/frost_grain.png") repeat,
-        linear-gradient(176deg,
-          rgba(44, 46, 52, 0.88) 0%,
-          rgba(28, 30, 35, 0.84) 52%,
-          rgba(18, 19, 23, 0.90) 100%);
-    }
-
-    /* KPI 3: 3D 프로스트 글래스 + 옅은 루비 잔광 폴더 */
+    /* KPI 3: 일체형 3D 프로스트 폴더 + 옅은 루비 잔광 */
     .folder-burgundy-line .folder-tab {
-      background:
-        url("assets/frost_grain.png") repeat,
-        linear-gradient(180deg, rgba(48, 50, 56, 0.90) 0%, rgba(34, 36, 42, 0.86) 100%);
-      color: #efeeed;
+      color: rgba(239, 238, 237, 0.88);
     }
 
-    .folder-burgundy-line .folder-body {
-      overflow: hidden;
-      background:
-        url("assets/frost_grain.png") repeat,
-        radial-gradient(ellipse 68% 72% at 62% 72%,
-          rgba(236, 26, 52, 0.22) 0%,
-          rgba(175, 16, 36, 0.09) 48%,
-          transparent 80%),
-        linear-gradient(176deg,
-          rgba(44, 46, 52, 0.88) 0%,
-          rgba(28, 30, 35, 0.84) 52%,
-          rgba(18, 19, 23, 0.90) 100%);
+    .folder-burgundy-line::after {
+      background: radial-gradient(ellipse 68% 66% at 56% 60%,
+        rgba(232, 24, 52, 0.46) 0%,
+        rgba(175, 16, 38, 0.20) 48%,
+        transparent 82%);
+      opacity: 0.52;
+    }
+
+    .folder-burgundy-line:hover::after {
+      opacity: 0.84;
     }
 
     /* SVG 도넛 차트 세그먼트 인터랙션 */
@@ -424,11 +442,12 @@
 
     html[data-theme="light"] .dossier-card {
       background:
-        url("assets/frost_grain.png") repeat,
+        url("assets/frost_grain.png?v=silky1") repeat,
         linear-gradient(176deg,
-          rgba(235, 234, 230, 0.90) 0%,
-          rgba(226, 225, 221, 0.84) 50%,
-          rgba(216, 215, 211, 0.90) 100%);
+          rgba(235, 234, 230, 0.92) 0%,
+          rgba(226, 225, 221, 0.88) 50%,
+          rgba(216, 215, 211, 0.92) 100%);
+      background-size: 96px 96px, auto;
       border: none;
       box-shadow:
         0 3.5px 0 0 rgba(48, 50, 54, 0.68),
@@ -437,17 +456,18 @@
         0 6px 12px rgba(0, 0, 0, 0.055),
         inset 0 2.5px 3px rgba(255, 255, 255, 0.98),
         inset 0 6px 12px rgba(255, 255, 255, 0.42),
-        inset 1.5px 0 2.5px rgba(255, 255, 255, 0.72),
+        inset 2px 0 3px rgba(255, 255, 255, 0.72),
         inset 0 -3px 5px rgba(0, 0, 0, 0.13);
     }
 
     html[data-theme="light"] .glass-subpanel {
       background:
-        url("assets/frost_grain.png") repeat,
+        url("assets/frost_grain.png?v=silky1") repeat,
         linear-gradient(176deg,
-          rgba(232, 231, 227, 0.86) 0%,
-          rgba(223, 222, 218, 0.80) 52%,
-          rgba(214, 213, 209, 0.86) 100%);
+          rgba(232, 231, 227, 0.88) 0%,
+          rgba(223, 222, 218, 0.84) 52%,
+          rgba(214, 213, 209, 0.88) 100%);
+      background-size: 96px 96px, auto;
       border: none;
       box-shadow:
         0 2.5px 0 0 rgba(52, 54, 58, 0.56),
@@ -459,18 +479,19 @@
 
     html[data-theme="light"] .glass-item-card {
       background:
-        url("assets/frost_grain.png") repeat,
+        url("assets/frost_grain.png?v=silky1") repeat,
         linear-gradient(176deg,
-          rgba(235, 234, 230, 0.90) 0%,
-          rgba(226, 225, 221, 0.84) 50%,
-          rgba(216, 215, 211, 0.90) 100%);
+          rgba(235, 234, 230, 0.92) 0%,
+          rgba(226, 225, 221, 0.88) 50%,
+          rgba(216, 215, 211, 0.92) 100%);
+      background-size: 96px 96px, auto;
       border: none;
       box-shadow:
         0 3px 0 0 rgba(48, 50, 54, 0.64),
         0 4.5px 1.5px -0.5px rgba(24, 25, 28, 0.38),
         0 14px 26px rgba(0, 0, 0, 0.095),
         inset 0 2.5px 3px rgba(255, 255, 255, 0.98),
-        inset 1.5px 0 2.5px rgba(255, 255, 255, 0.70),
+        inset 2px 0 3px rgba(255, 255, 255, 0.70),
         inset 0 -2.5px 4.5px rgba(0, 0, 0, 0.12);
     }
 
@@ -483,14 +504,20 @@
         inset 0 -3px 5px rgba(0, 0, 0, 0.14);
     }
 
+    html[data-theme="light"] .kpi-folder-3d-img.is-kpi-dark {
+      display: none;
+    }
+
+    html[data-theme="light"] .kpi-folder-3d-img.is-kpi-light {
+      display: block;
+    }
+
+    html[data-theme="light"] .folder-clickable:hover .kpi-folder-3d-shell {
+      filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.12));
+    }
+
     html[data-theme="light"] .folder-burgundy .folder-tab,
-    html[data-theme="light"] .folder-steel .folder-tab,
-    html[data-theme="light"] .folder-burgundy-line .folder-tab {
-      background:
-        url("assets/frost_grain.png") repeat,
-        linear-gradient(180deg, rgba(238, 237, 233, 0.94) 0%, rgba(228, 227, 223, 0.90) 100%);
-      border: none;
-      box-shadow: inset 0 2px 2.5px #ffffff, inset 1.5px 0 2px rgba(255, 255, 255, 0.75);
+    html[data-theme="light"] .folder-steel .folder-tab {
       color: #000000;
     }
 
@@ -498,63 +525,20 @@
       color: #b8142a;
     }
 
-    html[data-theme="light"] .folder-burgundy .folder-body {
-      background:
-        url("assets/frost_grain.png") repeat,
-        radial-gradient(ellipse 74% 78% at 54% 68%,
-          rgba(232, 34, 62, 0.22) 0%,
-          rgba(232, 54, 78, 0.08) 48%,
-          rgba(255, 255, 255, 0) 82%),
-        linear-gradient(176deg,
-          rgba(236, 235, 231, 0.92) 0%,
-          rgba(227, 226, 222, 0.86) 50%,
-          rgba(216, 215, 211, 0.92) 100%);
-      border: none;
-      box-shadow:
-        0 3.5px 0 0 rgba(48, 50, 54, 0.68),
-        0 5px 1.5px -0.5px rgba(24, 25, 28, 0.42),
-        0 16px 32px rgba(0, 0, 0, 0.105),
-        inset 0 2.5px 3px #ffffff,
-        inset 1.5px 0 2.5px rgba(255, 255, 255, 0.74),
-        inset 0 -3px 5px rgba(0, 0, 0, 0.13);
+    html[data-theme="light"] .folder-burgundy::after {
+      background: radial-gradient(ellipse 72% 68% at 48% 58%,
+        rgba(220, 26, 52, 0.48) 0%,
+        rgba(204, 34, 58, 0.20) 48%,
+        rgba(255, 255, 255, 0) 82%);
+      opacity: 0.65;
     }
 
-    html[data-theme="light"] .folder-steel .folder-body {
-      background:
-        url("assets/frost_grain.png") repeat,
-        linear-gradient(176deg,
-          rgba(235, 234, 230, 0.90) 0%,
-          rgba(226, 225, 221, 0.84) 50%,
-          rgba(216, 215, 211, 0.90) 100%);
-      border: none;
-      box-shadow:
-        0 3.5px 0 0 rgba(48, 50, 54, 0.68),
-        0 5px 1.5px -0.5px rgba(24, 25, 28, 0.42),
-        0 16px 32px rgba(0, 0, 0, 0.105),
-        inset 0 2.5px 3px #ffffff,
-        inset 1.5px 0 2.5px rgba(255, 255, 255, 0.74),
-        inset 0 -3px 5px rgba(0, 0, 0, 0.13);
-    }
-
-    html[data-theme="light"] .folder-burgundy-line .folder-body {
-      background:
-        url("assets/frost_grain.png") repeat,
-        radial-gradient(ellipse 68% 72% at 62% 72%,
-          rgba(232, 34, 62, 0.14) 0%,
-          rgba(232, 54, 78, 0.05) 48%,
-          rgba(255, 255, 255, 0) 80%),
-        linear-gradient(176deg,
-          rgba(235, 234, 230, 0.90) 0%,
-          rgba(226, 225, 221, 0.84) 50%,
-          rgba(216, 215, 211, 0.90) 100%);
-      border: none;
-      box-shadow:
-        0 3.5px 0 0 rgba(48, 50, 54, 0.68),
-        0 5px 1.5px -0.5px rgba(24, 25, 28, 0.42),
-        0 16px 32px rgba(0, 0, 0, 0.105),
-        inset 0 2.5px 3px #ffffff,
-        inset 1.5px 0 2.5px rgba(255, 255, 255, 0.74),
-        inset 0 -3px 5px rgba(0, 0, 0, 0.13);
+    html[data-theme="light"] .folder-burgundy-line::after {
+      background: radial-gradient(ellipse 68% 66% at 56% 60%,
+        rgba(220, 26, 52, 0.34) 0%,
+        rgba(204, 34, 58, 0.14) 48%,
+        rgba(255, 255, 255, 0) 80%);
+      opacity: 0.50;
     }
 
     html[data-theme="light"] .archival-grid-bg {
@@ -686,7 +670,7 @@
     <header class="mb-8">
       <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
         <h1 class="font-editorial text-4xl sm:text-5xl lg:text-[56px] font-normal leading-none text-ink tracking-tight flex flex-wrap items-center gap-3 sm:gap-4">
-          <span>2026 Performance</span>
+          <span class="inline-flex items-baseline gap-2.5"><span class="font-sans font-light text-[0.86em] tracking-[-0.03em] tabular-nums">2026</span><span>Performance</span></span>
           <svg class="w-8 sm:w-11 h-5 text-white/45 shrink-0" viewBox="0 0 48 16" fill="none" stroke="currentColor" stroke-width="1">
             <line x1="0" y1="8" x2="45" y2="8" />
             <path d="M39 3C41.5 6 43.5 7.5 46 8C43.5 8.5 41.5 10 39 13" />
@@ -710,19 +694,23 @@
     <!-- 2. 상단 3열 아카이벌 파일 폴더 KPI 카드 -->
     <section aria-label="핵심 성과 요약" class="print-3col grid grid-cols-1 md:grid-cols-3 gap-5 mb-8">
 
-      <!-- Folder (01): 브랜드 가이드북 (Burgundy Accent) -->
+      <!-- Folder (01): 브랜드 가이드북 (3D Frosted Folder + Ruby Backlight) -->
       <a href="#section-guidebooks" class="folder-wrapper folder-burgundy folder-clickable block focus:outline-none">
-        <div class="folder-tab font-sans uppercase font-medium">
-          <span class="font-editorial text-[13px] mr-1.5 tracking-normal">(01)</span> GUIDEBOOKS
+        <div class="kpi-folder-3d-shell" aria-hidden="true">
+          <img src="assets/kpi_folder_3d_dark.png?v=kpi1" alt="" class="kpi-folder-3d-img is-kpi-dark" width="1020" height="580" />
+          <img src="assets/kpi_folder_3d_light.png?v=kpi1" alt="" class="kpi-folder-3d-img is-kpi-light" width="1020" height="580" />
         </div>
-        <div class="folder-body p-5 flex flex-col justify-between min-h-[138px]">
+        <div class="folder-tab font-sans uppercase font-medium">
+          <span class="font-sans tabular-nums text-[11px] mr-1.5 tracking-normal">(01)</span> GUIDEBOOKS
+        </div>
+        <div class="folder-body p-5 flex flex-col justify-between min-h-[144px]">
           <div class="flex items-start justify-between">
             <span class="text-xs font-medium text-white/90 tracking-tight">브랜드 가이드북</span>
             <span class="text-[10px] font-editorial text-white/55 tracking-widest">STANDARDIZATION</span>
           </div>
           <div class="mt-4 flex items-baseline justify-between gap-2">
             <div class="flex items-baseline gap-1.5">
-              <span class="font-editorial text-5xl leading-none text-ink">4</span>
+              <span class="font-sans font-light text-[44px] leading-none text-ink tracking-[-0.03em] tabular-nums">4</span>
               <span class="text-sm font-normal text-white/80">권</span>
             </div>
             <p class="text-[11px] text-white/75 font-light text-right">시스템·템플릿·리브랜딩 표준화</p>
@@ -730,19 +718,23 @@
         </div>
       </a>
 
-      <!-- Folder (02): 에셋 개발 총량 (Dark Charcoal + Slate Blue Accent) -->
+      <!-- Folder (02): 에셋 개발 총량 (3D Frosted Clear Folder) -->
       <a href="#section-assets" class="folder-wrapper folder-steel folder-clickable block focus:outline-none">
-        <div class="folder-tab font-sans uppercase font-medium">
-          <span class="font-editorial text-[13px] mr-1.5 tracking-normal">(02)</span> ASSETS
+        <div class="kpi-folder-3d-shell" aria-hidden="true">
+          <img src="assets/kpi_folder_3d_dark.png?v=kpi1" alt="" class="kpi-folder-3d-img is-kpi-dark" width="1020" height="580" />
+          <img src="assets/kpi_folder_3d_light.png?v=kpi1" alt="" class="kpi-folder-3d-img is-kpi-light" width="1020" height="580" />
         </div>
-        <div class="folder-body p-5 flex flex-col justify-between min-h-[138px]">
+        <div class="folder-tab font-sans uppercase font-medium">
+          <span class="font-sans tabular-nums text-[11px] mr-1.5 tracking-normal">(02)</span> ASSETS
+        </div>
+        <div class="folder-body p-5 flex flex-col justify-between min-h-[144px]">
           <div class="flex items-start justify-between">
             <span class="text-xs font-medium text-steel tracking-tight">에셋 개발 총량</span>
             <span class="text-[10px] font-editorial text-steel/60 tracking-widest">TOTAL OUTPUT</span>
           </div>
           <div class="mt-4 flex items-baseline justify-between gap-2">
             <div class="flex items-baseline gap-1.5">
-              <span class="font-editorial text-5xl leading-none text-ink">473</span>
+              <span class="font-sans font-light text-[44px] leading-none text-ink tracking-[-0.03em] tabular-nums">473</span>
               <span class="text-sm font-normal text-steel">건</span>
             </div>
             <p class="text-[11px] text-inkSub font-light text-right">총 11개 프로젝트 세부 에셋</p>
@@ -750,19 +742,23 @@
         </div>
       </a>
 
-      <!-- Folder (03): 리브랜딩 미팅 장표 지원 (Dark Charcoal + Burgundy Hairline Accent) -->
+      <!-- Folder (03): 리브랜딩 미팅 장표 지원 (3D Frosted Folder + Subtle Ruby Glow) -->
       <a href="#section-rebranding" class="folder-wrapper folder-burgundy-line folder-clickable block focus:outline-none">
-        <div class="folder-tab font-sans uppercase font-medium">
-          <span class="font-editorial text-[13px] mr-1.5 tracking-normal">(03)</span> REBRANDING
+        <div class="kpi-folder-3d-shell" aria-hidden="true">
+          <img src="assets/kpi_folder_3d_dark.png?v=kpi1" alt="" class="kpi-folder-3d-img is-kpi-dark" width="1020" height="580" />
+          <img src="assets/kpi_folder_3d_light.png?v=kpi1" alt="" class="kpi-folder-3d-img is-kpi-light" width="1020" height="580" />
         </div>
-        <div class="folder-body p-5 flex flex-col justify-between min-h-[138px]">
+        <div class="folder-tab font-sans uppercase font-medium">
+          <span class="font-sans tabular-nums text-[11px] mr-1.5 tracking-normal">(03)</span> REBRANDING
+        </div>
+        <div class="folder-body p-5 flex flex-col justify-between min-h-[144px]">
           <div class="flex items-start justify-between">
             <span class="text-xs font-medium text-burgundyText tracking-tight">리브랜딩 미팅 장표 지원</span>
             <span class="text-[10px] font-editorial text-burgundyText/65 tracking-widest">DECK SUPPORT</span>
           </div>
           <div class="mt-4 flex items-baseline justify-between gap-2">
             <div class="flex items-baseline gap-1.5">
-              <span class="font-editorial text-5xl leading-none text-ink">15</span>
+              <span class="font-sans font-light text-[44px] leading-none text-ink tracking-[-0.03em] tabular-nums">15</span>
               <span class="text-sm font-normal text-burgundyText">건</span>
             </div>
             <p class="text-[11px] text-inkSub font-light text-right">2026.04 – 2026.12 전략·보고 지원</p>
@@ -776,7 +772,7 @@
     <section id="section-guidebooks" aria-label="브랜드 가이드북" class="dossier-card p-6 mb-6">
       <div class="flex flex-wrap items-baseline justify-between gap-2 pb-4 mb-5 border-b border-white/[0.1]">
         <div class="flex items-baseline gap-3">
-          <span class="font-editorial text-2xl text-inkMuted leading-none">01</span>
+          <span class="font-sans font-medium text-lg text-inkMuted leading-none tabular-nums">01</span>
           <h2 class="font-editorial text-2xl text-ink leading-none">Brand Guidebooks</h2>
           <span class="text-xs text-inkSub font-normal">브랜드 가이드북</span>
         </div>
@@ -796,7 +792,7 @@
       <!-- 섹션 헤더 -->
       <div class="flex flex-wrap items-baseline justify-between gap-2 pb-4 mb-5 border-b border-white/[0.1]">
         <div class="flex flex-wrap items-baseline gap-3">
-          <span class="font-editorial text-2xl text-inkMuted leading-none">02</span>
+          <span class="font-sans font-medium text-lg text-inkMuted leading-none tabular-nums">02</span>
           <h2 class="font-editorial text-2xl text-ink leading-none">Asset Development</h2>
           <span class="text-xs text-inkSub font-normal">에셋 개발 세부 내역</span>
         </div>
@@ -824,7 +820,7 @@
               <circle cx="90" cy="90" r="68" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="14"></circle>
             </svg>
             <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
-              <span id="donutCenterValue" class="font-editorial text-4xl leading-none text-ink">473</span>
+              <span id="donutCenterValue" class="font-sans font-light text-3xl leading-none text-ink tracking-[-0.03em] tabular-nums">473</span>
               <span id="donutCenterLabel" class="text-[10px] tracking-[0.14em] uppercase text-inkSub mt-1">ASSETS</span>
               <span id="donutCenterPercent" class="text-[11px] font-medium text-steel tabular-nums mt-0.5">100.0%</span>
             </div>
@@ -891,7 +887,7 @@
       <!-- 섹션 헤더 -->
       <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 pb-4 mb-5 border-b border-white/[0.1]">
         <div class="flex flex-wrap items-baseline gap-3">
-          <span class="font-editorial text-2xl text-inkMuted leading-none">03</span>
+          <span class="font-sans font-medium text-lg text-inkMuted leading-none tabular-nums">03</span>
           <h2 class="font-editorial text-2xl text-ink leading-none">Rebranding Deck Support</h2>
           <span class="text-xs text-inkSub font-normal">CNP 리브랜딩 관련 미팅 장표 지원</span>
         </div>
@@ -957,7 +953,7 @@
       <div class="flex items-start justify-between gap-4 px-5 py-4 border-b border-white/[0.1] bg-surfaceElev">
         <div class="min-w-0">
           <div class="flex flex-wrap items-center gap-2 mb-1.5">
-            <span id="modalIdBadge" class="px-2 py-0.5 rounded-[4px] bg-burgundy/40 border border-burgundyBright/60 text-ink font-editorial text-sm tracking-wider">AS-01</span>
+            <span id="modalIdBadge" class="px-2 py-0.5 rounded-[4px] bg-burgundy/40 border border-burgundyBright/60 text-ink font-sans font-medium text-xs tracking-wider tabular-nums">AS-01</span>
             <span id="modalSectionLabel" class="text-[11px] text-steel font-medium">Section 02 · 에셋 개발</span>
             <span class="text-inkMuted text-[11px]">·</span>
             <span id="modalMetaLabel" class="text-[11px] text-inkSub tabular-nums">135건</span>
@@ -1017,7 +1013,7 @@
           <!-- 이미지 카운터 & 캡션 -->
           <div class="mt-3 flex items-center justify-between w-full max-w-2xl text-[11px] text-inkSub">
             <span id="modalImageCaption" class="truncate"></span>
-            <span id="modalImageCounter" class="font-editorial text-sm text-ink tabular-nums shrink-0 ml-3">1 / 1</span>
+            <span id="modalImageCounter" class="font-sans font-medium text-xs text-ink tabular-nums shrink-0 ml-3">1 / 1</span>
           </div>
 
           <!-- 하단 썸네일 스트립 -->
@@ -1256,10 +1252,10 @@
                        <circle cx="8.5" cy="8.5" r="1.5" />
                        <path d="M21 15l-5-5L5 21" />
                      </svg>
-                     <span class="text-[10px] tracking-widest uppercase font-editorial">${gb.id} · Preview</span>
+                     <span class="text-[10px] tracking-widest uppercase font-sans tabular-nums">${gb.id} · Preview</span>
                    </div>`
             }
-            <span class="absolute top-2.5 left-2.5 px-1.5 py-0.5 rounded-[3px] bg-black/65 border border-white/[0.14] font-editorial text-xs text-ink">
+            <span class="absolute top-2.5 left-2.5 px-1.5 py-0.5 rounded-[3px] bg-black/65 border border-white/[0.14] font-sans font-medium text-[11px] text-ink tabular-nums">
               ${gb.index}
             </span>
           </div>
@@ -1386,7 +1382,7 @@
             <span class="text-[11px] text-inkSub tabular-nums">${cat.percent.toFixed(1)}%</span>
           </div>
           <div class="flex items-baseline justify-between gap-2">
-            <span class="font-editorial text-2xl leading-none text-ink">${cat.count}<span class="font-sans text-xs text-inkSub ml-0.5">건</span></span>
+            <span class="font-sans font-medium text-xl leading-none text-ink tabular-nums tracking-[-0.02em]">${cat.count}<span class="font-sans text-xs font-normal text-inkSub ml-0.5">건</span></span>
             <div class="w-20 h-[2px] bg-white/[0.1] overflow-hidden">
               <div class="h-full" style="width: ${cat.percent}%; background-color: ${cat.color};"></div>
             </div>
@@ -1464,14 +1460,14 @@
 
         row.innerHTML = `
           <!-- 아카이벌 코드 -->
-          <div class="hidden sm:block sm:col-span-1 font-editorial text-[15px] text-inkSub group-hover:text-ink transition-colors">
+          <div class="hidden sm:block sm:col-span-1 font-sans font-medium text-[12px] text-inkSub group-hover:text-ink transition-colors tabular-nums">
             ${item.id}
           </div>
 
           <!-- 프로젝트명 + 이미지 배지 -->
           <div class="sm:col-span-5 flex items-center justify-between sm:justify-start gap-2 min-w-0">
             <div class="flex items-center gap-2 min-w-0">
-              <span class="sm:hidden font-editorial text-sm text-inkSub shrink-0">${item.id}</span>
+              <span class="sm:hidden font-sans font-medium text-xs text-inkSub shrink-0 tabular-nums">${item.id}</span>
               <span class="text-[13px] font-normal text-ink group-hover:text-white truncate" title="${item.title}">${item.title}</span>
               ${
                 hasImg
@@ -1577,7 +1573,7 @@
         btn.innerHTML = `
           <div class="flex items-baseline justify-between gap-1">
             <span class="text-[11px] font-medium ${isSelected ? 'text-steel' : 'text-inkSub'}">${m}월</span>
-            <span class="font-editorial text-lg leading-none ${isEmpty ? 'text-inkMuted' : 'text-ink'}">${count}<span class="font-sans text-[10px] text-inkMuted ml-0.5">건</span></span>
+            <span class="font-sans font-medium text-base leading-none tabular-nums ${isEmpty ? 'text-inkMuted' : 'text-ink'}">${count}<span class="font-sans text-[10px] font-normal text-inkMuted ml-0.5">건</span></span>
           </div>
           <div class="w-full h-[2px] bg-white/[0.08] overflow-hidden">
             <div class="bar-fill h-full" style="width: ${barPercent}%; background-color: ${isSelected ? '#7F9FB6' : '#9E4046'};"></div>
@@ -1665,9 +1661,9 @@
           <span class="absolute left-0 top-2.5 bottom-2.5 w-[2px] rounded-full opacity-75 group-hover:opacity-100 transition-opacity" style="background-color: ${catMeta.color};"></span>
 
           <div class="flex items-center gap-3.5 min-w-0">
-            <!-- 날짜 (Instrument Serif) -->
-            <div class="shrink-0 w-11">
-              <span class="font-editorial text-[20px] leading-none text-ink tracking-tight">${log.date}</span>
+            <!-- 날짜 (Pretendard) -->
+            <div class="shrink-0 w-12">
+              <span class="font-sans font-medium text-[15px] leading-none text-ink tracking-tight tabular-nums">${log.date}</span>
             </div>
 
             <div class="h-6 w-px bg-white/[0.1] shrink-0"></div>
@@ -1690,7 +1686,7 @@
 
           <!-- 우측 순번 코드 & 이미지 보기 힌트 -->
           <div class="flex flex-col items-end shrink-0 gap-0.5">
-            <span class="font-editorial text-sm text-inkMuted">${log.code}</span>
+            <span class="font-sans font-medium text-xs text-inkMuted tabular-nums">${log.code}</span>
             <span class="no-print text-[10px] text-inkMuted group-hover:text-steel transition-colors">이미지 보기 →</span>
           </div>
         `;

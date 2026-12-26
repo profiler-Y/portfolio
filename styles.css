@@ -1882,11 +1882,12 @@ html[data-theme="light"] .scramble-dash {
   backdrop-filter: blur(22px) saturate(135%);
   /* 3D Sculpted Sandblasted Frosted Glass Plate (matches Marketing ref & 3D folders — zero 2D borders!) */
   background:
-    url("assets/frost_grain.png") repeat,
+    url("assets/frost_grain.png?v=silky1") repeat,
     linear-gradient(174deg,
-      rgba(44, 46, 52, 0.88) 0%,
-      rgba(28, 30, 35, 0.84) 50%,
-      rgba(18, 19, 23, 0.90) 100%);
+      rgba(46, 47, 50, 0.92) 0%,
+      rgba(32, 33, 36, 0.90) 50%,
+      rgba(22, 23, 26, 0.94) 100%);
+  background-size: 96px 96px, auto;
   border: none;
   border-radius: 22px;
   box-shadow:
@@ -2489,11 +2490,12 @@ body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-scroll-revealed .wha-
   -webkit-backdrop-filter: blur(22px) saturate(135%);
   backdrop-filter: blur(22px) saturate(135%);
   background:
-    url("assets/frost_grain.png") repeat,
+    url("assets/frost_grain.png?v=silky1") repeat,
     linear-gradient(176deg,
-      rgba(40, 42, 48, 0.86) 0%,
-      rgba(26, 27, 32, 0.82) 52%,
-      rgba(16, 17, 21, 0.88) 100%);
+      rgba(42, 43, 47, 0.90) 0%,
+      rgba(30, 31, 34, 0.88) 52%,
+      rgba(20, 21, 24, 0.92) 100%);
+  background-size: 96px 96px, auto;
   border: none;
   box-shadow:
     0 3.5px 0 0 rgba(10, 11, 14, 0.96),
@@ -2507,8 +2509,7 @@ body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-scroll-revealed .wha-
     inset -1.5px 0 3px rgba(0, 0, 0, 0.34);
 }
 
-.js-card-junior::before,
-.js-card-senior::before {
+.js-card-junior::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -2520,48 +2521,68 @@ body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-scroll-revealed .wha-
       transparent 78%);
 }
 
-.js-card-junior>*,
-.js-card-senior>* {
+.js-card-junior>* {
   position: relative;
   z-index: 2;
 }
 
+/* Right Senior Cards: 3D Sculpted Frosted Glass Folder Plate (exact Image 2 shape & 3D expression!) */
 .js-card-senior {
   position: relative;
   isolation: isolate;
-  -webkit-backdrop-filter: blur(22px) saturate(135%);
-  backdrop-filter: blur(22px) saturate(135%);
-  background:
-    url("assets/frost_grain.png") repeat,
-    linear-gradient(176deg,
-      rgba(48, 50, 56, 0.90) 0%,
-      rgba(32, 33, 39, 0.86) 52%,
-      rgba(20, 21, 26, 0.92) 100%);
+  overflow: visible;
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
   border: none;
-  box-shadow:
-    0 3.5px 0 0 rgba(10, 11, 14, 0.98),
-    0 4.5px 0 0 rgba(176, 184, 196, 0.38),
-    0 18px 40px rgba(0, 0, 0, 0.84),
-    0 6px 14px rgba(0, 0, 0, 0.58),
-    inset 0 2.5px 3.5px rgba(255, 255, 255, 0.50),
-    inset 0 6px 14px rgba(255, 255, 255, 0.09),
-    inset 1.5px 0 3px rgba(255, 255, 255, 0.26),
-    inset 0 -3px 6px rgba(0, 0, 0, 0.56),
-    inset -1.5px 0 3px rgba(0, 0, 0, 0.38);
+  box-shadow: none;
+  padding: clamp(28px, 3.6svh, 40px) clamp(22px, 2.4vw, 36px) clamp(18px, 2.2svh, 26px);
 }
 
-/* Senior Row 1: Continue-pill style soft volumetric ruby glow inside clear Liquid Glass */
+.js-senior-folder-shell {
+  position: absolute;
+  top: -15.59%;
+  right: -5.16%;
+  bottom: -18.82%;
+  left: -5.16%;
+  z-index: 1;
+  pointer-events: none;
+  transition: filter 0.3s ease;
+}
+
+.js-senior-folder-img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: fill;
+  user-select: none;
+  pointer-events: none;
+}
+
+.js-senior-folder-img.is-senior-light {
+  display: none;
+}
+
+.js-card-senior .js-card-ko,
+.js-card-senior .js-card-en {
+  position: relative;
+  z-index: 2;
+}
+
+/* Senior Row 1: Diffused crimson-ruby backlight glowing behind the 3D frosted folder plate */
 .js-row:first-child .js-card-senior::after {
   content: "";
   position: absolute;
-  inset: 0;
+  inset: 14% 8% 8% 8%;
   z-index: 0;
   pointer-events: none;
+  border-radius: 50%;
   background:
-    radial-gradient(ellipse 72% 76% at 50% 62%,
-      rgba(236, 26, 52, 0.34) 0%,
-      rgba(175, 16, 36, 0.15) 48%,
-      transparent 82%);
+    radial-gradient(ellipse 72% 76% at 50% 58%,
+      rgba(232, 24, 52, 0.68) 0%,
+      rgba(175, 16, 36, 0.30) 48%,
+      transparent 84%);
+  filter: blur(22px);
 }
 
 /* Scroll-driven crimson highlighter sweep under "문화 개선으로 조직 성장 기여" */
@@ -2607,7 +2628,9 @@ body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-scroll-revealed .wha-
 }
 
 .js-card-senior .js-card-ko {
-  color: var(--ink-white);
+  font-size: clamp(16px, 1.38vw, 20.5px);
+  line-height: 1.46;
+  color: #efeeed;
 }
 
 .js-row:first-child .js-card-senior .js-card-ko {
@@ -2629,7 +2652,9 @@ body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-scroll-revealed .wha-
 }
 
 .js-card-senior .js-card-en {
-  color: rgba(239, 238, 237, 0.68);
+  font-size: clamp(12px, 0.96vw, 14.5px);
+  line-height: 1.5;
+  color: rgba(239, 238, 237, 0.82);
 }
 
 .js-arrow-cell {
@@ -2658,15 +2683,12 @@ body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-scroll-revealed .wha-
 }
 
 .js-row:hover .js-card-senior {
-  transform: translateY(-3px);
-  box-shadow:
-    0 4px 0 0 rgba(10, 11, 14, 0.98),
-    0 5px 0 0 rgba(202, 210, 222, 0.48),
-    0 24px 48px rgba(0, 0, 0, 0.88),
-    inset 0 2.5px 4px rgba(255, 255, 255, 0.62),
-    inset 0 8px 16px rgba(255, 255, 255, 0.11),
-    inset 1.5px 0 3px rgba(255, 255, 255, 0.32),
-    inset 0 -3.5px 7px rgba(0, 0, 0, 0.58);
+  transform: translateY(-4px);
+  box-shadow: none;
+}
+
+.js-row:hover .js-senior-folder-shell {
+  filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.56));
 }
 
 .js-row:hover .js-arrow-svg {
@@ -3297,11 +3319,12 @@ body.is-editing .zoom-in-header .editable-field {
   -webkit-backdrop-filter: blur(22px) saturate(135%);
   backdrop-filter: blur(22px) saturate(135%);
   background:
-    url("assets/frost_grain.png") repeat,
+    url("assets/frost_grain.png?v=silky1") repeat,
     linear-gradient(176deg,
-      rgba(44, 46, 52, 0.88) 0%,
-      rgba(28, 30, 35, 0.84) 52%,
-      rgba(18, 19, 23, 0.90) 100%);
+      rgba(46, 47, 50, 0.92) 0%,
+      rgba(32, 33, 36, 0.90) 52%,
+      rgba(22, 23, 26, 0.94) 100%);
+  background-size: 96px 96px, auto;
   border: none;
   box-shadow:
     0 3.5px 0 0 rgba(10, 11, 14, 0.96),
@@ -4168,11 +4191,12 @@ html[data-theme="light"] .p-ray-telemetry {
 /* Light Mode 3D Sculpted Sandblasted Frosted Glass Cards (exact match to Marketing ref & 3D folders — zero 2D lines!) */
 html[data-theme="light"] .profile-card {
   background:
-    url("assets/frost_grain.png") repeat,
+    url("assets/frost_grain.png?v=silky1") repeat,
     linear-gradient(174deg,
-      rgba(235, 234, 230, 0.90) 0%,
-      rgba(226, 225, 221, 0.84) 50%,
-      rgba(216, 215, 211, 0.90) 100%);
+      rgba(235, 234, 230, 0.92) 0%,
+      rgba(226, 225, 221, 0.88) 50%,
+      rgba(216, 215, 211, 0.92) 100%);
+  background-size: 96px 96px, auto;
   border: none;
   box-shadow:
     0 3.5px 0 0 rgba(48, 50, 54, 0.68),
@@ -4319,11 +4343,12 @@ html[data-theme="light"] .js-row:hover .js-arrow-svg {
 
 html[data-theme="light"] .js-card-junior {
   background:
-    url("assets/frost_grain.png") repeat,
+    url("assets/frost_grain.png?v=silky1") repeat,
     linear-gradient(176deg,
-      rgba(234, 233, 229, 0.88) 0%,
-      rgba(225, 224, 220, 0.82) 50%,
-      rgba(215, 214, 210, 0.88) 100%);
+      rgba(234, 233, 229, 0.90) 0%,
+      rgba(225, 224, 220, 0.86) 50%,
+      rgba(215, 214, 210, 0.90) 100%);
+  background-size: 96px 96px, auto;
   border: none;
   box-shadow:
     0 3.5px 0 0 rgba(52, 54, 58, 0.64),
@@ -4337,8 +4362,7 @@ html[data-theme="light"] .js-card-junior {
     inset -1.5px 0 3px rgba(0, 0, 0, 0.055);
 }
 
-html[data-theme="light"] .js-card-junior::before,
-html[data-theme="light"] .js-card-senior::before {
+html[data-theme="light"] .js-card-junior::before {
   background:
     radial-gradient(ellipse 68% 58% at 50% 24%,
       rgba(255, 255, 255, 0.26) 0%,
@@ -4353,43 +4377,34 @@ html[data-theme="light"] .js-card-junior .js-card-en {
   color: rgba(0, 0, 0, 0.56);
 }
 
-html[data-theme="light"] .js-card-senior,
-html[data-theme="light"] .falling-paper-card {
-  background:
-    url("assets/frost_grain.png") repeat,
-    linear-gradient(176deg,
-      rgba(238, 237, 233, 0.92) 0%,
-      rgba(228, 227, 223, 0.86) 50%,
-      rgba(218, 217, 213, 0.92) 100%);
+html[data-theme="light"] .js-card-senior {
+  background: transparent;
+  box-shadow: none;
   border: none;
-  box-shadow:
-    0 3.5px 0 0 rgba(46, 48, 52, 0.70),
-    0 5px 1.5px -0.5px rgba(22, 23, 26, 0.44),
-    0 16px 32px rgba(0, 0, 0, 0.11),
-    0 6px 12px rgba(0, 0, 0, 0.06),
-    inset 0 2.5px 3.5px #ffffff,
-    inset 0 6px 14px rgba(255, 255, 255, 0.46),
-    inset 1.5px 0 2.5px rgba(255, 255, 255, 0.78),
-    inset 0 -3px 5px rgba(0, 0, 0, 0.13),
-    inset -1.5px 0 3px rgba(0, 0, 0, 0.06);
+}
+
+html[data-theme="light"] .js-senior-folder-img.is-senior-dark {
+  display: none;
+}
+
+html[data-theme="light"] .js-senior-folder-img.is-senior-light {
+  display: block;
 }
 
 html[data-theme="light"] .js-row:hover .js-card-senior {
-  box-shadow:
-    0 4px 0 0 rgba(40, 42, 46, 0.76),
-    0 6px 2px -0.5px rgba(18, 19, 22, 0.48),
-    0 20px 38px rgba(0, 0, 0, 0.14),
-    inset 0 2.5px 4px #ffffff,
-    inset 0 8px 14px rgba(255, 255, 255, 0.52),
-    inset 0 -3px 5px rgba(0, 0, 0, 0.14);
+  box-shadow: none;
+}
+
+html[data-theme="light"] .js-row:hover .js-senior-folder-shell {
+  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.12));
 }
 
 html[data-theme="light"] .js-row:first-child .js-card-senior::after {
   background:
-    radial-gradient(ellipse 74% 78% at 50% 62%,
-      rgba(232, 34, 62, 0.19) 0%,
-      rgba(232, 54, 78, 0.08) 48%,
-      rgba(255, 255, 255, 0) 80%);
+    radial-gradient(ellipse 72% 76% at 50% 58%,
+      rgba(220, 26, 52, 0.44) 0%,
+      rgba(204, 34, 58, 0.18) 48%,
+      rgba(255, 255, 255, 0) 82%);
 }
 
 html[data-theme="light"] .js-card-senior .js-card-ko {
@@ -4398,12 +4413,12 @@ html[data-theme="light"] .js-card-senior .js-card-ko {
 
 html[data-theme="light"] .js-row:first-child .js-card-senior .js-card-ko,
 html[data-theme="light"] .fp-ko {
-  color: #b01228;
+  color: #b8142a;
 }
 
 html[data-theme="light"] .js-card-senior .js-card-en,
 html[data-theme="light"] .fp-en {
-  color: rgba(0, 0, 0, 0.56);
+  color: rgba(0, 0, 0, 0.68);
 }
 
 /* Wall & Evidence Board in Light Mode (unified studio white + dark ink & crisp red accent) */
@@ -4459,11 +4474,12 @@ html[data-theme="light"] .zoom-in-polaroid-img {
 
 html[data-theme="light"] .chapter-card {
   background:
-    url("assets/frost_grain.png") repeat,
+    url("assets/frost_grain.png?v=silky1") repeat,
     linear-gradient(176deg,
-      rgba(235, 234, 230, 0.90) 0%,
-      rgba(226, 225, 221, 0.84) 50%,
-      rgba(216, 215, 211, 0.90) 100%);
+      rgba(235, 234, 230, 0.92) 0%,
+      rgba(226, 225, 221, 0.88) 50%,
+      rgba(216, 215, 211, 0.92) 100%);
+  background-size: 96px 96px, auto;
   border: none;
   box-shadow:
     0 3.5px 0 0 rgba(48, 50, 54, 0.68),

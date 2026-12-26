@@ -225,6 +225,10 @@
           </svg>
         </div>
         <article class="js-card js-card-senior">
+          <div class="js-senior-folder-shell" aria-hidden="true">
+            <img src="assets/senior_folder_3d_dark.png?v=sf1" alt="" class="js-senior-folder-img is-senior-dark" width="1240" height="500" decoding="async" />
+            <img src="assets/senior_folder_3d_light.png?v=sf1" alt="" class="js-senior-folder-img is-senior-light" width="1240" height="500" decoding="async" />
+          </div>
           <p class="js-card-ko editable-field" data-path="juniorSenior.rows.${idx}.seniorKo"></p>
           <p class="js-card-en editable-field" data-path="juniorSenior.rows.${idx}.seniorEn"></p>
         </article>
