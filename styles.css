@@ -774,11 +774,11 @@ button {
   margin-right: 0.045em;
 }
 
-/* Crisp Optical Impact Ring on Slam (no shadows) */
+/* Crisp Optical Impact Ring on Slam (aligned to +11cqw, +2.5cqw Top-View lens position) */
 .winaid-floor-impact {
   position: absolute;
-  left: 50%;
-  top: 50%;
+  left: calc(50% + 11cqw);
+  top: calc(50% + 2.5cqw);
   width: 42cqw;
   height: 42cqw;
   transform: translate(-50%, -50%);
@@ -946,17 +946,17 @@ button {
   will-change: transform, filter;
 }
 
-/* Beat 3 Low Eye-Level Floor Slam -> Metallic 2-Bounce -> Level Profile Camera Lens (lense_side_2.png: 3044x1344) */
+/* Beat 3 Low Eye-Level Floor Slam -> Metallic 2-Bounce -> Level Profile Camera Lens (locked 1:1 to Top-View crane position) */
 .winaid-side-mag-wrap {
   position: absolute;
-  left: 50%;
-  top: 75.5%;
+  left: 0;
+  top: 0;
   width: 40cqw;
   aspect-ratio: 3044 / 1344;
   z-index: 6;
   pointer-events: none;
   opacity: 0;
-  transform: translate(-50%, -50%);
+  transform: translate3d(60.34cqw, 45.65cqw, 0) translate(-50%, -50%);
   will-change: transform, opacity;
 }
 
@@ -1462,11 +1462,33 @@ body.is-editing .folder-tab:hover .tab-label {
 }
 
 .h-intro-slide {
+  position: relative;
   width: clamp(260px, 27vw, 390px);
   display: flex;
   flex-direction: column;
   justify-content: center;
   padding-right: clamp(8px, 1.4vw, 20px);
+}
+
+.h-intro-copy-anchor {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.h-intro-copy {
+  position: relative;
+  transform-origin: center center;
+  will-change: transform, opacity;
+}
+
+.h-intro-copy .h-intro-note {
+  margin-bottom: 0;
+}
+
+.h-intro-slide .h-scroll-hint {
+  margin-top: 28px;
+  will-change: opacity, transform;
 }
 
 .chapters-kicker {

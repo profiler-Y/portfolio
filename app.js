@@ -87,6 +87,7 @@
   const winaidImpactRipple = document.getElementById("winaid-impact-ripple");
   const winaidFloorMagStage = document.getElementById("winaid-floor-mag-stage");
   const winaidTopMagRig = document.getElementById("winaid-top-mag-rig");
+  const winaidTopPhoto = document.getElementById("winaid-top-photo");
   const winaidLensRimAnchor = document.getElementById("winaid-lens-rim-anchor");
   const winaidLensRefractWrap = document.getElementById("winaid-lens-refract-wrap");
   const winaidSideMagWrap = document.getElementById("winaid-side-mag-wrap");
@@ -108,6 +109,7 @@
   const horizontalLayer = document.getElementById("horizontal-layer");
   const horizontalTrack = document.getElementById("horizontal-track");
   const introSlideEl = document.getElementById("h-intro-slide");
+  const introCopyAnchor = document.getElementById("intro-copy-anchor");
   const introCopy = document.getElementById("intro-copy");
   const introHeading = document.getElementById("intro-heading");
   const introNote = document.getElementById("intro-note");
@@ -777,9 +779,9 @@
       const plungeRaw = clamp01((vProg - 0.315) / 0.075); // 0.315 -> 0.390 gravity wins -> plunges out bottom!
       const plungeEase = reducedMotion ? plungeRaw : Math.pow(plungeRaw, 2.35);
 
-      // Enters fast from above (-46cqw -> -7cqw), drifts down (+13cqw) during fall, then plunges out bottom (+56cqw)!
+      // Enters fast from above (-46cqw -> -7cqw), aligned horizontally with the +10.34cqw floor landing spot!
       const yPos = -46 * (1 - enterT) - 7 + tumbleT * 14 + plungeEase * 58 + py * (0.9 * (1 - plungeEase));
-      const xPos = -1.5 + Math.sin(tumbleT * Math.PI) * 2.2 + px * (1.2 * (1 - plungeEase));
+      const xPos = 10.34 + Math.sin(tumbleT * Math.PI) * 1.2 + px * (1.2 * (1 - plungeEase));
 
       // Real 3D mid-air aerodynamic tumble (just like record.mov f_09 -> f_12: tilted steep -> faces camera -> pitches forward into dive!)
       const rotX = reducedMotion ? 0 : (54 * (1 - enterT) - Math.sin(tumbleT * Math.PI) * 16 + plungeEase * 44);
@@ -880,20 +882,35 @@
       winaidStudioVeil.style.transform = `translate3d(${veilX.toFixed(2)}%, ${veilY.toFixed(2)}%, 0)`;
     }
 
-    // 3D Obsidian Studio Floor Plane + Giant "WHY" Typography
-    // Low Eye-Level (rotateX 78deg, +14.5cqw -> sits at ~75% down viewport!) -> Macro Top-View (rotateX 0deg, scale 1.24!)
+    // Shared Floor Plane & 1C Asymmetric Top-View Lens Coordinates (100% locked across Fall -> Land -> Top-View!)
+    const floorRotX = reducedMotion ? 0 : 78 * invCrane;
+    const floorY = reducedMotion ? 0 : 14.5 * invCrane;
+    const floorScale = reducedMotion ? 1.18 : (0.94 + craneT * 0.30);
+
+    const spx = reducedMotion ? 0 : pointerOffset.cx;
+    const spy = reducedMotion ? 0 : pointerOffset.cy;
+    const topBlend = smoothstep(0.25, 1.0, craneT);
+    const magRotZ = reducedMotion ? 0 : (4 * topBlend + spx * 2.0 * topBlend);
+    // Keep lens locked at the exact same floor position (+11.0cqw, +2.5cqw) from floor touchdown through 90° Top-View!
+    const magDx = 11.0 + (spx * 3.4 * topBlend);
+    const magDy = 2.5 + (spy * 2.2 * topBlend);
+
+    // 3D Obsidian Studio Floor Plane + Left-Aligned "Profiling / Why we work" Typography
     if (winaidFloorPlane) {
-      const floorRotX = reducedMotion ? 0 : 78 * invCrane;
-      const floorY = reducedMotion ? 0 : 14.5 * invCrane;
-      const floorScale = reducedMotion ? 1.18 : (0.94 + craneT * 0.30);
       winaidFloorPlane.style.opacity = floorReveal.toFixed(4);
       winaidFloorPlane.style.transform =
         `translate3d(0, ${floorY.toFixed(2)}cqw, 0) rotateX(${floorRotX.toFixed(2)}deg) scale(${floorScale.toFixed(4)})`;
     }
 
+    // Exact screen projection of floor point (50% + magDx, 50% + magDy) in .winaid-stage-box cqw units
+    // (Stage aspect 1677/938 -> height = 55.93cqw, transform-origin 56% = 31.32cqw, 50%+2.5cqw - 31.32cqw = -0.85cqw)
+    const lensScreenX = 50 + magDx * floorScale;
+    const lensScreenY = 31.32 + floorY + (-0.85 + (magDy - 2.5)) * floorScale * Math.cos(floorRotX * Math.PI / 180);
+    const sideCraneScale = floorScale / 0.94;
+
     // ----------------------------------------------------------------------
-    // BEAT 3: Terminal-Velocity Floor Slam + Real Metallic 2-Bounce + Handle Rock
-    // (p: 0.395 -> 0.465 slam, 0.465 -> 0.545 2-bounce metallic settle, 0.545 -> 0.600 crisp Eye-Level hold)
+    // BEAT 3: Terminal-Velocity Floor Slam + Real Metallic 2-Bounce
+    // Locked 1:1 to the exact Top-View lens landing coordinate (no horizontal/vertical jump on crane!)
     // ----------------------------------------------------------------------
     let slamVBlur = 0;
     if (winaidSideMagWrap && winaidSideMagBody) {
@@ -905,12 +922,10 @@
       let bounceRot = 0;
       if (!reducedMotion && p > 0.465 && p < 0.545) {
         if (p < 0.510) {
-          // Bounce 1: heavy silver lens hits first, handle kicks up slightly (+4.8deg) then slaps down!
           const b1 = (p - 0.465) / 0.045;
           bounceY = -Math.sin(b1 * Math.PI) * 2.8;
           bounceRot = Math.sin(b1 * Math.PI) * 4.6;
         } else {
-          // Bounce 2: quick micro-rebound (-1.8deg counter-rock) then dead-still metallic clink!
           const b2 = (p - 0.510) / 0.035;
           bounceY = -Math.sin(b2 * Math.PI) * 0.85;
           bounceRot = -Math.sin(b2 * Math.PI) * 1.6;
@@ -919,43 +934,40 @@
 
       // Drop from -52cqw high above floor -> 0cqw contact!
       const sideY = -52 * (1 - dropEase) + bounceY;
-      // Subtle vertical stretch at terminal velocity right before impact (scaleY 1.18 -> 1.0), slight squash (0.96) at contact
       const preImpactSpeed = Math.sin(dropRaw * Math.PI);
       const scaleY = reducedMotion ? 1 : (dropRaw < 1 ? (1 + preImpactSpeed * 0.16) : 1);
-      // Slight tilt during crane rise before cross-morphing into overhead top-view photo
-      const craneRiseY = -craneT * 24.5;
-      const craneTiltRot = -3 * (1 - dropEase) + bounceRot + craneT * 6;
+      const craneTiltRot = -3 * (1 - dropEase) + bounceRot + craneT * 4;
 
-      // HEAVY vertical-only shutter blur right during terminal-velocity slam (matches record.mov f_13 5.20s!), snapping to 0 on contact!
+      // Vertical-only shutter blur during terminal-velocity slam, snapping to 0 on contact!
       slamVBlur = (!reducedMotion && p >= 0.392 && p < 0.470)
         ? Math.pow(clamp01((p - 0.392) / 0.068), 1.4) * (1 - smoothstep(0.456, 0.470, p)) * 30
         : 0;
 
-      // Cross-morph smoothly out of Eye-Level side profile into Overhead Top-View silver photo during crane rise (craneT: 0.14 -> 0.48)
+      // Cross-morph smoothly out of Eye-Level side profile into Overhead Top-View lens at exact same (X, Y)
       const sideIn = smoothstep(0.392, 0.412, p);
       const sideOut = 1 - smoothstep(0.14, 0.48, craneT);
       const sideOpacity = sideIn * sideOut;
 
       winaidSideMagWrap.style.opacity = sideOpacity.toFixed(4);
-      winaidSideMagWrap.style.transform = `translate(-50%, calc(-50% + ${craneRiseY.toFixed(2)}cqw))`;
+      winaidSideMagWrap.style.transform =
+        `translate3d(${lensScreenX.toFixed(2)}cqw, ${lensScreenY.toFixed(2)}cqw, 0) translate(-50%, -50%) scale(${sideCraneScale.toFixed(4)})`;
       winaidSideMagBody.style.transform =
         `translate3d(0, ${sideY.toFixed(2)}cqw, 0) rotateZ(${craneTiltRot.toFixed(2)}deg) scaleY(${scaleY.toFixed(4)})`;
       winaidSideMagBody.style.filter = slamVBlur > 0.35 ? "url(#winaid-vblur)" : "none";
 
-      // Synchronized elliptical prism refraction inside the landed side lens (activates right on floor contact!)
+      // Synchronized elliptical prism refraction inside the landed side lens (aligned to +11cqw floor text!)
       if (winaidSideLensAperture && winaidSideLensRefractWrap) {
         const contactOn = smoothstep(0.456, 0.486, p);
         winaidSideLensAperture.style.opacity = contactOn.toFixed(4);
         const sideMagX = 1.18 + craneT * 0.06;
         const sideMagY = 0.27 + craneT * 0.62;
-        const sideVx = -39.5 * sideMagX;
-        const sideVy = (0.35 - craneT * 0.35);
+        const sideVx = -(42.0 + magDx) * 0.94 * sideMagX;
+        const sideVy = -(magDy) * 0.94 * sideMagY;
         winaidSideLensRefractWrap.style.transform =
           `translate3d(${sideVx.toFixed(2)}cqw, ${sideVy.toFixed(2)}cqw, 0) ` +
           `scale(${sideMagX.toFixed(3)}, ${sideMagY.toFixed(3)}) translate(0, -50%)`;
       }
 
-      // Contact shadow starts faint & wide while falling high above, then snaps dark & razor-tight on floor hit!
       if (winaidSideMagShadow) {
         const proximity = Math.pow(dropEase, 1.8) * (1 - Math.abs(bounceY) * 0.12);
         const shadowScale = 1.45 - proximity * 0.45;
@@ -971,18 +983,10 @@
     }
 
     // ----------------------------------------------------------------------
-    // BEAT 4: Overhead Top-View Brushed Silver Magnifying Glass + 1.26x Live Refraction
-    // Cross-morphs seamlessly into view as camera arcs from Eye-Level -> 90° Top-View!
+    // BEAT 4: Overhead Top-View Camera Filter Lens + 1.24x Live Prism Refraction
+    // Cross-morphs seamlessly at the exact same floor coordinate!
     // ----------------------------------------------------------------------
     const topMagIn = smoothstep(0.12, 0.44, craneT);
-    const spx = reducedMotion ? 0 : pointerOffset.cx;
-    const spy = reducedMotion ? 0 : pointerOffset.cy;
-
-    // 1C Asymmetric Editorial Offset: glides smoothly right-down (+11cqw, +2.5cqw) over "Why / work" in Top-View!
-    const topBlend = smoothstep(0.25, 1.0, craneT);
-    const magRotZ = reducedMotion ? 0 : (4 * topBlend + spx * 2.0 * topBlend);
-    const magDx = (11.0 * topBlend) + (spx * 3.4 * topBlend);
-    const magDy = (2.5 * topBlend) + (spy * 2.2 * topBlend);
 
     if (winaidFloorMagStage) {
       winaidFloorMagStage.style.opacity = topMagIn.toFixed(4);
@@ -996,7 +1000,7 @@
       winaidTopMagRig.style.transform = `rotateZ(${magRotZ.toFixed(2)}deg)`;
     }
 
-    // Real Synchronized 1.24x Optically Magnified & Snell-Refracted Left-Aligned "Profiling / Why we work"
+    // Real Synchronized 1.24x Optically Magnified & Prism-Refracted Left-Aligned "Profiling / Why we work"
     // Floor text left-middle anchor sits at (8cqw, 50%) = (-42cqw, 0) from floor center
     if (winaidLensRefractWrap) {
       const refractOp = smoothstep(0.26, 0.84, craneT);
@@ -1788,23 +1792,24 @@
     const suckRaw = (isEditing || hOffset <= 8) ? 0 : clamp01((hOffset - suckStart) / (suckEnd - suckStart));
     const suckEase = reducedMotion ? (suckRaw > 0.35 ? 1 : 0) : easeInOutCubic(suckRaw);
 
-    if (introCopy && introSlideEl && winaidLensRimAnchor) {
+    if (introCopy && introCopyAnchor && (winaidTopPhoto || winaidFloorMagStage)) {
       if (suckEase <= 0.0005 || isEditing) {
         introCopy.style.transform = "none";
         introCopy.style.opacity = "1";
       } else {
-        const lensRect = winaidLensRimAnchor.getBoundingClientRect();
-        const slideRect = introSlideEl.getBoundingClientRect();
+        // Measure live circular lens center from actual lense_top_clear.png <img> (exact 50%, 50% circular center!)
+        // and untransformed natural text center from never-transformed #intro-copy-anchor (100% immune to offsetParent bugs!)
+        const lensRect = (winaidTopPhoto || winaidFloorMagStage).getBoundingClientRect();
+        const anchorRect = introCopyAnchor.getBoundingClientRect();
         const lensCx = lensRect.left + lensRect.width * 0.5;
         const lensCy = lensRect.top + lensRect.height * 0.5;
-        const natCx = slideRect.left + introCopy.offsetLeft + introCopy.offsetWidth * 0.5;
-        const natCy = slideRect.top + introCopy.offsetTop + introCopy.offsetHeight * 0.5;
+        const natCx = anchorRect.left + anchorRect.width * 0.5;
+        const natCy = anchorRect.top + anchorRect.height * 0.5;
 
         const pullX = (lensCx - natCx) * suckEase;
         const pullY = (lensCy - natCy) * suckEase;
-        const targetScale = vw <= 640 ? 0.28 : 0.24;
+        const targetScale = vw <= 640 ? 0.30 : 0.26;
         const curScale = 1 - (1 - targetScale) * suckEase;
-        // Fade gently only once the camera lens itself exits off the left edge of the viewport
         const lensExitOp = smoothstep(-lensRect.width * 0.6, 20, lensRect.right);
 
         introCopy.style.transform =
