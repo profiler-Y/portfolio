@@ -17,6 +17,7 @@
     href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
 
   <link rel="preload" as="image" href="assets/logo_icon.png" />
+  <link rel="preload" as="image" href="assets/moru_front_glass.jpg" />
   <link rel="preload" as="image" href="assets/lense_top_clear.png" />
   <link rel="preload" as="image" href="assets/lense_side_2_clear.png" />
 
@@ -129,19 +130,31 @@
                   <path
                     d="M 0.0132 0.0289 L 0.3502 0.0289 Q 0.3604 0.0289 0.3664 0.0199 L 0.3742 0.0077 Q 0.3796 0.0004 0.3911 0.0004 L 0.5343 0.0004 Q 0.5457 0.0004 0.5511 0.0077 L 0.5589 0.0199 Q 0.5649 0.0289 0.5752 0.0289 L 1 0.0289 L 1 1 L 0 1 L 0 0.0378 Q 0 0.0289 0.0132 0.0289 Z" />
                 </clipPath>
-                <!-- Colorless Crystal-Clear Fresnel Glass Rim Gradient (Back Sheets 0-4) -->
-                <linearGradient id="glass-rim-grad" x1="0%" y1="0%" x2="100%" y2="36%">
-                  <stop offset="0%" stop-color="rgba(255, 255, 255, 0.78)" />
-                  <stop offset="28%" stop-color="rgba(255, 255, 255, 0.34)" />
-                  <stop offset="68%" stop-color="rgba(255, 255, 255, 0.16)" />
-                  <stop offset="100%" stop-color="rgba(255, 255, 255, 0.42)" />
+                <!-- Multi-Layer Physical Crystal Glass Bevel Gradients (Thick Cut Optical Acrylic, zero wireframe look) -->
+                <linearGradient id="glass-bevel-body-grad" x1="0%" y1="0%" x2="100%" y2="20%">
+                  <stop offset="0%" stop-color="rgba(255, 255, 255, 0.34)" />
+                  <stop offset="22%" stop-color="rgba(218, 224, 232, 0.19)" />
+                  <stop offset="56%" stop-color="rgba(165, 172, 182, 0.14)" />
+                  <stop offset="100%" stop-color="rgba(235, 240, 246, 0.24)" />
                 </linearGradient>
-                <!-- Front Moru Glass Sheet Rim Gradient (crisp white with subtle inner crimson light catch) -->
+                <linearGradient id="glass-bevel-front-grad" x1="0%" y1="0%" x2="100%" y2="24%">
+                  <stop offset="0%" stop-color="rgba(255, 255, 255, 0.42)" />
+                  <stop offset="30%" stop-color="rgba(230, 212, 216, 0.24)" />
+                  <stop offset="68%" stop-color="rgba(196, 86, 98, 0.26)" />
+                  <stop offset="100%" stop-color="rgba(240, 228, 232, 0.28)" />
+                </linearGradient>
+                <linearGradient id="glass-rim-grad" x1="0%" y1="0%" x2="100%" y2="36%">
+                  <stop offset="0%" stop-color="rgba(255, 255, 255, 0.88)" />
+                  <stop offset="28%" stop-color="rgba(255, 255, 255, 0.42)" />
+                  <stop offset="68%" stop-color="rgba(255, 255, 255, 0.22)" />
+                  <stop offset="100%" stop-color="rgba(255, 255, 255, 0.48)" />
+                </linearGradient>
+                <!-- Front Moru Glass Sheet Rim Gradient (crisp white bevel with subtle ruby-rose caustic catch) -->
                 <linearGradient id="glass-rim-front" x1="0%" y1="0%" x2="90%" y2="36%">
-                  <stop offset="0%" stop-color="rgba(255, 255, 255, 0.92)" />
-                  <stop offset="32%" stop-color="rgba(255, 232, 232, 0.56)" />
-                  <stop offset="62%" stop-color="rgba(255, 118, 114, 0.44)" />
-                  <stop offset="100%" stop-color="rgba(255, 240, 240, 0.54)" />
+                  <stop offset="0%" stop-color="rgba(255, 255, 255, 0.94)" />
+                  <stop offset="34%" stop-color="rgba(255, 234, 238, 0.60)" />
+                  <stop offset="64%" stop-color="rgba(224, 92, 108, 0.44)" />
+                  <stop offset="100%" stop-color="rgba(255, 238, 242, 0.56)" />
                 </linearGradient>
                 <!-- Real Vertical Fluted Moru Glass (모루유리) Cylindrical Refraction Filter for Front Sheet 5 -->
                 <filter id="moru-glass-flute" filterUnits="objectBoundingBox" primitiveUnits="objectBoundingBox" x="-4%"
@@ -162,7 +175,7 @@
 
             <!-- 3D Perspective Stack of 6 Frosted Burgundy-Tinted Glass Accordion Folders -->
             <div class="glass-stack-3d" id="glass-stack-3d">
-              <!-- Sheet 0 (Backmost — Archive Header Sheet) -->
+              <!-- Sheet 0 (Backmost — Thick Clear Crystal Glass Archive Sheet) -->
               <div class="glass-sheet glass-sheet-0" data-glass-sheet="0">
                 <div class="glass-sheet-fill">
                   <div class="glass-sheen"></div>
@@ -172,6 +185,11 @@
                   </div>
                 </div>
                 <svg class="glass-rim-svg" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+                  <path class="glass-bevel-body"
+                    d="M 1 1000 L 1 34.9 Q 1 25.7 13.0 25.7 L 168.4 25.7 Q 178.5 25.7 184.4 17.1 L 191.5 7.8 Q 196.8 0.7 208.0 0.7 L 369.4 0.7 Q 380.6 0.7 385.9 7.8 L 393.0 17.1 Q 398.9 25.7 409.0 25.7 L 1000 25.7"
+                    stroke="url(#glass-bevel-body-grad)" />
+                  <path class="glass-bevel-core"
+                    d="M 1 1000 L 1 34.9 Q 1 25.7 13.0 25.7 L 168.4 25.7 Q 178.5 25.7 184.4 17.1 L 191.5 7.8 Q 196.8 0.7 208.0 0.7 L 369.4 0.7 Q 380.6 0.7 385.9 7.8 L 393.0 17.1 Q 398.9 25.7 409.0 25.7 L 1000 25.7" />
                   <path class="glass-rim-outer"
                     d="M 13.0 25.7 L 168.4 25.7 Q 178.5 25.7 184.4 17.1 L 191.5 7.8 Q 196.8 0.7 208.0 0.7 L 369.4 0.7 Q 380.6 0.7 385.9 7.8 L 393.0 17.1 Q 398.9 25.7 409.0 25.7 L 1000 25.7"
                     stroke="url(#glass-rim-grad)" />
@@ -179,7 +197,7 @@
                 </svg>
               </div>
 
-              <!-- Sheet 1 (Q&A Frosted Glass Sheet) -->
+              <!-- Sheet 1 (Q&A Thick Clear Crystal Glass Sheet) -->
               <div class="glass-sheet glass-sheet-1" data-glass-sheet="1">
                 <div class="glass-sheet-fill">
                   <div class="glass-sheen"></div>
@@ -190,6 +208,11 @@
                   </div>
                 </div>
                 <svg class="glass-rim-svg" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+                  <path class="glass-bevel-body"
+                    d="M 1 1000 L 1 38.9 Q 1 29.5 13.1 29.5 L 285.6 29.5 Q 295.7 29.5 301.7 20.1 L 308.8 8.7 Q 314.1 0.7 325.4 0.7 L 468.8 0.7 Q 480.1 0.7 485.5 8.7 L 492.6 20.1 Q 498.6 29.5 508.7 29.5 L 1000 29.5"
+                    stroke="url(#glass-bevel-body-grad)" />
+                  <path class="glass-bevel-core"
+                    d="M 1 1000 L 1 38.9 Q 1 29.5 13.1 29.5 L 285.6 29.5 Q 295.7 29.5 301.7 20.1 L 308.8 8.7 Q 314.1 0.7 325.4 0.7 L 468.8 0.7 Q 480.1 0.7 485.5 8.7 L 492.6 20.1 Q 498.6 29.5 508.7 29.5 L 1000 29.5" />
                   <path class="glass-rim-outer"
                     d="M 13.1 29.5 L 285.6 29.5 Q 295.7 29.5 301.7 20.1 L 308.8 8.7 Q 314.1 0.7 325.4 0.7 L 468.8 0.7 Q 480.1 0.7 485.5 8.7 L 492.6 20.1 Q 498.6 29.5 508.7 29.5 L 1000 29.5"
                     stroke="url(#glass-rim-grad)" />
@@ -197,7 +220,7 @@
                 </svg>
               </div>
 
-              <!-- Sheet 2 (Future Vision Frosted Glass Sheet) -->
+              <!-- Sheet 2 (Future Vision Thick Clear Crystal Glass Sheet) -->
               <div class="glass-sheet glass-sheet-2" data-glass-sheet="2">
                 <div class="glass-sheet-fill">
                   <div class="glass-sheen"></div>
@@ -208,6 +231,11 @@
                   </div>
                 </div>
                 <svg class="glass-rim-svg" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+                  <path class="glass-bevel-body"
+                    d="M 1 1000 L 1 42.0 Q 1 32.1 13.1 32.1 L 387.5 32.1 Q 397.6 32.1 403.6 22.2 L 411.3 9.3 Q 416.7 0.6 428.0 0.6 L 1000 0.6"
+                    stroke="url(#glass-bevel-body-grad)" />
+                  <path class="glass-bevel-core"
+                    d="M 1 1000 L 1 42.0 Q 1 32.1 13.1 32.1 L 387.5 32.1 Q 397.6 32.1 403.6 22.2 L 411.3 9.3 Q 416.7 0.6 428.0 0.6 L 1000 0.6" />
                   <path class="glass-rim-outer"
                     d="M 13.1 32.1 L 387.5 32.1 Q 397.6 32.1 403.6 22.2 L 411.3 9.3 Q 416.7 0.6 428.0 0.6 L 1000 0.6"
                     stroke="url(#glass-rim-grad)" />
@@ -215,7 +243,7 @@
                 </svg>
               </div>
 
-              <!-- Sheet 3 (Role Expansion Frosted Glass Sheet) -->
+              <!-- Sheet 3 (Role Expansion Thick Clear Crystal Glass Sheet) -->
               <div class="glass-sheet glass-sheet-3" data-glass-sheet="3">
                 <div class="glass-sheet-fill">
                   <div class="glass-sheen"></div>
@@ -226,6 +254,11 @@
                   </div>
                 </div>
                 <svg class="glass-rim-svg" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+                  <path class="glass-bevel-body"
+                    d="M 1 1000 L 1 43.1 Q 1 33.0 13.1 33.0 L 176.8 33.0 Q 186.9 33.0 192.9 23.0 L 200.7 9.5 Q 206.0 0.6 217.4 0.6 L 359.5 0.6 Q 370.9 0.6 376.2 9.5 L 384.0 23.0 Q 390.0 33.0 400.1 33.0 L 1000 33.0"
+                    stroke="url(#glass-bevel-body-grad)" />
+                  <path class="glass-bevel-core"
+                    d="M 1 1000 L 1 43.1 Q 1 33.0 13.1 33.0 L 176.8 33.0 Q 186.9 33.0 192.9 23.0 L 200.7 9.5 Q 206.0 0.6 217.4 0.6 L 359.5 0.6 Q 370.9 0.6 376.2 9.5 L 384.0 23.0 Q 390.0 33.0 400.1 33.0 L 1000 33.0" />
                   <path class="glass-rim-outer"
                     d="M 13.1 33.0 L 176.8 33.0 Q 186.9 33.0 192.9 23.0 L 200.7 9.5 Q 206.0 0.6 217.4 0.6 L 359.5 0.6 Q 370.9 0.6 376.2 9.5 L 384.0 23.0 Q 390.0 33.0 400.1 33.0 L 1000 33.0"
                     stroke="url(#glass-rim-grad)" />
@@ -233,7 +266,7 @@
                 </svg>
               </div>
 
-              <!-- Sheet 4 (Proactive Frosted Glass Sheet) -->
+              <!-- Sheet 4 (Proactive Thick Clear Crystal Glass Sheet + Subtle Red Caustic Bounce from Front Cover) -->
               <div class="glass-sheet glass-sheet-4" data-glass-sheet="4">
                 <div class="glass-sheet-fill">
                   <div class="glass-sheen"></div>
@@ -244,6 +277,11 @@
                   </div>
                 </div>
                 <svg class="glass-rim-svg" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+                  <path class="glass-bevel-body"
+                    d="M 1 1000 L 1 47.0 Q 1 36.3 13.2 36.3 L 350.4 36.3 Q 360.5 36.3 366.5 25.5 L 374.3 10.0 Q 379.7 0.5 391.1 0.5 L 536.6 0.5 Q 548.0 0.5 553.4 10.0 L 561.2 25.5 Q 567.2 36.3 577.3 36.3 L 1000 36.3"
+                    stroke="url(#glass-bevel-body-grad)" />
+                  <path class="glass-bevel-core"
+                    d="M 1 1000 L 1 47.0 Q 1 36.3 13.2 36.3 L 350.4 36.3 Q 360.5 36.3 366.5 25.5 L 374.3 10.0 Q 379.7 0.5 391.1 0.5 L 536.6 0.5 Q 548.0 0.5 553.4 10.0 L 561.2 25.5 Q 567.2 36.3 577.3 36.3 L 1000 36.3" />
                   <path class="glass-rim-outer"
                     d="M 13.2 36.3 L 350.4 36.3 Q 360.5 36.3 366.5 25.5 L 374.3 10.0 Q 379.7 0.5 391.1 0.5 L 536.6 0.5 Q 548.0 0.5 553.4 10.0 L 561.2 25.5 Q 567.2 36.3 577.3 36.3 L 1000 36.3"
                     stroke="url(#glass-rim-grad)" />
@@ -251,21 +289,22 @@
                 </svg>
               </div>
 
-              <!-- Sheet 5 (Front Cover Vertical Fluted Moru Glass + Luminous Internal Crimson Glow) -->
+              <!-- Sheet 5 (Front Cover Photorealistic Vertical Fluted Moru Glass from red.jpg + Thick Crystal Bevel) -->
               <div class="glass-sheet glass-sheet-5" data-glass-sheet="5">
                 <div class="glass-sheet-fill">
-                  <div class="moru-inner-glow-stage" aria-hidden="true">
-                    <div class="moru-red-core"></div>
-                    <div class="glass-ghost-doc is-front-ghost">
-                      <span class="ghost-code">001 · PERFORMANCE</span>
-                      <div class="ghost-lines"><span></span><span></span></div>
-                    </div>
+                  <div class="moru-photo-stage" aria-hidden="true">
+                    <div class="moru-photo-main"></div>
+                    <div class="moru-photo-tail"></div>
                   </div>
-                  <div class="moru-flute-ribs" aria-hidden="true"></div>
                   <div class="glass-sheen"></div>
                   <div class="glass-frost-highlight"></div>
                 </div>
                 <svg class="glass-rim-svg" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+                  <path class="glass-bevel-body is-front"
+                    d="M 1 1000 L 1 37.8 Q 1 28.9 13.2 28.9 L 350.2 28.9 Q 360.4 28.9 366.4 19.9 L 374.2 7.7 Q 379.6 0.4 391.1 0.4 L 534.3 0.4 Q 545.7 0.4 551.1 7.7 L 558.9 19.9 Q 564.9 28.9 575.2 28.9 L 1000 28.9"
+                    stroke="url(#glass-bevel-front-grad)" />
+                  <path class="glass-bevel-core is-front"
+                    d="M 1 1000 L 1 37.8 Q 1 28.9 13.2 28.9 L 350.2 28.9 Q 360.4 28.9 366.4 19.9 L 374.2 7.7 Q 379.6 0.4 391.1 0.4 L 534.3 0.4 Q 545.7 0.4 551.1 7.7 L 558.9 19.9 Q 564.9 28.9 575.2 28.9 L 1000 28.9" />
                   <path class="glass-rim-outer is-front"
                     d="M 13.2 28.9 L 350.2 28.9 Q 360.4 28.9 366.4 19.9 L 374.2 7.7 Q 379.6 0.4 391.1 0.4 L 534.3 0.4 Q 545.7 0.4 551.1 7.7 L 558.9 19.9 Q 564.9 28.9 575.2 28.9 L 1000 28.9"
                     stroke="url(#glass-rim-front)" />
@@ -419,7 +458,8 @@
                   <span class="editable-field" data-path="chaptersIntro.headingLine1">Profiling</span><br />
                   <span class="editable-field" data-path="chaptersIntro.headingLine2">why we work</span>
                 </h2>
-                <p class="h-intro-note editable-field" id="intro-note" data-path="chaptersIntro.noteKo">일하는 마음을 프로파일링 하다.
+                <p class="h-intro-note editable-field" id="intro-note" data-path="chaptersIntro.noteKo">일하는 마음을 프로파일링
+                  하다.
                 </p>
               </div>
               <div class="h-scroll-hint" id="h-scroll-hint" aria-hidden="true">

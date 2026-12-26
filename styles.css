@@ -202,7 +202,7 @@ button {
   transform-origin: 13.2% calc(84% * var(--sheet-ky, 0.28));
   transform-style: preserve-3d;
   will-change: transform, opacity;
-  filter: drop-shadow(-10px 14px 24px rgba(0, 0, 0, 0.44));
+  filter: drop-shadow(-12px 14px 28px rgba(0, 0, 0, 0.72));
 }
 
 .glass-sheet-0 {
@@ -247,33 +247,73 @@ button {
   --sheet-ky: 0.203;
 }
 
-/* Back Sheets (0-4): Colorless Crystal-Clear Architectural Glass (zero red/burgundy tint, purely transparent) */
+/* Back Sheets (0-4): Heavy Studio-Lit Colorless Crystal Optical Glass Slabs (thick cut acrylic, zero wireframe feel) */
 .glass-sheet-fill {
   position: absolute;
   inset: 0;
   overflow: hidden;
-  -webkit-backdrop-filter: blur(7px) brightness(1.04);
-  backdrop-filter: blur(7px) brightness(1.04);
+  -webkit-backdrop-filter: blur(12px) contrast(1.06) brightness(1.06);
+  backdrop-filter: blur(12px) contrast(1.06) brightness(1.06);
   background:
-    linear-gradient(150deg,
-      rgba(255, 255, 255, 0.085) 0%,
-      rgba(255, 255, 255, 0.036) 18%,
-      rgba(255, 255, 255, 0.016) 46%,
-      rgba(255, 255, 255, 0.028) 100%);
+    radial-gradient(ellipse 68% 12% at 28% 2%, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.04) 48%, transparent 82%),
+    linear-gradient(156deg,
+      rgba(255, 255, 255, 0.16) 0%,
+      rgba(222, 228, 236, 0.065) 11%,
+      rgba(44, 46, 52, 0.26) 28%,
+      rgba(20, 21, 24, 0.44) 56%,
+      rgba(16, 17, 20, 0.52) 100%);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.34),
-    inset 1px 0 0 rgba(255, 255, 255, 0.22);
+    inset 0 2px 3px rgba(255, 255, 255, 0.34),
+    inset 0 12px 26px rgba(255, 255, 255, 0.055),
+    inset 1px 0 0 rgba(255, 255, 255, 0.28);
+}
+
+/* Physical 11px Thick Cut Crystal Glass Left Edge Refraction Slab (specular + dark refraction channel + inner bevel) */
+.glass-sheet-fill::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: clamp(8px, 0.78cqw, 13px);
+  z-index: 6;
+  pointer-events: none;
+  background: linear-gradient(90deg,
+      rgba(255, 255, 255, 0.88) 0%,
+      rgba(255, 255, 255, 0.32) 22%,
+      rgba(6, 7, 9, 0.78) 48%,
+      rgba(235, 242, 250, 0.36) 76%,
+      rgba(255, 255, 255, 0.06) 90%,
+      transparent 100%);
+}
+
+/* Broad Studio Softbox Overhead Reflection Band Across Clear Glass Surface */
+.glass-sheet-fill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background:
+    linear-gradient(168deg,
+      rgba(255, 255, 255, 0.11) 0%,
+      rgba(255, 255, 255, 0.03) 14%,
+      transparent 28%,
+      rgba(255, 255, 255, 0.015) 62%,
+      rgba(255, 255, 255, 0.04) 100%);
 }
 
 .glass-sheet-0 .glass-sheet-fill {
   clip-path: url(#glass-tab-clip-0);
   -webkit-clip-path: url(#glass-tab-clip-0);
   background:
-    linear-gradient(155deg,
-      rgba(255, 255, 255, 0.068) 0%,
-      rgba(255, 255, 255, 0.028) 22%,
-      rgba(255, 255, 255, 0.012) 56%,
-      rgba(255, 255, 255, 0.022) 100%);
+    radial-gradient(ellipse 64% 11% at 24% 2%, rgba(255, 255, 255, 0.18) 0%, transparent 78%),
+    linear-gradient(158deg,
+      rgba(255, 255, 255, 0.13) 0%,
+      rgba(208, 214, 222, 0.055) 12%,
+      rgba(36, 38, 42, 0.30) 32%,
+      rgba(16, 17, 19, 0.50) 64%,
+      rgba(14, 15, 17, 0.56) 100%);
 }
 
 .glass-sheet-1 .glass-sheet-fill {
@@ -285,11 +325,13 @@ button {
   clip-path: url(#glass-tab-clip-2);
   -webkit-clip-path: url(#glass-tab-clip-2);
   background:
-    linear-gradient(148deg,
-      rgba(255, 255, 255, 0.078) 0%,
-      rgba(255, 255, 255, 0.032) 20%,
-      rgba(255, 255, 255, 0.014) 52%,
-      rgba(255, 255, 255, 0.026) 100%);
+    radial-gradient(ellipse 68% 12% at 54% 2%, rgba(255, 255, 255, 0.21) 0%, transparent 76%),
+    linear-gradient(152deg,
+      rgba(255, 255, 255, 0.15) 0%,
+      rgba(218, 224, 232, 0.065) 12%,
+      rgba(42, 44, 50, 0.26) 30%,
+      rgba(18, 19, 22, 0.46) 60%,
+      rgba(15, 16, 19, 0.54) 100%);
 }
 
 .glass-sheet-3 .glass-sheet-fill {
@@ -301,118 +343,113 @@ button {
   clip-path: url(#glass-tab-clip-4);
   -webkit-clip-path: url(#glass-tab-clip-4);
   background:
-    linear-gradient(152deg,
-      rgba(255, 255, 255, 0.088) 0%,
-      rgba(255, 255, 255, 0.036) 18%,
-      rgba(255, 255, 255, 0.016) 50%,
-      rgba(255, 255, 255, 0.030) 100%);
+    radial-gradient(ellipse 56% 12% at 44% 18%, rgba(206, 36, 52, 0.14) 0%, transparent 74%),
+    radial-gradient(ellipse 66% 12% at 42% 2%, rgba(255, 255, 255, 0.22) 0%, transparent 78%),
+    linear-gradient(154deg,
+      rgba(255, 255, 255, 0.17) 0%,
+      rgba(222, 228, 236, 0.07) 12%,
+      rgba(44, 46, 52, 0.26) 30%,
+      rgba(20, 20, 23, 0.46) 60%,
+      rgba(16, 16, 19, 0.54) 100%);
 }
 
-/* Front Sheet 5 ONLY: Vertical Fluted Moru Glass (모루유리) with Intense Luminous Red Inner Light */
+/* Front Sheet 5 ONLY: Real Photographic Vertical Fluted Moru Glass from red.jpg + Thick Crystal Bevel */
 .glass-sheet-5 .glass-sheet-fill {
   clip-path: url(#glass-tab-clip-5);
   -webkit-clip-path: url(#glass-tab-clip-5);
-  -webkit-backdrop-filter: blur(12px) saturate(125%) brightness(1.02);
-  backdrop-filter: blur(12px) saturate(125%) brightness(1.02);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: #0b0607;
+  box-shadow:
+    inset 0 2px 4px rgba(255, 255, 255, 0.46),
+    inset 1px 0 0 rgba(255, 255, 255, 0.34);
+}
+
+.glass-sheet-5 .glass-sheet-fill::before {
+  width: clamp(10px, 0.92cqw, 15px);
+  background: linear-gradient(90deg,
+      rgba(255, 255, 255, 0.95) 0%,
+      rgba(255, 236, 238, 0.44) 22%,
+      rgba(8, 5, 6, 0.86) 46%,
+      rgba(255, 190, 196, 0.36) 74%,
+      rgba(255, 255, 255, 0.08) 88%,
+      transparent 100%);
+}
+
+.glass-sheet-5 .glass-sheet-fill::after {
   background:
     linear-gradient(180deg,
-      rgba(16, 12, 13, 0.56) 0%,
-      rgba(12, 9, 10, 0.68) 26%,
-      rgba(10, 8, 9, 0.74) 100%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.44),
-    inset 1px 0 0 rgba(255, 255, 255, 0.28);
+      rgba(255, 255, 255, 0.14) 0%,
+      rgba(255, 255, 255, 0.03) 3.5%,
+      transparent 9%);
 }
 
-/* Stage inside Front Sheet 5 refracted horizontally through 32 semi-cylindrical Moru glass flutes */
-.moru-inner-glow-stage {
+/* Seamless Photographic Moru Glass Layer (exact red.jpg fluted luminescence + mobile bottom bleed) */
+.moru-photo-stage {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  filter: url(#moru-glass-flute);
-  will-change: filter;
+  overflow: hidden;
+  transform: translate3d(var(--glow-x, 0%), 0, 0) scale(1.05);
+  transform-origin: 50% 0%;
+  will-change: transform;
 }
 
-/* Intense Sculpted Scarlet-Crimson Inner Light Source shining from behind the Moru Glass Ribs */
-.moru-red-core {
+.moru-photo-main {
   position: absolute;
-  inset: -6%;
-  pointer-events: none;
-  background:
-    radial-gradient(ellipse 26% 11% at 41% 14.5%,
-      rgba(255, 38, 22, 0.96) 0%,
-      rgba(235, 14, 18, 0.82) 32%,
-      rgba(156, 6, 14, 0.48) 62%,
-      transparent 100%),
-    radial-gradient(ellipse 20% 9.5% at 28% 12.2%,
-      rgba(255, 26, 20, 0.76) 0%,
-      rgba(196, 8, 16, 0.48) 46%,
-      transparent 100%),
-    radial-gradient(ellipse 34% 16% at 36% 19.5%,
-      rgba(218, 12, 18, 0.58) 0%,
-      rgba(126, 5, 12, 0.34) 55%,
-      transparent 100%),
-    radial-gradient(ellipse 28% 18% at 38% 31%,
-      rgba(176, 8, 14, 0.36) 0%,
-      transparent 78%);
-  transform: translate3d(var(--glow-x, 0%), var(--glow-y, 0%), 0);
-  animation: moruGlowBreathe 6.8s ease-in-out infinite alternate;
-  will-change: transform, opacity;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: calc(100% * var(--sheet-ky, 0.203) * 1.12);
+  background-image: url("assets/moru_front_glass.jpg");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  background-position: center top;
 }
 
-@keyframes moruGlowBreathe {
-  0% {
-    opacity: 0.88;
-  }
-
-  100% {
-    opacity: 1;
-  }
-}
-
-/* Crisp Architectural Vertical Moru Glass Ribs (32 flutes across Sheet 5 -> exact 1:1 lock with #moru-glass-flute!) */
-.moru-flute-ribs {
+.moru-photo-tail {
   position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background-image:
-    linear-gradient(90deg,
-      rgba(255, 246, 244, 0.30) 0%,
-      rgba(255, 220, 218, 0.11) 6%,
-      rgba(255, 255, 255, 0.02) 18%,
-      rgba(255, 255, 255, 0.00) 44%,
-      rgba(0, 0, 0, 0.16) 66%,
-      rgba(0, 0, 0, 0.44) 86%,
-      rgba(0, 0, 0, 0.64) 94%,
-      rgba(255, 72, 60, 0.18) 98%,
-      rgba(255, 246, 244, 0.30) 100%);
-  background-size: calc(100% / 32) 100%;
-  background-repeat: repeat-x;
+  left: 0;
+  right: 0;
+  top: calc(100% * var(--sheet-ky, 0.203) * 1.116);
+  height: calc(100% * var(--sheet-ky, 0.203) * 1.45);
+  background-image: url("assets/moru_front_glass.jpg");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  background-position: center top;
+  transform: scaleY(-1);
 }
 
-/* Sweeping diagonal specular light reflection across colorless clear glass */
+/* Sweeping diagonal specular light reflection across glossy glass */
 .glass-sheen {
   position: absolute;
   inset: -20%;
+  z-index: 5;
   pointer-events: none;
   background:
     linear-gradient(118deg,
-      transparent 18%,
-      rgba(255, 255, 255, 0.025) 34%,
-      rgba(255, 255, 255, 0.13) 47%,
-      rgba(255, 255, 255, 0.03) 58%,
-      transparent 72%);
+      transparent 20%,
+      rgba(255, 255, 255, 0.03) 36%,
+      rgba(255, 255, 255, 0.16) 47%,
+      rgba(255, 255, 255, 0.04) 56%,
+      transparent 70%);
   transform: translate3d(var(--sheen-x, 0%), var(--sheen-y, 0%), 0);
   will-change: transform;
+}
+
+.glass-sheet-5 .glass-sheen {
+  opacity: 0.55;
+  mix-blend-mode: screen;
 }
 
 .glass-frost-highlight {
   position: absolute;
   inset: 0;
+  z-index: 5;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 46% 14% at 16% 8%, rgba(255, 255, 255, 0.09) 0%, transparent 62%),
-    radial-gradient(ellipse 36% 11% at 48% 4%, rgba(255, 96, 86, 0.14) 0%, transparent 58%);
+    radial-gradient(ellipse 46% 12% at 18% 6%, rgba(255, 255, 255, 0.10) 0%, transparent 62%),
+    radial-gradient(ellipse 36% 9% at 48% 3%, rgba(255, 224, 228, 0.12) 0%, transparent 58%);
 }
 
 /* Subtle Colorless Inner Dossier Silhouettes (bleed cleanly through clear back glass layers) */
@@ -421,15 +458,9 @@ button {
   left: 4.2%;
   top: calc(22% * var(--sheet-ky, 0.30));
   width: 22%;
+  z-index: 3;
   pointer-events: none;
-  opacity: 0.36;
-}
-
-.glass-ghost-doc.is-front-ghost {
-  left: 4.8%;
-  top: calc(24% * var(--sheet-ky, 0.203));
-  width: 13.2%;
-  opacity: 0.32;
+  opacity: 0.34;
 }
 
 .ghost-code {
@@ -476,29 +507,57 @@ button {
   width: 34%;
 }
 
-/* Luminous Molded Glass Fresnel Rim Tracing Every Rounded Tab Silhouette */
+/* Multi-Pass Thick Cut Optical Crystal Glass Rim Bevel (body thickness + dark refraction core + specular highlight) */
 .glass-rim-svg {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+  z-index: 8;
   pointer-events: none;
   overflow: visible;
+}
+
+.glass-bevel-body {
+  fill: none;
+  stroke-width: 8.5;
+  vector-effect: non-scaling-stroke;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.55));
+}
+
+.glass-bevel-body.is-front {
+  stroke-width: 10;
+}
+
+.glass-bevel-core {
+  fill: none;
+  stroke: rgba(6, 7, 9, 0.74);
+  stroke-width: 4.2;
+  vector-effect: non-scaling-stroke;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.glass-bevel-core.is-front {
+  stroke: rgba(12, 5, 7, 0.78);
+  stroke-width: 4.8;
 }
 
 .glass-rim-outer,
 .glass-rim-left {
   fill: none;
-  stroke-width: 1.45;
+  stroke-width: 1.5;
   vector-effect: non-scaling-stroke;
   stroke-linecap: round;
-  filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.24));
+  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.34));
 }
 
 .glass-rim-outer.is-front,
 .glass-rim-left.is-front {
   stroke-width: 1.85;
-  filter: drop-shadow(0 0 8px rgba(255, 160, 152, 0.38));
+  filter: drop-shadow(0 0 8px rgba(255, 210, 216, 0.44));
 }
 
 /* Subtle Vertical Speed Streaks during high-speed Whip-Pan & Winaid Magnifying Glass Floor Slam */
@@ -3598,16 +3657,33 @@ html[data-theme="light"] .glass-sheet-fill {
     inset 1px 0 0 rgba(255, 255, 255, 0.62);
 }
 
+html[data-theme="light"] .glass-bevel-body {
+  stroke: rgba(23, 22, 22, 0.12);
+  filter: none;
+}
+
+html[data-theme="light"] .glass-bevel-core {
+  stroke: rgba(255, 255, 255, 0.72);
+}
+
 html[data-theme="light"] .glass-rim-outer,
 html[data-theme="light"] .glass-rim-left {
-  stroke: rgba(23, 22, 22, 0.24);
+  stroke: rgba(23, 22, 22, 0.28);
   filter: none;
 }
 
 html[data-theme="light"] .glass-rim-outer.is-front,
 html[data-theme="light"] .glass-rim-left.is-front {
-  stroke: rgba(23, 22, 22, 0.38);
+  stroke: rgba(23, 22, 22, 0.42);
   filter: none;
+}
+
+html[data-theme="light"] .glass-sheet-fill::before {
+  background: linear-gradient(90deg,
+      rgba(255, 255, 255, 0.94) 0%,
+      rgba(23, 22, 22, 0.16) 44%,
+      rgba(255, 255, 255, 0.72) 78%,
+      transparent 100%);
 }
 
 html[data-theme="light"] .ghost-code {
