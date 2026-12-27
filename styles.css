@@ -4436,6 +4436,19 @@ body.is-editing .editable-field:focus {
     height: 28px;
   }
 
+  .why-how-slide {
+    width: 100vw;
+    padding: 0 24px;
+    gap: clamp(24px, 4svh, 40px);
+  }
+
+  .wha-folders {
+    width: 100%;
+    max-width: 780px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(14px, 2.6vw, 28px);
+  }
+
   .js-card-ko,
   .js-card-en {
     text-wrap: balance;
@@ -4534,40 +4547,79 @@ body.is-editing .editable-field:focus {
   }
 
   .why-how-slide {
-    width: auto;
-    padding: 0 24px;
-    gap: 24px;
+    width: 100vw;
+    padding: 0 14px;
+    gap: 20px;
   }
 
-  .wha-title {
-    font-size: 36px;
+  .wha-header {
     gap: 10px;
   }
 
+  .wha-title {
+    font-size: clamp(30px, 8.8vw, 40px);
+    gap: 8px;
+  }
+
   .wha-title-arrow {
-    width: 34px;
+    width: clamp(26px, 7.6vw, 38px);
   }
 
   .wha-subtitle {
-    font-size: 12.5px;
-    max-width: 82vw;
+    font-size: clamp(11px, 3.0vw, 13px);
+    line-height: 1.48;
+    max-width: 92vw;
+    word-break: keep-all;
+    text-wrap: balance;
   }
 
+  /* Fit all 3 folders side-by-side cleanly inside the phone screen under Why -> How -> Archive */
   .wha-folders {
-    grid-template-columns: repeat(3, 66vw);
-    gap: 16px;
+    width: 100%;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
   }
 
   .wha-folder-card {
-    height: clamp(270px, 44svh, 330px);
+    height: clamp(188px, 29svh, 248px);
   }
 
   .wha-folder-plane {
-    padding: 58px 18px 24px;
+    padding: clamp(34px, 5.2svh, 46px) 7px 14px;
+  }
+
+  .wha-card-title {
+    font-size: clamp(12.5px, 3.5vw, 16.5px);
+    margin-bottom: 6px;
+  }
+
+  .wha-card-arrow {
+    width: 15px;
+    margin-bottom: 8px;
+  }
+
+  .wha-hover-index {
+    font-size: clamp(12px, 3.3vw, 15.5px);
+    margin-bottom: 8px;
+  }
+
+  .wha-card-ko {
+    font-size: clamp(8.6px, 2.3vw, 10.6px);
+    line-height: 1.38;
+    margin-bottom: 7px;
+    word-break: keep-all;
+    text-wrap: balance;
+  }
+
+  .wha-card-en {
+    font-size: clamp(7.2px, 1.85vw, 8.8px);
+    line-height: 1.36;
+    white-space: normal;
+    text-wrap: balance;
   }
 
   .wha-orbit-char {
-    font-size: 20px;
+    font-size: clamp(11px, 2.9vw, 14px);
   }
 
   .senior-slide {
