@@ -390,6 +390,12 @@
 
       card.querySelector(".profile-card-title").textContent = item.title;
       card.querySelector(".profile-card-body").textContent = item.body;
+      card.addEventListener("pointerenter", () => {
+        if (!isEditing) cardOrbitState.hoveredIdx = idx;
+      });
+      card.addEventListener("pointerleave", () => {
+        if (cardOrbitState.hoveredIdx === idx) cardOrbitState.hoveredIdx = -1;
+      });
       selfProfilingGrid.appendChild(card);
     });
 
@@ -1359,7 +1365,7 @@
   }
 
   // Measured geometry for the 8 Self-Profiling cards:
-  // 1) Sideways 3D glass rack queue -> sequential 1..8 scroll unfold into 4x2 grid
+  // 1) 3D Orbital Carousel Ring spinning around a center point + hover lift -> sequential 1..8 scroll unfold into 4x2 grid
   // 2) Subsequent flight & tuck into the Self-Profiling 3D folder
   let packMetrics = {
     ready: false,
@@ -1369,8 +1375,151 @@
     orbitCenterX: 0,
     cardsStartX: 460,
     cardsPinOffset: 0,
+    cardsCenterX: 0,
+    cardsCenterY: 0,
+    orbitRx: 380,
+    orbitRz: 260,
     cards: []
   };
+
+  const cardOrbitState = {
+    angle: 0,
+    hoveredIdx: -1,
+    hoverLifts: [0, 0, 0, 0, 0, 0, 0, 0],
+    raf: null,
+    lastTime: 0,
+    active: false,
+    lastTrackOffset: 0,
+    lastUnfoldProg: 1
+  };
+
+  function stopCardOrbitLoop() {
+    cardOrbitState.active = false;
+    if (cardOrbitState.raf !== null) {
+      cancelAnimationFrame(cardOrbitState.raf);
+      cardOrbitState.raf = null;
+    }
+  }
+
+  function stepCardOrbit(now) {
+    if (!cardOrbitState.active || isEditing || reducedMotion || !packMetrics.ready) {
+      cardOrbitState.raf = null;
+      return;
+    }
+    const dt = cardOrbitState.lastTime ? Math.min(0.05, (now - cardOrbitState.lastTime) / 1000) : 0.016;
+    cardOrbitState.lastTime = now;
+
+    // Smoothly orbit around center point; slow gently when hovering a card so cursor stays locked on it
+    const baseSpeed = 0.42; // rad/s (~15s full 360° orbit)
+    const speedFactor = cardOrbitState.hoveredIdx >= 0 ? 0.16 : 1.0;
+    const unfoldDamp = 1 - smoothstep(0.0, 0.35, cardOrbitState.lastUnfoldProg);
+    cardOrbitState.angle += baseSpeed * speedFactor * unfoldDamp * dt;
+
+    // Snappy per-card hover lift spring
+    for (let i = 0; i < cardOrbitState.hoverLifts.length; i++) {
+      const target = (cardOrbitState.hoveredIdx === i && cardOrbitState.lastUnfoldProg < 0.25) ? 1 : 0;
+      cardOrbitState.hoverLifts[i] += (target - cardOrbitState.hoverLifts[i]) * Math.min(1, dt * 14);
+      if (Math.abs(target - cardOrbitState.hoverLifts[i]) < 0.002) {
+        cardOrbitState.hoverLifts[i] = target;
+      }
+    }
+
+    renderOrbitingCards(cardOrbitState.lastUnfoldProg);
+    cardOrbitState.raf = requestAnimationFrame(stepCardOrbit);
+  }
+
+  function ensureCardOrbitLoop() {
+    if (cardOrbitState.active) return;
+    cardOrbitState.active = true;
+    cardOrbitState.lastTime = performance.now();
+    if (cardOrbitState.raf === null) {
+      cardOrbitState.raf = requestAnimationFrame(stepCardOrbit);
+    }
+  }
+
+  function wrapAngle180(deg) {
+    let a = ((deg + 180) % 360 + 360) % 360 - 180;
+    return a;
+  }
+
+  function renderOrbitingCards(cardUnfoldProg) {
+    if (!packMetrics.ready) return;
+    const { cardsCenterX, cardsCenterY, orbitRx, orbitRz, cards } = packMetrics;
+    const total = cards.length || 8;
+
+    cards.forEach((c) => {
+      const u = clamp01((cardUnfoldProg - c.unfoldStart) / c.unfoldDur);
+
+      if (u >= 0.9995) {
+        c.el.style.transform = "none";
+        c.el.style.opacity = "1";
+        c.el.style.zIndex = "";
+        c.el.style.pointerEvents = "auto";
+        c.el.style.setProperty("--stand", "0");
+        c.el.style.setProperty("--unfold-glow", "0");
+        c.el.classList.remove("is-unfolding", "is-orbit-hovered");
+        c.el.classList.add("is-flat-card");
+        return;
+      }
+
+      c.el.classList.remove("is-flat-card");
+
+      const theta = (c.idx / total) * Math.PI * 2 + cardOrbitState.angle;
+      const sinT = Math.sin(theta);
+      const cosT = Math.cos(theta);
+      const frontFactor = (cosT + 1) * 0.5; // 0 (back of ring) -> 1 (front of ring)
+
+      // 3D circular orbital coordinates around central pivot (cardsCenterX, cardsCenterY)
+      const hoverL = cardOrbitState.hoverLifts[c.idx] || 0;
+      const orbitX = cardsCenterX + sinT * orbitRx;
+      const orbitY = cardsCenterY + cosT * 18 - hoverL * 58;
+      const orbitZ = cosT * orbitRz - 36 + hoverL * 56;
+
+      // Shortest signed Y-angle so cards smoothly face outward around the ring AND never over-spin on unfold
+      const rawDeg = wrapAngle180((theta * 180) / Math.PI);
+      const orbitRotY = rawDeg * (1 - hoverL * 0.42);
+      const orbitRotX = 5.5 * (1 - hoverL * 0.7);
+      const orbitScale = (0.82 + frontFactor * 0.24) * c.orbitBaseScale + hoverL * 0.08;
+      const orbitOp = Math.min(1, 0.46 + frontFactor * 0.54 + hoverL * 0.50);
+
+      const easePos = 1 - Math.pow(1 - u, 3);
+      const easeRot = easeInOutCubic(u);
+      const invPos = 1 - easePos;
+      const invRot = 1 - easeRot;
+      const swingArc = Math.sin(u * Math.PI);
+
+      const tx = (orbitX - c.cx) * invPos;
+      const ty = (orbitY - c.cy) * invPos - swingArc * 18;
+      const tz = orbitZ * invPos + swingArc * 115;
+      const rotY = orbitRotY * invRot;
+      const rotX = orbitRotX * invRot;
+      const rotZ = (sinT < 0 ? -1 : 1) * swingArc * 2.2;
+      const scale = 1 + (orbitScale - 1) * invPos + swingArc * 0.03;
+      const op = 1 + (orbitOp - 1) * invPos;
+
+      // Stand glass-rim intensity peaks when card is viewed edge-on around the ring
+      const edgeFactor = Math.min(1, Math.abs(sinT) * 1.15) * invRot;
+      const desiredSide = sinT <= 0 ? "left" : "right";
+      if (c.el.dataset.rackSide !== desiredSide) {
+        c.el.dataset.rackSide = desiredSide;
+      }
+
+      c.el.style.transform =
+        `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, ${tz.toFixed(2)}px) ` +
+        `rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) rotateZ(${rotZ.toFixed(2)}deg) ` +
+        `scale(${scale.toFixed(4)})`;
+      c.el.style.opacity = op.toFixed(4);
+      const baseZ = Math.round(frontFactor * 80) + 1;
+      c.el.style.zIndex = hoverL > 0.08
+        ? String(150 + Math.round(hoverL * 20))
+        : (u > 0.005 ? String(100 + c.idx) : String(baseZ));
+      c.el.style.pointerEvents = "auto";
+      c.el.style.setProperty("--stand", edgeFactor.toFixed(4));
+      c.el.style.setProperty("--unfold-glow", swingArc.toFixed(4));
+      c.el.classList.toggle("is-unfolding", u > 0.01 && u < 0.96);
+      c.el.classList.toggle("is-orbit-hovered", hoverL > 0.15);
+    });
+  }
 
   function measureCardPackMetrics() {
     if (!horizontalTrack || !selfProfilingGrid || !whaFolders) return;
@@ -1384,7 +1533,7 @@
       c.style.zIndex = "";
       c.style.removeProperty("--stand");
       c.style.removeProperty("--unfold-glow");
-      c.classList.remove("is-unfolding");
+      c.classList.remove("is-unfolding", "is-orbit-hovered", "is-flat-card");
     });
     folderEl.style.transform = "none";
 
@@ -1428,16 +1577,14 @@
     const cardsCenterX = (minLeft + maxRight) * 0.5;
     const cardsCenterY = (minTop + maxBottom) * 0.5;
     const cardsBlockW = Math.max(240, maxRight - minLeft);
-    const cardW = rawRects[0] ? rawRects[0].width : 220;
 
     // Pin horizontalTrack right when the 8-card block centers dead-center in the viewport
     const cardsPinOffset = Math.max(0, Math.min(trackDist, cardsCenterX + vw * 0.5));
 
-    // Sideways 3D glass rack spacing: all 8 cards lined up horizontally shoulder-to-shoulder
-    const maxRackSpan = Math.min(vw * 0.78, cardsBlockW * 0.78);
-    const rackStepX = Math.min(cardW * 0.41, maxRackSpan / Math.max(1, cardEls.length - 1));
-    const rackScale = vw <= 640 ? 0.92 : 1.12;
-    const halfCount = (cardEls.length - 1) * 0.5;
+    // 3D Circular Orbital Ring radii around central pivot
+    const orbitRx = Math.min(vw * 0.33, cardsBlockW * 0.40);
+    const orbitRz = Math.min(vw * 0.22, 275);
+    const orbitBaseScale = vw <= 640 ? 0.86 : 1.04;
 
     const cards = cardEls.map((el, idx) => {
       const r = rawRects[idx];
@@ -1446,23 +1593,11 @@
       const row = Math.floor(idx / 4); // 0 = top row, 1 = bottom row
       const col = idx % 4;             // 0..3 left to right
 
-      // 1) Sideways 3D rack target (exact symmetrical perspective lineup from reference image)
-      const isLeft = idx < 4;
-      const depthFromEdge = isLeft ? idx : (cardEls.length - 1 - idx); // 0 outer -> 3 center
-      const norm = halfCount > 0 ? (idx - halfCount) / halfCount : 0;  // -1 .. +1
-      const rackX = cardsCenterX + (idx - halfCount) * rackStepX;
-      const rackY = cardsCenterY;
-      const absRotY = 56 + depthFromEdge * 6.5; // 56°, 62.5°, 69°, 75.5°
-      const rackRotY = isLeft ? absRotY : -absRotY;
-      const rackZ = -28 + 54 * (norm * norm);   // subtle concave depth arc
-      const rackRotX = 4.5;
-      const rackZIndex = 1 + depthFromEdge;     // physically accurate painter's order (leading edge overlaps outer neighbor's receding back)
-
       // Sequential 1..8 unfold timing across cardUnfoldProg (0.01 -> 0.975 for instant response on 1-scroll unfold!)
       const unfoldStart = 0.01 + idx * 0.095;
       const unfoldDur = 0.30;
 
-      // 2) Subsequent folder-pack timing (rightmost columns enter folder first)
+      // Subsequent folder-pack timing (rightmost columns enter folder first)
       const orderFromRight = 3 - col;  // 0 for col 3, 3 for col 0
       const start = orderFromRight * 0.115 + row * 0.045;
       const duration = 0.52;
@@ -1471,14 +1606,9 @@
         idx,
         row,
         col,
-        isLeft,
-        rackDx: rackX - cx,
-        rackDy: rackY - cy,
-        rackZ,
-        rackRotY,
-        rackRotX,
-        rackScale,
-        rackZIndex,
+        cx,
+        cy,
+        orbitBaseScale,
         unfoldStart,
         unfoldDur,
         dx: folderCenterX - cx,
@@ -1496,6 +1626,10 @@
       orbitCenterX,
       cardsStartX,
       cardsPinOffset,
+      cardsCenterX,
+      cardsCenterY,
+      orbitRx,
+      orbitRz,
       cards
     };
 
@@ -1533,6 +1667,9 @@
     const vw = window.innerWidth || 1280;
     const { folderEl, folderCenterX, orbitFolder, orbitCenterX, cardsPinOffset, cards } = packMetrics;
 
+    cardOrbitState.lastTrackOffset = hTrackOffset;
+    cardOrbitState.lastUnfoldProg = cardUnfoldProg;
+
     // Auto-reveal Work-Profiling burgundy fill & 3D Coming Soon orbit ring as soon as it scrolls into view
     if (orbitFolder) {
       if (isEditing) {
@@ -1545,6 +1682,7 @@
 
     // Keep all 8 cards upright and stationary while in Edit Text mode or reduced-motion
     if (isEditing || reducedMotion) {
+      stopCardOrbitLoop();
       cards.forEach(({ el }) => {
         el.style.transform = "none";
         el.style.opacity = "1";
@@ -1552,7 +1690,8 @@
         el.style.pointerEvents = "auto";
         el.style.setProperty("--stand", "0");
         el.style.setProperty("--unfold-glow", "0");
-        el.classList.remove("is-unfolding");
+        el.classList.remove("is-unfolding", "is-orbit-hovered");
+        el.classList.add("is-flat-card");
       });
       if (folderEl) {
         folderEl.style.transform = "";
@@ -1561,54 +1700,24 @@
       return;
     }
 
-    // Phase 1: 8 Cards lined up sideways in a 3D glass rack -> sequentially unfold (1 -> 8) into 4x2 grid
+    // Phase 1: 8 Sharp-Edged Glass Cards orbiting around central pivot + hover lift -> sequentially unfold (1 -> 8)
     if (cardUnfoldProg < 0.9995) {
-      cards.forEach((c) => {
-        const u = clamp01((cardUnfoldProg - c.unfoldStart) / c.unfoldDur);
-
-        if (u >= 0.9995) {
-          c.el.style.transform = "none";
-          c.el.style.opacity = "1";
-          c.el.style.zIndex = "";
-          c.el.style.pointerEvents = "auto";
-          c.el.style.setProperty("--stand", "0");
-          c.el.style.setProperty("--unfold-glow", "0");
-          c.el.classList.remove("is-unfolding");
-          return;
-        }
-
-        const easePos = 1 - Math.pow(1 - u, 3);
-        const easeRot = easeInOutCubic(u);
-        const invPos = 1 - easePos;
-        const invRot = 1 - easeRot;
-        const swingArc = Math.sin(u * Math.PI);
-
-        const tx = c.rackDx * invPos;
-        const ty = c.rackDy * invPos - swingArc * 18;
-        const tz = c.rackZ * invPos + swingArc * 115;
-        const rotY = c.rackRotY * invRot;
-        const rotX = c.rackRotX * invRot;
-        const rotZ = (c.isLeft ? -1 : 1) * swingArc * 2.2;
-        const scale = 1 + (c.rackScale - 1) * invPos + swingArc * 0.03;
-
-        c.el.style.transform =
-          `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, ${tz.toFixed(2)}px) ` +
-          `rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) rotateZ(${rotZ.toFixed(2)}deg) ` +
-          `scale(${scale.toFixed(4)})`;
-        c.el.style.opacity = "1";
-        c.el.style.zIndex = u > 0.005 ? String(20 + c.idx) : String(c.rackZIndex);
-        c.el.style.pointerEvents = u > 0.85 ? "auto" : "none";
-        c.el.style.setProperty("--stand", invRot.toFixed(4));
-        c.el.style.setProperty("--unfold-glow", swingArc.toFixed(4));
-        c.el.classList.toggle("is-unfolding", u > 0.01 && u < 0.96);
-      });
-
+      renderOrbitingCards(cardUnfoldProg);
+      // Only run 60fps orbital spin RAF while the cards slide is actually near/on screen!
+      const cardsVisible = hTrackOffset > Math.max(40, packMetrics.cardsStartX - vw * 0.25);
+      if (cardsVisible) {
+        ensureCardOrbitLoop();
+      } else {
+        stopCardOrbitLoop();
+      }
       if (folderEl) {
         folderEl.style.transform = "";
         folderEl.classList.remove("is-receiving", "is-filled");
       }
       return;
     }
+
+    stopCardOrbitLoop();
 
     // Phase 2: All 8 cards unfolded flat -> sweep into the Self-Profiling 3D folder as Why -> How -> Archive enters
     const folderScreenX = (vw - hTrackOffset) + folderCenterX;
@@ -1621,7 +1730,7 @@
       c.el.style.zIndex = "";
       c.el.style.setProperty("--stand", "0");
       c.el.style.setProperty("--unfold-glow", "0");
-      c.el.classList.remove("is-unfolding");
+      c.el.classList.remove("is-unfolding", "is-orbit-hovered");
 
       const u = clamp01((packProg - c.start) / c.duration);
 
@@ -1629,8 +1738,11 @@
         c.el.style.transform = "none";
         c.el.style.opacity = "1";
         c.el.style.pointerEvents = "auto";
+        c.el.classList.add("is-flat-card");
         return;
       }
+
+      c.el.classList.remove("is-flat-card");
 
       if (u >= 0.999) {
         c.el.style.transform = `translate3d(${c.dx.toFixed(1)}px, ${c.dy.toFixed(1)}px, 0) scale(0.36)`;
