@@ -1817,7 +1817,10 @@
     const orbitBaseScale = vw <= 640 ? 1.0 : 1.02;
 
     const baseCount = (content.selfProfiling && content.selfProfiling.length) || 10;
-    const cols = vw <= 640 ? 2 : Math.max(1, Math.ceil(baseCount / 2));
+    const computedCols = selfProfilingGrid
+      ? window.getComputedStyle(selfProfilingGrid).gridTemplateColumns.trim().split(/\s+/).filter(Boolean).length
+      : 0;
+    const cols = computedCols > 0 ? computedCols : (vw <= 640 ? 2 : Math.max(1, Math.ceil(baseCount / 2)));
 
     const cards = cardEls.map((el, idx) => {
       const isClone = el.classList.contains("is-orbit-clone");

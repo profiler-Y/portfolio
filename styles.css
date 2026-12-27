@@ -2295,6 +2295,7 @@ html[data-theme="light"] .orbit-nav-counter {
   color: var(--ink-white);
   white-space: pre-line;
   word-break: keep-all;
+  text-wrap: balance;
 }
 
 .profile-card-body {
@@ -2307,6 +2308,7 @@ html[data-theme="light"] .orbit-nav-counter {
   color: rgba(207, 211, 216, 0.72);
   white-space: pre-line;
   word-break: keep-all;
+  text-wrap: pretty;
 }
 
 .profile-card-avatar {
@@ -4473,23 +4475,25 @@ body.is-editing .editable-field:focus {
     gap: 10px;
   }
 
-  /* 2x5 compact phone layout so all 10 cards fit cleanly on screen at a glance */
+  /* 2x5 compact portrait-ratio phone layout so all 10 cards fit cleanly on screen at a glance */
   .self-profiling-grid {
-    grid-template-columns: repeat(2, calc((100vw - 32px) / 2));
-    grid-template-rows: repeat(5, clamp(104px, 16.4svh, 152px));
+    --mob-card-h: clamp(122px, 17.6svh, 166px);
+    --mob-card-w: min(calc((100vw - 44px) / 2), max(126px, calc(var(--mob-card-h) * 0.88)));
+    grid-template-columns: repeat(2, var(--mob-card-w));
+    grid-template-rows: repeat(5, var(--mob-card-h));
     gap: 8px;
     padding-right: 28px;
   }
 
   .profile-card {
-    padding: 9px 10px 8px;
+    padding: 9px 9px 8px;
     border-radius: 5px;
     justify-content: flex-start;
   }
 
   .profile-card.is-orbit-clone {
-    width: calc((100vw - 32px) / 2);
-    height: clamp(104px, 16.4svh, 152px);
+    width: var(--mob-card-w);
+    height: var(--mob-card-h);
   }
 
   .orbit-card-nav {
@@ -4499,27 +4503,32 @@ body.is-editing .editable-field:focus {
   .profile-card-copy {
     position: relative;
     z-index: 2;
+    gap: 5px;
   }
 
   .profile-card-title {
-    font-size: clamp(9.5px, 2.55vw, 11.5px);
-    line-height: 1.24;
-    margin-bottom: 3px;
+    font-size: clamp(9.2px, 2.25vw, 10.6px);
+    line-height: 1.32;
+    letter-spacing: -0.035em;
+    margin-bottom: 0;
     word-break: keep-all;
+    text-wrap: balance;
   }
 
   .profile-card-body {
-    font-size: clamp(7.8px, 2.08vw, 9.5px);
-    line-height: 1.30;
+    font-size: clamp(7.6px, 1.82vw, 8.9px);
+    line-height: 1.38;
+    letter-spacing: -0.02em;
     word-break: keep-all;
+    text-wrap: pretty;
   }
 
   .profile-card-avatar {
     position: absolute;
     right: 6px;
     bottom: 5px;
-    width: 26px;
-    height: 26px;
+    width: 24px;
+    height: 24px;
     opacity: 0.34;
     pointer-events: none;
   }
