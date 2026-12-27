@@ -78,6 +78,20 @@
       }
     }
   }
+  // Ensure 9th & 10th Self-Profiling cards exist and use the latest line-broken copy even with older localStorage edits
+  if (Array.isArray(content.selfProfiling) && Array.isArray(DEFAULT_CONTENT.selfProfiling)) {
+    while (content.selfProfiling.length < DEFAULT_CONTENT.selfProfiling.length) {
+      content.selfProfiling.push(structuredClone(DEFAULT_CONTENT.selfProfiling[content.selfProfiling.length]));
+    }
+    if (content.selfProfiling[8] && DEFAULT_CONTENT.selfProfiling[8] && typeof content.selfProfiling[8].body === "string" && content.selfProfiling[8].body.includes("직원의 생각")) {
+      content.selfProfiling[8].title = DEFAULT_CONTENT.selfProfiling[8].title;
+      content.selfProfiling[8].body = DEFAULT_CONTENT.selfProfiling[8].body;
+    }
+    if (content.selfProfiling[9] && DEFAULT_CONTENT.selfProfiling[9] && typeof content.selfProfiling[9].body === "string" && content.selfProfiling[9].body.includes("권한을 주는 게 아닐까")) {
+      content.selfProfiling[9].title = DEFAULT_CONTENT.selfProfiling[9].title;
+      content.selfProfiling[9].body = DEFAULT_CONTENT.selfProfiling[9].body;
+    }
+  }
 
   // DOM References
   const siteHeader = document.getElementById("site-header");
@@ -1802,22 +1816,26 @@
     const orbitRz = Math.min(vw * 0.22, 255);
     const orbitBaseScale = vw <= 640 ? 0.86 : 1.02;
 
+    const baseCount = (content.selfProfiling && content.selfProfiling.length) || 10;
+    const cols = Math.max(1, Math.ceil(baseCount / 2));
+
     const cards = cardEls.map((el, idx) => {
       const isClone = el.classList.contains("is-orbit-clone");
       const r = rawRects[idx];
       const cx = (r.left - trackRect.left) + r.width * 0.5;
       const cy = (r.top - trackRect.top) + r.height * 0.5;
-      const row = Math.floor(idx / 4); // 0 = top row, 1 = bottom row (for primary 0..7)
-      const col = idx % 4;             // 0..3 left to right
+      const row = Math.floor(idx / cols); // 0 = top row, 1 = bottom row (for primary 0..9 in 5x2 grid)
+      const col = idx % cols;             // 0..4 left to right
 
-      // Sequential 1..8 unfold timing across cardUnfoldProg (0.01 -> 0.975 for instant response on 1-scroll unfold!)
-      const unfoldStart = 0.01 + (idx % 8) * 0.095;
-      const unfoldDur = 0.30;
+      // Sequential 1..10 unfold timing across cardUnfoldProg (0.01 -> 0.97)
+      const unfoldStep = baseCount > 1 ? (0.68 / (baseCount - 1)) : 0.08;
+      const unfoldStart = 0.01 + (idx % baseCount) * unfoldStep;
+      const unfoldDur = 0.28;
 
-      // Subsequent folder-pack timing (rightmost columns enter folder first)
-      const orderFromRight = 3 - col;  // 0 for col 3, 3 for col 0
-      const start = orderFromRight * 0.115 + row * 0.045;
-      const duration = 0.52;
+      // Subsequent folder-pack timing (rightmost columns enter folder first across all 5 columns!)
+      const orderFromRight = (cols - 1) - col;
+      const start = orderFromRight * 0.092 + row * 0.042;
+      const duration = 0.50;
       return {
         el,
         idx,
@@ -2710,17 +2728,24 @@
     const panProg = clamp01((dProg - 0.145) / (0.920 - 0.145));
     const panY = panProg * (vh * 2);
 
-    // Smoothly hide fixed top header once transitioning from Junior->Senior into the vertical scroll sequence
+    // Smoothly hide fixed top header while cards occupy screen (prevents overlap!) AND during vertical post-Senior scroll
+    const cardsStartX = packMetrics.cardsStartX || vw * 0.36;
+    const cardsScreenX = (vw - hTrackOffset) + cardsStartX;
+    const whaOffset = packMetrics.whaCenterOffset || (cardsStartX + vw * 1.4);
+    const cardsOverlapHeader =
+      !isEditing &&
+      hOffset > 20 &&
+      cardsScreenX < vw * 0.88 &&
+      hTrackOffset < (whaOffset - vw * 0.22);
+
     if (siteHeader) {
-      siteHeader.classList.toggle("is-hidden-vertical", panProg > 0.01);
+      siteHeader.classList.toggle("is-hidden-vertical", panProg > 0.01 || cardsOverlapHeader);
     }
 
     // Keep Top-View Camera Lens following cleanly alongside "Profiling why we work"
     // right up until the Self-Profiling cards begin entering from the right!
-    const cardsStartX = packMetrics.cardsStartX || vw * 0.36;
     let lensStageShift = 0;
     if (winaidLayer) {
-      const cardsScreenX = (vw - hTrackOffset) + cardsStartX;
       const followRange = Math.max(140, cardsStartX + vw * 0.14);
       const followProg = clamp01(hTrackOffset / followRange);
       const followShift = followProg * (vw * 0.23);
@@ -3225,9 +3250,9 @@
         if (finishedMode === "drop" || finishedMode === "topview") {
           scheduleAutoLensFocus(150);
         }
-        // Brief 1-second poised 3D spin at cards-rack, then AUTOMATICALLY unfold all 8 cards with ZERO extra scroll!
+        // Brief 0.5-second poised 3D spin at cards-rack, then AUTOMATICALLY unfold all 10 cards with ZERO extra scroll!
         if (finishedMode === "cards-rack") {
-          scheduleAutoCardUnfold(1000);
+          scheduleAutoCardUnfold(500);
         }
       }
     };
