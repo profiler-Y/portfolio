@@ -162,6 +162,48 @@
   const ebPerfVideo = document.getElementById("eb-perf-video");
   const zoomPerfVideo = document.getElementById("zoom-perf-video");
   const zoomInLayer = document.getElementById("zoom-in-layer");
+
+  // Rock-solid silent inline video playback manager for 001 Performance Polaroid (Evidence Board + Zoom-In Match-Cut)
+  const perfVideoState = { ebWant: false, zoomWant: false };
+
+  function ensurePerfVideoPlaying(vid) {
+    if (!vid) return;
+    vid.muted = true;
+    vid.defaultMuted = true;
+    vid.playsInline = true;
+    vid.loop = true;
+    if (vid.readyState === 0) {
+      try { vid.load(); } catch { }
+    }
+    if (vid.paused) {
+      const p = vid.play();
+      if (p && typeof p.catch === "function") p.catch(() => { });
+    }
+  }
+
+  [
+    { el: ebPerfVideo, key: "ebWant" },
+    { el: zoomPerfVideo, key: "zoomWant" }
+  ].forEach(({ el, key }) => {
+    if (!el) return;
+    el.muted = true;
+    el.defaultMuted = true;
+    el.playsInline = true;
+    el.loop = true;
+    ["loadedmetadata", "loadeddata", "canplay", "canplaythrough", "stalled"].forEach((evt) => {
+      el.addEventListener(evt, () => {
+        if (perfVideoState[key] && el.paused) ensurePerfVideoPlaying(el);
+      });
+    });
+  });
+
+  const retryVisiblePerfVideos = () => {
+    if (perfVideoState.ebWant) ensurePerfVideoPlaying(ebPerfVideo);
+    if (perfVideoState.zoomWant) ensurePerfVideoPlaying(zoomPerfVideo);
+  };
+  window.addEventListener("wheel", retryVisiblePerfVideos, { passive: true });
+  window.addEventListener("touchstart", retryVisiblePerfVideos, { passive: true });
+  window.addEventListener("pointerdown", retryVisiblePerfVideos, { passive: true });
   const zoomInStageBox = document.getElementById("zoom-in-stage-box");
   const performanceSection = document.getElementById("performance");
   const performanceIframe = document.getElementById("performance-dashboard-iframe");
@@ -2864,22 +2906,24 @@
     // 1. 001 Performance Zoom-In -> 2. Match-Cut into zoom_in_001.png -> 3. Zoom-Out
     updateZoomMatchCut(zoomProg, vw, vh);
 
-    // Play 001 Performance Polaroid monochrome videos only when Evidence Board / Zoom-In is visible (keeps 60fps everywhere else!)
+    // Play 001 Performance Polaroid monochrome videos reliably whenever Evidence Board / Zoom-In is in view
     if (ebPerfVideo) {
-      const ebVidVisible = panProg > 0.48 && zoomProg < 0.60 && !reducedMotion;
+      const ebVidVisible = panProg > 0.22 && zoomProg < 0.66 && !reducedMotion;
+      perfVideoState.ebWant = ebVidVisible;
       if (ebVidVisible) {
-        if (ebPerfVideo.paused) ebPerfVideo.play().catch(() => { });
-      } else if (!ebPerfVideo.paused) {
+        ensurePerfVideoPlaying(ebPerfVideo);
+      } else if ((panProg < 0.05 || zoomProg > 0.72) && !ebPerfVideo.paused) {
         ebPerfVideo.pause();
       }
     }
     if (zoomPerfVideo) {
-      const zoomVidVisible = zoomProg > 0.30 && zoomProg < 0.99 && !reducedMotion;
+      const zoomVidVisible = zoomProg > 0.24 && zoomProg < 0.99 && !reducedMotion;
+      perfVideoState.zoomWant = zoomVidVisible;
       if (zoomVidVisible) {
         if (ebPerfVideo && Math.abs((zoomPerfVideo.currentTime || 0) - (ebPerfVideo.currentTime || 0)) > 0.18 && zoomProg < 0.42) {
           try { zoomPerfVideo.currentTime = ebPerfVideo.currentTime; } catch { }
         }
-        if (zoomPerfVideo.paused) zoomPerfVideo.play().catch(() => { });
+        ensurePerfVideoPlaying(zoomPerfVideo);
       } else if (!zoomPerfVideo.paused) {
         zoomPerfVideo.pause();
       }
@@ -3074,9 +3118,37 @@
     return verticalDist + horizontalDist + Math.round(dropDist * 0.5325);
   }
 
+  function getEvidenceBoardLandPx() {
+    // Full vertical pan onto Evidence Board (panProg = 1.0, stringProg = 0 -> 0.5s beat before strings connect!)
+    return verticalDist + horizontalDist + dropDist;
+  }
+
   function getEvidenceBoardPx() {
     // Full vertical pan onto Evidence Board + all 7 crisp investigation strings drawn!
     return verticalDist + horizontalDist + dropDist + stringDist;
+  }
+
+  let autoEvidenceStringsTimer = null;
+
+  function cancelAutoEvidenceStrings() {
+    if (autoEvidenceStringsTimer !== null) {
+      clearTimeout(autoEvidenceStringsTimer);
+      autoEvidenceStringsTimer = null;
+    }
+  }
+
+  function scheduleAutoEvidenceStrings(delayMs) {
+    cancelAutoEvidenceStrings();
+    if (isEditing || reducedMotion) return;
+    autoEvidenceStringsTimer = setTimeout(() => {
+      autoEvidenceStringsTimer = null;
+      if (isEditing || reducedMotion || dropAnim.active) return;
+      const landPx = getEvidenceBoardLandPx();
+      const fullPx = getEvidenceBoardPx();
+      if (currentScrollPx >= landPx - 48 && currentScrollPx < fullPx - 24) {
+        triggerOneScrollDrop("evidence-strings");
+      }
+    }, delayMs || 500);
   }
 
   function evalWinaidDropCurve(t) {
@@ -3121,6 +3193,7 @@
   function cancelOneScrollDrop() {
     cancelAutoCardUnfold();
     cancelAutoLensFocus();
+    cancelAutoEvidenceStrings();
     if (dropAnim.raf !== null) {
       cancelAnimationFrame(dropAnim.raf);
       dropAnim.raf = null;
@@ -3152,6 +3225,7 @@
     const whyHowPx = getWhyHowCenterPx();
     const juniorSeniorPx = getJuniorSeniorCenterPx();
     const wallPx = getWallCenterPx();
+    const evidenceLandPx = getEvidenceBoardLandPx();
     const evidencePx = getEvidenceBoardPx();
 
     let toPx = topPx;
@@ -3190,9 +3264,15 @@
       toV = 1;
       duration = 860; // Single scroll transitioning vertically from Junior -> Senior straight into Wall + all 3 Korean labels!
     } else if (resolvedMode === "evidence-board") {
+      toPx = reducedMotion ? evidencePx : evidenceLandPx;
+      toV = 1;
+      duration = 780; // Single scroll onto clean Evidence Board -> 0.5s beat -> strings connect automatically!
+      perfVideoState.ebWant = !reducedMotion;
+      if (!reducedMotion) ensurePerfVideoPlaying(ebPerfVideo);
+    } else if (resolvedMode === "evidence-strings") {
       toPx = evidencePx;
       toV = 1;
-      duration = 1100; // Single scroll transitioning vertically from Wall into Evidence Board + drawing all 7 strings!
+      duration = 960; // Sequentially connect all 7 investigation strings after the 0.5s Evidence Board landing beat!
     } else if (resolvedMode === "back-to-wall") {
       toPx = wallPx;
       toV = 1;
@@ -3273,7 +3353,7 @@
         dropAnim.active = false;
         dropAnim.mode = "";
         dropAnim.raf = null;
-        const guardMs = (finishedMode === "cards-rack" || finishedMode === "cards-unfold" || finishedMode === "why-how" || finishedMode === "junior-senior" || finishedMode === "wall" || finishedMode === "evidence-board") ? 280 : 240;
+        const guardMs = (finishedMode === "cards-rack" || finishedMode === "cards-unfold" || finishedMode === "why-how" || finishedMode === "junior-senior" || finishedMode === "wall" || finishedMode === "evidence-board" || finishedMode === "evidence-strings") ? 280 : 240;
         dropAnim.cooldownUntil = performance.now() + guardMs;
         // Right after Top-View finishes, automatically glide "Profiling why we work" into the lens with ZERO extra scroll!
         if (finishedMode === "drop" || finishedMode === "topview") {
@@ -3282,6 +3362,11 @@
         // Brief 0.5-second poised 3D spin at cards-rack, then AUTOMATICALLY unfold all 10 cards with ZERO extra scroll!
         if (finishedMode === "cards-rack") {
           scheduleAutoCardUnfold(500);
+        }
+        // Brief 0.5-second beat on clean Evidence Board (with 001 video playing), then AUTOMATICALLY connect all 7 strings!
+        if (finishedMode === "evidence-board") {
+          if (!reducedMotion) ensurePerfVideoPlaying(ebPerfVideo);
+          scheduleAutoEvidenceStrings(500);
         }
       }
     };
@@ -3300,6 +3385,7 @@
     const whyHowPx = getWhyHowCenterPx();
     const juniorSeniorPx = getJuniorSeniorCenterPx();
     const wallPx = getWallCenterPx();
+    const evidenceLandPx = getEvidenceBoardLandPx();
     const evidencePx = getEvidenceBoardPx();
 
     if (dir === "down") {
@@ -3338,9 +3424,14 @@
         triggerOneScrollDrop("wall");
         return true;
       }
-      // 8) At Wall -> ONE single scroll transitions vertically straight into Evidence Board + all 7 investigation strings!
-      if (scrollPx < evidencePx - 28) {
+      // 8) At Wall -> ONE single scroll lands on clean Evidence Board, then after 0.5s automatically connects all 7 strings!
+      if (scrollPx < evidenceLandPx - 28) {
         triggerOneScrollDrop("evidence-board");
+        return true;
+      }
+      // 8b) If user scrolls again during the 0.5s Evidence Board beat, connect all 7 strings right away
+      if (scrollPx < evidencePx - 28) {
+        triggerOneScrollDrop("evidence-strings");
         return true;
       }
     } else if (dir === "up") {

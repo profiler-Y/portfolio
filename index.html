@@ -20,7 +20,7 @@
   <link rel="preload" as="image" href="assets/hero_glass_light_tall.jpg?v=bottom1" />
   <link rel="preload" as="image" href="assets/lense_top_clear.png?v=opt1" />
 
-  <link rel="stylesheet" href="styles.css?v=perfvid2" />
+  <link rel="stylesheet" href="styles.css?v=perfvid4" />
   <script>
     (function () {
       try {
@@ -719,9 +719,10 @@
                 class="evidence-panel-img" width="3200" height="1799" loading="lazy" decoding="async" />
               <!-- Live Monochrome 3:4 Video embedded inside 001 Performance Polaroid -->
               <div class="eb-photo-video eb-photo-001" aria-hidden="true">
-                <video id="eb-perf-video" class="eb-polaroid-video" src="assets/performance_001.mp4?v=3"
-                  poster="assets/performance_001_poster.jpg?v=3" muted loop playsinline autoplay
-                  preload="metadata"></video>
+                <video id="eb-perf-video" class="eb-polaroid-video" poster="assets/performance_001_poster.jpg?v=3"
+                  muted loop playsinline webkit-playsinline autoplay preload="auto">
+                  <source src="assets/performance_001.mp4?v=3" type="video/mp4" />
+                </video>
               </div>
               <span class="eb-photo-pin eb-pin-001" aria-hidden="true"></span>
               <!-- Interactive clickable polaroid links to chapters below -->
@@ -816,9 +817,10 @@
             <div class="zoom-in-polaroid-wrap">
               <img src="assets/zoom_in_001_polaroid.jpg" alt="001 Performance — 경력 및 업무 성과" class="zoom-in-polaroid-img"
                 width="920" height="1431" loading="lazy" decoding="async" />
-              <video id="zoom-perf-video" class="zoom-in-polaroid-video" src="assets/performance_001.mp4?v=3"
-                poster="assets/performance_001_poster.jpg?v=3" muted loop playsinline autoplay preload="metadata"
-                aria-hidden="true"></video>
+              <video id="zoom-perf-video" class="zoom-in-polaroid-video" poster="assets/performance_001_poster.jpg?v=3"
+                muted loop playsinline webkit-playsinline autoplay preload="auto" aria-hidden="true">
+                <source src="assets/performance_001.mp4?v=3" type="video/mp4" />
+              </video>
             </div>
           </div>
         </div>
@@ -923,8 +925,8 @@
     <div class="magnifier-lens-glass"></div>
   </div>
 
-  <script src="content.js?v=perfvid2"></script>
-  <script src="app.js?v=perfvid2"></script>
+  <script src="content.js?v=perfvid4"></script>
+  <script src="app.js?v=perfvid4"></script>
 </body>
 
 </html>
