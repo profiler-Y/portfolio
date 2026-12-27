@@ -60,10 +60,10 @@
   if (content.juniorSenior && Array.isArray(content.juniorSenior.rows)) {
     const r1 = content.juniorSenior.rows[1];
     if (r1) {
-      if (typeof r1.seniorKo === "string" && r1.seniorKo.includes("과제 발굴")) {
+      if (typeof r1.seniorKo === "string" && (r1.seniorKo.includes("과제 발굴") || r1.seniorKo.includes("문화 개선"))) {
         r1.seniorKo = DEFAULT_CONTENT.juniorSenior.rows[1].seniorKo;
       }
-      if (typeof r1.seniorEn === "string" && r1.seniorEn.includes("uncover new initiatives")) {
+      if (typeof r1.seniorEn === "string" && (r1.seniorEn.includes("uncover new initiatives") || r1.seniorEn.includes("mentorship and culture"))) {
         r1.seniorEn = DEFAULT_CONTENT.juniorSenior.rows[1].seniorEn;
       }
       delete r1.seniorHighlight;
