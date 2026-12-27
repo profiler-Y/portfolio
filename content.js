@@ -87,6 +87,16 @@ window.PORTFOLIO_CONTENT = {
       title: "나는 어떤 사람들과 함께, 어떤 태도로, 무엇을 위해 일하고 싶은가?",
       body: "일하는 이유를 잃어버린 순간, 다시 찾는 방법에 대하여",
       avatar: "assets/avatars/avatar_06.png"
+    },
+    {
+      title: "“그 자리에 가면 할게요” vs\n“이미 하고 있어야 줍니다”",
+      body: "• 직원의 생각: 내 일도 바쁘다. 목표는 달성했다. 권한을 주면 더 잘할 수 있다.\n• 회사의 생각: 다음 목표를 제안했나? 남을 잘하게 만들었나? 권한 없이도 해봤나?",
+      avatar: "assets/avatars/avatar_01.png"
+    },
+    {
+      title: "목표를 해내는 사람 말고,\n다음 목표를 만드는 사람",
+      body: "혼자 잘하는 사람을 올리면 그 자리에 구멍이 생긴다.\n회사는 직함 없이도 다른 팀을 움직여 본 사람,\n자기가 빠져도 팀이 돌아가게 만드는 사람에게 권한을 주는 게 아닐까?",
+      avatar: "assets/avatars/avatar_03.png"
     }
   ],
   whyHowArchive: {

@@ -79,6 +79,13 @@
     }
   }
 
+  // Ensure newly added 9th & 10th Self-Profiling cards appear even if older 8-card localStorage edits exist
+  if (Array.isArray(content.selfProfiling) && Array.isArray(DEFAULT_CONTENT.selfProfiling)) {
+    while (content.selfProfiling.length < DEFAULT_CONTENT.selfProfiling.length) {
+      content.selfProfiling.push(structuredClone(DEFAULT_CONTENT.selfProfiling[content.selfProfiling.length]));
+    }
+  }
+
   // DOM References
   const siteHeader = document.getElementById("site-header");
   const runway = document.getElementById("hero-runway");
@@ -155,6 +162,7 @@
   const fpKo = document.getElementById("fp-ko");
   const fpEn = document.getElementById("fp-en");
   const backToTopBtn = document.getElementById("back-to-top");
+  const lensScrollArrow = document.getElementById("lens-scroll-arrow");
   const orbitCardNav = document.getElementById("orbit-card-nav");
   const orbitNavPrev = document.getElementById("orbit-nav-prev");
   const orbitNavNext = document.getElementById("orbit-nav-next");
@@ -718,6 +726,13 @@
   if (heroScrollArrow) {
     heroScrollArrow.addEventListener("click", () => {
       triggerOneScrollDrop("down");
+    });
+  }
+
+  if (lensScrollArrow) {
+    lensScrollArrow.addEventListener("click", () => {
+      if (isEditing) return;
+      triggerOneScrollDrop("cards-rack");
     });
   }
 
@@ -1802,22 +1817,26 @@
     const orbitRz = Math.min(vw * 0.22, 255);
     const orbitBaseScale = vw <= 640 ? 0.86 : 1.02;
 
+    const baseCount = (content.selfProfiling && content.selfProfiling.length) || 10;
+    const cols = Math.max(1, Math.ceil(baseCount / 2));
+
     const cards = cardEls.map((el, idx) => {
       const isClone = el.classList.contains("is-orbit-clone");
       const r = rawRects[idx];
       const cx = (r.left - trackRect.left) + r.width * 0.5;
       const cy = (r.top - trackRect.top) + r.height * 0.5;
-      const row = Math.floor(idx / 4); // 0 = top row, 1 = bottom row (for primary 0..7)
-      const col = idx % 4;             // 0..3 left to right
+      const row = Math.floor(idx / cols); // 0 = top row, 1 = bottom row (for primary 0..9 in 5x2 grid)
+      const col = idx % cols;             // 0..4 left to right
 
-      // Sequential 1..8 unfold timing across cardUnfoldProg (0.01 -> 0.975 for instant response on 1-scroll unfold!)
-      const unfoldStart = 0.01 + (idx % 8) * 0.095;
-      const unfoldDur = 0.30;
+      // Sequential 1..10 unfold timing across cardUnfoldProg (0.01 -> 0.965 for instant response on 1-scroll unfold!)
+      const unfoldStep = baseCount > 1 ? (0.68 / (baseCount - 1)) : 0.08;
+      const unfoldStart = 0.01 + (idx % baseCount) * unfoldStep;
+      const unfoldDur = 0.28;
 
-      // Subsequent folder-pack timing (rightmost columns enter folder first)
-      const orderFromRight = 3 - col;  // 0 for col 3, 3 for col 0
-      const start = orderFromRight * 0.115 + row * 0.045;
-      const duration = 0.52;
+      // Subsequent folder-pack timing (rightmost columns enter folder first across all 5 columns!)
+      const orderFromRight = (cols - 1) - col;
+      const start = orderFromRight * 0.092 + row * 0.042;
+      const duration = 0.50;
       return {
         el,
         idx,
@@ -2268,6 +2287,23 @@
 
   let lensScrambleRaf = null;
   let lensScramblePlayed = false;
+  let lensScrambleDone = false;
+  let lastInLensArrowZone = false;
+  let autoLensFocusTimer = null;
+
+  function cancelAutoLensFocus() {
+    if (autoLensFocusTimer !== null) {
+      clearTimeout(autoLensFocusTimer);
+      autoLensFocusTimer = null;
+    }
+  }
+
+  function syncLensScrollArrow(inLensWindow) {
+    if (typeof inLensWindow === "boolean") lastInLensArrowZone = inLensWindow;
+    if (!lensScrollArrow) return;
+    const show = Boolean(lastInLensArrowZone && (lensScrambleDone || reducedMotion) && !isEditing);
+    lensScrollArrow.classList.toggle("is-visible", show);
+  }
 
   function getIntroScrambleTargets() {
     const line1El = introHeading ? introHeading.querySelector('[data-path="chaptersIntro.headingLine1"]') : null;
@@ -2381,7 +2417,14 @@
       introCopy.style.minWidth = "";
       introCopy.classList.remove("is-scrambling");
     }
-    if (rearm) lensScramblePlayed = false;
+    if (rearm) {
+      lensScramblePlayed = false;
+      lensScrambleDone = false;
+      syncLensScrollArrow(false);
+    } else {
+      lensScrambleDone = true;
+      syncLensScrollArrow();
+    }
   }
 
   function startLensTextScramble() {
@@ -2758,6 +2801,10 @@
       resetLensTextScramble(true);
     }
 
+    // Show intuitive right SCROLL arrow ONLY once lens copy has settled & finished decoding (hides as soon as user scrolls into cards)
+    const inLensArrowZone = suckRaw >= 0.85 && hTrackOffset <= suckEnd + 75 && lensStageShift < vw * 0.45;
+    syncLensScrollArrow(inLensArrowZone);
+
     // Gently clear the giant floor letters inside the lens as the tiny micro-focused intro title enters center focus
     if (winaidLensRefractWrap && hTrackOffset > 8) {
       const baseOp = parseFloat(winaidLensRefractWrap.style.opacity || "1") || 0;
@@ -3025,6 +3072,7 @@
 
   function cancelOneScrollDrop() {
     cancelAutoCardUnfold();
+    cancelAutoLensFocus();
     if (dropAnim.raf !== null) {
       cancelAnimationFrame(dropAnim.raf);
       dropAnim.raf = null;
@@ -3179,7 +3227,17 @@
         dropAnim.raf = null;
         const guardMs = (finishedMode === "cards-rack" || finishedMode === "cards-unfold" || finishedMode === "why-how" || finishedMode === "junior-senior" || finishedMode === "wall" || finishedMode === "evidence-board") ? 280 : 240;
         dropAnim.cooldownUntil = performance.now() + guardMs;
-        // Brief poised 3D spin at cards-rack, then AUTOMATICALLY unfold all 8 cards with ZERO extra scroll!
+        // Seamless auto-chain: right after Top-View lands, automatically bring "Profiling why we work" dead-center into lens (zero extra scroll!)
+        if (finishedMode === "drop") {
+          cancelAutoLensFocus();
+          autoLensFocusTimer = setTimeout(() => {
+            autoLensFocusTimer = null;
+            if (!isEditing && !dropAnim.active) {
+              triggerOneScrollDrop("lens-focus");
+            }
+          }, 120);
+        }
+        // Brief poised 3D spin at cards-rack, then AUTOMATICALLY unfold all 10 cards with ZERO extra scroll!
         if (finishedMode === "cards-rack") {
           scheduleAutoCardUnfold(1550);
         }
@@ -3269,13 +3327,8 @@
         triggerOneScrollDrop("back-to-lens-focus");
         return true;
       }
-      // 5) At lens-focus (or mid-pull) -> one single scroll back to 90° Top-View!
-      if (scrollPx > topPx + 36 && scrollPx <= focusPx + 42) {
-        triggerOneScrollDrop("back-to-topview");
-        return true;
-      }
-      // 6) At Top-View (or mid-drop) -> one single scroll back to Hero!
-      if (scrollPx > 10 && scrollPx <= topPx + 42) {
+      // 5) At lens-focus (or Top-View / mid-drop) -> one single upward scroll returns cleanly to Hero (avoids auto-chain loop!)
+      if (scrollPx > 10 && scrollPx <= focusPx + 42) {
         triggerOneScrollDrop("back-to-hero");
         return true;
       }
