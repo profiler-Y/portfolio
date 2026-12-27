@@ -2859,20 +2859,22 @@
     // 1. 001 Performance Zoom-In -> 2. Match-Cut into zoom_in_001.png -> 3. Zoom-Out
     updateZoomMatchCut(zoomProg, vw, vh);
 
-    // Reveal all 3 red Korean labels simultaneously on a single scroll into Wall, with gentle floating motion
+    // Reveal all 3 red Korean labels overlapping English first, then buoyantly float & drift apart
     if (wallKoLines.length) {
       const wallVisible = panProg > 0.001 && zoomProg < 0.58;
-      const t = reducedMotion ? (dProg >= 0.30 ? 1 : 0) : smoothstep(0.28, 0.48, dProg);
-      const shouldFloat = wallVisible && t > 0.65 && !isEditing && !reducedMotion;
+      const t = reducedMotion ? (dProg >= 0.30 ? 1 : 0) : smoothstep(0.20, 0.42, dProg);
+      if (!wallVisible || panProg <= 0.02 || panProg >= 0.96) {
+        wallKoSpreadActive = false;
+      } else if (dProg >= 0.46 && dProg <= 0.62) {
+        wallKoSpreadActive = true;
+      }
+      const shouldDrift = wallKoSpreadActive || isEditing || (reducedMotion && wallVisible && dProg >= 0.30);
+      const shouldFloat = wallVisible && wallKoSpreadActive && !isEditing && !reducedMotion;
       wallKoLines.forEach((line) => {
         line.style.opacity = t.toFixed(4);
+        line.classList.toggle("is-drifting", shouldDrift);
         line.classList.toggle("is-floating", shouldFloat);
-        if (!shouldFloat) {
-          const liftY = (1 - t) * 14;
-          line.style.transform = `translate(-50%, -50%) translateY(${liftY.toFixed(2)}px)`;
-        } else {
-          line.style.transform = "";
-        }
+        line.style.transform = "";
       });
     }
 
@@ -2986,6 +2988,7 @@
 
   let rafId = null;
   let kpiSlotRolled = false;
+  let wallKoSpreadActive = false;
 
   // ------------------------------------------------------------------------
   // 6b. One-Scroll Cinematic Stage Controller
