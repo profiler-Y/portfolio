@@ -2793,19 +2793,20 @@
     // 1. 001 Performance Zoom-In -> 2. Match-Cut into zoom_in_001.png -> 3. Zoom-Out
     updateZoomMatchCut(zoomProg, vw, vh);
 
-    // Staggered #90adc1 Korean typography reveal on wall.png (matches wall_002.png)
+    // Reveal all 3 red Korean labels simultaneously on a single scroll into Wall, with gentle floating motion
     if (wallKoLines.length) {
-      const revealRanges = [
-        [0.36, 0.46], // 지기구조 전문가
-        [0.43, 0.53], // 브랜드 & 그래픽 디자이너
-        [0.50, 0.60]  // AI 전문 디자이너로의 도약
-      ];
-      wallKoLines.forEach((line, idx) => {
-        const [s, e] = revealRanges[idx] || [0.36, 0.48];
-        const t = reducedMotion ? (dProg >= s ? 1 : 0) : smoothstep(s, e, dProg);
-        const liftY = (1 - t) * 12;
+      const wallVisible = panProg > 0.001 && zoomProg < 0.58;
+      const t = reducedMotion ? (dProg >= 0.30 ? 1 : 0) : smoothstep(0.28, 0.48, dProg);
+      const shouldFloat = wallVisible && t > 0.65 && !isEditing && !reducedMotion;
+      wallKoLines.forEach((line) => {
         line.style.opacity = t.toFixed(4);
-        line.style.transform = `translate(-50%, -50%) translateY(${liftY.toFixed(2)}px)`;
+        line.classList.toggle("is-floating", shouldFloat);
+        if (!shouldFloat) {
+          const liftY = (1 - t) * 14;
+          line.style.transform = `translate(-50%, -50%) translateY(${liftY.toFixed(2)}px)`;
+        } else {
+          line.style.transform = "";
+        }
       });
     }
 
@@ -2973,6 +2974,16 @@
     return verticalDist + cardsUnfoldDist + packMetrics.seniorCenterOffset;
   }
 
+  function getWallCenterPx() {
+    // panProg = 0.50 -> dProg = 0.145 + 0.50 * (0.920 - 0.145) = 0.5325 (Wall centered full-screen with all 3 Korean labels revealed!)
+    return verticalDist + horizontalDist + Math.round(dropDist * 0.5325);
+  }
+
+  function getEvidenceBoardPx() {
+    // Full vertical pan onto Evidence Board + all 7 crisp investigation strings drawn!
+    return verticalDist + horizontalDist + dropDist + stringDist;
+  }
+
   function evalWinaidDropCurve(t) {
     // Seamless unbroken single-scroll cinema curve from Hero (0.000) -> Floor Slam & Bounce (0.568) -> Automatic 90° Top-View (0.910)!
     // 0.00..0.22: Dramatic staggered 6-sheet glass file spill cascade (0.000 -> 0.215)
@@ -3044,6 +3055,8 @@
     const unfoldEndPx = getCardsUnfoldEndPx();
     const whyHowPx = getWhyHowCenterPx();
     const juniorSeniorPx = getJuniorSeniorCenterPx();
+    const wallPx = getWallCenterPx();
+    const evidencePx = getEvidenceBoardPx();
 
     let toPx = topPx;
     let toV = TOP_VIEW_VPROG;
@@ -3076,6 +3089,22 @@
       toPx = juniorSeniorPx;
       toV = 1;
       duration = 820; // Single scroll gliding directly from Why -> How -> Archive into Junior -> Senior!
+    } else if (resolvedMode === "wall") {
+      toPx = wallPx;
+      toV = 1;
+      duration = 860; // Single scroll transitioning vertically from Junior -> Senior straight into Wall + all 3 Korean labels!
+    } else if (resolvedMode === "evidence-board") {
+      toPx = evidencePx;
+      toV = 1;
+      duration = 1100; // Single scroll transitioning vertically from Wall into Evidence Board + drawing all 7 strings!
+    } else if (resolvedMode === "back-to-wall") {
+      toPx = wallPx;
+      toV = 1;
+      duration = 820;
+    } else if (resolvedMode === "back-to-junior-senior") {
+      toPx = juniorSeniorPx;
+      toV = 1;
+      duration = 820;
     } else if (resolvedMode === "back-to-why-how") {
       toPx = whyHowPx;
       toV = 1;
@@ -3148,7 +3177,7 @@
         dropAnim.active = false;
         dropAnim.mode = "";
         dropAnim.raf = null;
-        const guardMs = (finishedMode === "cards-rack" || finishedMode === "cards-unfold" || finishedMode === "why-how" || finishedMode === "junior-senior") ? 280 : 240;
+        const guardMs = (finishedMode === "cards-rack" || finishedMode === "cards-unfold" || finishedMode === "why-how" || finishedMode === "junior-senior" || finishedMode === "wall" || finishedMode === "evidence-board") ? 280 : 240;
         dropAnim.cooldownUntil = performance.now() + guardMs;
         // Brief poised 3D spin at cards-rack, then AUTOMATICALLY unfold all 8 cards with ZERO extra scroll!
         if (finishedMode === "cards-rack") {
@@ -3170,6 +3199,8 @@
     const unfoldEndPx = getCardsUnfoldEndPx();
     const whyHowPx = getWhyHowCenterPx();
     const juniorSeniorPx = getJuniorSeniorCenterPx();
+    const wallPx = getWallCenterPx();
+    const evidencePx = getEvidenceBoardPx();
 
     if (dir === "down") {
       // 1) Before Top-View -> ONE single scroll drops lens onto floor AND automatically cranes straight into 90° Top-View!
@@ -3202,7 +3233,27 @@
         triggerOneScrollDrop("junior-senior");
         return true;
       }
+      // 7) At Junior -> Senior -> ONE single scroll transitions vertically straight into Wall + all 3 Korean labels!
+      if (scrollPx < wallPx - 28) {
+        triggerOneScrollDrop("wall");
+        return true;
+      }
+      // 8) At Wall -> ONE single scroll transitions vertically straight into Evidence Board + all 7 investigation strings!
+      if (scrollPx < evidencePx - 28) {
+        triggerOneScrollDrop("evidence-board");
+        return true;
+      }
     } else if (dir === "up") {
+      // 0a) At Evidence Board -> one single upward scroll returns cleanly to Wall!
+      if (scrollPx > wallPx + 36 && scrollPx <= evidencePx + 56) {
+        triggerOneScrollDrop("back-to-wall");
+        return true;
+      }
+      // 0b) At Wall -> one single upward scroll returns cleanly to Junior -> Senior!
+      if (scrollPx > juniorSeniorPx + 36 && scrollPx <= wallPx + 56) {
+        triggerOneScrollDrop("back-to-junior-senior");
+        return true;
+      }
       // 1) At Junior -> Senior -> one single upward scroll returns cleanly to Why -> How -> Archive!
       if (hasCardRack && juniorSeniorPx > whyHowPx + 60 && scrollPx > whyHowPx + 36 && scrollPx <= juniorSeniorPx + 48) {
         triggerOneScrollDrop("back-to-why-how");
