@@ -159,6 +159,8 @@
   const wallKoLines = Array.from(document.querySelectorAll(".wall-ko-line"));
   const evidenceStageBox = document.getElementById("evidence-stage-box");
   const evidenceStringsSvg = document.getElementById("evidence-strings-svg");
+  const ebPerfVideo = document.getElementById("eb-perf-video");
+  const zoomPerfVideo = document.getElementById("zoom-perf-video");
   const zoomInLayer = document.getElementById("zoom-in-layer");
   const zoomInStageBox = document.getElementById("zoom-in-stage-box");
   const performanceSection = document.getElementById("performance");
@@ -2861,6 +2863,27 @@
 
     // 1. 001 Performance Zoom-In -> 2. Match-Cut into zoom_in_001.png -> 3. Zoom-Out
     updateZoomMatchCut(zoomProg, vw, vh);
+
+    // Play 001 Performance Polaroid monochrome videos only when Evidence Board / Zoom-In is visible (keeps 60fps everywhere else!)
+    if (ebPerfVideo) {
+      const ebVidVisible = panProg > 0.48 && zoomProg < 0.60 && !reducedMotion;
+      if (ebVidVisible) {
+        if (ebPerfVideo.paused) ebPerfVideo.play().catch(() => { });
+      } else if (!ebPerfVideo.paused) {
+        ebPerfVideo.pause();
+      }
+    }
+    if (zoomPerfVideo) {
+      const zoomVidVisible = zoomProg > 0.30 && zoomProg < 0.99 && !reducedMotion;
+      if (zoomVidVisible) {
+        if (ebPerfVideo && Math.abs((zoomPerfVideo.currentTime || 0) - (ebPerfVideo.currentTime || 0)) > 0.18 && zoomProg < 0.42) {
+          try { zoomPerfVideo.currentTime = ebPerfVideo.currentTime; } catch { }
+        }
+        if (zoomPerfVideo.paused) zoomPerfVideo.play().catch(() => { });
+      } else if (!zoomPerfVideo.paused) {
+        zoomPerfVideo.pause();
+      }
+    }
 
     // Reveal all 3 red Korean labels overlapping English first, then buoyantly float & drift apart
     if (wallKoLines.length) {
