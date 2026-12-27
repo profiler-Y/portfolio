@@ -155,6 +155,10 @@
   const fpKo = document.getElementById("fp-ko");
   const fpEn = document.getElementById("fp-en");
   const backToTopBtn = document.getElementById("back-to-top");
+  const orbitCardNav = document.getElementById("orbit-card-nav");
+  const orbitNavPrev = document.getElementById("orbit-nav-prev");
+  const orbitNavNext = document.getElementById("orbit-nav-next");
+  const orbitNavCounter = document.getElementById("orbit-nav-counter");
 
   const btnThemeToggle = document.getElementById("btn-theme-toggle");
   const btnEditToggle = document.getElementById("btn-edit-toggle");
@@ -377,16 +381,29 @@
     if (!selfProfilingGrid || !Array.isArray(content.selfProfiling)) return;
     selfProfilingGrid.innerHTML = "";
 
-    content.selfProfiling.forEach((item, idx) => {
+    const baseItems = content.selfProfiling;
+    const baseLen = baseItems.length;
+    // 3x card density (24 cards = 3 cycles of the 8 reflections) for a lush architectural 3D radial turbine wheel!
+    const totalOrbitCards = baseLen * 3;
+
+    for (let idx = 0; idx < totalOrbitCards; idx++) {
+      const contentIdx = idx % baseLen;
+      const item = baseItems[contentIdx];
+      const isClone = idx >= baseLen;
       const card = document.createElement("article");
-      card.className = "profile-card";
+      card.className = "profile-card" + (isClone ? " is-orbit-clone" : "");
       card.dataset.cardIndex = String(idx);
-      card.dataset.rackSide = idx < 4 ? "left" : "right";
+      card.dataset.contentIndex = String(contentIdx);
+      card.dataset.rackSide = idx < totalOrbitCards / 2 ? "left" : "right";
+      if (isClone) card.setAttribute("aria-hidden", "true");
+
+      const titleAttr = isClone ? `data-mirror="selfProfiling.${contentIdx}.title"` : `data-path="selfProfiling.${contentIdx}.title"`;
+      const bodyAttr = isClone ? `data-mirror="selfProfiling.${contentIdx}.body"` : `data-path="selfProfiling.${contentIdx}.body"`;
 
       card.innerHTML = `
         <div class="profile-card-copy">
-          <h3 class="profile-card-title editable-field" data-path="selfProfiling.${idx}.title"></h3>
-          <p class="profile-card-body editable-field" data-path="selfProfiling.${idx}.body"></p>
+          <h3 class="profile-card-title${isClone ? "" : " editable-field"}" ${titleAttr}></h3>
+          <p class="profile-card-body${isClone ? "" : " editable-field"}" ${bodyAttr}></p>
         </div>
         <img
           src="${item.avatar}"
@@ -411,10 +428,10 @@
       card.addEventListener("click", (e) => {
         if (isEditing || cardOrbitState.lastUnfoldProg >= 0.25) return;
         e.stopPropagation();
-        cardOrbitState.selectedIdx = cardOrbitState.selectedIdx === idx ? -1 : idx;
+        selectOrbitCard(cardOrbitState.selectedIdx === idx ? -1 : idx);
       });
       selfProfilingGrid.appendChild(card);
-    });
+    }
 
     if (isEditing) {
       applyEditableAttributes(true);
@@ -1393,6 +1410,7 @@
     cardsStartX: 460,
     cardsPinOffset: 0,
     whaCenterOffset: 0,
+    seniorCenterOffset: 0,
     cardsCenterX: 0,
     cardsCenterY: 0,
     orbitRx: 380,
@@ -1404,8 +1422,8 @@
     angle: 0,
     hoveredIdx: -1,
     selectedIdx: -1,
-    hoverLifts: [0, 0, 0, 0, 0, 0, 0, 0],
-    selectLifts: [0, 0, 0, 0, 0, 0, 0, 0],
+    hoverLifts: new Array(24).fill(0),
+    selectLifts: new Array(24).fill(0),
     raf: null,
     lastTime: 0,
     active: false,
@@ -1413,16 +1431,52 @@
     lastUnfoldProg: 1
   };
 
-  // Clicking outside the cards while a card is selected closes the reading focus cleanly
+  function syncOrbitNavUI() {
+    if (!orbitCardNav) return;
+    const show = cardOrbitState.selectedIdx >= 0 && cardOrbitState.active && cardOrbitState.lastUnfoldProg < 0.12 && !isEditing;
+    orbitCardNav.classList.toggle("is-visible", show);
+    if (show && orbitNavCounter) {
+      const baseCount = (content.selfProfiling && content.selfProfiling.length) || 8;
+      const num = (cardOrbitState.selectedIdx % baseCount) + 1;
+      orbitNavCounter.textContent = `${String(num).padStart(2, "0")} / ${String(baseCount).padStart(2, "0")}`;
+    }
+  }
+
+  function selectOrbitCard(idx) {
+    cardOrbitState.selectedIdx = idx;
+    syncOrbitNavUI();
+  }
+
+  function stepSelectedOrbitCard(dir) {
+    if (cardOrbitState.selectedIdx < 0 || !packMetrics.cards.length) return;
+    const total = packMetrics.cards.length;
+    const nextIdx = (cardOrbitState.selectedIdx + dir + total) % total;
+    selectOrbitCard(nextIdx);
+  }
+
+  if (orbitNavPrev) {
+    orbitNavPrev.addEventListener("click", (e) => {
+      e.stopPropagation();
+      stepSelectedOrbitCard(-1);
+    });
+  }
+  if (orbitNavNext) {
+    orbitNavNext.addEventListener("click", (e) => {
+      e.stopPropagation();
+      stepSelectedOrbitCard(1);
+    });
+  }
+
+  // Clicking outside the cards & nav while a card is selected closes the reading focus cleanly
   document.addEventListener("click", (e) => {
     if (cardOrbitState.selectedIdx < 0) return;
-    if (e.target && e.target.closest && e.target.closest(".profile-card")) return;
-    cardOrbitState.selectedIdx = -1;
+    if (e.target && e.target.closest && e.target.closest(".profile-card, #orbit-card-nav")) return;
+    selectOrbitCard(-1);
   });
 
   function stopCardOrbitLoop() {
     cardOrbitState.active = false;
-    cardOrbitState.selectedIdx = -1;
+    selectOrbitCard(-1);
     if (cardOrbitState.raf !== null) {
       cancelAnimationFrame(cardOrbitState.raf);
       cardOrbitState.raf = null;
@@ -1439,17 +1493,22 @@
 
     // Clear selection automatically once user scrolls to unfold all 8 cards
     if (cardOrbitState.lastUnfoldProg >= 0.12 && cardOrbitState.selectedIdx >= 0) {
-      cardOrbitState.selectedIdx = -1;
+      selectOrbitCard(-1);
     }
 
-    // Constant steady radial orbit on hover (NEVER slows on hover); slows smoothly ONLY when a card is clicked to read!
-    const baseSpeed = 0.44; // rad/s
-    const speedFactor = cardOrbitState.selectedIdx >= 0 ? 0.22 : 1.0;
+    // Brisk, lively radial turbine rotation on hover (NEVER slows on hover); slows smoothly ONLY when a card is clicked to read!
+    const baseSpeed = 0.92; // rad/s (~6.8s full 360° orbit — crisp & energetic!)
+    const speedFactor = cardOrbitState.selectedIdx >= 0 ? 0.16 : 1.0;
     const unfoldDamp = 1 - smoothstep(0.0, 0.35, cardOrbitState.lastUnfoldProg);
     cardOrbitState.angle += baseSpeed * speedFactor * unfoldDamp * dt;
 
-    // Snappy per-card hover lift & click-to-read upright lift springs
-    for (let i = 0; i < cardOrbitState.hoverLifts.length; i++) {
+    // Snappy per-card hover lift & click-to-read upright lift springs across all 24 blades
+    const total = packMetrics.cards.length || 24;
+    if (cardOrbitState.hoverLifts.length < total) {
+      cardOrbitState.hoverLifts = new Array(total).fill(0);
+      cardOrbitState.selectLifts = new Array(total).fill(0);
+    }
+    for (let i = 0; i < total; i++) {
       const hoverTarget = (cardOrbitState.hoveredIdx === i && cardOrbitState.selectedIdx !== i && cardOrbitState.lastUnfoldProg < 0.20) ? 1 : 0;
       cardOrbitState.hoverLifts[i] += (hoverTarget - cardOrbitState.hoverLifts[i]) * Math.min(1, dt * 15);
       if (Math.abs(hoverTarget - cardOrbitState.hoverLifts[i]) < 0.002) {
@@ -1457,7 +1516,7 @@
       }
 
       const selTarget = (cardOrbitState.selectedIdx === i && cardOrbitState.lastUnfoldProg < 0.12) ? 1 : 0;
-      cardOrbitState.selectLifts[i] += (selTarget - cardOrbitState.selectLifts[i]) * Math.min(1, dt * 10);
+      cardOrbitState.selectLifts[i] += (selTarget - cardOrbitState.selectLifts[i]) * Math.min(1, dt * 11);
       if (Math.abs(selTarget - cardOrbitState.selectLifts[i]) < 0.002) {
         cardOrbitState.selectLifts[i] = selTarget;
       }
@@ -1471,6 +1530,7 @@
     if (cardOrbitState.active) return;
     cardOrbitState.active = true;
     cardOrbitState.lastTime = performance.now();
+    syncOrbitNavUI();
     if (cardOrbitState.raf === null) {
       cardOrbitState.raf = requestAnimationFrame(stepCardOrbit);
     }
@@ -1483,15 +1543,78 @@
   function renderOrbitingCards(cardUnfoldProg) {
     if (!packMetrics.ready) return;
     const { cardsCenterX, cardsCenterY, orbitRx, orbitRz, cards } = packMetrics;
-    const total = cards.length || 8;
+    const total = cards.length || 24;
     const hasSelected = cardOrbitState.selectedIdx >= 0 && cardUnfoldProg < 0.12;
 
     cards.forEach((c) => {
+      // Orbit-only clones (indices 8..23) gracefully fade out as the 8 primary cards unfold into the 4x2 grid
+      if (c.isClone) {
+        const fadeOut = smoothstep(0.02, 0.36, cardUnfoldProg);
+        if (fadeOut >= 0.995) {
+          c.el.style.opacity = "0";
+          c.el.style.visibility = "hidden";
+          c.el.style.pointerEvents = "none";
+          return;
+        }
+        c.el.style.visibility = "visible";
+
+        const theta = (c.idx / total) * Math.PI * 2 + cardOrbitState.angle;
+        const sinT = Math.sin(theta);
+        const cosT = Math.cos(theta);
+        const frontFactor = (cosT + 1) * 0.5;
+
+        const hoverL = cardOrbitState.hoverLifts[c.idx] || 0;
+        const selL = cardOrbitState.selectLifts[c.idx] || 0;
+        const selEase = 1 - Math.pow(1 - selL, 3);
+
+        const rawOrbitX = cardsCenterX + sinT * orbitRx;
+        const rawOrbitY = cardsCenterY + cosT * 12 - hoverL * 38;
+        const rawOrbitZ = cosT * orbitRz - 32 + hoverL * 28;
+        const rawRotY = wrapAngle180((theta * 180) / Math.PI - 90);
+        const rawRotX = 4.5 * (1 - hoverL * 0.35);
+        const rawScale = (0.84 + frontFactor * 0.22) * c.orbitBaseScale + hoverL * 0.04;
+        const dimOthers = hasSelected && cardOrbitState.selectedIdx !== c.idx ? 0.56 : 1.0;
+        const rawOp = Math.min(1, (0.50 + frontFactor * 0.50 + hoverL * 0.25) * dimOthers);
+
+        const readX = cardsCenterX;
+        const readY = cardsCenterY - 52;
+        const readZ = orbitRz + 185;
+        const orbitX = rawOrbitX + (readX - rawOrbitX) * selEase;
+        const orbitY = rawOrbitY + (readY - rawOrbitY) * selEase;
+        const orbitZ = rawOrbitZ + (readZ - rawOrbitZ) * selEase;
+        const orbitRotY = rawRotY * (1 - selEase);
+        const orbitRotX = rawRotX * (1 - selEase);
+        const orbitScale = (rawScale + (1.16 - rawScale) * selEase) * (1 - fadeOut * 0.24);
+        const orbitOp = (rawOp + (1 - rawOp) * selEase) * (1 - fadeOut);
+
+        const bladeEdge = Math.min(1, Math.abs(Math.sin(orbitRotY * Math.PI / 180)) * 1.12);
+        const edgeFactor = bladeEdge * (1 - selEase);
+        const desiredSide = orbitRotY >= 0 ? "left" : "right";
+        if (c.el.dataset.rackSide !== desiredSide) c.el.dataset.rackSide = desiredSide;
+
+        c.el.style.transform =
+          `translate3d(${(orbitX - c.cx).toFixed(2)}px, ${(orbitY - c.cy).toFixed(2)}px, ${orbitZ.toFixed(2)}px) ` +
+          `rotateX(${orbitRotX.toFixed(2)}deg) rotateY(${orbitRotY.toFixed(2)}deg) ` +
+          `scale(${orbitScale.toFixed(4)})`;
+        c.el.style.opacity = orbitOp.toFixed(4);
+        const baseZ = Math.round(frontFactor * 80) + 1;
+        c.el.style.zIndex = selL > 0.05
+          ? String(210 + Math.round(selL * 30))
+          : (hoverL > 0.12 ? String(130 + Math.round(hoverL * 20)) : String(baseZ));
+        c.el.style.pointerEvents = fadeOut < 0.2 ? "auto" : "none";
+        c.el.style.setProperty("--stand", edgeFactor.toFixed(4));
+        c.el.style.setProperty("--unfold-glow", (selEase * 0.65).toFixed(4));
+        c.el.classList.toggle("is-orbit-hovered", hoverL > 0.15 && selL <= 0.05);
+        c.el.classList.toggle("is-orbit-selected", selL > 0.15);
+        return;
+      }
+
       const u = clamp01((cardUnfoldProg - c.unfoldStart) / c.unfoldDur);
 
       if (u >= 0.9995) {
         c.el.style.transform = "none";
         c.el.style.opacity = "1";
+        c.el.style.visibility = "visible";
         c.el.style.zIndex = "";
         c.el.style.pointerEvents = "auto";
         c.el.style.setProperty("--stand", "0");
@@ -1501,33 +1624,32 @@
         return;
       }
 
+      c.el.style.visibility = "visible";
       c.el.classList.remove("is-flat-card");
 
-      // True 3D Radial Spoke Wheel around central vertical axis (matches radial fan-wheel silhouette!)
-      // Each card radiates outward from center hub: front/back slice edge-on through V-corridor, sides angle cleanly!
+      // True 3D Radial Spoke Wheel around central vertical axis (24 blades spaced every 15°)
       const theta = (c.idx / total) * Math.PI * 2 + cardOrbitState.angle;
       const sinT = Math.sin(theta);
       const cosT = Math.cos(theta);
-      const frontFactor = (cosT + 1) * 0.5; // 0 (back) -> 1 (front)
+      const frontFactor = (cosT + 1) * 0.5;
 
       const hoverL = cardOrbitState.hoverLifts[c.idx] || 0;
       const selL = cardOrbitState.selectLifts[c.idx] || 0;
       const selEase = 1 - Math.pow(1 - selL, 3);
 
-      // Base radial spoke position around central hub
       const rawOrbitX = cardsCenterX + sinT * orbitRx;
       const rawOrbitY = cardsCenterY + cosT * 12 - hoverL * 38;
       const rawOrbitZ = cosT * orbitRz - 32 + hoverL * 28;
       const rawRotY = wrapAngle180((theta * 180) / Math.PI - 90);
       const rawRotX = 4.5 * (1 - hoverL * 0.35);
-      const rawScale = (0.86 + frontFactor * 0.22) * c.orbitBaseScale + hoverL * 0.04;
-      const dimOthers = hasSelected && cardOrbitState.selectedIdx !== c.idx ? 0.68 : 1.0;
-      const rawOp = Math.min(1, (0.58 + frontFactor * 0.42 + hoverL * 0.25) * dimOthers);
+      const rawScale = (0.84 + frontFactor * 0.22) * c.orbitBaseScale + hoverL * 0.04;
+      const dimOthers = hasSelected && cardOrbitState.selectedIdx !== c.idx ? 0.56 : 1.0;
+      const rawOp = Math.min(1, (0.50 + frontFactor * 0.50 + hoverL * 0.25) * dimOthers);
 
       // When clicked (selEase: 0 -> 1): card rises straight UP above hub & turns squarely face-forward (0deg) to read!
       const readX = cardsCenterX;
       const readY = cardsCenterY - 52;
-      const readZ = orbitRz + 165;
+      const readZ = orbitRz + 185;
       const orbitX = rawOrbitX + (readX - rawOrbitX) * selEase;
       const orbitY = rawOrbitY + (readY - rawOrbitY) * selEase;
       const orbitZ = rawOrbitZ + (readZ - rawOrbitZ) * selEase;
@@ -1551,7 +1673,6 @@
       const scale = 1 + (orbitScale - 1) * invPos + swingArc * 0.03;
       const op = 1 + (orbitOp - 1) * invPos;
 
-      // Stand frosted-glass rim intensity peaks on radial blades and vanishes cleanly when clicked upright or unfolded
       const bladeEdge = Math.min(1, Math.abs(Math.sin(orbitRotY * Math.PI / 180)) * 1.12);
       const edgeFactor = bladeEdge * invRot * (1 - selEase);
       const desiredSide = orbitRotY >= 0 ? "left" : "right";
@@ -1615,13 +1736,14 @@
       orbitFolder.style.setProperty("--orbit-r", `${Math.round(ow * 0.67)}px`);
     }
 
-    // Measure exact bounding box of the 8 resting cards (excluding grid padding-right)
+    // Measure exact bounding box of the 8 primary resting cards (excluding grid padding-right & orbit clones)
     const rawRects = cardEls.map((el) => el.getBoundingClientRect());
     let minLeft = Infinity;
     let maxRight = -Infinity;
     let minTop = Infinity;
     let maxBottom = -Infinity;
-    rawRects.forEach((r) => {
+    rawRects.forEach((r, i) => {
+      if (cardEls[i].classList.contains("is-orbit-clone")) return;
       const l = r.left - trackRect.left;
       const ri = r.right - trackRect.left;
       const t = r.top - trackRect.top;
@@ -1645,20 +1767,26 @@
     const whaCenterX = (whaRect.left - trackRect.left) + whaRect.width * 0.5;
     const whaCenterOffset = Math.max(cardsPinOffset, Math.min(trackDist, whaCenterX + vw * 0.5));
 
-    // 3D Radial Spoke Wheel radii around central vertical hub
-    const orbitRx = Math.min(vw * 0.28, cardsBlockW * 0.34);
-    const orbitRz = Math.min(vw * 0.20, 235);
-    const orbitBaseScale = vw <= 640 ? 0.88 : 1.06;
+    // Measure exact Junior -> Senior center so 1 scroll glides directly from Why -> How -> Archive into Junior -> Senior!
+    const seniorRect = seniorSlide ? seniorSlide.getBoundingClientRect() : whaRect;
+    const seniorCenterX = (seniorRect.left - trackRect.left) + seniorRect.width * 0.5;
+    const seniorCenterOffset = Math.max(whaCenterOffset, Math.min(trackDist, seniorCenterX + vw * 0.5));
+
+    // 3D Radial Spoke Wheel radii around central vertical hub (24 dense glass blades!)
+    const orbitRx = Math.min(vw * 0.30, cardsBlockW * 0.36);
+    const orbitRz = Math.min(vw * 0.22, 255);
+    const orbitBaseScale = vw <= 640 ? 0.86 : 1.02;
 
     const cards = cardEls.map((el, idx) => {
+      const isClone = el.classList.contains("is-orbit-clone");
       const r = rawRects[idx];
       const cx = (r.left - trackRect.left) + r.width * 0.5;
       const cy = (r.top - trackRect.top) + r.height * 0.5;
-      const row = Math.floor(idx / 4); // 0 = top row, 1 = bottom row
+      const row = Math.floor(idx / 4); // 0 = top row, 1 = bottom row (for primary 0..7)
       const col = idx % 4;             // 0..3 left to right
 
       // Sequential 1..8 unfold timing across cardUnfoldProg (0.01 -> 0.975 for instant response on 1-scroll unfold!)
-      const unfoldStart = 0.01 + idx * 0.095;
+      const unfoldStart = 0.01 + (idx % 8) * 0.095;
       const unfoldDur = 0.30;
 
       // Subsequent folder-pack timing (rightmost columns enter folder first)
@@ -1668,6 +1796,7 @@
       return {
         el,
         idx,
+        isClone,
         row,
         col,
         cx,
@@ -1691,6 +1820,7 @@
       cardsStartX,
       cardsPinOffset,
       whaCenterOffset,
+      seniorCenterOffset,
       cardsCenterX,
       cardsCenterY,
       orbitRx,
@@ -1745,12 +1875,19 @@
       }
     }
 
-    // Keep all 8 cards upright and stationary while in Edit Text mode or reduced-motion
+    // Keep all 8 primary cards upright and hide orbit-only clones while in Edit Text mode or reduced-motion
     if (isEditing || reducedMotion) {
       stopCardOrbitLoop();
-      cards.forEach(({ el }) => {
+      cards.forEach(({ el, isClone }) => {
+        if (isClone) {
+          el.style.opacity = "0";
+          el.style.visibility = "hidden";
+          el.style.pointerEvents = "none";
+          return;
+        }
         el.style.transform = "none";
         el.style.opacity = "1";
+        el.style.visibility = "visible";
         el.style.zIndex = "";
         el.style.pointerEvents = "auto";
         el.style.setProperty("--stand", "0");
@@ -1792,6 +1929,13 @@
     const packProg = clamp01((startX - folderScreenX) / Math.max(240, startX - endX));
 
     cards.forEach((c) => {
+      if (c.isClone) {
+        c.el.style.opacity = "0";
+        c.el.style.visibility = "hidden";
+        c.el.style.pointerEvents = "none";
+        return;
+      }
+      c.el.style.visibility = "visible";
       c.el.style.zIndex = "";
       c.el.style.setProperty("--stand", "0");
       c.el.style.setProperty("--unfold-glow", "0");
@@ -2799,28 +2943,44 @@
     return verticalDist + cardsUnfoldDist + packMetrics.whaCenterOffset;
   }
 
+  function getJuniorSeniorCenterPx() {
+    if (!packMetrics.ready || !packMetrics.seniorCenterOffset) return getWhyHowCenterPx();
+    return verticalDist + cardsUnfoldDist + packMetrics.seniorCenterOffset;
+  }
+
   function evalWinaidDropCurve(t) {
-    // Custom cinema tempo curve for downward gravity drop (0 -> DROP_LAND_VPROG):
-    // 0.00..0.34: Dramatic staggered 6-sheet glass file spill cascade (0.000 -> 0.215)
-    // 0.34..0.60: Mid-air camera lens tracking tumble (0.215 -> 0.355)
-    // 0.60..0.79: Fast gravity acceleration & terminal-velocity floor slam (0.355 -> 0.468)
-    // 0.79..1.00: Crisp 2-bounce metallic settle & Eye-Level hold (0.468 -> 0.568)
+    // Seamless unbroken single-scroll cinema curve from Hero (0.000) -> Floor Slam & Bounce (0.568) -> Automatic 90° Top-View (0.910)!
+    // 0.00..0.22: Dramatic staggered 6-sheet glass file spill cascade (0.000 -> 0.215)
+    // 0.22..0.38: Mid-air camera lens tracking tumble (0.215 -> 0.355)
+    // 0.38..0.52: Fast gravity acceleration & terminal-velocity floor slam (0.355 -> 0.468)
+    // 0.52..0.64: Crisp 2-bounce metallic settle on Eye-Level floor (0.468 -> 0.568)
+    // 0.64..0.72: Brief dramatic eye-level hold (0.568 -> 0.578)
+    // 0.72..1.00: Automatic 90° camera crane directly up into Overhead Top-View (0.578 -> 0.910)!
     if (t <= 0) return 0;
-    if (t >= 1) return DROP_LAND_VPROG;
-    if (t < 0.34) {
-      const u = t / 0.34;
+    if (t >= 1) return TOP_VIEW_VPROG;
+    if (t < 0.22) {
+      const u = t / 0.22;
       return 0.215 * Math.pow(u, 1.15);
     }
-    if (t < 0.60) {
-      const u = (t - 0.34) / 0.26;
+    if (t < 0.38) {
+      const u = (t - 0.22) / 0.16;
       return 0.215 + 0.140 * u;
     }
-    if (t < 0.79) {
-      const u = (t - 0.60) / 0.19;
+    if (t < 0.52) {
+      const u = (t - 0.38) / 0.14;
       return 0.355 + 0.113 * Math.pow(u, 1.45);
     }
-    const u = (t - 0.79) / 0.21;
-    return 0.468 + (DROP_LAND_VPROG - 0.468) * (1 - Math.pow(1 - u, 1.8));
+    if (t < 0.64) {
+      const u = (t - 0.52) / 0.12;
+      return 0.468 + (DROP_LAND_VPROG - 0.468) * (1 - Math.pow(1 - u, 1.8));
+    }
+    if (t < 0.72) {
+      const u = (t - 0.64) / 0.08;
+      return DROP_LAND_VPROG + 0.010 * u;
+    }
+    const u = (t - 0.72) / 0.28;
+    const craneEase = easeInOutCubic(u);
+    return (DROP_LAND_VPROG + 0.010) + (TOP_VIEW_VPROG - (DROP_LAND_VPROG + 0.010)) * craneEase;
   }
 
   function getRunwayTop() {
@@ -2857,18 +3017,19 @@
     const rackPx = getCardsRackPx();
     const unfoldEndPx = getCardsUnfoldEndPx();
     const whyHowPx = getWhyHowCenterPx();
+    const juniorSeniorPx = getJuniorSeniorCenterPx();
 
-    let toPx = landPx;
-    let toV = DROP_LAND_VPROG;
-    let duration = 1350;
+    let toPx = topPx;
+    let toV = TOP_VIEW_VPROG;
+    let duration = 2050;
     if (resolvedMode === "drop") {
-      toPx = landPx;
-      toV = DROP_LAND_VPROG;
-      duration = 1350;
+      toPx = topPx;
+      toV = TOP_VIEW_VPROG;
+      duration = 2050; // Single seamless scroll: Hero spill -> floor slam & 2-bounce -> automatic 90° Top-View!
     } else if (resolvedMode === "topview") {
       toPx = topPx;
       toV = TOP_VIEW_VPROG;
-      duration = 560; // Fast, snappy single-scroll 90° camera crane to Top-View!
+      duration = 560;
     } else if (resolvedMode === "lens-focus") {
       toPx = focusPx;
       toV = 1;
@@ -2876,7 +3037,7 @@
     } else if (resolvedMode === "cards-rack") {
       toPx = rackPx;
       toV = 1;
-      duration = 640; // Single scroll gliding the 8 orbiting 3D glass cards dead-center!
+      duration = 640; // Single scroll gliding the 24 orbiting 3D glass cards dead-center!
     } else if (resolvedMode === "cards-unfold") {
       toPx = unfoldEndPx;
       toV = 1;
@@ -2885,6 +3046,14 @@
       toPx = whyHowPx;
       toV = 1;
       duration = 920; // Single scroll sweeping all 8 cards into Self-Profiling folder & centering Why -> How -> Archive!
+    } else if (resolvedMode === "junior-senior") {
+      toPx = juniorSeniorPx;
+      toV = 1;
+      duration = 820; // Single scroll gliding directly from Why -> How -> Archive into Junior -> Senior!
+    } else if (resolvedMode === "back-to-why-how") {
+      toPx = whyHowPx;
+      toV = 1;
+      duration = 780;
     } else if (resolvedMode === "back-to-unfolded") {
       toPx = unfoldEndPx;
       toV = 1;
@@ -2892,7 +3061,7 @@
     } else if (resolvedMode === "back-to-rack") {
       toPx = rackPx;
       toV = 1;
-      duration = 760; // Single upward scroll folding all 8 cards smoothly back into the 3D rack!
+      duration = 760; // Single upward scroll folding all 8 cards smoothly back into the 3D radial wheel!
     } else if (resolvedMode === "back-to-lens-focus") {
       toPx = focusPx;
       toV = 1;
@@ -2908,7 +3077,7 @@
     } else {
       toPx = 0;
       toV = 0;
-      duration = 700;
+      duration = 760;
     }
 
     dropAnim.active = true;
@@ -2926,16 +3095,14 @@
 
       let px;
       if (dropAnim.mode === "drop") {
-        // Blend smoothly from current progress onto the Winaid gravity curve
+        // Blend smoothly from current progress onto the unified Hero -> Drop -> Auto Top-View curve!
         const curveV = evalWinaidDropCurve(t);
-        const v = dropAnim.fromV + (curveV / DROP_LAND_VPROG) * (DROP_LAND_VPROG - dropAnim.fromV);
+        const v = dropAnim.fromV + (curveV / TOP_VIEW_VPROG) * (TOP_VIEW_VPROG - dropAnim.fromV);
         px = v * verticalDist;
       } else if (dropAnim.mode === "topview" || dropAnim.mode === "lens-focus" || dropAnim.mode === "cards-rack") {
-        // Snappy cinema curve: fast responsive lift-off, crisp magnetic settle
         const easeFast = 1 - Math.pow(1 - t, 3.0);
         px = dropAnim.fromPx + (dropAnim.toPx - dropAnim.fromPx) * easeFast;
       } else if (dropAnim.mode === "cards-unfold") {
-        // Even, rhythmic domino wave so cards 1..8 peel open one after another at crisp equal cadence!
         const easeDomino = 0.45 * t + 0.55 * easeInOutCubic(t);
         px = dropAnim.fromPx + (dropAnim.toPx - dropAnim.fromPx) * easeDomino;
       } else {
@@ -2955,8 +3122,7 @@
         dropAnim.active = false;
         dropAnim.mode = "";
         dropAnim.raf = null;
-        // Brief guard so lingering trackpad inertia from the same flick doesn't overshoot the stop
-        const guardMs = (finishedMode === "cards-rack" || finishedMode === "cards-unfold" || finishedMode === "why-how") ? 280 : 240;
+        const guardMs = (finishedMode === "cards-rack" || finishedMode === "cards-unfold" || finishedMode === "why-how" || finishedMode === "junior-senior") ? 280 : 240;
         dropAnim.cooldownUntil = performance.now() + guardMs;
       }
     };
@@ -2967,73 +3133,73 @@
   function handleVerticalStepTrigger(dir) {
     if (verticalDist <= 0) return false;
     const scrollPx = computeScrollPx();
-    const landPx = verticalDist * DROP_LAND_VPROG;
     const topPx = verticalDist * TOP_VIEW_VPROG;
     const focusPx = getLensFocusPx();
     const hasCardRack = packMetrics.ready && cardsUnfoldDist > 0;
     const rackPx = getCardsRackPx();
     const unfoldEndPx = getCardsUnfoldEndPx();
     const whyHowPx = getWhyHowCenterPx();
+    const juniorSeniorPx = getJuniorSeniorCenterPx();
 
     if (dir === "down") {
-      // 1) Before floor landing -> one-scroll drop straight to floor landing!
-      if (scrollPx < landPx - 28) {
+      // 1) Before Top-View -> ONE single scroll drops lens onto floor AND automatically cranes straight into 90° Top-View!
+      if (scrollPx < topPx - 28) {
         triggerOneScrollDrop("drop");
         return true;
       }
-      // 2) At floor landing (or mid-crane) -> one fast scroll straight into 90° Top-View!
-      if (scrollPx < topPx - 28) {
-        triggerOneScrollDrop("topview");
-        return true;
-      }
-      // 3) At Top-View -> one single scroll straight into centered 3x "Profiling why we work" inside lens!
+      // 2) At Top-View -> one single scroll straight into centered "Profiling why we work" inside lens!
       if (scrollPx < focusPx - 28) {
         triggerOneScrollDrop("lens-focus");
         return true;
       }
-      // 4) At Lens Focus -> one single scroll gliding the 8 orbiting 3D cards dead-center!
+      // 3) At Lens Focus -> one single scroll gliding the 24 orbiting 3D cards dead-center!
       if (hasCardRack && scrollPx < rackPx - 28) {
         triggerOneScrollDrop("cards-rack");
         return true;
       }
-      // 5) At 3D Orbiting Cards -> ONE single scroll unfolds all 8 cards sequentially (1 -> 8) into 4x2 grid!
+      // 4) At 3D Orbiting Cards -> ONE single scroll unfolds all 8 cards sequentially (1 -> 8) into 4x2 grid!
       if (hasCardRack && scrollPx < unfoldEndPx - 28) {
         triggerOneScrollDrop("cards-unfold");
         return true;
       }
-      // 6) At Unfolded 8 Cards -> ONE single scroll packs all 8 cards into Self-Profiling folder & centers Why -> How -> Archive!
+      // 5) At Unfolded 8 Cards -> ONE single scroll packs all 8 cards into Self-Profiling folder & centers Why -> How -> Archive!
       if (hasCardRack && whyHowPx > unfoldEndPx + 60 && scrollPx < whyHowPx - 28) {
         triggerOneScrollDrop("why-how");
         return true;
       }
+      // 6) At Why -> How -> Archive -> ONE single scroll glides straight into Junior -> Senior!
+      if (hasCardRack && juniorSeniorPx > whyHowPx + 60 && scrollPx < juniorSeniorPx - 28) {
+        triggerOneScrollDrop("junior-senior");
+        return true;
+      }
     } else if (dir === "up") {
-      // 1) At Why -> How -> Archive (or mid-pack) -> one single upward scroll pulls 8 cards back out into 4x2 grid!
+      // 1) At Junior -> Senior -> one single upward scroll returns cleanly to Why -> How -> Archive!
+      if (hasCardRack && juniorSeniorPx > whyHowPx + 60 && scrollPx > whyHowPx + 36 && scrollPx <= juniorSeniorPx + 48) {
+        triggerOneScrollDrop("back-to-why-how");
+        return true;
+      }
+      // 2) At Why -> How -> Archive (or mid-pack) -> one single upward scroll pulls 8 cards back out into 4x2 grid!
       if (hasCardRack && whyHowPx > unfoldEndPx + 60 && scrollPx > unfoldEndPx + 36 && scrollPx <= whyHowPx + 48) {
         triggerOneScrollDrop("back-to-unfolded");
         return true;
       }
-      // 2) At unfolded 8-card grid -> one single upward scroll folds all 8 cards back into 3D orbit!
+      // 3) At unfolded 8-card grid -> one single upward scroll folds all 8 cards back into 3D orbit!
       if (hasCardRack && scrollPx > rackPx + 36 && scrollPx <= unfoldEndPx + 48) {
         triggerOneScrollDrop("back-to-rack");
         return true;
       }
-      // 2) At 3D sideways card rack -> one single upward scroll returns cleanly to Lens Focus!
+      // 4) At 3D orbiting cards -> one single upward scroll returns cleanly to Lens Focus!
       if (hasCardRack && scrollPx > focusPx + 36 && scrollPx <= rackPx + 36) {
         triggerOneScrollDrop("back-to-lens-focus");
         return true;
       }
-      // 3) At lens-focus (or mid-pull) -> one single scroll back to 90° Top-View!
+      // 5) At lens-focus (or mid-pull) -> one single scroll back to 90° Top-View!
       if (scrollPx > topPx + 36 && scrollPx <= focusPx + 42) {
         triggerOneScrollDrop("back-to-topview");
         return true;
       }
-      // 4) At Top-View (or mid-crane) -> one fast scroll back down to Eye-Level floor landing!
-      if (scrollPx > landPx + 36 && scrollPx <= topPx + 36) {
-        triggerOneScrollDrop("back-to-land");
-        return true;
-      }
-      // 5) At floor landing (or mid-drop) -> one scroll back to Hero!
-      if (scrollPx > 10 && scrollPx <= landPx + 36) {
+      // 6) At Top-View (or mid-drop) -> one single scroll back to Hero!
+      if (scrollPx > 10 && scrollPx <= topPx + 42) {
         triggerOneScrollDrop("back-to-hero");
         return true;
       }
@@ -3152,11 +3318,28 @@
     }
   }, { passive: false });
 
-  // Keyboard support: ArrowDown / PageDown / Space steps Hero -> Floor Landing -> Top-View
+  // Keyboard support: ArrowLeft/ArrowRight/Escape for selected orbiting card, ArrowDown/Up for stage steps
   window.addEventListener("keydown", (e) => {
     if (isEditing) return;
     const active = document.activeElement;
     if (active && (active.isContentEditable || active.tagName === "INPUT" || active.tagName === "TEXTAREA")) return;
+    if (cardOrbitState.selectedIdx >= 0 && cardOrbitState.active && cardOrbitState.lastUnfoldProg < 0.12) {
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        stepSelectedOrbitCard(-1);
+        return;
+      }
+      if (e.key === "ArrowRight") {
+        e.preventDefault();
+        stepSelectedOrbitCard(1);
+        return;
+      }
+      if (e.key === "Escape") {
+        e.preventDefault();
+        selectOrbitCard(-1);
+        return;
+      }
+    }
     if ((e.key === "ArrowDown" || e.key === "PageDown" || e.key === " ") && handleVerticalStepTrigger("down")) {
       e.preventDefault();
     } else if ((e.key === "ArrowUp" || e.key === "PageUp") && handleVerticalStepTrigger("up")) {

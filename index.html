@@ -20,7 +20,7 @@
   <link rel="preload" as="image" href="assets/hero_glass_light_tall.jpg?v=tall1" />
   <link rel="preload" as="image" href="assets/lense_top_clear.png?v=opt1" />
 
-  <link rel="stylesheet" href="styles.css?v=slot1" />
+  <link rel="stylesheet" href="styles.css?v=orbit3" />
   <script>
     (function () {
       try {
@@ -820,6 +820,23 @@
           </article>
         </div>
 
+        <!-- Orbiting Card Reader Prev/Next Arrow Overlay (visible when a spinning card is clicked) -->
+        <div class="orbit-card-nav" id="orbit-card-nav" aria-label="Selected card navigation">
+          <button type="button" class="orbit-nav-btn is-prev" id="orbit-nav-prev" aria-label="이전 카드">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="19" y1="12" x2="5" y2="12"></line>
+              <polyline points="11 6 5 12 11 18"></polyline>
+            </svg>
+          </button>
+          <span class="orbit-nav-counter" id="orbit-nav-counter">01 / 08</span>
+          <button type="button" class="orbit-nav-btn is-next" id="orbit-nav-next" aria-label="다음 카드">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="13 6 19 12 13 18"></polyline>
+            </svg>
+          </button>
+        </div>
+
         <!-- Subtle Horizontal Progress Bar (visible during horizontal scroll) -->
         <nav class="horizontal-hud" id="horizontal-hud" aria-label="Horizontal section progress">
           <div class="h-hud-track">
@@ -885,7 +902,7 @@
   </div>
 
   <script src="content.js?v=slot1"></script>
-  <script src="app.js?v=slot1"></script>
+  <script src="app.js?v=orbit3"></script>
 </body>
 
 </html>
