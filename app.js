@@ -1425,11 +1425,32 @@
     hoverLifts: new Array(24).fill(0),
     selectLifts: new Array(24).fill(0),
     raf: null,
+    autoUnfoldTimer: null,
     lastTime: 0,
     active: false,
     lastTrackOffset: 0,
     lastUnfoldProg: 1
   };
+
+  function cancelAutoCardUnfold() {
+    if (cardOrbitState.autoUnfoldTimer !== null) {
+      clearTimeout(cardOrbitState.autoUnfoldTimer);
+      cardOrbitState.autoUnfoldTimer = null;
+    }
+  }
+
+  function scheduleAutoCardUnfold(delayMs) {
+    cancelAutoCardUnfold();
+    if (isEditing || reducedMotion) return;
+    cardOrbitState.autoUnfoldTimer = setTimeout(() => {
+      cardOrbitState.autoUnfoldTimer = null;
+      if (isEditing || reducedMotion || dropAnim.active) return;
+      if (cardOrbitState.selectedIdx >= 0) return; // User clicked a card to read — don't interrupt!
+      if (cardOrbitState.lastUnfoldProg < 0.08 && cardOrbitState.active) {
+        triggerOneScrollDrop("cards-unfold");
+      }
+    }, delayMs || 1550);
+  }
 
   function syncOrbitNavUI() {
     if (!orbitCardNav) return;
@@ -1444,6 +1465,9 @@
 
   function selectOrbitCard(idx) {
     cardOrbitState.selectedIdx = idx;
+    if (idx >= 0) {
+      cancelAutoCardUnfold();
+    }
     syncOrbitNavUI();
   }
 
@@ -1476,6 +1500,7 @@
 
   function stopCardOrbitLoop() {
     cardOrbitState.active = false;
+    cancelAutoCardUnfold();
     selectOrbitCard(-1);
     if (cardOrbitState.raf !== null) {
       cancelAnimationFrame(cardOrbitState.raf);
@@ -1496,8 +1521,8 @@
       selectOrbitCard(-1);
     }
 
-    // Brisk, lively radial turbine rotation on hover (NEVER slows on hover); slows smoothly ONLY when a card is clicked to read!
-    const baseSpeed = 0.92; // rad/s (~6.8s full 360° orbit — crisp & energetic!)
+    // Poised, refined radial turbine spin on hover (NEVER slows on hover); slows ONLY when a card is clicked to read!
+    const baseSpeed = 0.68; // rad/s (~9.2s full 360° orbit — slightly calmer & smoother!)
     const speedFactor = cardOrbitState.selectedIdx >= 0 ? 0.16 : 1.0;
     const unfoldDamp = 1 - smoothstep(0.0, 0.35, cardOrbitState.lastUnfoldProg);
     cardOrbitState.angle += baseSpeed * speedFactor * unfoldDamp * dt;
@@ -2988,6 +3013,7 @@
   }
 
   function cancelOneScrollDrop() {
+    cancelAutoCardUnfold();
     if (dropAnim.raf !== null) {
       cancelAnimationFrame(dropAnim.raf);
       dropAnim.raf = null;
@@ -3124,6 +3150,10 @@
         dropAnim.raf = null;
         const guardMs = (finishedMode === "cards-rack" || finishedMode === "cards-unfold" || finishedMode === "why-how" || finishedMode === "junior-senior") ? 280 : 240;
         dropAnim.cooldownUntil = performance.now() + guardMs;
+        // Brief poised 3D spin at cards-rack, then AUTOMATICALLY unfold all 8 cards with ZERO extra scroll!
+        if (finishedMode === "cards-rack") {
+          scheduleAutoCardUnfold(1550);
+        }
       }
     };
 
@@ -3183,13 +3213,8 @@
         triggerOneScrollDrop("back-to-unfolded");
         return true;
       }
-      // 3) At unfolded 8-card grid -> one single upward scroll folds all 8 cards back into 3D orbit!
-      if (hasCardRack && scrollPx > rackPx + 36 && scrollPx <= unfoldEndPx + 48) {
-        triggerOneScrollDrop("back-to-rack");
-        return true;
-      }
-      // 4) At 3D orbiting cards -> one single upward scroll returns cleanly to Lens Focus!
-      if (hasCardRack && scrollPx > focusPx + 36 && scrollPx <= rackPx + 36) {
+      // 3) At unfolded 8-card grid (or mid-orbit) -> one single upward scroll returns cleanly to Lens Focus (avoids auto-unfold loop!)
+      if (hasCardRack && scrollPx > focusPx + 36 && scrollPx <= unfoldEndPx + 48) {
         triggerOneScrollDrop("back-to-lens-focus");
         return true;
       }
