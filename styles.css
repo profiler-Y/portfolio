@@ -3494,7 +3494,6 @@ body.is-editing .evidence-hotspots {
   display: block;
   object-fit: cover;
   object-position: center center;
-  filter: grayscale(1) contrast(1.04);
 }
 
 /* Glossy 3D black push-pin resting above the 001 video right where the investigation strings attach */
@@ -3917,7 +3916,6 @@ body.is-editing .zoom-in-header .editable-field {
   object-fit: cover;
   object-position: center center;
   pointer-events: none;
-  filter: grayscale(1) contrast(1.04);
 }
 
 /* ==========================================================================
