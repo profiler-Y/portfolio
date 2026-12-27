@@ -255,7 +255,7 @@ button {
 }
 
 /* Invisible studio-edge feather strictly inside empty left (0..12% < 19.8%) & top (0..10% < 13.8%) margin */
-.hero-3d-rest > .hero-3d-photo {
+.hero-3d-rest>.hero-3d-photo {
   -webkit-mask-image:
     linear-gradient(to right, transparent 0%, #000 12%, #000 100%),
     linear-gradient(to bottom, transparent 0%, #000 10%, #000 100%);
@@ -1830,15 +1830,48 @@ html[data-theme="light"] .scramble-dash {
   opacity: 0.24;
 }
 
-.hero-title-word .scramble-dash {
-  font-family: var(--font-serif);
-  font-weight: 400;
-  letter-spacing: -0.02em;
-  opacity: 0.26;
+.hero-typing-caret {
+  position: relative;
+  display: inline-block;
+  width: 0;
+  height: 18.2cqw;
+  vertical-align: -0.6cqw;
+  pointer-events: none;
+}
+
+.hero-typing-caret::after {
+  content: "";
+  position: absolute;
+  left: 0.55cqw;
+  top: 0;
+  width: 0.24cqw;
+  height: 100%;
+  background-color: currentColor;
+  opacity: 0.88;
+  transition: opacity 0.28s ease;
+}
+
+.hero-typing-caret.is-blinking::after {
+  animation: heroCaretBlink 0.78s steps(1, end) infinite;
+}
+
+.hero-typing-caret.is-fading::after {
+  animation: none;
+  opacity: 0;
+}
+
+@keyframes heroCaretBlink {
+  0%, 49% {
+    opacity: 0.88;
+  }
+
+  50%, 100% {
+    opacity: 0;
+  }
 }
 
 .hero-title-copy {
-  transition: opacity 0.26s ease;
+  transition: opacity 0.28s ease;
 }
 
 .h-scroll-hint {

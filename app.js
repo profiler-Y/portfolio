@@ -2105,9 +2105,9 @@
   }
 
   // ------------------------------------------------------------------------
-  // 7c. Synchronized Dual-Layer Text Scramble / Decode Reveal on Hero "Profiler ©"
-  //     (Updates both front unobstructed layer & behind-Moru-glass refracted layer
-  //      with identical glyphs per tick so the split title decodes as one unified word!)
+  // 7c. Synchronized Dual-Layer Typewriter Typing Reveal on Hero "Profiler ©"
+  //     (Types character-by-character across both front unobstructed layer &
+  //      behind-Moru-glass refracted layer with a synced thin editorial caret!)
   // ------------------------------------------------------------------------
   let heroScrambleRaf = null;
   let heroScrambleArmed = false;
@@ -2121,41 +2121,27 @@
     return { words, copies, text };
   }
 
-  function renderHeroScrambleWord(el, text, lockedCount, activeChars) {
-    const total = text.length;
-    if (lockedCount >= total) {
-      renderWithFiLigature(el, text);
-      return;
-    }
-    const lockedStr = text.slice(0, lockedCount);
-    const activeEnd = Math.min(total, lockedCount + activeChars.length);
-    let dashStr = "";
-    for (let i = activeEnd; i < total; i++) {
-      dashStr += /\s/.test(text[i]) ? " " : "–";
-    }
-
+  function renderHeroTypingWord(el, text, typedCount, caretMode) {
+    const typedStr = text.slice(0, typedCount);
     el.textContent = "";
-    if (lockedStr) {
-      if (lockedStr.includes("fi")) {
+    if (typedStr) {
+      if (typedStr.includes("fi")) {
         const frag = document.createElement("span");
         frag.className = "hero-title-word";
-        renderWithFiLigature(frag, lockedStr);
+        renderWithFiLigature(frag, typedStr);
         while (frag.firstChild) el.appendChild(frag.firstChild);
       } else {
-        el.appendChild(document.createTextNode(lockedStr));
+        el.appendChild(document.createTextNode(typedStr));
       }
     }
-    if (activeChars) {
-      const actSpan = document.createElement("span");
-      actSpan.className = "scramble-active";
-      actSpan.textContent = activeChars;
-      el.appendChild(actSpan);
-    }
-    if (dashStr) {
-      const dashSpan = document.createElement("span");
-      dashSpan.className = "scramble-dash";
-      dashSpan.textContent = dashStr;
-      el.appendChild(dashSpan);
+    if (caretMode && caretMode !== "none") {
+      const caret = document.createElement("span");
+      caret.className =
+        "hero-typing-caret" +
+        (caretMode === "blink" ? " is-blinking" : "") +
+        (caretMode === "fade" ? " is-fading" : "");
+      caret.setAttribute("aria-hidden", "true");
+      el.appendChild(caret);
     }
   }
 
@@ -2179,16 +2165,26 @@
       heroScrambleRaf = null;
     }
 
-    const t0 = performance.now();
-    const HOLD_DASH_MS = 110;
-    const DECODE_MS = 740;
-    const TOTAL_MS = HOLD_DASH_MS + DECODE_MS + 60;
-    const TICK_MS = 42;
-    const WAVE = 3;
-    let lastTick = -1;
+    // Natural editorial keystroke cadence (ms per character)
+    const CHAR_RHYTHM = [125, 92, 102, 118, 86, 98, 106, 114];
+    const INITIAL_BLINK_MS = 180;
+    const thresholds = [];
+    let acc = INITIAL_BLINK_MS;
+    for (let i = 0; i < text.length; i++) {
+      acc += CHAR_RHYTHM[i % CHAR_RHYTHM.length];
+      thresholds.push(acc);
+    }
+    const TYPING_END_MS = acc;
+    const CARET_FADE_MS = TYPING_END_MS + 420;
+    const COPY_REVEAL_MS = TYPING_END_MS + 460;
+    const TOTAL_MS = CARET_FADE_MS + 360;
 
-    // Beat 1: Dash placeholders across both split layers simultaneously
-    words.forEach((el) => renderHeroScrambleWord(el, text, 0, ""));
+    const t0 = performance.now();
+    let lastCount = -1;
+    let lastStage = "";
+
+    // Start with blinking thin caret on empty line across both layers
+    words.forEach((el) => renderHeroTypingWord(el, text, 0, "blink"));
     copies.forEach((cp) => { cp.style.opacity = "0"; });
 
     function step(now) {
@@ -2197,30 +2193,35 @@
         return;
       }
       const elapsed = now - t0;
-      const tickIdx = Math.floor(elapsed / TICK_MS);
 
-      if (tickIdx !== lastTick) {
-        lastTick = tickIdx;
-        const total = text.length;
-        if (elapsed < HOLD_DASH_MS) {
-          words.forEach((el) => renderHeroScrambleWord(el, text, 0, ""));
-        } else {
-          const prog = clamp01((elapsed - HOLD_DASH_MS) / DECODE_MS);
-          if (prog >= 1) {
-            words.forEach((el) => renderWithFiLigature(el, text));
-            copies.forEach((cp) => { cp.style.opacity = "1"; });
-          } else {
-            const lockedCount = Math.floor(prog * total);
-            const activeLen = Math.min(WAVE, total - lockedCount);
-            let activeStr = "";
-            for (let i = 0; i < activeLen; i++) {
-              activeStr += pickScrambleGlyph(text[lockedCount + i], false);
-            }
-            words.forEach((el) => renderHeroScrambleWord(el, text, lockedCount, activeStr));
-            const copyOp = smoothstep(0.76, 1.0, prog);
-            copies.forEach((cp) => { cp.style.opacity = copyOp.toFixed(3); });
-          }
-        }
+      let count = 0;
+      while (count < thresholds.length && elapsed >= thresholds[count]) {
+        count++;
+      }
+
+      let stage = "typing";
+      if (elapsed < INITIAL_BLINK_MS) {
+        stage = "init-blink";
+      } else if (elapsed >= CARET_FADE_MS) {
+        stage = "fade";
+      } else if (count >= text.length) {
+        stage = "done-blink";
+      }
+
+      if (count !== lastCount || stage !== lastStage) {
+        lastCount = count;
+        lastStage = stage;
+        const caretMode =
+          stage === "init-blink" || stage === "done-blink"
+            ? "blink"
+            : stage === "fade"
+              ? "fade"
+              : "solid";
+        words.forEach((el) => renderHeroTypingWord(el, text, count, caretMode));
+      }
+
+      if (elapsed >= COPY_REVEAL_MS) {
+        copies.forEach((cp) => { cp.style.opacity = "1"; });
       }
 
       if (elapsed < TOTAL_MS) {
