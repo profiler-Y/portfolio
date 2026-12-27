@@ -20,7 +20,7 @@
   <link rel="preload" as="image" href="assets/hero_glass_light_tall.jpg?v=bottom1" />
   <link rel="preload" as="image" href="assets/lense_top_clear.png?v=opt1" />
 
-  <link rel="stylesheet" href="styles.css?v=wall1" />
+  <link rel="stylesheet" href="styles.css?v=lens_cue1" />
   <script>
     (function () {
       try {
@@ -820,6 +820,16 @@
           </article>
         </div>
 
+        <!-- Right-side Intuitive Scroll Arrow Cue (appears right after Lens "Profiling why we work" text finishes revealing) -->
+        <button type="button" class="lens-next-cue" id="lens-next-cue" aria-label="다음 구간으로 스크롤">
+          <span class="lens-next-label">SCROLL</span>
+          <svg class="lens-next-arrow" viewBox="0 0 88 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <line x1="2" y1="22" x2="84" y2="22" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
+            <path d="M 62 3 C 62 13.5 72 22 84 22" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
+            <path d="M 62 41 C 62 30.5 72 22 84 22" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
+          </svg>
+        </button>
+
         <!-- Orbiting Card Reader Prev/Next Arrow Overlay (visible when a spinning card is clicked) -->
         <div class="orbit-card-nav" id="orbit-card-nav" aria-label="Selected card navigation">
           <button type="button" class="orbit-nav-btn is-prev" id="orbit-nav-prev" aria-label="이전 카드">
@@ -902,7 +912,7 @@
   </div>
 
   <script src="content.js?v=sr_copy2"></script>
-  <script src="app.js?v=wall1"></script>
+  <script src="app.js?v=lens_cue1"></script>
 </body>
 
 </html>

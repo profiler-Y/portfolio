@@ -1938,88 +1938,15 @@ html[data-theme="light"] .scramble-dash {
   }
 }
 
-/* Intuitive Right Scroll Cue appearing after Lens Text Scramble completes */
-.lens-scroll-arrow {
-  position: absolute;
-  right: clamp(24px, 5.8vw, 88px);
-  top: 50%;
-  z-index: 32;
-  display: inline-flex;
-  align-items: center;
-  gap: 14px;
-  padding: 10px 16px 10px 18px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.20);
-  background: rgba(16, 17, 20, 0.56);
-  color: rgba(239, 238, 237, 0.92);
-  cursor: pointer;
-  pointer-events: none;
-  opacity: 0;
-  transform: translate3d(18px, -50%, 0);
-  transition:
-    opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.48s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.22s ease,
-    background-color 0.22s ease;
-  will-change: opacity, transform;
-}
-
-.lens-scroll-arrow.is-visible {
-  opacity: 1;
-  pointer-events: auto;
-  transform: translate3d(0, -50%, 0);
-}
-
-.lens-scroll-arrow:hover {
-  border-color: rgba(255, 255, 255, 0.46);
-  background: rgba(32, 34, 40, 0.78);
-}
-
-.lens-scroll-arrow-label {
-  font-family: var(--font-sans);
-  font-weight: 500;
-  font-size: 10.5px;
-  letter-spacing: 0.22em;
-}
-
-.lens-scroll-arrow-circle {
-  display: inline-flex;
-  align-items: center;
-}
-
-.lens-scroll-arrow-circle svg {
-  width: 44px;
-  height: 22px;
-  display: block;
-  overflow: visible;
-  animation: hArrowFloat 2.0s ease-in-out infinite;
-  animation-play-state: paused;
-}
-
-.lens-scroll-arrow.is-visible .lens-scroll-arrow-circle svg {
-  animation-play-state: running;
-}
-
-html[data-theme="light"] .lens-scroll-arrow {
-  border-color: rgba(0, 0, 0, 0.18);
-  background: rgba(239, 238, 237, 0.84);
-  color: #000000;
-}
-
-html[data-theme="light"] .lens-scroll-arrow:hover {
-  border-color: rgba(0, 0, 0, 0.42);
-  background: #ffffff;
-}
-
-/* 10-Card Self-Profiling 5x2 Grid (with 3D Radial Glass Wheel -> Sequential Unfold stage) */
+/* 8-Card Self-Profiling 4x2 Grid (with 3D Sideways Glass Rack -> Sequential Unfold stage) */
 .self-profiling-grid {
   position: relative;
   z-index: 3;
   overflow: visible;
   display: grid;
-  grid-template-columns: repeat(5, clamp(188px, 14.4vw, 236px));
+  grid-template-columns: repeat(4, clamp(205px, 15.8vw, 262px));
   grid-template-rows: repeat(2, clamp(248px, 34svh, 326px));
-  gap: clamp(10px, 1.05vw, 16px);
+  gap: clamp(12px, 1.2vw, 18px);
   padding-right: clamp(48px, 6.5vw, 110px);
   perspective: 1450px;
   perspective-origin: 50% 50%;
@@ -2077,12 +2004,93 @@ body:not(.is-editing) .profile-card.is-flat-card:hover {
   position: absolute;
   left: 0;
   top: 0;
-  width: clamp(188px, 14.4vw, 236px);
+  width: clamp(205px, 15.8vw, 262px);
   height: clamp(248px, 34svh, 326px);
 }
 
 body.is-editing .profile-card.is-orbit-clone {
   display: none;
+}
+
+/* Right-Side Intuitive Scroll Arrow Cue after Lens Text Reveal */
+.lens-next-cue {
+  position: absolute;
+  right: clamp(22px, 4.4vw, 68px);
+  top: 50%;
+  transform: translate3d(14px, -50%, 0);
+  z-index: 33;
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+  border: none;
+  background: transparent;
+  color: rgba(239, 238, 237, 0.88);
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0.42s ease,
+    color 0.25s ease;
+}
+
+.lens-next-cue.is-visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate3d(0, -50%, 0);
+}
+
+.lens-next-cue:hover {
+  color: #ffffff;
+}
+
+.lens-next-label {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 11px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+
+.lens-next-arrow {
+  width: clamp(54px, 5.2vw, 76px);
+  height: auto;
+  display: block;
+  overflow: visible;
+  animation: lensCueNudge 1.9s ease-in-out infinite;
+  animation-play-state: paused;
+}
+
+.lens-next-cue.is-visible .lens-next-arrow {
+  animation-play-state: running;
+}
+
+@keyframes lensCueNudge {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+
+  50% {
+    transform: translate3d(10px, 0, 0);
+  }
+}
+
+html[data-theme="light"] .lens-next-cue {
+  color: rgba(0, 0, 0, 0.82);
+}
+
+html[data-theme="light"] .lens-next-cue:hover {
+  color: #000000;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lens-next-arrow {
+    animation: none !important;
+  }
 }
 
 /* Prev / Next Arrow Controls for Clicked Orbiting Card */
@@ -2281,11 +2289,10 @@ html[data-theme="light"] .orbit-nav-counter {
   margin: 0;
   font-family: var(--font-sans);
   font-weight: 600;
-  font-size: clamp(13.5px, 1.02vw, 15.5px);
-  line-height: 1.40;
+  font-size: clamp(14px, 1.08vw, 16.5px);
+  line-height: 1.42;
   letter-spacing: -0.025em;
   color: var(--ink-white);
-  white-space: pre-line;
   word-break: keep-all;
 }
 
@@ -2293,11 +2300,10 @@ html[data-theme="light"] .orbit-nav-counter {
   margin: 0;
   font-family: var(--font-sans);
   font-weight: 400;
-  font-size: clamp(10.5px, 0.72vw, 12px);
-  line-height: 1.54;
+  font-size: clamp(11px, 0.76vw, 12.5px);
+  line-height: 1.58;
   letter-spacing: -0.015em;
   color: rgba(207, 211, 216, 0.72);
-  white-space: pre-line;
   word-break: keep-all;
 }
 
@@ -4400,7 +4406,7 @@ body.is-editing .editable-field:focus {
   }
 
   .self-profiling-grid {
-    grid-template-columns: repeat(5, 68vw);
+    grid-template-columns: repeat(4, 68vw);
     grid-template-rows: repeat(2, clamp(205px, 29svh, 248px));
     gap: 12px;
     padding-right: 24px;
