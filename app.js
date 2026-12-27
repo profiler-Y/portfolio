@@ -396,6 +396,11 @@
       card.addEventListener("pointerleave", () => {
         if (cardOrbitState.hoveredIdx === idx) cardOrbitState.hoveredIdx = -1;
       });
+      card.addEventListener("click", (e) => {
+        if (isEditing || cardOrbitState.lastUnfoldProg >= 0.25) return;
+        e.stopPropagation();
+        cardOrbitState.selectedIdx = cardOrbitState.selectedIdx === idx ? -1 : idx;
+      });
       selfProfilingGrid.appendChild(card);
     });
 
@@ -1385,7 +1390,9 @@
   const cardOrbitState = {
     angle: 0,
     hoveredIdx: -1,
+    selectedIdx: -1,
     hoverLifts: [0, 0, 0, 0, 0, 0, 0, 0],
+    selectLifts: [0, 0, 0, 0, 0, 0, 0, 0],
     raf: null,
     lastTime: 0,
     active: false,
@@ -1393,8 +1400,16 @@
     lastUnfoldProg: 1
   };
 
+  // Clicking outside the cards while a card is selected closes the reading focus cleanly
+  document.addEventListener("click", (e) => {
+    if (cardOrbitState.selectedIdx < 0) return;
+    if (e.target && e.target.closest && e.target.closest(".profile-card")) return;
+    cardOrbitState.selectedIdx = -1;
+  });
+
   function stopCardOrbitLoop() {
     cardOrbitState.active = false;
+    cardOrbitState.selectedIdx = -1;
     if (cardOrbitState.raf !== null) {
       cancelAnimationFrame(cardOrbitState.raf);
       cardOrbitState.raf = null;
@@ -1409,18 +1424,29 @@
     const dt = cardOrbitState.lastTime ? Math.min(0.05, (now - cardOrbitState.lastTime) / 1000) : 0.016;
     cardOrbitState.lastTime = now;
 
-    // Smoothly orbit around center point; slow gently when hovering a card so cursor stays locked on it
-    const baseSpeed = 0.42; // rad/s (~15s full 360° orbit)
-    const speedFactor = cardOrbitState.hoveredIdx >= 0 ? 0.16 : 1.0;
+    // Clear selection automatically once user scrolls to unfold all 8 cards
+    if (cardOrbitState.lastUnfoldProg >= 0.12 && cardOrbitState.selectedIdx >= 0) {
+      cardOrbitState.selectedIdx = -1;
+    }
+
+    // Constant steady radial orbit on hover (NEVER slows on hover); slows smoothly ONLY when a card is clicked to read!
+    const baseSpeed = 0.44; // rad/s
+    const speedFactor = cardOrbitState.selectedIdx >= 0 ? 0.22 : 1.0;
     const unfoldDamp = 1 - smoothstep(0.0, 0.35, cardOrbitState.lastUnfoldProg);
     cardOrbitState.angle += baseSpeed * speedFactor * unfoldDamp * dt;
 
-    // Snappy per-card hover lift spring
+    // Snappy per-card hover lift & click-to-read upright lift springs
     for (let i = 0; i < cardOrbitState.hoverLifts.length; i++) {
-      const target = (cardOrbitState.hoveredIdx === i && cardOrbitState.lastUnfoldProg < 0.25) ? 1 : 0;
-      cardOrbitState.hoverLifts[i] += (target - cardOrbitState.hoverLifts[i]) * Math.min(1, dt * 14);
-      if (Math.abs(target - cardOrbitState.hoverLifts[i]) < 0.002) {
-        cardOrbitState.hoverLifts[i] = target;
+      const hoverTarget = (cardOrbitState.hoveredIdx === i && cardOrbitState.selectedIdx !== i && cardOrbitState.lastUnfoldProg < 0.20) ? 1 : 0;
+      cardOrbitState.hoverLifts[i] += (hoverTarget - cardOrbitState.hoverLifts[i]) * Math.min(1, dt * 15);
+      if (Math.abs(hoverTarget - cardOrbitState.hoverLifts[i]) < 0.002) {
+        cardOrbitState.hoverLifts[i] = hoverTarget;
+      }
+
+      const selTarget = (cardOrbitState.selectedIdx === i && cardOrbitState.lastUnfoldProg < 0.12) ? 1 : 0;
+      cardOrbitState.selectLifts[i] += (selTarget - cardOrbitState.selectLifts[i]) * Math.min(1, dt * 10);
+      if (Math.abs(selTarget - cardOrbitState.selectLifts[i]) < 0.002) {
+        cardOrbitState.selectLifts[i] = selTarget;
       }
     }
 
@@ -1438,14 +1464,14 @@
   }
 
   function wrapAngle180(deg) {
-    let a = ((deg + 180) % 360 + 360) % 360 - 180;
-    return a;
+    return ((deg + 180) % 360 + 360) % 360 - 180;
   }
 
   function renderOrbitingCards(cardUnfoldProg) {
     if (!packMetrics.ready) return;
     const { cardsCenterX, cardsCenterY, orbitRx, orbitRz, cards } = packMetrics;
     const total = cards.length || 8;
+    const hasSelected = cardOrbitState.selectedIdx >= 0 && cardUnfoldProg < 0.12;
 
     cards.forEach((c) => {
       const u = clamp01((cardUnfoldProg - c.unfoldStart) / c.unfoldDur);
@@ -1457,30 +1483,45 @@
         c.el.style.pointerEvents = "auto";
         c.el.style.setProperty("--stand", "0");
         c.el.style.setProperty("--unfold-glow", "0");
-        c.el.classList.remove("is-unfolding", "is-orbit-hovered");
+        c.el.classList.remove("is-unfolding", "is-orbit-hovered", "is-orbit-selected");
         c.el.classList.add("is-flat-card");
         return;
       }
 
       c.el.classList.remove("is-flat-card");
 
+      // True 3D Radial Spoke Wheel around central vertical axis (matches radial fan-wheel silhouette!)
+      // Each card radiates outward from center hub: front/back slice edge-on through V-corridor, sides angle cleanly!
       const theta = (c.idx / total) * Math.PI * 2 + cardOrbitState.angle;
       const sinT = Math.sin(theta);
       const cosT = Math.cos(theta);
-      const frontFactor = (cosT + 1) * 0.5; // 0 (back of ring) -> 1 (front of ring)
+      const frontFactor = (cosT + 1) * 0.5; // 0 (back) -> 1 (front)
 
-      // 3D circular orbital coordinates around central pivot (cardsCenterX, cardsCenterY)
       const hoverL = cardOrbitState.hoverLifts[c.idx] || 0;
-      const orbitX = cardsCenterX + sinT * orbitRx;
-      const orbitY = cardsCenterY + cosT * 18 - hoverL * 58;
-      const orbitZ = cosT * orbitRz - 36 + hoverL * 56;
+      const selL = cardOrbitState.selectLifts[c.idx] || 0;
+      const selEase = 1 - Math.pow(1 - selL, 3);
 
-      // Shortest signed Y-angle so cards smoothly face outward around the ring AND never over-spin on unfold
-      const rawDeg = wrapAngle180((theta * 180) / Math.PI);
-      const orbitRotY = rawDeg * (1 - hoverL * 0.42);
-      const orbitRotX = 5.5 * (1 - hoverL * 0.7);
-      const orbitScale = (0.82 + frontFactor * 0.24) * c.orbitBaseScale + hoverL * 0.08;
-      const orbitOp = Math.min(1, 0.46 + frontFactor * 0.54 + hoverL * 0.50);
+      // Base radial spoke position around central hub
+      const rawOrbitX = cardsCenterX + sinT * orbitRx;
+      const rawOrbitY = cardsCenterY + cosT * 12 - hoverL * 38;
+      const rawOrbitZ = cosT * orbitRz - 32 + hoverL * 28;
+      const rawRotY = wrapAngle180((theta * 180) / Math.PI - 90);
+      const rawRotX = 4.5 * (1 - hoverL * 0.35);
+      const rawScale = (0.86 + frontFactor * 0.22) * c.orbitBaseScale + hoverL * 0.04;
+      const dimOthers = hasSelected && cardOrbitState.selectedIdx !== c.idx ? 0.68 : 1.0;
+      const rawOp = Math.min(1, (0.58 + frontFactor * 0.42 + hoverL * 0.25) * dimOthers);
+
+      // When clicked (selEase: 0 -> 1): card rises straight UP above hub & turns squarely face-forward (0deg) to read!
+      const readX = cardsCenterX;
+      const readY = cardsCenterY - 52;
+      const readZ = orbitRz + 165;
+      const orbitX = rawOrbitX + (readX - rawOrbitX) * selEase;
+      const orbitY = rawOrbitY + (readY - rawOrbitY) * selEase;
+      const orbitZ = rawOrbitZ + (readZ - rawOrbitZ) * selEase;
+      const orbitRotY = rawRotY * (1 - selEase);
+      const orbitRotX = rawRotX * (1 - selEase);
+      const orbitScale = rawScale + (1.16 - rawScale) * selEase;
+      const orbitOp = rawOp + (1 - rawOp) * selEase;
 
       const easePos = 1 - Math.pow(1 - u, 3);
       const easeRot = easeInOutCubic(u);
@@ -1497,9 +1538,10 @@
       const scale = 1 + (orbitScale - 1) * invPos + swingArc * 0.03;
       const op = 1 + (orbitOp - 1) * invPos;
 
-      // Stand glass-rim intensity peaks when card is viewed edge-on around the ring
-      const edgeFactor = Math.min(1, Math.abs(sinT) * 1.15) * invRot;
-      const desiredSide = sinT <= 0 ? "left" : "right";
+      // Stand frosted-glass rim intensity peaks on radial blades and vanishes cleanly when clicked upright or unfolded
+      const bladeEdge = Math.min(1, Math.abs(Math.sin(orbitRotY * Math.PI / 180)) * 1.12);
+      const edgeFactor = bladeEdge * invRot * (1 - selEase);
+      const desiredSide = orbitRotY >= 0 ? "left" : "right";
       if (c.el.dataset.rackSide !== desiredSide) {
         c.el.dataset.rackSide = desiredSide;
       }
@@ -1510,14 +1552,17 @@
         `scale(${scale.toFixed(4)})`;
       c.el.style.opacity = op.toFixed(4);
       const baseZ = Math.round(frontFactor * 80) + 1;
-      c.el.style.zIndex = hoverL > 0.08
-        ? String(150 + Math.round(hoverL * 20))
-        : (u > 0.005 ? String(100 + c.idx) : String(baseZ));
+      c.el.style.zIndex = selL > 0.05
+        ? String(210 + Math.round(selL * 30))
+        : (hoverL > 0.12
+          ? String(130 + Math.round(hoverL * 20))
+          : (u > 0.005 ? String(100 + c.idx) : String(baseZ)));
       c.el.style.pointerEvents = "auto";
       c.el.style.setProperty("--stand", edgeFactor.toFixed(4));
-      c.el.style.setProperty("--unfold-glow", swingArc.toFixed(4));
+      c.el.style.setProperty("--unfold-glow", Math.max(swingArc, selEase * 0.65).toFixed(4));
       c.el.classList.toggle("is-unfolding", u > 0.01 && u < 0.96);
-      c.el.classList.toggle("is-orbit-hovered", hoverL > 0.15);
+      c.el.classList.toggle("is-orbit-hovered", hoverL > 0.15 && selL <= 0.05);
+      c.el.classList.toggle("is-orbit-selected", selL > 0.15);
     });
   }
 
@@ -1581,10 +1626,10 @@
     // Pin horizontalTrack right when the 8-card block centers dead-center in the viewport
     const cardsPinOffset = Math.max(0, Math.min(trackDist, cardsCenterX + vw * 0.5));
 
-    // 3D Circular Orbital Ring radii around central pivot
-    const orbitRx = Math.min(vw * 0.33, cardsBlockW * 0.40);
-    const orbitRz = Math.min(vw * 0.22, 275);
-    const orbitBaseScale = vw <= 640 ? 0.86 : 1.04;
+    // 3D Radial Spoke Wheel radii around central vertical hub
+    const orbitRx = Math.min(vw * 0.28, cardsBlockW * 0.34);
+    const orbitRz = Math.min(vw * 0.20, 235);
+    const orbitBaseScale = vw <= 640 ? 0.88 : 1.06;
 
     const cards = cardEls.map((el, idx) => {
       const r = rawRects[idx];
@@ -1690,7 +1735,7 @@
         el.style.pointerEvents = "auto";
         el.style.setProperty("--stand", "0");
         el.style.setProperty("--unfold-glow", "0");
-        el.classList.remove("is-unfolding", "is-orbit-hovered");
+        el.classList.remove("is-unfolding", "is-orbit-hovered", "is-orbit-selected");
         el.classList.add("is-flat-card");
       });
       if (folderEl) {
@@ -1730,8 +1775,7 @@
       c.el.style.zIndex = "";
       c.el.style.setProperty("--stand", "0");
       c.el.style.setProperty("--unfold-glow", "0");
-      c.el.classList.remove("is-unfolding", "is-orbit-hovered");
-
+      c.el.classList.remove("is-unfolding", "is-orbit-hovered", "is-orbit-selected");
       const u = clamp01((packProg - c.start) / c.duration);
 
       if (u <= 0.0005) {
