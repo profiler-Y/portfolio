@@ -147,8 +147,8 @@ window.PORTFOLIO_CONTENT = {
         category: "협업방식",
         juniorKo: "원활한 업무 협조\n이슈 발생 시 상급자 신속 공유 및 조율",
         juniorEn: "Supports smooth collaboration and\nquickly flags and aligns on issues with leadership.",
-        seniorKo: "선제적 이슈 발굴 · 유관부서 협업 개선\n근거 기반 직접 설득 및 조율",
-        seniorEn: "Spots issues early, improves cross-team work,\nand aligns directly on clear criteria."
+        seniorKo: "유관부서 협업 개선\n근거 기반 직접 설득 및 조율",
+        seniorEn: "Improves cross-team work,\nand aligns directly on clear criteria."
       }
     ]
   },

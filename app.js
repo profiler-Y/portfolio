@@ -56,6 +56,16 @@
   if (content.film && DEFAULT_CONTENT.film) {
     content.film.framePathPattern = DEFAULT_CONTENT.film.framePathPattern;
   }
+  // Ensure removed "선제적 이슈 발굴" / "Spots issues early" copy updates even if older localStorage edits exist
+  if (content.juniorSenior && Array.isArray(content.juniorSenior.rows) && content.juniorSenior.rows[2]) {
+    const r2 = content.juniorSenior.rows[2];
+    if (typeof r2.seniorKo === "string" && r2.seniorKo.includes("선제적 이슈 발굴")) {
+      r2.seniorKo = DEFAULT_CONTENT.juniorSenior.rows[2].seniorKo;
+    }
+    if (typeof r2.seniorEn === "string" && r2.seniorEn.includes("Spots issues early")) {
+      r2.seniorEn = DEFAULT_CONTENT.juniorSenior.rows[2].seniorEn;
+    }
+  }
 
   // DOM References
   const siteHeader = document.getElementById("site-header");
