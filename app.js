@@ -56,14 +56,26 @@
   if (content.film && DEFAULT_CONTENT.film) {
     content.film.framePathPattern = DEFAULT_CONTENT.film.framePathPattern;
   }
-  // Ensure removed "선제적 이슈 발굴" / "Spots issues early" copy updates even if older localStorage edits exist
-  if (content.juniorSenior && Array.isArray(content.juniorSenior.rows) && content.juniorSenior.rows[2]) {
-    const r2 = content.juniorSenior.rows[2];
-    if (typeof r2.seniorKo === "string" && r2.seniorKo.includes("선제적 이슈 발굴")) {
-      r2.seniorKo = DEFAULT_CONTENT.juniorSenior.rows[2].seniorKo;
+  // Ensure removed Senior copy edits & highlight removal update even if older localStorage edits exist
+  if (content.juniorSenior && Array.isArray(content.juniorSenior.rows)) {
+    const r1 = content.juniorSenior.rows[1];
+    if (r1) {
+      if (typeof r1.seniorKo === "string" && r1.seniorKo.includes("과제 발굴")) {
+        r1.seniorKo = DEFAULT_CONTENT.juniorSenior.rows[1].seniorKo;
+      }
+      if (typeof r1.seniorEn === "string" && r1.seniorEn.includes("uncover new initiatives")) {
+        r1.seniorEn = DEFAULT_CONTENT.juniorSenior.rows[1].seniorEn;
+      }
+      delete r1.seniorHighlight;
     }
-    if (typeof r2.seniorEn === "string" && r2.seniorEn.includes("Spots issues early")) {
-      r2.seniorEn = DEFAULT_CONTENT.juniorSenior.rows[2].seniorEn;
+    const r2 = content.juniorSenior.rows[2];
+    if (r2) {
+      if (typeof r2.seniorKo === "string" && r2.seniorKo.includes("선제적 이슈 발굴")) {
+        r2.seniorKo = DEFAULT_CONTENT.juniorSenior.rows[2].seniorKo;
+      }
+      if (typeof r2.seniorEn === "string" && r2.seniorEn.includes("Spots issues early")) {
+        r2.seniorEn = DEFAULT_CONTENT.juniorSenior.rows[2].seniorEn;
+      }
     }
   }
 
@@ -1380,6 +1392,7 @@
     orbitCenterX: 0,
     cardsStartX: 460,
     cardsPinOffset: 0,
+    whaCenterOffset: 0,
     cardsCenterX: 0,
     cardsCenterY: 0,
     orbitRx: 380,
@@ -1626,6 +1639,12 @@
     // Pin horizontalTrack right when the 8-card block centers dead-center in the viewport
     const cardsPinOffset = Math.max(0, Math.min(trackDist, cardsCenterX + vw * 0.5));
 
+    // Measure exact Why -> How -> Archive center so 1 scroll sweeps all 8 cards into Self-Profiling folder & centers WHA!
+    const whaSlideEl = document.getElementById("why-how-archive");
+    const whaRect = whaSlideEl ? whaSlideEl.getBoundingClientRect() : folderRect;
+    const whaCenterX = (whaRect.left - trackRect.left) + whaRect.width * 0.5;
+    const whaCenterOffset = Math.max(cardsPinOffset, Math.min(trackDist, whaCenterX + vw * 0.5));
+
     // 3D Radial Spoke Wheel radii around central vertical hub
     const orbitRx = Math.min(vw * 0.28, cardsBlockW * 0.34);
     const orbitRz = Math.min(vw * 0.20, 235);
@@ -1671,6 +1690,7 @@
       orbitCenterX,
       cardsStartX,
       cardsPinOffset,
+      whaCenterOffset,
       cardsCenterX,
       cardsCenterY,
       orbitRx,
@@ -2635,6 +2655,17 @@
     magState.inHorizontal = hOffset > 20 && !inPerformance;
     syncMagnifierVisibility();
 
+    // Trigger slot-machine KPI number roll (4, 473, 15) inside embedded Performance dashboard right as it enters view!
+    if (performanceIframe && performanceIframe.contentWindow) {
+      if (inPerformance && !kpiSlotRolled) {
+        kpiSlotRolled = true;
+        performanceIframe.contentWindow.postMessage({ type: "cnp-parent-kpi-roll" }, "*");
+      } else if ((window.scrollY + vh) < (layoutCache.perfTop - vh * 0.65) && kpiSlotRolled) {
+        kpiSlotRolled = false;
+        performanceIframe.contentWindow.postMessage({ type: "cnp-parent-kpi-reset" }, "*");
+      }
+    }
+
     // Animate the 8 Self-Profiling cards: 3D sideways rack -> sequential 1..8 unfold -> tuck into Self-Profiling folder
     updateCardsIntoFolder(hTrackOffset, cardUnfoldProg);
 
@@ -2718,6 +2749,7 @@
   }
 
   let rafId = null;
+  let kpiSlotRolled = false;
 
   // ------------------------------------------------------------------------
   // 6b. One-Scroll Cinematic Stage Controller
@@ -2725,8 +2757,9 @@
   //     Stop 1 (0.568): Eye-Level floor landing (1 downward scroll from Hero)
   //     Stop 2 (0.910): 90° Overhead Top-View prism lens (1 fast downward scroll from floor landing!)
   //     Stop 3 (lensFocusPx): "Profiling why we work" swoops dead-center into lens at 3x size in 1 scroll!
-  //     Stop 4 (cardsRackPx): 8 cards lined up sideways dead-center in 3D frosted-glass rack!
+  //     Stop 4 (cardsRackPx): 8 cards orbiting dead-center in 3D radial spoke wheel!
   //     Stop 5 (cardsUnfoldEndPx): All 8 cards cascade open sequentially (1 -> 8) in ONE single scroll!
+  //     Stop 6 (whyHowCenterPx): All 8 cards sweep into Self-Profiling folder & center Why -> How -> Archive in 1 scroll!
   // ------------------------------------------------------------------------
   const DROP_LAND_VPROG = 0.568;
   const TOP_VIEW_VPROG = 0.910;
@@ -2759,6 +2792,11 @@
   function getCardsUnfoldEndPx() {
     if (!packMetrics.ready || cardsUnfoldDist <= 0) return getLensFocusPx();
     return verticalDist + packMetrics.cardsPinOffset + cardsUnfoldDist;
+  }
+
+  function getWhyHowCenterPx() {
+    if (!packMetrics.ready || !packMetrics.whaCenterOffset) return getCardsUnfoldEndPx();
+    return verticalDist + cardsUnfoldDist + packMetrics.whaCenterOffset;
   }
 
   function evalWinaidDropCurve(t) {
@@ -2818,6 +2856,7 @@
     const focusPx = getLensFocusPx();
     const rackPx = getCardsRackPx();
     const unfoldEndPx = getCardsUnfoldEndPx();
+    const whyHowPx = getWhyHowCenterPx();
 
     let toPx = landPx;
     let toV = DROP_LAND_VPROG;
@@ -2837,11 +2876,19 @@
     } else if (resolvedMode === "cards-rack") {
       toPx = rackPx;
       toV = 1;
-      duration = 640; // Single scroll gliding the 8 sideways-queued 3D glass cards dead-center!
+      duration = 640; // Single scroll gliding the 8 orbiting 3D glass cards dead-center!
     } else if (resolvedMode === "cards-unfold") {
       toPx = unfoldEndPx;
       toV = 1;
       duration = 920; // Single scroll cascading all 8 cards open sequentially (1 -> 8) into 4x2 grid!
+    } else if (resolvedMode === "why-how") {
+      toPx = whyHowPx;
+      toV = 1;
+      duration = 920; // Single scroll sweeping all 8 cards into Self-Profiling folder & centering Why -> How -> Archive!
+    } else if (resolvedMode === "back-to-unfolded") {
+      toPx = unfoldEndPx;
+      toV = 1;
+      duration = 820; // Single upward scroll pulling all 8 cards cleanly back out into 4x2 grid!
     } else if (resolvedMode === "back-to-rack") {
       toPx = rackPx;
       toV = 1;
@@ -2909,7 +2956,7 @@
         dropAnim.mode = "";
         dropAnim.raf = null;
         // Brief guard so lingering trackpad inertia from the same flick doesn't overshoot the stop
-        const guardMs = (finishedMode === "cards-rack" || finishedMode === "cards-unfold") ? 280 : 240;
+        const guardMs = (finishedMode === "cards-rack" || finishedMode === "cards-unfold" || finishedMode === "why-how") ? 280 : 240;
         dropAnim.cooldownUntil = performance.now() + guardMs;
       }
     };
@@ -2926,6 +2973,7 @@
     const hasCardRack = packMetrics.ready && cardsUnfoldDist > 0;
     const rackPx = getCardsRackPx();
     const unfoldEndPx = getCardsUnfoldEndPx();
+    const whyHowPx = getWhyHowCenterPx();
 
     if (dir === "down") {
       // 1) Before floor landing -> one-scroll drop straight to floor landing!
@@ -2943,18 +2991,28 @@
         triggerOneScrollDrop("lens-focus");
         return true;
       }
-      // 4) At Lens Focus -> one single scroll gliding the 8 sideways-lined 3D cards dead-center!
+      // 4) At Lens Focus -> one single scroll gliding the 8 orbiting 3D cards dead-center!
       if (hasCardRack && scrollPx < rackPx - 28) {
         triggerOneScrollDrop("cards-rack");
         return true;
       }
-      // 5) At 3D Sideways Card Rack -> ONE single scroll unfolds all 8 cards sequentially (1 -> 8) into 4x2 grid!
+      // 5) At 3D Orbiting Cards -> ONE single scroll unfolds all 8 cards sequentially (1 -> 8) into 4x2 grid!
       if (hasCardRack && scrollPx < unfoldEndPx - 28) {
         triggerOneScrollDrop("cards-unfold");
         return true;
       }
+      // 6) At Unfolded 8 Cards -> ONE single scroll packs all 8 cards into Self-Profiling folder & centers Why -> How -> Archive!
+      if (hasCardRack && whyHowPx > unfoldEndPx + 60 && scrollPx < whyHowPx - 28) {
+        triggerOneScrollDrop("why-how");
+        return true;
+      }
     } else if (dir === "up") {
-      // 1) At unfolded 8-card grid -> one single upward scroll folds all 8 cards back into 3D sideways rack!
+      // 1) At Why -> How -> Archive (or mid-pack) -> one single upward scroll pulls 8 cards back out into 4x2 grid!
+      if (hasCardRack && whyHowPx > unfoldEndPx + 60 && scrollPx > unfoldEndPx + 36 && scrollPx <= whyHowPx + 48) {
+        triggerOneScrollDrop("back-to-unfolded");
+        return true;
+      }
+      // 2) At unfolded 8-card grid -> one single upward scroll folds all 8 cards back into 3D orbit!
       if (hasCardRack && scrollPx > rackPx + 36 && scrollPx <= unfoldEndPx + 48) {
         triggerOneScrollDrop("back-to-rack");
         return true;
@@ -3148,6 +3206,9 @@
       if (performanceIframe.contentWindow) {
         performanceIframe.contentWindow.postMessage({ type: "cnp-dashboard-ping" }, "*");
         syncThemeToIframe(currentTheme);
+        if (kpiSlotRolled) {
+          performanceIframe.contentWindow.postMessage({ type: "cnp-parent-kpi-roll" }, "*");
+        }
       }
     });
   }
