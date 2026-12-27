@@ -1811,13 +1811,13 @@
     const seniorCenterX = (seniorRect.left - trackRect.left) + seniorRect.width * 0.5;
     const seniorCenterOffset = Math.max(whaCenterOffset, Math.min(trackDist, seniorCenterX + vw * 0.5));
 
-    // 3D Radial Spoke Wheel radii around central vertical hub (24 dense glass blades!)
+    // 3D Radial Spoke Wheel radii around central vertical hub (30 dense glass blades!)
     const orbitRx = Math.min(vw * 0.30, cardsBlockW * 0.36);
     const orbitRz = Math.min(vw * 0.22, 255);
-    const orbitBaseScale = vw <= 640 ? 0.86 : 1.02;
+    const orbitBaseScale = vw <= 640 ? 1.0 : 1.02;
 
     const baseCount = (content.selfProfiling && content.selfProfiling.length) || 10;
-    const cols = Math.max(1, Math.ceil(baseCount / 2));
+    const cols = vw <= 640 ? 2 : Math.max(1, Math.ceil(baseCount / 2));
 
     const cards = cardEls.map((el, idx) => {
       const isClone = el.classList.contains("is-orbit-clone");
