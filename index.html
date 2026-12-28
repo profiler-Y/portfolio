@@ -21,6 +21,32 @@
   <link rel="preload" as="image" href="assets/lense_top_clear.png?v=opt1" />
 
   <link rel="stylesheet" href="styles.css?v=particles1" />
+  <style>
+    .eb-dive-runway {
+      position: relative;
+      height: 120vh;
+      pointer-events: none;
+    }
+    .sticky-stage.is-eb-diving {
+      position: fixed !important;
+      inset: 0 !important;
+      width: 100% !important;
+      height: 100vh !important;
+      overflow: hidden !important;
+      z-index: 25 !important;
+    }
+    .sticky-stage.is-eb-diving .evidence-panel {
+      will-change: transform, filter;
+    }
+    .perf-profile.is-eb-entering {
+      will-change: transform, opacity;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .eb-dive-runway {
+        height: 0;
+      }
+    }
+  </style>
   <script>
     (function () {
       try {
@@ -869,6 +895,8 @@
       </div>
     </section>
 
+    <section class="eb-dive-runway" id="eb-dive-runway" aria-hidden="true"></section>
+
     <!-- 001 Performance — Profile Page (PROFILE · 경력 · 수상실적) -->
     <section class="perf-profile" id="performance" aria-label="001 Performance — Profile">
       <h2 class="perf-profile-title">
@@ -967,6 +995,156 @@
 
   <script src="content.js?v=particles1"></script>
   <script src="app.js?v=particles1"></script>
+  <script>
+    (function () {
+      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        return;
+      }
+
+      var heroRunway = document.getElementById("hero-runway");
+      var stickyStage = document.getElementById("sticky-stage");
+      var evidenceBoard = document.getElementById("evidence-board");
+      var photo001 = document.querySelector(".eb-photo-001");
+      var perfVideo = document.getElementById("eb-perf-video");
+      var pin001 = document.querySelector(".eb-pin-001");
+      var diveRunway = document.getElementById("eb-dive-runway");
+      var performanceEl = document.getElementById("performance");
+
+      if (!heroRunway || !stickyStage || !evidenceBoard || !photo001 || !diveRunway || !performanceEl) {
+        return;
+      }
+
+      var cached = null;
+      var rafId = 0;
+
+      function clamp(value, min, max) {
+        return value < min ? min : (value > max ? max : value);
+      }
+
+      function measureTarget() {
+        evidenceBoard.style.transform = "";
+        evidenceBoard.style.transformOrigin = "";
+        var bRect = evidenceBoard.getBoundingClientRect();
+        var pRect = photo001.getBoundingClientRect();
+        var pw = pRect.width;
+        var ph = pRect.height;
+        if (pw <= 10 || ph <= 10) {
+          return null;
+        }
+        var rotDeg = 0;
+        var transformVal = window.getComputedStyle(photo001).transform;
+        if (transformVal && transformVal !== "none") {
+          var match = transformVal.match(/matrix\(([^)]+)\)/);
+          if (match) {
+            var parts = match[1].split(",");
+            var a = parseFloat(parts[0]);
+            var b = parseFloat(parts[1]);
+            if (!isNaN(a) && !isNaN(b)) {
+              rotDeg = Math.atan2(b, a) * 180 / Math.PI;
+            }
+          }
+        }
+        var ox = (pRect.left + pw / 2) - bRect.left;
+        var oy = (pRect.top + ph / 2) - bRect.top;
+        return {
+          ox: ox,
+          oy: oy,
+          px: bRect.left + ox,
+          py: bRect.top + oy,
+          pw: pw,
+          ph: ph,
+          rotDeg: rotDeg
+        };
+      }
+
+      function resetStyles() {
+        stickyStage.classList.remove("is-eb-diving");
+        stickyStage.style.opacity = "";
+        stickyStage.style.pointerEvents = "";
+        evidenceBoard.style.transform = "";
+        evidenceBoard.style.transformOrigin = "";
+        evidenceBoard.style.filter = "";
+        if (pin001) {
+          pin001.style.opacity = "";
+        }
+        performanceEl.classList.remove("is-eb-entering");
+        performanceEl.style.opacity = "";
+        performanceEl.style.transform = "";
+      }
+
+      function update() {
+        rafId = 0;
+        var vh = window.innerHeight;
+        var vw = window.innerWidth;
+        var diveStart = heroRunway.offsetTop + heroRunway.offsetHeight - vh;
+        var perfTop = performanceEl.offsetTop;
+        var totalSpan = Math.max(1, perfTop - diveStart);
+        var t = (window.scrollY - diveStart) / totalSpan;
+
+        if (t <= 0 || t >= 1) {
+          resetStyles();
+          return;
+        }
+
+        stickyStage.classList.add("is-eb-diving");
+
+        if (perfVideo && perfVideo.paused) {
+          perfVideo.play().catch(function () {});
+        }
+
+        if (!cached) {
+          cached = measureTarget();
+        }
+        if (!cached) {
+          return;
+        }
+
+        var coverScale = Math.max(vw / cached.pw, vh / cached.ph) * 1.55;
+        var u = clamp(t / 0.62, 0, 1);
+        var moveEase = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+        var zoomEase = Math.pow(u, 1.55);
+        var extra = t > 0.62 ? (t - 0.62) / 0.38 : 0;
+        var scale = Math.pow(coverScale, zoomEase) * (1 + 0.16 * extra);
+        var tx = (vw / 2 - cached.px) * moveEase;
+        var ty = (vh / 2 - cached.py) * moveEase;
+        var rot = -cached.rotDeg * moveEase;
+
+        evidenceBoard.style.transformOrigin = cached.ox + "px " + cached.oy + "px";
+        evidenceBoard.style.transform = "translate3d(" + tx.toFixed(2) + "px, " + ty.toFixed(2) + "px, 0) rotate(" + rot.toFixed(3) + "deg) scale(" + scale.toFixed(4) + ")";
+
+        if (pin001) {
+          var pinFade = clamp((u - 0.35) / 0.30, 0, 1);
+          pin001.style.opacity = String(1 - pinFade);
+        }
+
+        var fadeOut = clamp((t - 0.60) / 0.34, 0, 1);
+        var fadeEase = fadeOut * fadeOut * (3 - 2 * fadeOut);
+        stickyStage.style.opacity = String(1 - fadeEase);
+        stickyStage.style.pointerEvents = fadeOut > 0.05 ? "none" : "";
+        evidenceBoard.style.filter = fadeOut > 0 ? "blur(" + (fadeEase * 8).toFixed(2) + "px)" : "";
+
+        var perfIn = clamp((t - 0.56) / 0.40, 0, 1);
+        var perfEase = 1 - Math.pow(1 - perfIn, 3);
+        performanceEl.classList.add("is-eb-entering");
+        performanceEl.style.opacity = String(perfEase);
+        performanceEl.style.transform = "translate3d(0, " + ((1 - perfEase) * 28).toFixed(2) + "px, 0) scale(" + (0.965 + 0.035 * perfEase).toFixed(4) + ")";
+      }
+
+      function scheduleUpdate() {
+        if (!rafId) {
+          rafId = window.requestAnimationFrame(update);
+        }
+      }
+
+      window.addEventListener("scroll", scheduleUpdate, { passive: true });
+      window.addEventListener("resize", function () {
+        cached = null;
+        scheduleUpdate();
+      }, { passive: true });
+
+      update();
+    })();
+  </script>
 </body>
 
 </html>
