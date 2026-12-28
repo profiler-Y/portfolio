@@ -488,7 +488,7 @@
       card.addEventListener("click", (e) => {
         if (isEditing || cardOrbitState.lastUnfoldProg >= 0.25) return;
         e.stopPropagation();
-        launchLeadCardUnfold(contentIdx, 300);
+        launchLeadCardUnfold(contentIdx, 360);
       });
       selfProfilingGrid.appendChild(card);
     }
@@ -2159,6 +2159,8 @@
     selectedIdx: -1,
     leadIdx: -1,
     leadLift: 0,
+    leadStartTime: 0,
+    leadRiseMs: 430,
     hoverLifts: new Array(30).fill(0),
     selectLifts: new Array(30).fill(0),
     raf: null,
@@ -2205,10 +2207,13 @@
       triggerOneScrollDrop("cards-unfold");
       return;
     }
+    const dur = riseMs || 430;
     cardOrbitState.leadIdx = typeof preferredIdx === "number" && preferredIdx >= 0
       ? preferredIdx
       : pickFrontmostPrimaryCard();
     cardOrbitState.leadLift = 0;
+    cardOrbitState.leadStartTime = performance.now();
+    cardOrbitState.leadRiseMs = dur;
     ensureCardOrbitLoop();
     cardOrbitState.leadUnfoldTimer = setTimeout(() => {
       cardOrbitState.leadUnfoldTimer = null;
@@ -2216,7 +2221,7 @@
       if (cardOrbitState.lastUnfoldProg < 0.12 && cardOrbitState.active) {
         triggerOneScrollDrop("cards-unfold");
       }
-    }, riseMs || 460);
+    }, dur);
   }
 
   function scheduleAutoCardUnfold(delayMs) {
@@ -2227,11 +2232,11 @@
     cardOrbitState.autoUnfoldTimer = setTimeout(() => {
       cardOrbitState.autoUnfoldTimer = null;
       if (isEditing || reducedMotion || dropAnim.active) return;
-      if (cardOrbitState.selectedIdx >= 0) return; // User clicked a card to read — don't interrupt!
+      if (cardOrbitState.selectedIdx >= 0) return;
       if (cardOrbitState.lastUnfoldProg < 0.08 && cardOrbitState.active) {
-        launchLeadCardUnfold(-1, 460);
+        launchLeadCardUnfold(-1, 430);
       }
-    }, delayMs || 500);
+    }, delayMs || 460);
   }
 
   function syncOrbitNavUI() {
@@ -2303,18 +2308,19 @@
       selectOrbitCard(-1);
     }
 
-    // Smooth lead-card upward rise right before unfolding (1 card lifts straight up out of the spinning wheel!)
+    // Crisp time-locked lead-card upward rise right before all 10 cards burst open!
     if (cardOrbitState.leadIdx >= 0 && cardOrbitState.lastUnfoldProg < 0.995) {
-      cardOrbitState.leadLift += (1 - cardOrbitState.leadLift) * Math.min(1, dt * 8.2);
-      if (1 - cardOrbitState.leadLift < 0.002) cardOrbitState.leadLift = 1;
+      const elapsedLead = Math.max(0, now - cardOrbitState.leadStartTime);
+      const rawLead = clamp01(elapsedLead / Math.max(120, cardOrbitState.leadRiseMs));
+      cardOrbitState.leadLift = rawLead;
     } else if (cardOrbitState.leadLift > 0) {
       cardOrbitState.leadLift = 0;
       cardOrbitState.leadIdx = -1;
     }
 
-    // Poised, refined radial turbine spin on hover (NEVER slows on hover); eases slightly as lead card lifts upward!
-    const baseSpeed = 0.68; // rad/s (~9.2s full 360° orbit — slightly calmer & smoother!)
-    const leadDamp = 1 - 0.50 * cardOrbitState.leadLift;
+    // Poised, refined radial turbine spin on hover; gently slows as the lead card shoots straight up!
+    const baseSpeed = 0.72;
+    const leadDamp = 1 - 0.65 * cardOrbitState.leadLift;
     const speedFactor = cardOrbitState.selectedIdx >= 0 ? 0.16 : leadDamp;
     const unfoldDamp = 1 - smoothstep(0.0, 0.35, cardOrbitState.lastUnfoldProg);
     cardOrbitState.angle += baseSpeed * speedFactor * unfoldDamp * dt;
@@ -2360,13 +2366,16 @@
   function renderOrbitingCards(cardUnfoldProg) {
     if (!packMetrics.ready) return;
     const { cardsCenterX, cardsCenterY, orbitRx, orbitRz, cards } = packMetrics;
-    const total = cards.length || 24;
+    const total = cards.length || 30;
     const hasSelected = cardOrbitState.selectedIdx >= 0 && cardUnfoldProg < 0.12;
+    const globalLeadEase = (cardOrbitState.leadIdx >= 0 && cardOrbitState.leadLift > 0.001)
+      ? (1 - Math.pow(1 - cardOrbitState.leadLift, 3.2))
+      : 0;
 
     cards.forEach((c) => {
-      // Orbit-only clones (indices 8..23) gracefully fade out as the 8 primary cards unfold into the 4x2 grid
+      // Orbit-only clones gracefully fade out rapidly as all 10 primary cards burst open
       if (c.isClone) {
-        const fadeOut = smoothstep(0.02, 0.36, cardUnfoldProg);
+        const fadeOut = smoothstep(0.0, 0.24, cardUnfoldProg);
         if (fadeOut >= 0.995) {
           c.el.style.opacity = "0";
           c.el.style.visibility = "hidden";
@@ -2385,12 +2394,14 @@
         const selEase = 1 - Math.pow(1 - selL, 3);
 
         const rawOrbitX = cardsCenterX + sinT * orbitRx;
-        const rawOrbitY = cardsCenterY + cosT * 12 - hoverL * 38;
-        const rawOrbitZ = cosT * orbitRz - 32 + hoverL * 28;
+        const rawOrbitY = cardsCenterY + cosT * 12 - hoverL * 38 + globalLeadEase * 22;
+        const rawOrbitZ = cosT * orbitRz - 32 + hoverL * 28 - globalLeadEase * 24;
         const rawRotY = wrapAngle180((theta * 180) / Math.PI - 90);
         const rawRotX = 4.5 * (1 - hoverL * 0.35);
         const rawScale = (0.84 + frontFactor * 0.22) * c.orbitBaseScale + hoverL * 0.04;
-        const dimOthers = hasSelected && cardOrbitState.selectedIdx !== c.idx ? 0.56 : 1.0;
+        const dimOthers = hasSelected && cardOrbitState.selectedIdx !== c.idx
+          ? 0.56
+          : (1 - globalLeadEase * 0.38);
         const rawOp = Math.min(1, (0.50 + frontFactor * 0.50 + hoverL * 0.25) * dimOthers);
 
         const readX = cardsCenterX;
@@ -2426,8 +2437,9 @@
         return;
       }
 
-      const isLeadCard = !c.isClone && c.idx === cardOrbitState.leadIdx && cardOrbitState.leadLift > 0.001;
-      const leadEase = isLeadCard ? (1 - Math.pow(1 - cardOrbitState.leadLift, 3)) : 0;
+      const isLeadCard = !c.isClone && c.idx === cardOrbitState.leadIdx && globalLeadEase > 0.001;
+      const leadEase = isLeadCard ? globalLeadEase : 0;
+      const otherLeadDip = (!isLeadCard && globalLeadEase > 0.001) ? globalLeadEase : 0;
       const effUnfoldStart = isLeadCard ? 0.0 : c.unfoldStart;
       const u = clamp01((cardUnfoldProg - effUnfoldStart) / c.unfoldDur);
 
@@ -2458,21 +2470,23 @@
       const selEase = 1 - Math.pow(1 - selL, 3);
 
       const rawOrbitX = cardsCenterX + sinT * orbitRx;
-      const rawOrbitY = cardsCenterY + cosT * 12 - hoverL * 38;
-      const rawOrbitZ = cosT * orbitRz - 32 + hoverL * 28;
+      const rawOrbitY = cardsCenterY + cosT * 12 - hoverL * 38 + otherLeadDip * 22;
+      const rawOrbitZ = cosT * orbitRz - 32 + hoverL * 28 - otherLeadDip * 24;
       const rawRotY = wrapAngle180((theta * 180) / Math.PI - 90);
       const rawRotX = 4.5 * (1 - hoverL * 0.35);
       const rawScale = (0.84 + frontFactor * 0.22) * c.orbitBaseScale + hoverL * 0.04;
-      const dimOthers = hasSelected && cardOrbitState.selectedIdx !== c.idx ? 0.56 : 1.0;
+      const dimOthers = hasSelected && cardOrbitState.selectedIdx !== c.idx
+        ? 0.56
+        : (1 - otherLeadDip * 0.34);
       const rawOp = Math.min(1, (0.50 + frontFactor * 0.50 + hoverL * 0.25) * dimOthers);
 
-      // When clicked (selEase) OR rising as the lead card before unfold (leadEase): rises straight UP face-forward!
+      // When rising as the lead card before unfold (leadEase): shoots unmistakably straight UP above the spinning wheel!
       const vw = window.innerWidth || 1280;
       const readX = cardsCenterX;
-      const readY = cardsCenterY - (leadEase > selEase ? (vw <= 640 ? 74 : 124) : 52);
-      const readZ = orbitRz + (leadEase > selEase ? 165 : 185);
+      const readY = cardsCenterY - (leadEase > selEase ? (vw <= 640 ? 105 : 176) : 52);
+      const readZ = orbitRz + (leadEase > selEase ? 195 : 185);
       const focusEase = Math.max(selEase, leadEase);
-      const focusScale = leadEase > selEase ? (vw <= 640 ? 1.06 : 1.10) : 1.16;
+      const focusScale = leadEase > selEase ? (vw <= 640 ? 1.08 : 1.12) : 1.16;
       const orbitX = rawOrbitX + (readX - rawOrbitX) * focusEase;
       const orbitY = rawOrbitY + (readY - rawOrbitY) * focusEase;
       const orbitZ = rawOrbitZ + (readZ - rawOrbitZ) * focusEase;
@@ -2614,10 +2628,10 @@
       const row = Math.floor(idx / cols); // 0 = top row, 1 = bottom row (for primary 0..9 in 5x2 grid)
       const col = idx % cols;             // 0..4 left to right
 
-      // Sequential 1..10 unfold timing across cardUnfoldProg (0.01 -> 0.97)
-      const unfoldStep = baseCount > 1 ? (0.68 / (baseCount - 1)) : 0.08;
+      // Unified immediate 10-card fan-out right after the lead card rises upward (micro 0.00 -> 0.14 wave)
+      const unfoldStep = baseCount > 1 ? (0.14 / (baseCount - 1)) : 0.02;
       const unfoldStart = 0.01 + (idx % baseCount) * unfoldStep;
-      const unfoldDur = 0.28;
+      const unfoldDur = 0.84;
 
       // Subsequent folder-pack timing (rightmost columns enter folder first across all 5 columns!)
       const orderFromRight = (cols - 1) - col;
@@ -4002,7 +4016,7 @@
     } else if (resolvedMode === "cards-unfold") {
       toPx = unfoldEndPx;
       toV = 1;
-      duration = 920; // Single scroll cascading all 8 cards open sequentially (1 -> 8) into 4x2 grid!
+      duration = 620; // Crisp unified burst opening all 10 cards immediately after the single lead card rises!
     } else if (resolvedMode === "why-how") {
       toPx = whyHowPx;
       toV = 1;
@@ -4174,9 +4188,13 @@
         triggerOneScrollDrop("cards-rack");
         return true;
       }
-      // 4) At 3D Orbiting Cards -> ONE single scroll unfolds all 8 cards sequentially (1 -> 8) into 4x2 grid!
+      // 4) At 3D Orbiting Cards -> lift 1 lead card upward then immediately burst all 10 cards open!
       if (hasCardRack && scrollPx < unfoldEndPx - 28) {
-        triggerOneScrollDrop("cards-unfold");
+        if (cardOrbitState.leadIdx < 0 && cardOrbitState.lastUnfoldProg < 0.08 && !reducedMotion) {
+          launchLeadCardUnfold(-1, 380);
+        } else {
+          triggerOneScrollDrop("cards-unfold");
+        }
         return true;
       }
       // 5) At Unfolded 8 Cards -> ONE single scroll packs all 8 cards into Self-Profiling folder & centers Why -> How -> Archive!
