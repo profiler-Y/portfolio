@@ -1001,28 +1001,29 @@
 
     function getMassCenter() {
       const isPortrait = vh > vw * 1.08;
+      let mx, my;
       if (isPortrait) {
-        // Open upper studio sky above the centered portrait glass stack
-        const skyY = Math.max(82, glassBounds.minY * 0.56);
-        return {
-          x: vw * 0.46 + Math.sin(elapsedTotal * 0.24) * 14 + ptr.cx,
-          y: skyY + Math.cos(elapsedTotal * 0.19) * 8 + ptr.cy * 0.6
-        };
+        const skyY = Math.max(96, glassBounds.minY * 0.56);
+        mx = vw * 0.46 + Math.sin(elapsedTotal * 0.24) * 14 + ptr.cx;
+        my = skyY + Math.cos(elapsedTotal * 0.19) * 8 + ptr.cy * 0.6;
+      } else {
+        // Sit squarely in the open left studio void, cleanly between Header (top) and Profiler (bottom)
+        const leftEdge = Math.max(160, glassBounds.minX);
+        mx = leftEdge * 0.50 + Math.sin(elapsedTotal * 0.22) * 14 + ptr.cx;
+        my = vh * 0.44 + Math.cos(elapsedTotal * 0.17) * 12 + ptr.cy;
       }
-      // Open left studio space beside the crystal glass spine (with natural orbital arcs brushing the glass!)
-      const leftEdge = Math.max(140, glassBounds.minX);
-      return {
-        x: leftEdge * 0.52 + Math.sin(elapsedTotal * 0.22) * 12 + ptr.cx,
-        y: vh * 0.46 + Math.cos(elapsedTotal * 0.17) * 10 + ptr.cy
-      };
+      // Keep invisible mass clear of any text box or glass edge so gravity never traps particles against a letter!
+      mx = Math.max(64, Math.min(vw - 64, mx));
+      my = Math.max(118, Math.min(vh - 180, my));
+      return { x: mx, y: my };
     }
 
     // Subtle damped cursor attraction toward the invisible gravitational center
     const ptr = { tx: 0, ty: 0, cx: 0, cy: 0 };
     window.addEventListener("pointermove", (e) => {
       if (!active) return;
-      ptr.tx = ((e.clientX / Math.max(1, vw)) - 0.5) * 28;
-      ptr.ty = ((e.clientY / Math.max(1, vh)) - 0.5) * 20;
+      ptr.tx = ((e.clientX / Math.max(1, vw)) - 0.5) * 24;
+      ptr.ty = ((e.clientY / Math.max(1, vh)) - 0.5) * 18;
     }, { passive: true });
 
     function randomRollingToken(tier) {
@@ -1054,51 +1055,65 @@
 
     const particles = [];
     const impactRipples = [];
+    let lastRippleTime = -1;
 
     function spawnRipple(x, y, isCrimson) {
-      if (impactRipples.length > 22) impactRipples.shift();
-      impactRipples.push({ x, y, age: 0, dur: 0.42, isCrimson });
+      if (elapsedTotal - lastRippleTime < 0.11) return; // prevent stacked ring bursts
+      lastRippleTime = elapsedTotal;
+      if (impactRipples.length >= 6) impactRipples.shift();
+      impactRipples.push({ x, y, age: 0, dur: 0.44, isCrimson });
     }
 
     function spawnParticle(p, initialScatter) {
       const mass = getMassCenter();
       const diag = Math.hypot(vw, vh);
-      const minR = Math.max(30, diag * 0.032);
-      const maxR = Math.max(190, diag * 0.36);
+      const minR = Math.max(44, diag * 0.042);
+      const maxR = Math.max(220, diag * 0.42);
 
-      // Find an orbital spawn point strictly OUTSIDE the glass file silhouette
-      let sx = mass.x, sy = mass.y, r = minR, theta = 0;
-      for (let attempt = 0; attempt < 18; attempt++) {
-        const u = initialScatter ? Math.pow(Math.random(), 1.25) : (0.70 + Math.random() * 0.30);
-        r = minR + u * (maxR - minR);
-        theta = Math.random() * Math.PI * 2;
-        const tx = mass.x + Math.cos(theta) * r;
-        const ty = mass.y + Math.sin(theta) * r * 0.86;
+      // Find a clean, well-spaced spawn point strictly OUTSIDE glass & text boxes
+      let sx = mass.x, sy = mass.y, r = minR + 60;
+      for (let attempt = 0; attempt < 26; attempt++) {
+        let tx, ty;
+        if (attempt < 18) {
+          const u = initialScatter ? Math.pow(Math.random(), 1.15) : (0.68 + Math.random() * 0.32);
+          r = minR + u * (maxR - minR);
+          const theta = Math.random() * Math.PI * 2;
+          tx = mass.x + Math.cos(theta) * r;
+          ty = mass.y + Math.sin(theta) * r * 0.88;
+        } else {
+          // Broad open-sky fallback across visible viewport
+          tx = 24 + Math.random() * Math.max(80, vw - 48);
+          ty = 24 + Math.random() * Math.max(80, vh - 48);
+          r = Math.hypot(tx - mass.x, ty - mass.y);
+        }
+        if (tx < 12 || tx > vw - 12 || ty < 12 || ty > vh - 12) continue;
         const edge = closestGlassEdge(tx, ty);
-        if (!isInsideGlass(tx, ty) && edge.dist > 14 && !isInsideAnyText(tx, ty, 12)) {
+        if (isInsideGlass(tx, ty) || edge.dist < 20 || isInsideAnyText(tx, ty, 20)) continue;
+        // Avoid spawning on top of another existing particle
+        let crowded = false;
+        for (let k = 0; k < particles.length; k++) {
+          const o = particles[k];
+          if (o === p) continue;
+          const ddx = tx - o.x, ddy = ty - o.y;
+          if (ddx * ddx + ddy * ddy < 28 * 28) {
+            crowded = true;
+            break;
+          }
+        }
+        if (!crowded || attempt >= 22) {
           sx = tx;
           sy = ty;
           break;
         }
-        // Fallback: upper or left open margin around the glass silhouette
-        if (attempt === 17) {
-          const leftAvail = Math.max(40, glassBounds.minX - 24);
-          sx = 18 + Math.random() * leftAvail;
-          sy = 24 + Math.random() * Math.max(120, vh - 48);
-          r = Math.hypot(sx - mass.x, sy - mass.y);
-          theta = Math.atan2(sy - mass.y, sx - mass.x);
-        }
       }
 
-      // Tangential Keplerian orbital velocity (clockwise/counter-clockwise galactic swirl)
       const normR = clamp01((r - minR) / Math.max(1, maxR - minR));
       const tier = normR < 0.30 ? 0 : (normR < 0.70 ? 1 : 2);
-      const refR = Math.max(90, diag * 0.14);
-      const speed = (28 + 38 * (1 - normR * 0.65)) * Math.pow(refR / Math.max(48, r), 0.35);
-      // Tangent unit vector (-sin, cos) + tiny radial variance so some orbits sweep onto the glass rim!
+      const refR = Math.max(96, diag * 0.14);
+      const speed = (26 + 34 * (1 - normR * 0.55)) * Math.pow(refR / Math.max(54, r), 0.32);
       const dx = (sx - mass.x) / Math.max(1, r);
       const dy = (sy - mass.y) / Math.max(1, r);
-      const radKick = (Math.random() - 0.52) * 14;
+      const radKick = (Math.random() - 0.5) * 12;
       const vx = -dy * speed + dx * radKick;
       const vy = dx * speed + dy * radKick;
 
@@ -1107,22 +1122,24 @@
       p.y = sy;
       p.vx = vx;
       p.vy = vy;
+      p.targetSpeed = speed;
       p.minR = minR;
       p.maxR = maxR;
-      p.size = tier === 0 ? (7.4 + Math.random() * 2.1) : (tier === 1 ? (7.8 + Math.random() * 2.4) : (7.0 + Math.random() * 2.0));
-      p.depth = 0.68 + Math.random() * 0.54;
+      p.size = tier === 0 ? (7.4 + Math.random() * 2.0) : (tier === 1 ? (7.8 + Math.random() * 2.2) : (7.0 + Math.random() * 1.9));
+      p.depth = 0.68 + Math.random() * 0.50;
       p.tier = tier;
-      p.isCrimson = tier === 0 ? Math.random() < 0.24 : (tier === 1 ? Math.random() < 0.08 : false);
-      p.isDust = Math.random() < 0.20;
+      p.isCrimson = tier === 0 ? Math.random() < 0.22 : (tier === 1 ? Math.random() < 0.08 : false);
+      p.isDust = Math.random() < 0.22;
       p.val = val;
       p.nextVal = nextRolledToken(val, tier);
-      p.rollInterval = tier === 0 ? (0.42 + Math.random() * 0.65) : (tier === 1 ? (0.90 + Math.random() * 1.45) : (1.5 + Math.random() * 2.2));
+      p.rollInterval = tier === 0 ? (0.45 + Math.random() * 0.65) : (tier === 1 ? (0.95 + Math.random() * 1.45) : (1.6 + Math.random() * 2.2));
       p.rollTimer = Math.random() * p.rollInterval;
       p.rollProg = 0;
       p.rolling = false;
       p.fadeIn = initialScatter ? 1 : 0;
       p.impactFlash = 0;
       p.hitCooldown = 0;
+      p.recentHits = 0;
       p.tilt = 0;
       p.tiltVel = 0;
       return p;
@@ -1130,9 +1147,10 @@
 
     function rebuildParticles() {
       updateGlassCollider();
-      const targetCount = vw <= 640 ? 74 : 124;
+      const targetCount = vw <= 640 ? 64 : 108;
       particles.length = 0;
       impactRipples.length = 0;
+      lastRippleTime = -1;
       for (let i = 0; i < targetCount; i++) {
         particles.push(spawnParticle({}, true));
       }
@@ -1160,7 +1178,40 @@
       const isLight = currentTheme === "light";
       const mass = getMassCenter();
       const diag = Math.hypot(vw, vh);
-      const gm = diag * 320; // calibrated gravitational constant for serene cosmic orbital motion
+      const gm = diag * 210; // balanced gravitational pull (keeps wide airy orbits, never collapses into traps)
+
+      // 0. Soft pairwise anti-clumping separation so digits always remain gracefully spaced out!
+      if (dt > 0) {
+        const minSep = vw <= 640 ? 22 : 28;
+        const minSepSq = minSep * minSep;
+        const n = particles.length;
+        for (let i = 0; i < n; i++) {
+          const a = particles[i];
+          for (let j = i + 1; j < n; j++) {
+            const b = particles[j];
+            const dx = b.x - a.x;
+            const dy = b.y - a.y;
+            const dSq = dx * dx + dy * dy;
+            if (dSq > 0.01 && dSq < minSepSq) {
+              const d = Math.sqrt(dSq);
+              const overlap = (minSep - d) / minSep;
+              const push = overlap * 58 * dt;
+              const ux = dx / d;
+              const uy = dy / d;
+              a.vx -= ux * push;
+              a.vy -= uy * push;
+              b.vx += ux * push;
+              b.vy += uy * push;
+              // Tiny positional nudge to guarantee zero stacked overlap
+              const posNudge = (minSep - d) * 0.14;
+              a.x -= ux * posNudge;
+              a.y -= uy * posNudge;
+              b.x += ux * posNudge;
+              b.y += uy * posNudge;
+            }
+          }
+        }
+      }
 
       // 1. Apply hard inverse clip mask around the glass silhouette so ZERO digits ever enter the glass!
       ctx.save();
@@ -1184,44 +1235,40 @@
         if (dt > 0) {
           const rx = mass.x - p.x;
           const ry = mass.y - p.y;
-          const distSq = rx * rx + ry * ry;
-          const dist = Math.sqrt(distSq) || 1;
+          const dist = Math.hypot(rx, ry) || 1;
           const nxM = rx / dist;
           const nyM = ry / dist;
 
-          // Newtonian gravitational pull + gentle tangential orbital sustenance + slight cosmic accretion drag
-          const softDist = Math.max(68, dist);
+          // Gentle centripetal gravitational attraction + tangential orbital swirl (preserves energy!)
+          const softDist = Math.max(92, dist);
           const accel = gm / (softDist * softDist);
-          // Tangential vector (-nyM, nxM) gently sustains orbital swirl after glass bounces
-          const swirl = 7.5 / Math.max(0.45, dist / (diag * 0.16));
+          const swirl = 9.0 / Math.max(0.55, dist / (diag * 0.18));
           p.vx += (nxM * accel - nyM * swirl) * dt;
           p.vy += (nyM * accel + nxM * swirl) * dt;
 
-          // Subtle gravitational accumulation damping & soft speed ceiling
-          const drag = Math.pow(0.992, dt * 60);
-          p.vx *= drag;
-          p.vy *= drag;
-          const spd = Math.hypot(p.vx, p.vy);
-          const maxSpd = 128;
-          if (spd > maxSpd) {
-            p.vx = (p.vx / spd) * maxSpd;
-            p.vy = (p.vy / spd) * maxSpd;
-          }
+          // Softly regulate speed toward target orbital speed (prevents both runaway slingshots & dead-stop clumps!)
+          const spd = Math.hypot(p.vx, p.vy) || 1;
+          const desired = Math.max(24, Math.min(92, p.targetSpeed || 48));
+          const blendSpd = spd + (desired - spd) * Math.min(1, dt * 1.45);
+          p.vx = (p.vx / spd) * blendSpd;
+          p.vy = (p.vy / spd) * blendSpd;
 
           p.x += p.vx * dt;
           p.y += p.vy * dt;
           if (p.fadeIn < 1) p.fadeIn = Math.min(1, p.fadeIn + dt * 1.1);
-          if (p.impactFlash > 0) p.impactFlash = Math.max(0, p.impactFlash - dt * 2.6);
+          if (p.impactFlash > 0) p.impactFlash = Math.max(0, p.impactFlash - dt * 2.8);
           if (p.hitCooldown > 0) p.hitCooldown = Math.max(0, p.hitCooldown - dt);
+          if (p.recentHits > 0) p.recentHits = Math.max(0, p.recentHits - dt * 0.9);
 
-          // Spring-damped micro tilt from glass collision jolt
+          // Spring-damped micro tilt from collision jolt
           if (Math.abs(p.tilt) > 0.001 || Math.abs(p.tiltVel) > 0.001) {
             p.tiltVel += (-p.tilt * 36 - p.tiltVel * 7.2) * dt;
             p.tilt += p.tiltVel * dt;
           }
 
-          // Exact 2-pass rigid-body collision & elastic bounce against BOTH glass file silhouette AND all Hero text glyphs!
-          const pad = p.isDust ? 3.5 : (p.size * p.depth * 0.70 + 4.0);
+          // Exact 2-pass rigid-body collision & tangential glancing bounce against glass files + all Hero text!
+          const pad = p.isDust ? 4.0 : (p.size * p.depth * 0.72 + 5.0);
+          let collided = false;
           for (let pass = 0; pass < 2; pass++) {
             const inside = isInsideGlass(p.x, p.y);
             const nearBox =
@@ -1233,18 +1280,23 @@
             if (inside || nearBox) {
               const edge = closestGlassEdge(p.x, p.y);
               if (inside || edge.dist < pad) {
-                p.x = edge.px + edge.nx * (pad + 0.8);
-                p.y = edge.py + edge.ny * (pad + 0.8);
+                collided = true;
+                p.x = edge.px + edge.nx * (pad + 1.5);
+                p.y = edge.py + edge.ny * (pad + 1.5);
 
                 const vn = p.vx * edge.nx + p.vy * edge.ny;
                 if (vn < 0) {
-                  const restitution = 0.82;
-                  let rvx = p.vx - (1 + restitution) * vn * edge.nx;
-                  let rvy = p.vy - (1 + restitution) * vn * edge.ny;
+                  const restitution = 0.86;
+                  // Add gentle tangential slide along the glass edge so particles glide past instead of trapping
+                  const txE = -edge.ny, tyE = edge.nx;
+                  const vt = p.vx * txE + p.vy * tyE;
+                  const slideBoost = (vt >= 0 ? 1 : -1) * 14;
+                  let rvx = p.vx - (1 + restitution) * vn * edge.nx + txE * slideBoost;
+                  let rvy = p.vy - (1 + restitution) * vn * edge.ny + tyE * slideBoost;
                   const outSpd = rvx * edge.nx + rvy * edge.ny;
-                  if (outSpd < 22) {
-                    rvx += edge.nx * (22 - outSpd);
-                    rvy += edge.ny * (22 - outSpd);
+                  if (outSpd < 28) {
+                    rvx += edge.nx * (28 - outSpd);
+                    rvy += edge.ny * (28 - outSpd);
                   }
                   const scatter = (Math.random() - 0.5) * 0.16;
                   const cs = Math.cos(scatter), sn = Math.sin(scatter);
@@ -1253,19 +1305,20 @@
 
                   if (p.hitCooldown <= 0) {
                     p.impactFlash = 1.0;
-                    p.hitCooldown = 0.26;
+                    p.hitCooldown = 0.55;
+                    p.recentHits += 1;
                     if (!p.isDust) {
                       p.rolling = true;
                       p.rollProg = 0;
-                      p.tiltVel = (Math.random() < 0.5 ? -1 : 1) * (4.2 + Math.random() * 3.4);
+                      p.tiltVel = (Math.random() < 0.5 ? -1 : 1) * (3.8 + Math.random() * 2.8);
                     }
-                    if (Math.abs(vn) > 12) {
+                    if (Math.abs(vn) > 16) {
                       spawnRipple(edge.px, edge.py, p.isCrimson);
                     }
                   }
                 } else {
-                  p.vx += edge.nx * 20;
-                  p.vy += edge.ny * 20;
+                  p.vx += edge.nx * 26;
+                  p.vy += edge.ny * 26;
                 }
               }
             }
@@ -1274,6 +1327,7 @@
             for (let t = 0; t < textRects.length; t++) {
               const b = textRects[t];
               if (p.x > b.x0 - pad && p.x < b.x1 + pad && p.y > b.y0 - pad && p.y < b.y1 + pad) {
+                collided = true;
                 const dL = p.x - (b.x0 - pad);
                 const dR = (b.x1 + pad) - p.x;
                 const dT = p.y - (b.y0 - pad);
@@ -1281,61 +1335,67 @@
                 const m = Math.min(dL, dR, dT, dB);
                 let nx = 0, ny = 0, cxT = p.x, cyT = p.y;
                 if (m === dT) {
-                  ny = -1; cyT = b.y0; p.y = b.y0 - pad - 0.6;
+                  ny = -1; cyT = b.y0; p.y = b.y0 - pad - 1.5;
                 } else if (m === dB) {
-                  ny = 1; cyT = b.y1; p.y = b.y1 + pad + 0.6;
+                  ny = 1; cyT = b.y1; p.y = b.y1 + pad + 1.5;
                 } else if (m === dL) {
-                  nx = -1; cxT = b.x0; p.x = b.x0 - pad - 0.6;
+                  nx = -1; cxT = b.x0; p.x = b.x0 - pad - 1.5;
                 } else {
-                  nx = 1; cxT = b.x1; p.x = b.x1 + pad + 0.6;
+                  nx = 1; cxT = b.x1; p.x = b.x1 + pad + 1.5;
                 }
                 cxT = Math.max(b.x0, Math.min(b.x1, cxT));
                 cyT = Math.max(b.y0, Math.min(b.y1, cyT));
 
                 const vn = p.vx * nx + p.vy * ny;
                 if (vn < 0) {
-                  const restitution = 0.80;
-                  let rvx = p.vx - (1 + restitution) * vn * nx;
-                  let rvy = p.vy - (1 + restitution) * vn * ny;
+                  const restitution = 0.85;
+                  // Tangential glide impulse prevents any particle from bouncing repeatedly in a text corner
+                  const txE = -ny, tyE = nx;
+                  const vt = p.vx * txE + p.vy * tyE;
+                  const slideBoost = (vt >= 0 ? 1 : -1) * 16;
+                  let rvx = p.vx - (1 + restitution) * vn * nx + txE * slideBoost;
+                  let rvy = p.vy - (1 + restitution) * vn * ny + tyE * slideBoost;
                   const outSpd = rvx * nx + rvy * ny;
-                  if (outSpd < 20) {
-                    rvx += nx * (20 - outSpd);
-                    rvy += ny * (20 - outSpd);
+                  if (outSpd < 26) {
+                    rvx += nx * (26 - outSpd);
+                    rvy += ny * (26 - outSpd);
                   }
-                  const scatter = (Math.random() - 0.5) * 0.14;
+                  const scatter = (Math.random() - 0.5) * 0.16;
                   const cs = Math.cos(scatter), sn = Math.sin(scatter);
                   p.vx = rvx * cs - rvy * sn;
                   p.vy = rvx * sn + rvy * cs;
 
                   if (p.hitCooldown <= 0) {
                     p.impactFlash = 1.0;
-                    p.hitCooldown = 0.26;
+                    p.hitCooldown = 0.55;
+                    p.recentHits += 1;
                     if (!p.isDust) {
                       p.rolling = true;
                       p.rollProg = 0;
-                      p.tiltVel = (Math.random() < 0.5 ? -1 : 1) * (4.0 + Math.random() * 3.2);
+                      p.tiltVel = (Math.random() < 0.5 ? -1 : 1) * (3.6 + Math.random() * 2.6);
                     }
-                    if (Math.abs(vn) > 10) {
+                    if (Math.abs(vn) > 15) {
                       spawnRipple(cxT, cyT, p.isCrimson);
                     }
                   }
                 } else {
-                  p.vx += nx * 18;
-                  p.vy += ny * 18;
+                  p.vx += nx * 26;
+                  p.vy += ny * 26;
                 }
               }
             }
+            if (!collided) break;
           }
 
-          // Re-nucleate at outer halo if absorbed into invisible central mass or drifted far off-screen
-          if (dist < p.minR || p.x < -140 || p.x > vw + 140 || p.y < -140 || p.y > vh + 140) {
+          // Re-nucleate cleanly in open outer halo if absorbed, drifted off-screen, or wedged in a tight corner
+          if (p.recentHits > 2.6 || dist < p.minR || p.x < -120 || p.x > vw + 120 || p.y < -120 || p.y > vh + 120) {
             spawnParticle(p, false);
           }
 
           // Micro mechanical digit rolling update
           if (!p.isDust) {
             if (p.rolling) {
-              p.rollProg += dt / (p.impactFlash > 0.2 ? 0.14 : 0.22);
+              p.rollProg += dt / (p.impactFlash > 0.2 ? 0.15 : 0.22);
               if (p.rollProg >= 1) {
                 p.val = p.nextVal;
                 p.nextVal = nextRolledToken(p.val, p.tier);
@@ -1358,14 +1418,13 @@
 
         const distNow = Math.hypot(p.x - mass.x, p.y - mass.y);
         const innerFade = smoothstep(p.minR, p.minR + 30, distNow);
-        const baseAlpha = Math.min(0.95, ((p.isDust ? 0.44 : 0.56) * p.depth * innerFade * p.fadeIn) + p.impactFlash * 0.44);
+        const baseAlpha = Math.min(0.92, ((p.isDust ? 0.42 : 0.54) * p.depth * innerFade * p.fadeIn) + p.impactFlash * 0.36);
         if (baseAlpha < 0.025) continue;
 
-        if (p.impactFlash > 0.35 && !p.isCrimson) {
-          // Bright crisp specular flash right as the digit clinks off the crystal edge
+        if (p.impactFlash > 0.40 && !p.isCrimson) {
           ctx.fillStyle = isLight
-            ? `rgba(184, 20, 42, ${(baseAlpha * 0.92).toFixed(3)})`
-            : `rgba(255, 255, 255, ${(baseAlpha * 0.98).toFixed(3)})`;
+            ? `rgba(184, 20, 42, ${(baseAlpha * 0.90).toFixed(3)})`
+            : `rgba(255, 255, 255, ${(baseAlpha * 0.94).toFixed(3)})`;
         } else if (p.isCrimson) {
           ctx.fillStyle = isLight
             ? `rgba(184, 20, 42, ${(baseAlpha * 0.92).toFixed(3)})`
@@ -1373,18 +1432,18 @@
         } else {
           ctx.fillStyle = isLight
             ? `rgba(24, 24, 26, ${(baseAlpha * 0.78).toFixed(3)})`
-            : `rgba(239, 238, 237, ${(baseAlpha * 0.88).toFixed(3)})`;
+            : `rgba(239, 238, 237, ${(baseAlpha * 0.86).toFixed(3)})`;
         }
 
         if (p.isDust) {
-          const rad = Math.max(0.65, (1.05 + p.impactFlash * 0.5) * p.depth);
+          const rad = Math.max(0.65, (1.0 + p.impactFlash * 0.4) * p.depth);
           ctx.beginPath();
           ctx.arc(p.x, p.y, rad, 0, Math.PI * 2);
           ctx.fill();
           continue;
         }
 
-        const pxSize = Math.max(6.5, Math.min(12.2, p.size * p.depth * (1 + p.impactFlash * 0.14)));
+        const pxSize = Math.max(6.5, Math.min(11.8, p.size * p.depth * (1 + p.impactFlash * 0.12)));
         ctx.font = `400 ${pxSize.toFixed(1)}px "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif`;
 
         ctx.save();
@@ -1404,7 +1463,7 @@
       }
       ctx.restore();
 
-      // 2. Render delicate crystalline contact micro-ripples right along the outer 2mm glass edge on impact!
+      // 2. Render delicate, rate-limited crystalline contact micro-ripples along edges on impact
       for (let i = impactRipples.length - 1; i >= 0; i--) {
         const rp = impactRipples[i];
         if (dt > 0) rp.age += dt;
@@ -1414,11 +1473,11 @@
           continue;
         }
         const ease = 1 - Math.pow(1 - u, 3);
-        const rad = 2.0 + ease * 10.5;
-        const alpha = (1 - ease) * 0.48;
+        const rad = 2.0 + ease * 8.5;
+        const alpha = (1 - ease) * 0.34;
         ctx.beginPath();
         ctx.arc(rp.x, rp.y, rad, 0, Math.PI * 2);
-        ctx.lineWidth = 0.75;
+        ctx.lineWidth = 0.7;
         ctx.strokeStyle = rp.isCrimson
           ? (isLight ? `rgba(184, 20, 42, ${alpha.toFixed(3)})` : `rgba(235, 58, 78, ${alpha.toFixed(3)})`)
           : (isLight ? `rgba(24, 24, 26, ${(alpha * 0.75).toFixed(3)})` : `rgba(255, 255, 255, ${alpha.toFixed(3)})`);
