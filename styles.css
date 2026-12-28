@@ -196,6 +196,27 @@ button {
   transition: background-color 0.36s ease;
 }
 
+/* Cosmic Gravitational Accumulation Particle Field — tiny rolling digits orbiting an invisible mass */
+.hero-orbit-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 3;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  opacity: 1;
+  transition: opacity 0.42s ease;
+}
+
+html[data-theme="light"] .hero-orbit-canvas {
+  mix-blend-mode: multiply;
+}
+
+.sticky-stage.is-video-active .hero-orbit-canvas {
+  opacity: 0;
+}
+
 /* Coordinate-locked 16:9 Stage (1:1 lock with tabs & logo; balanced center framing on square/portrait with completed 2mm crystal bottom rims) */
 .glass-dossier-stage {
   --hero-stage-w: min(100vw, calc(100svh * 5692 / 3200));

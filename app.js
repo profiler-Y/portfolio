@@ -97,6 +97,7 @@
   const siteHeader = document.getElementById("site-header");
   const runway = document.getElementById("hero-runway");
   const stickyStage = document.getElementById("sticky-stage");
+  const heroOrbitCanvas = document.getElementById("hero-orbit-canvas");
   const heroLayer = document.getElementById("hero-layer");
   const heroPlateStage = document.getElementById("hero-plate-stage");
   const heroLogoOverlay = document.getElementById("hero-logo-overlay");
@@ -781,6 +782,277 @@
   }
 
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // ------------------------------------------------------------------------
+  // 2b. Hero Cosmic Gravitational Orbit Simulation (Tiny Rolling Digit Particles)
+  //     Particles orbit an invisible central mass with Keplerian velocity & slow
+  //     inward gravitational accumulation; pauses off-screen to preserve 60fps.
+  // ------------------------------------------------------------------------
+  const heroOrbitSim = (() => {
+    if (!heroOrbitCanvas) return { setActive() {}, resize() {} };
+    const ctx = heroOrbitCanvas.getContext("2d");
+    if (!ctx) return { setActive() {}, resize() {} };
+
+    let vw = window.innerWidth || 1280;
+    let vh = window.innerHeight || 800;
+    let dpr = Math.min(2, window.devicePixelRatio || 1);
+    let active = true;
+    let raf = null;
+    let lastTime = 0;
+    let elapsedTotal = 0;
+
+    // Subtle damped cursor attraction toward the invisible gravitational center
+    const ptr = { tx: 0, ty: 0, cx: 0, cy: 0 };
+    window.addEventListener("pointermove", (e) => {
+      if (!active) return;
+      ptr.tx = ((e.clientX / Math.max(1, vw)) - 0.5) * 34;
+      ptr.ty = ((e.clientY / Math.max(1, vh)) - 0.5) * 24;
+    }, { passive: true });
+
+    function randomRollingToken(tier) {
+      const r = Math.random();
+      if (tier === 0) {
+        if (r < 0.45) return String(Math.floor(Math.random() * 10));
+        if (r < 0.80) return String(Math.floor(Math.random() * 100)).padStart(2, "0");
+        return `${Math.floor(Math.random() * 10)}.${Math.floor(Math.random() * 10)}`;
+      }
+      if (tier === 1) {
+        if (r < 0.38) return String(Math.floor(Math.random() * 10));
+        if (r < 0.78) return String(Math.floor(Math.random() * 100)).padStart(2, "0");
+        return String(Math.floor(Math.random() * 1000)).padStart(3, "0");
+      }
+      return r < 0.62
+        ? String(Math.floor(Math.random() * 10))
+        : String(Math.floor(Math.random() * 100)).padStart(2, "0");
+    }
+
+    function nextRolledToken(cur, tier) {
+      // 55% smooth sequential mechanical roll (+1), 45% fresh random quantum jump
+      if (Math.random() < 0.55 && /^\d+$/.test(cur)) {
+        const len = cur.length;
+        const maxVal = Math.pow(10, len);
+        const n = (parseInt(cur, 10) + 1) % maxVal;
+        return String(n).padStart(len, "0");
+      }
+      return randomRollingToken(tier);
+    }
+
+    const particles = [];
+
+    function spawnParticle(p, initialScatter) {
+      const diag = Math.hypot(vw, vh);
+      const minR = Math.max(36, diag * 0.036);
+      const maxR = Math.max(240, diag * 0.44);
+      // Power-law radial density: denser accumulation near the invisible gravitational well
+      const u = initialScatter ? Math.pow(Math.random(), 1.38) : (0.86 + Math.random() * 0.14);
+      const r = minR + u * (maxR - minR);
+      const normR = (r - minR) / Math.max(1, maxR - minR);
+      const tier = normR < 0.28 ? 0 : (normR < 0.68 ? 1 : 2);
+      const val = randomRollingToken(tier);
+
+      p.r = r;
+      p.minR = minR;
+      p.maxR = maxR;
+      p.ecc = 0.06 + Math.random() * 0.24;
+      p.theta = Math.random() * Math.PI * 2;
+      p.incl = (Math.random() - 0.5) * 0.46;
+      p.yBobPhase = Math.random() * Math.PI * 2;
+      p.size = tier === 0 ? (7.4 + Math.random() * 2.2) : (tier === 1 ? (7.8 + Math.random() * 2.6) : (7.0 + Math.random() * 2.0));
+      p.tier = tier;
+      p.isCrimson = tier === 0 ? Math.random() < 0.24 : (tier === 1 ? Math.random() < 0.08 : false);
+      p.isDust = Math.random() < 0.22; // companion 1px cosmic dust specks enhancing gravitational depth
+      p.val = val;
+      p.nextVal = nextRolledToken(val, tier);
+      p.rollInterval = tier === 0 ? (0.38 + Math.random() * 0.65) : (tier === 1 ? (0.85 + Math.random() * 1.45) : (1.5 + Math.random() * 2.2));
+      p.rollTimer = Math.random() * p.rollInterval;
+      p.rollProg = 0;
+      p.rolling = false;
+      p.fadeIn = initialScatter ? 1 : 0;
+      return p;
+    }
+
+    function rebuildParticles() {
+      const targetCount = vw <= 640 ? 78 : 132;
+      particles.length = 0;
+      for (let i = 0; i < targetCount; i++) {
+        particles.push(spawnParticle({}, true));
+      }
+    }
+
+    function resize() {
+      vw = window.innerWidth || 1280;
+      vh = window.innerHeight || 800;
+      dpr = Math.min(2, window.devicePixelRatio || 1);
+      heroOrbitCanvas.width = Math.round(vw * dpr);
+      heroOrbitCanvas.height = Math.round(vh * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      rebuildParticles();
+      if (reducedMotion) renderFrame(0);
+    }
+
+    function renderFrame(dt) {
+      elapsedTotal += dt;
+      ctx.clearRect(0, 0, vw, vh);
+
+      // Smooth damped cursor pull on invisible gravitational center
+      ptr.cx += (ptr.tx - ptr.cx) * Math.min(1, dt * 3.5);
+      ptr.cy += (ptr.ty - ptr.cy) * Math.min(1, dt * 3.5);
+
+      const isLight = currentTheme === "light";
+      const isPortrait = vh > vw * 1.08;
+      // Place invisible gravitational mass in the open studio space beside the glass spine
+      const cx = vw * (isPortrait ? 0.44 : 0.34) + Math.sin(elapsedTotal * 0.22) * 14 + ptr.cx;
+      const cy = vh * (isPortrait ? 0.34 : 0.47) + Math.cos(elapsedTotal * 0.17) * 10 + ptr.cy;
+
+      // 3D inclined cosmic accretion plane (tilted galactic disc perspective)
+      const tiltX = 0.96; // ~55° perspective inclination
+      const cosTiltX = Math.cos(tiltX);
+      const sinTiltX = Math.sin(tiltX);
+      const tiltZ = -0.24; // graceful diagonal cosmic tilt
+      const cosTiltZ = Math.cos(tiltZ);
+      const sinTiltZ = Math.sin(tiltZ);
+      const persp = Math.max(680, Math.hypot(vw, vh) * 0.85);
+      const refR = Math.max(95, Math.hypot(vw, vh) * 0.14);
+
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        const normR = clamp01((p.r - p.minR) / Math.max(1, p.maxR - p.minR));
+
+        if (dt > 0) {
+          // Keplerian orbital velocity: omega ~ r^(-1.18) -> faster near invisible mass, serene in outer halo
+          const omega = 0.24 / Math.pow(Math.max(0.28, p.r / refR), 1.18);
+          p.theta += omega * dt;
+
+          // Slow gravitational accumulation inward toward the invisible mass
+          const infall = (4.2 + 7.5 * (1 - normR)) * dt;
+          p.r -= infall;
+          if (p.fadeIn < 1) p.fadeIn = Math.min(1, p.fadeIn + dt * 0.9);
+
+          // Re-nucleate at outer halo once absorbed by the invisible central mass
+          if (p.r <= p.minR) {
+            spawnParticle(p, false);
+          }
+
+          // Micro mechanical digit rolling update
+          if (!p.isDust) {
+            if (p.rolling) {
+              p.rollProg += dt / 0.22;
+              if (p.rollProg >= 1) {
+                p.val = p.nextVal;
+                p.nextVal = nextRolledToken(p.val, p.tier);
+                p.rolling = false;
+                p.rollProg = 0;
+                p.rollTimer = 0;
+              }
+            } else {
+              p.rollTimer += dt;
+              if (p.rollTimer >= p.rollInterval) {
+                p.rolling = true;
+                p.rollProg = 0;
+              }
+            }
+          }
+        }
+
+        // Elliptical 3D orbit coordinates around the invisible mass
+        const a = p.r;
+        const b = p.r * (1 - p.ecc);
+        const ox = Math.cos(p.theta) * a;
+        const oy0 = Math.sin(p.theta) * b;
+        const oz0 = Math.sin(p.theta + p.yBobPhase) * a * Math.sin(p.incl) * 0.52;
+
+        // Apply 3D accretion disc inclination (rotateX -> rotateZ)
+        const oy1 = oy0 * cosTiltX - oz0 * sinTiltX;
+        const oz1 = oy0 * sinTiltX + oz0 * cosTiltX;
+        const rx = ox * cosTiltZ - oy1 * sinTiltZ;
+        const ry = ox * sinTiltZ + oy1 * cosTiltZ;
+
+        const depthScale = persp / Math.max(180, persp - oz1);
+        const sx = cx + rx * depthScale;
+        const sy = cy + ry * depthScale;
+        if (sx < -32 || sx > vw + 32 || sy < -32 || sy > vh + 32) continue;
+
+        // Smooth fade-out at inner capture horizon & outer cosmic edge
+        const innerFade = smoothstep(p.minR, p.minR + 34, p.r);
+        const outerFade = 1 - smoothstep(p.maxR * 0.86, p.maxR, p.r);
+        const depthAlpha = clamp01(0.32 + (depthScale - 0.72) * 1.15);
+
+        // Gently attenuate particles deep inside the dense lower-right Moru glass sheet so open sky shines cleanest
+        const moruDamp = (sx > vw * 0.42 && sy > vh * 0.48) ? 0.56 : 1.0;
+        const baseAlpha = (p.isDust ? 0.44 : 0.54) * innerFade * outerFade * depthAlpha * p.fadeIn * moruDamp;
+        if (baseAlpha < 0.025) continue;
+
+        if (p.isCrimson) {
+          ctx.fillStyle = isLight
+            ? `rgba(184, 20, 42, ${(baseAlpha * 0.92).toFixed(3)})`
+            : `rgba(235, 58, 78, ${(baseAlpha * 0.95).toFixed(3)})`;
+        } else {
+          ctx.fillStyle = isLight
+            ? `rgba(24, 24, 26, ${(baseAlpha * 0.76).toFixed(3)})`
+            : `rgba(239, 238, 237, ${(baseAlpha * 0.86).toFixed(3)})`;
+        }
+
+        if (p.isDust) {
+          const rad = Math.max(0.6, 1.05 * depthScale);
+          ctx.beginPath();
+          ctx.arc(sx, sy, rad, 0, Math.PI * 2);
+          ctx.fill();
+          continue;
+        }
+
+        const pxSize = Math.max(6.5, Math.min(12, p.size * depthScale));
+        ctx.font = `400 ${pxSize.toFixed(1)}px "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif`;
+
+        if (p.rolling) {
+          // Smooth vertical micro-odometer roll transition
+          const ease = 1 - Math.pow(1 - p.rollProg, 3);
+          const travel = pxSize * 0.92;
+          ctx.save();
+          ctx.globalAlpha = 1 - ease;
+          ctx.fillText(p.val, sx, sy - ease * travel);
+          ctx.globalAlpha = ease;
+          ctx.fillText(p.nextVal, sx, sy + (1 - ease) * travel);
+          ctx.restore();
+        } else {
+          ctx.fillText(p.val, sx, sy);
+        }
+      }
+    }
+
+    function loop(now) {
+      if (!active || reducedMotion) {
+        raf = null;
+        return;
+      }
+      const dt = lastTime ? Math.min(0.05, (now - lastTime) / 1000) : 0.016;
+      lastTime = now;
+      renderFrame(dt);
+      raf = requestAnimationFrame(loop);
+    }
+
+    function setActive(nextActive) {
+      if (active === nextActive) return;
+      active = nextActive;
+      if (active && !reducedMotion) {
+        lastTime = performance.now();
+        if (raf === null) raf = requestAnimationFrame(loop);
+      } else if (raf !== null) {
+        cancelAnimationFrame(raf);
+        raf = null;
+      }
+    }
+
+    resize();
+    if (!reducedMotion) {
+      lastTime = performance.now();
+      raf = requestAnimationFrame(loop);
+    }
+
+    return { setActive, resize };
+  })();
 
   // ------------------------------------------------------------------------
   // 3. Fast Gravity Drop Off-Screen for the 5 Editable Tab Words
@@ -3081,6 +3353,9 @@
     // Scroll cue disappears immediately on first scroll
     if (scrollCue) scrollCue.style.opacity = videoActive ? "0" : "0.72";
 
+    // Pause off-screen cosmic hero orbit particle canvas completely once scrolled past Hero (0% GPU/CPU cost!)
+    heroOrbitSim.setActive(!videoActive && !document.hidden);
+
     // Header dark scrim activates as soon as video mode is active
     siteHeader.classList.toggle("is-scrolled", videoActive);
 
@@ -3609,6 +3884,7 @@
   }
 
   function onResize() {
+    heroOrbitSim.resize();
     measureTabFallMetrics();
     updateRunwayLayout();
     onScroll();
