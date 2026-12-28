@@ -2099,6 +2099,17 @@ body.is-editing .profile-card.is-orbit-clone {
   transform: translate3d(0, -50%, 0);
 }
 
+.lens-next-cue.is-horiz-corner {
+  top: auto;
+  bottom: clamp(16px, 2.8vh, 30px);
+  right: clamp(20px, 3.4vw, 48px);
+  transform: translate3d(14px, 0, 0);
+}
+
+.lens-next-cue.is-horiz-corner.is-visible {
+  transform: translate3d(0, 0, 0);
+}
+
 .lens-next-cue:hover {
   color: #ffffff;
 }
@@ -4017,11 +4028,11 @@ body.is-editing .eb-caption.editable-field:focus {
 }
 
 .pp-awards {
-  padding: clamp(44px, 4.6vw, 80px) 0 clamp(48px, 5vw, 90px);
+  padding: clamp(28px, 4vh, 52px) 0 clamp(32px, 4.5vh, 56px);
 }
 
 .pp-awards .pp-subheading {
-  margin-bottom: clamp(22px, 2.4vw, 40px);
+  margin-bottom: clamp(14px, 2vh, 24px);
 }
 
 .pp-award-list {
@@ -4029,7 +4040,7 @@ body.is-editing .eb-caption.editable-field:focus {
   padding: 0;
   list-style: none;
   display: grid;
-  row-gap: clamp(7px, 0.95vh, 14px);
+  row-gap: clamp(6px, 0.85vh, 12px);
   font-size: clamp(13px, min(1.02vw, 1.8vh), 18px);
   line-height: 1.42;
   font-weight: 400;
@@ -4046,11 +4057,25 @@ body.is-editing .eb-caption.editable-field:focus {
 
 .pp-logos-stage {
   position: relative;
-  width: min(100%, clamp(340px, 38vw, 560px));
-  aspect-ratio: 1 / 1;
+  width: min(100%, clamp(360px, 42vw, 600px));
+  aspect-ratio: 1 / 0.74;
   container-type: inline-size;
   margin: 0 auto;
   overflow: visible;
+}
+
+.pp-orbit-ellipse {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  transform: translateY(-50%) scaleY(0.70);
+  pointer-events: none;
+}
+
+.pp-orbit-unscale {
+  transform: scaleY(1.428571);
 }
 
 .pp-orbit-ring {
@@ -4068,13 +4093,13 @@ html[data-theme="light"] .pp-orbit-ring {
 }
 
 .pp-orbit-ring-outer {
-  width: 78%;
-  height: 78%;
+  width: 83%;
+  height: 83%;
 }
 
 .pp-orbit-ring-inner {
-  width: 34%;
-  height: 34%;
+  width: 37%;
+  height: 37%;
 }
 
 .pp-orbit-track {
@@ -4090,12 +4115,12 @@ html[data-theme="light"] .pp-orbit-track {
 }
 
 .pp-orbit-outer {
-  --orbit-r: 39cqw;
+  --orbit-r: 41.5cqw;
   animation: ppOrbitCW 64s linear infinite;
 }
 
 .pp-orbit-inner {
-  --orbit-r: 17cqw;
+  --orbit-r: 18.5cqw;
   animation: ppOrbitCCW 48s linear infinite;
 }
 
@@ -4122,6 +4147,7 @@ html[data-theme="light"] .pp-orbit-track {
   0% {
     transform: rotate(0deg);
   }
+
   100% {
     transform: rotate(360deg);
   }
@@ -4131,6 +4157,7 @@ html[data-theme="light"] .pp-orbit-track {
   0% {
     transform: rotate(0deg);
   }
+
   100% {
     transform: rotate(-360deg);
   }
@@ -4140,6 +4167,7 @@ html[data-theme="light"] .pp-orbit-track {
   0% {
     transform: translate(-50%, -50%) rotate(0deg);
   }
+
   100% {
     transform: translate(-50%, -50%) rotate(-360deg);
   }
@@ -4149,6 +4177,7 @@ html[data-theme="light"] .pp-orbit-track {
   0% {
     transform: translate(-50%, -50%) rotate(0deg);
   }
+
   100% {
     transform: translate(-50%, -50%) rotate(360deg);
   }
@@ -4160,12 +4189,16 @@ html[data-theme="light"] .pp-orbit-track {
 }
 
 @keyframes ppLogoFloatBounce {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: translate3d(0, 0, 0) scale(1);
   }
+
   35% {
     transform: translate3d(0, var(--float-y, -6px), 0) scale(1.02);
   }
+
   65% {
     transform: translate3d(0, 3px, 0) scale(0.99);
   }
@@ -4196,7 +4229,7 @@ html[data-theme="light"] .pp-logos .is-light {
 }
 
 .pp-sprite-1 {
-  width: 21.5cqw;
+  width: 17.5cqw;
   aspect-ratio: 506 / 130;
 }
 
@@ -4208,7 +4241,7 @@ html[data-theme="light"] .pp-logos .is-light {
 }
 
 .pp-sprite-2 {
-  width: 19.5cqw;
+  width: 16.5cqw;
   aspect-ratio: 426 / 94;
 }
 
@@ -4220,7 +4253,7 @@ html[data-theme="light"] .pp-logos .is-light {
 }
 
 .pp-sprite-3 {
-  width: 17.5cqw;
+  width: 15.0cqw;
   aspect-ratio: 370 / 94;
 }
 
@@ -4232,7 +4265,7 @@ html[data-theme="light"] .pp-logos .is-light {
 }
 
 .pp-sprite-4 {
-  width: 16.5cqw;
+  width: 13.5cqw;
   aspect-ratio: 376 / 204;
 }
 
@@ -4244,7 +4277,7 @@ html[data-theme="light"] .pp-logos .is-light {
 }
 
 .pp-sprite-5 {
-  width: 10.0cqw;
+  width: 8.4cqw;
   aspect-ratio: 250 / 364;
 }
 
@@ -4256,7 +4289,7 @@ html[data-theme="light"] .pp-logos .is-light {
 }
 
 .pp-sprite-6 {
-  width: 13.8cqw;
+  width: 12.0cqw;
   aspect-ratio: 366 / 352;
 }
 
@@ -4268,7 +4301,7 @@ html[data-theme="light"] .pp-logos .is-light {
 }
 
 .pp-sprite-7 {
-  width: 20.5cqw;
+  width: 17.0cqw;
   aspect-ratio: 506 / 178;
 }
 
@@ -4280,7 +4313,7 @@ html[data-theme="light"] .pp-logos .is-light {
 }
 
 .pp-sprite-8 {
-  width: 13.5cqw;
+  width: 11.8cqw;
   aspect-ratio: 290 / 258;
 }
 
@@ -4292,7 +4325,7 @@ html[data-theme="light"] .pp-logos .is-light {
 }
 
 .pp-sprite-9 {
-  width: 11.5cqw;
+  width: 10.2cqw;
   aspect-ratio: 232 / 274;
 }
 
@@ -4304,7 +4337,7 @@ html[data-theme="light"] .pp-logos .is-light {
 }
 
 .pp-sprite-10 {
-  width: 13.5cqw;
+  width: 11.8cqw;
   aspect-ratio: 322 / 258;
 }
 
@@ -4316,7 +4349,7 @@ html[data-theme="light"] .pp-logos .is-light {
 }
 
 .pp-sprite-11 {
-  width: 13.5cqw;
+  width: 11.8cqw;
   aspect-ratio: 294 / 274;
 }
 
@@ -4328,7 +4361,7 @@ html[data-theme="light"] .pp-logos .is-light {
 }
 
 .pp-sprite-12 {
-  width: 16.0cqw;
+  width: 14.0cqw;
   aspect-ratio: 370 / 274;
 }
 
@@ -4340,6 +4373,7 @@ html[data-theme="light"] .pp-logos .is-light {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .pp-orbit-track,
   .pp-orbit-upright,
   .pp-logo-float {
@@ -4574,12 +4608,12 @@ html[data-theme="light"] body.is-editing .perf-profile .editable-field {
   bottom: clamp(18px, 3vh, 32px);
   transform: translate(-50%, 14px);
   z-index: 38;
-  width: min(56vw, 720px);
+  width: min(26vw, 280px);
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 8px;
-  padding: 14px 0;
+  padding: 10px 0;
   border-radius: 0;
   border: none;
   background: transparent;
@@ -4654,22 +4688,22 @@ html[data-theme="light"] body.is-editing .perf-profile .editable-field {
   position: absolute;
   right: 0;
   top: 50%;
-  width: 96px;
-  height: 22px;
+  width: 56px;
+  height: 14px;
   transform: translate(50%, -50%);
   pointer-events: none;
   background:
     radial-gradient(circle at 50% 50%,
       #ffffff 0%,
-      rgba(255, 255, 255, 0.92) 2px,
-      rgba(214, 228, 255, 0.36) 5.5px,
-      transparent 11px),
+      rgba(255, 255, 255, 0.92) 1.5px,
+      rgba(214, 228, 255, 0.36) 4px,
+      transparent 7px),
     linear-gradient(to right,
       transparent 0%,
       rgba(214, 228, 255, 0.38) 32%,
       #ffffff 50%,
       rgba(214, 228, 255, 0.38) 68%,
-      transparent 100%) 50% 50% / 100% 1.5px no-repeat;
+      transparent 100%) 50% 50% / 100% 1px no-repeat;
 }
 
 .h-hud-fill::after {
@@ -4677,8 +4711,8 @@ html[data-theme="light"] body.is-editing .perf-profile .editable-field {
   position: absolute;
   right: 0;
   top: 50%;
-  width: 1.5px;
-  height: 36px;
+  width: 1px;
+  height: 22px;
   transform: translate(50%, -50%);
   pointer-events: none;
   background: linear-gradient(to bottom,
@@ -5277,8 +5311,8 @@ body.is-editing .editable-field:focus {
   }
 
   .horizontal-hud {
-    left: auto;
-    right: 14px;
+    left: 14px;
+    right: auto;
     bottom: 14px;
     transform: translateY(14px);
     padding: 6px 12px 8px;
@@ -5289,7 +5323,7 @@ body.is-editing .editable-field:focus {
   }
 
   .h-hud-track {
-    width: 128px;
+    width: 108px;
   }
 
   .tab-label {
@@ -5945,15 +5979,15 @@ html[data-theme="light"] .h-hud-fill::before {
   background:
     radial-gradient(circle at 50% 50%,
       #111111 0%,
-      rgba(17, 17, 17, 0.86) 2px,
-      rgba(23, 22, 22, 0.26) 5.5px,
-      transparent 11px),
+      rgba(17, 17, 17, 0.86) 1.5px,
+      rgba(23, 22, 22, 0.26) 4px,
+      transparent 7px),
     linear-gradient(to right,
       transparent 0%,
       rgba(23, 22, 22, 0.34) 32%,
       #111111 50%,
       rgba(23, 22, 22, 0.34) 68%,
-      transparent 100%) 50% 50% / 100% 1.5px no-repeat;
+      transparent 100%) 50% 50% / 100% 1px no-repeat;
 }
 
 html[data-theme="light"] .h-hud-fill::after {

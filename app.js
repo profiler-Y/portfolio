@@ -790,9 +790,9 @@
   //     ricochet off the 2mm crystal edges with a rolling jolt & micro contact glint.
   // ------------------------------------------------------------------------
   const heroOrbitSim = (() => {
-    if (!heroOrbitCanvas) return { setActive() {}, resize() {} };
+    if (!heroOrbitCanvas) return { setActive() { }, resize() { } };
     const ctx = heroOrbitCanvas.getContext("2d");
-    if (!ctx) return { setActive() {}, resize() {} };
+    if (!ctx) return { setActive() { }, resize() { } };
 
     let vw = window.innerWidth || 1280;
     let vh = window.innerHeight || 800;
@@ -2304,7 +2304,7 @@
   if (lensNextCue) {
     lensNextCue.addEventListener("click", () => {
       if (isEditing) return;
-      triggerOneScrollDrop("cards-rack");
+      handleVerticalStepTrigger("down");
     });
   }
 
@@ -3695,14 +3695,12 @@
       resetLensTextScramble(true);
     }
 
-    // Show intuitive right-side SCROLL arrow once Lens text has finished revealing; hide cleanly as user moves on
+    // Show intuitive right-side SCROLL arrow across all horizontal-scroll sections
     if (lensNextCue) {
-      const showLensCue =
-        !isEditing &&
-        suckRaw >= 0.86 &&
-        lensStageShift < vw * 0.42 &&
-        (lensScrambleDone || reducedMotion);
-      lensNextCue.classList.toggle("is-visible", showLensCue);
+      const lensReady = suckRaw >= 0.86 && (lensScrambleDone || reducedMotion);
+      const inHorizRight = hOffset > 40 && dProg < 0.03 && (lensReady || lensStageShift >= vw * 0.42);
+      lensNextCue.classList.toggle("is-visible", !isEditing && inHorizRight);
+      lensNextCue.classList.toggle("is-horiz-corner", lensStageShift >= vw * 0.42);
     }
 
     const autoLensEndPx = (packMetrics.ready && cardsUnfoldDist > 0)
