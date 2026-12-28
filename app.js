@@ -3128,6 +3128,11 @@
     return verticalDist + horizontalDist + dropDist + stringDist;
   }
 
+  function getPerfZoomEndPx() {
+    // Full cinematic dolly zoom-in on 001 Performance -> match-cut -> solo showcase!
+    return verticalDist + horizontalDist + dropDist + stringDist + zoomDist;
+  }
+
   let autoEvidenceStringsTimer = null;
 
   function cancelAutoEvidenceStrings() {
@@ -3227,6 +3232,7 @@
     const wallPx = getWallCenterPx();
     const evidenceLandPx = getEvidenceBoardLandPx();
     const evidencePx = getEvidenceBoardPx();
+    const perfZoomEndPx = getPerfZoomEndPx();
 
     let toPx = topPx;
     let toV = TOP_VIEW_VPROG;
@@ -3273,6 +3279,19 @@
       toPx = evidencePx;
       toV = 1;
       duration = 960; // Sequentially connect all 7 investigation strings after the 0.5s Evidence Board landing beat!
+    } else if (resolvedMode === "perf-zoom") {
+      toPx = perfZoomEndPx;
+      toV = 1;
+      duration = 1480; // Single scroll cinematic dolly zoom-in on 001 Performance -> match-cut -> solo showcase!
+      perfVideoState.zoomWant = !reducedMotion;
+      if (!reducedMotion) {
+        ensurePerfVideoPlaying(ebPerfVideo);
+        ensurePerfVideoPlaying(zoomPerfVideo);
+      }
+    } else if (resolvedMode === "back-to-evidence") {
+      toPx = evidencePx;
+      toV = 1;
+      duration = 1120; // Single upward scroll reversing dolly zoom cleanly back onto Evidence Board!
     } else if (resolvedMode === "back-to-wall") {
       toPx = wallPx;
       toV = 1;
@@ -3336,6 +3355,9 @@
       } else if (dropAnim.mode === "cards-unfold") {
         const easeDomino = 0.45 * t + 0.55 * easeInOutCubic(t);
         px = dropAnim.fromPx + (dropAnim.toPx - dropAnim.fromPx) * easeDomino;
+      } else if (dropAnim.mode === "perf-zoom" || dropAnim.mode === "back-to-evidence") {
+        const easeDolly = 0.55 * t + 0.45 * easeInOutCubic(t);
+        px = dropAnim.fromPx + (dropAnim.toPx - dropAnim.fromPx) * easeDolly;
       } else {
         const easeBack = easeInOutCubic(t);
         px = dropAnim.fromPx + (dropAnim.toPx - dropAnim.fromPx) * easeBack;
@@ -3353,7 +3375,7 @@
         dropAnim.active = false;
         dropAnim.mode = "";
         dropAnim.raf = null;
-        const guardMs = (finishedMode === "cards-rack" || finishedMode === "cards-unfold" || finishedMode === "why-how" || finishedMode === "junior-senior" || finishedMode === "wall" || finishedMode === "evidence-board" || finishedMode === "evidence-strings") ? 280 : 240;
+        const guardMs = (finishedMode === "cards-rack" || finishedMode === "cards-unfold" || finishedMode === "why-how" || finishedMode === "junior-senior" || finishedMode === "wall" || finishedMode === "evidence-board" || finishedMode === "evidence-strings" || finishedMode === "perf-zoom" || finishedMode === "back-to-evidence") ? 280 : 240;
         dropAnim.cooldownUntil = performance.now() + guardMs;
         // Right after Top-View finishes, automatically glide "Profiling why we work" into the lens with ZERO extra scroll!
         if (finishedMode === "drop" || finishedMode === "topview") {
@@ -3376,6 +3398,7 @@
 
   function handleVerticalStepTrigger(dir) {
     if (verticalDist <= 0) return false;
+    const rawScrollPx = Math.max(0, (window.scrollY || 0) - layoutCache.runwayTop);
     const scrollPx = computeScrollPx();
     const topPx = verticalDist * TOP_VIEW_VPROG;
     const focusPx = getLensFocusPx();
@@ -3387,6 +3410,7 @@
     const wallPx = getWallCenterPx();
     const evidenceLandPx = getEvidenceBoardLandPx();
     const evidencePx = getEvidenceBoardPx();
+    const perfZoomEndPx = getPerfZoomEndPx();
 
     if (dir === "down") {
       // 1) Before Top-View -> ONE single scroll drops lens onto floor AND automatically cranes straight into 90° Top-View!
@@ -3434,9 +3458,19 @@
         triggerOneScrollDrop("evidence-strings");
         return true;
       }
+      // 9) At Evidence Board -> ONE single scroll executes cinematic dolly zoom-in into 001 Performance!
+      if (rawScrollPx < perfZoomEndPx - 28) {
+        triggerOneScrollDrop("perf-zoom");
+        return true;
+      }
     } else if (dir === "up") {
+      // 00) At 001 Performance solo showcase (top of zoom end, before scrolling down into dashboard) -> reverse dolly zoom to Evidence Board!
+      if (rawScrollPx > evidencePx + 36 && rawScrollPx <= perfZoomEndPx + 64) {
+        triggerOneScrollDrop("back-to-evidence");
+        return true;
+      }
       // 0a) At Evidence Board -> one single upward scroll returns cleanly to Wall!
-      if (scrollPx > wallPx + 36 && scrollPx <= evidencePx + 56) {
+      if (rawScrollPx > wallPx + 36 && rawScrollPx <= evidencePx + 56) {
         triggerOneScrollDrop("back-to-wall");
         return true;
       }
