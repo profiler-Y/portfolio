@@ -487,8 +487,7 @@
       card.addEventListener("click", (e) => {
         if (isEditing || cardOrbitState.lastUnfoldProg >= 0.25) return;
         e.stopPropagation();
-        cancelAutoCardUnfold();
-        triggerOneScrollDrop("cards-unfold");
+        launchLeadCardUnfold(contentIdx, 300);
       });
       selfProfilingGrid.appendChild(card);
     }
@@ -1482,10 +1481,13 @@
     angle: 0,
     hoveredIdx: -1,
     selectedIdx: -1,
-    hoverLifts: new Array(24).fill(0),
-    selectLifts: new Array(24).fill(0),
+    leadIdx: -1,
+    leadLift: 0,
+    hoverLifts: new Array(30).fill(0),
+    selectLifts: new Array(30).fill(0),
     raf: null,
     autoUnfoldTimer: null,
+    leadUnfoldTimer: null,
     lastTime: 0,
     active: false,
     lastTrackOffset: 0,
@@ -1497,19 +1499,63 @@
       clearTimeout(cardOrbitState.autoUnfoldTimer);
       cardOrbitState.autoUnfoldTimer = null;
     }
+    if (cardOrbitState.leadUnfoldTimer !== null) {
+      clearTimeout(cardOrbitState.leadUnfoldTimer);
+      cardOrbitState.leadUnfoldTimer = null;
+    }
+  }
+
+  function pickFrontmostPrimaryCard() {
+    const cards = packMetrics.cards || [];
+    const total = cards.length || 30;
+    let bestIdx = 0;
+    let bestCos = -2;
+    for (let i = 0; i < cards.length; i++) {
+      const c = cards[i];
+      if (c.isClone) continue;
+      const theta = (c.idx / total) * Math.PI * 2 + cardOrbitState.angle;
+      const cosT = Math.cos(theta);
+      if (cosT > bestCos) {
+        bestCos = cosT;
+        bestIdx = c.idx;
+      }
+    }
+    return bestIdx;
+  }
+
+  function launchLeadCardUnfold(preferredIdx, riseMs) {
+    cancelAutoCardUnfold();
+    if (isEditing || reducedMotion) {
+      triggerOneScrollDrop("cards-unfold");
+      return;
+    }
+    cardOrbitState.leadIdx = typeof preferredIdx === "number" && preferredIdx >= 0
+      ? preferredIdx
+      : pickFrontmostPrimaryCard();
+    cardOrbitState.leadLift = 0;
+    ensureCardOrbitLoop();
+    cardOrbitState.leadUnfoldTimer = setTimeout(() => {
+      cardOrbitState.leadUnfoldTimer = null;
+      if (isEditing || reducedMotion || dropAnim.active) return;
+      if (cardOrbitState.lastUnfoldProg < 0.12 && cardOrbitState.active) {
+        triggerOneScrollDrop("cards-unfold");
+      }
+    }, riseMs || 460);
   }
 
   function scheduleAutoCardUnfold(delayMs) {
     cancelAutoCardUnfold();
     if (isEditing || reducedMotion) return;
+    cardOrbitState.leadIdx = -1;
+    cardOrbitState.leadLift = 0;
     cardOrbitState.autoUnfoldTimer = setTimeout(() => {
       cardOrbitState.autoUnfoldTimer = null;
       if (isEditing || reducedMotion || dropAnim.active) return;
       if (cardOrbitState.selectedIdx >= 0) return; // User clicked a card to read — don't interrupt!
       if (cardOrbitState.lastUnfoldProg < 0.08 && cardOrbitState.active) {
-        triggerOneScrollDrop("cards-unfold");
+        launchLeadCardUnfold(-1, 460);
       }
-    }, delayMs || 1550);
+    }, delayMs || 500);
   }
 
   function syncOrbitNavUI() {
@@ -1560,6 +1606,8 @@
     cardOrbitState.active = false;
     cancelAutoCardUnfold();
     selectOrbitCard(-1);
+    cardOrbitState.leadIdx = -1;
+    cardOrbitState.leadLift = 0;
     if (cardOrbitState.raf !== null) {
       cancelAnimationFrame(cardOrbitState.raf);
       cardOrbitState.raf = null;
@@ -1574,14 +1622,24 @@
     const dt = cardOrbitState.lastTime ? Math.min(0.05, (now - cardOrbitState.lastTime) / 1000) : 0.016;
     cardOrbitState.lastTime = now;
 
-    // Clear selection automatically once user scrolls to unfold all 8 cards
+    // Clear selection automatically once user scrolls to unfold all 10 cards
     if (cardOrbitState.lastUnfoldProg >= 0.12 && cardOrbitState.selectedIdx >= 0) {
       selectOrbitCard(-1);
     }
 
-    // Poised, refined radial turbine spin on hover (NEVER slows on hover); slows ONLY when a card is clicked to read!
+    // Smooth lead-card upward rise right before unfolding (1 card lifts straight up out of the spinning wheel!)
+    if (cardOrbitState.leadIdx >= 0 && cardOrbitState.lastUnfoldProg < 0.995) {
+      cardOrbitState.leadLift += (1 - cardOrbitState.leadLift) * Math.min(1, dt * 8.2);
+      if (1 - cardOrbitState.leadLift < 0.002) cardOrbitState.leadLift = 1;
+    } else if (cardOrbitState.leadLift > 0) {
+      cardOrbitState.leadLift = 0;
+      cardOrbitState.leadIdx = -1;
+    }
+
+    // Poised, refined radial turbine spin on hover (NEVER slows on hover); eases slightly as lead card lifts upward!
     const baseSpeed = 0.68; // rad/s (~9.2s full 360° orbit — slightly calmer & smoother!)
-    const speedFactor = cardOrbitState.selectedIdx >= 0 ? 0.16 : 1.0;
+    const leadDamp = 1 - 0.50 * cardOrbitState.leadLift;
+    const speedFactor = cardOrbitState.selectedIdx >= 0 ? 0.16 : leadDamp;
     const unfoldDamp = 1 - smoothstep(0.0, 0.35, cardOrbitState.lastUnfoldProg);
     cardOrbitState.angle += baseSpeed * speedFactor * unfoldDamp * dt;
 
@@ -1692,7 +1750,10 @@
         return;
       }
 
-      const u = clamp01((cardUnfoldProg - c.unfoldStart) / c.unfoldDur);
+      const isLeadCard = !c.isClone && c.idx === cardOrbitState.leadIdx && cardOrbitState.leadLift > 0.001;
+      const leadEase = isLeadCard ? (1 - Math.pow(1 - cardOrbitState.leadLift, 3)) : 0;
+      const effUnfoldStart = isLeadCard ? 0.0 : c.unfoldStart;
+      const u = clamp01((cardUnfoldProg - effUnfoldStart) / c.unfoldDur);
 
       if (u >= 0.9995) {
         c.el.style.transform = "none";
@@ -1729,17 +1790,20 @@
       const dimOthers = hasSelected && cardOrbitState.selectedIdx !== c.idx ? 0.56 : 1.0;
       const rawOp = Math.min(1, (0.50 + frontFactor * 0.50 + hoverL * 0.25) * dimOthers);
 
-      // When clicked (selEase: 0 -> 1): card rises straight UP above hub & turns squarely face-forward (0deg) to read!
+      // When clicked (selEase) OR rising as the lead card before unfold (leadEase): rises straight UP face-forward!
+      const vw = window.innerWidth || 1280;
       const readX = cardsCenterX;
-      const readY = cardsCenterY - 52;
-      const readZ = orbitRz + 185;
-      const orbitX = rawOrbitX + (readX - rawOrbitX) * selEase;
-      const orbitY = rawOrbitY + (readY - rawOrbitY) * selEase;
-      const orbitZ = rawOrbitZ + (readZ - rawOrbitZ) * selEase;
-      const orbitRotY = rawRotY * (1 - selEase);
-      const orbitRotX = rawRotX * (1 - selEase);
-      const orbitScale = rawScale + (1.16 - rawScale) * selEase;
-      const orbitOp = rawOp + (1 - rawOp) * selEase;
+      const readY = cardsCenterY - (leadEase > selEase ? (vw <= 640 ? 74 : 124) : 52);
+      const readZ = orbitRz + (leadEase > selEase ? 165 : 185);
+      const focusEase = Math.max(selEase, leadEase);
+      const focusScale = leadEase > selEase ? (vw <= 640 ? 1.06 : 1.10) : 1.16;
+      const orbitX = rawOrbitX + (readX - rawOrbitX) * focusEase;
+      const orbitY = rawOrbitY + (readY - rawOrbitY) * focusEase;
+      const orbitZ = rawOrbitZ + (readZ - rawOrbitZ) * focusEase;
+      const orbitRotY = rawRotY * (1 - focusEase);
+      const orbitRotX = rawRotX * (1 - focusEase);
+      const orbitScale = rawScale + (focusScale - rawScale) * focusEase;
+      const orbitOp = rawOp + (1 - rawOp) * focusEase;
 
       const easePos = 1 - Math.pow(1 - u, 3);
       const easeRot = easeInOutCubic(u);
@@ -1757,7 +1821,7 @@
       const op = 1 + (orbitOp - 1) * invPos;
 
       const bladeEdge = Math.min(1, Math.abs(Math.sin(orbitRotY * Math.PI / 180)) * 1.12);
-      const edgeFactor = bladeEdge * invRot * (1 - selEase);
+      const edgeFactor = bladeEdge * invRot * (1 - focusEase);
       const desiredSide = orbitRotY >= 0 ? "left" : "right";
       if (c.el.dataset.rackSide !== desiredSide) {
         c.el.dataset.rackSide = desiredSide;
@@ -1769,14 +1833,14 @@
         `scale(${scale.toFixed(4)})`;
       c.el.style.opacity = op.toFixed(4);
       const baseZ = Math.round(frontFactor * 80) + 1;
-      c.el.style.zIndex = selL > 0.05
-        ? String(210 + Math.round(selL * 30))
+      c.el.style.zIndex = focusEase > 0.05
+        ? String(210 + Math.round(focusEase * 30))
         : (hoverL > 0.12
           ? String(130 + Math.round(hoverL * 20))
           : (u > 0.005 ? String(100 + c.idx) : String(baseZ)));
       c.el.style.pointerEvents = "auto";
       c.el.style.setProperty("--stand", edgeFactor.toFixed(4));
-      c.el.style.setProperty("--unfold-glow", Math.max(swingArc, selEase * 0.65).toFixed(4));
+      c.el.style.setProperty("--unfold-glow", Math.max(swingArc, focusEase * 0.65).toFixed(4));
       c.el.classList.toggle("is-unfolding", u > 0.01 && u < 0.96);
       c.el.classList.toggle("is-orbit-hovered", hoverL > 0.15 && selL <= 0.05);
       c.el.classList.toggle("is-orbit-selected", selL > 0.15);
@@ -2786,7 +2850,9 @@
       hTrackOffset < (whaOffset - vw * 0.22);
 
     if (siteHeader) {
-      siteHeader.classList.toggle("is-hidden-vertical", panProg > 0.01 || cardsOverlapHeader);
+      const hideAllHeader = panProg > 0.01;
+      siteHeader.classList.toggle("is-hidden-vertical", hideAllHeader);
+      siteHeader.classList.toggle("is-cards-minimal", !hideAllHeader && cardsOverlapHeader);
     }
 
     // Keep Top-View Camera Lens following cleanly alongside "Profiling why we work"

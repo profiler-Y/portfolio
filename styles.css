@@ -92,6 +92,14 @@ button {
   pointer-events: none;
 }
 
+/* During 3D orbiting / unfolded Self-Profiling cards: keep "Jiyeon Kim / Creative Portfolio" visible and hide only center & right metadata */
+.site-header.is-cards-minimal .header-center,
+.site-header.is-cards-minimal .header-right {
+  opacity: 0;
+  transform: translate3d(0, -14px, 0);
+  pointer-events: none;
+}
+
 .header-col {
   pointer-events: auto;
   font-family: var(--font-sans);
@@ -99,6 +107,7 @@ button {
   line-height: 1.44;
   letter-spacing: -0.015em;
   color: var(--ink-white);
+  transition: opacity 0.36s ease, transform 0.36s ease;
 }
 
 .header-left {
