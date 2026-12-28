@@ -827,7 +827,107 @@
 
     let glassPoly = [];
     let glassBounds = { minX: 9999, maxX: 0, minY: 9999, maxY: 0 };
+    let textRects = [];
     let stageMetrics = { left: 0, top: 0, width: 1280, height: 720 };
+
+    function updateTextColliders() {
+      const rects = [];
+
+      // 1. Header text lines ("Jiyeon Kim", "Creative Portfolio", center metadata, right email/copyright) + theme switch
+      if (siteHeader) {
+        siteHeader.querySelectorAll(".header-line").forEach((line) => {
+          const range = document.createRange();
+          range.selectNodeContents(line);
+          const r = range.getBoundingClientRect();
+          if (r.width > 4 && r.height > 4) {
+            rects.push({ x0: r.left - 3, y0: r.top - 2, x1: r.right + 3, y1: r.bottom + 2 });
+          }
+        });
+        const themeBtn = document.getElementById("btn-theme-toggle");
+        if (themeBtn) {
+          const br = themeBtn.getBoundingClientRect();
+          if (br.width > 4 && br.height > 4) {
+            rects.push({ x0: br.left - 2, y0: br.top - 2, x1: br.right + 2, y1: br.bottom + 2 });
+          }
+        }
+      }
+
+      // 2. Oversized Hero "Profiler ©" title — per-glyph tight ink bounds so particles dip into letter valleys (above r, o, e) and bounce off each letter!
+      const titleLockup = document.getElementById("hero-title-lockup");
+      if (titleLockup) {
+        const wordEl = titleLockup.querySelector(".hero-title-word");
+        if (wordEl) {
+          const walker = document.createTreeWalker(wordEl, NodeFilter.SHOW_TEXT);
+          let node;
+          while ((node = walker.nextNode())) {
+            const txt = node.nodeValue || "";
+            if (!txt.trim()) continue;
+            const isFiLig = node.parentElement && node.parentElement.classList.contains("hero-fi-ligature");
+            if (isFiLig) {
+              const range = document.createRange();
+              range.selectNodeContents(node);
+              const r = range.getBoundingClientRect();
+              if (r.width > 2 && r.height > 4) {
+                rects.push({
+                  x0: r.left,
+                  y0: r.top + r.height * 0.05,
+                  x1: r.right,
+                  y1: r.bottom - r.height * 0.04
+                });
+              }
+              continue;
+            }
+            for (let i = 0; i < txt.length; i++) {
+              const ch = txt[i];
+              if (/\s/.test(ch)) continue;
+              const range = document.createRange();
+              range.setStart(node, i);
+              range.setEnd(node, i + 1);
+              const r = range.getBoundingClientRect();
+              if (r.width > 2 && r.height > 4) {
+                const isTall = /[A-Z0-9bdfhkltfi]/.test(ch);
+                const topFrac = isTall ? 0.05 : 0.35;
+                rects.push({
+                  x0: r.left,
+                  y0: r.top + r.height * topFrac,
+                  x1: r.right,
+                  y1: r.bottom - r.height * 0.04
+                });
+              }
+            }
+          }
+        }
+        const copyEl = titleLockup.querySelector(".hero-title-copy");
+        if (copyEl) {
+          const r = copyEl.getBoundingClientRect();
+          if (r.width > 2 && r.height > 2) {
+            rects.push({ x0: r.left - 1, y0: r.top - 1, x1: r.right + 1, y1: r.bottom + 1 });
+          }
+        }
+      }
+
+      // 3. Folder tab words (Q&A, Future Vision, Role Expansion, Proactive, Performance)
+      folderTabs.forEach((tab) => {
+        const lbl = tab.querySelector(".tab-label");
+        if (!lbl) return;
+        const r = lbl.getBoundingClientRect();
+        if (r.width > 4 && r.height > 4) {
+          rects.push({ x0: r.left - 2, y0: r.top - 2, x1: r.right + 2, y1: r.bottom + 2 });
+        }
+      });
+
+      textRects = rects;
+    }
+
+    function isInsideAnyText(x, y, pad) {
+      for (let i = 0; i < textRects.length; i++) {
+        const b = textRects[i];
+        if (x > b.x0 - pad && x < b.x1 + pad && y > b.y0 - pad && y < b.y1 + pad) {
+          return true;
+        }
+      }
+      return false;
+    }
 
     function updateGlassCollider() {
       const rect = glassDossierStage ? glassDossierStage.getBoundingClientRect() : null;
@@ -851,6 +951,7 @@
         return { x, y };
       });
       glassBounds = { minX, maxX, minY, maxY };
+      updateTextColliders();
     }
 
     function isInsideGlass(x, y) {
@@ -974,7 +1075,7 @@
         const tx = mass.x + Math.cos(theta) * r;
         const ty = mass.y + Math.sin(theta) * r * 0.86;
         const edge = closestGlassEdge(tx, ty);
-        if (!isInsideGlass(tx, ty) && edge.dist > 14) {
+        if (!isInsideGlass(tx, ty) && edge.dist > 14 && !isInsideAnyText(tx, ty, 12)) {
           sx = tx;
           sy = ty;
           break;
@@ -1119,56 +1220,109 @@
             p.tilt += p.tiltVel * dt;
           }
 
-          // Exact rigid-body collision & elastic bounce against the 6-sheet glass file silhouette!
-          const pad = p.isDust ? 3.5 : (p.size * p.depth * 0.72 + 4.5);
-          const inside = isInsideGlass(p.x, p.y);
-          const nearBox =
-            p.x >= glassBounds.minX - pad - 4 &&
-            p.x <= glassBounds.maxX + pad + 4 &&
-            p.y >= glassBounds.minY - pad - 4 &&
-            p.y <= glassBounds.maxY + pad + 4;
+          // Exact 2-pass rigid-body collision & elastic bounce against BOTH glass file silhouette AND all Hero text glyphs!
+          const pad = p.isDust ? 3.5 : (p.size * p.depth * 0.70 + 4.0);
+          for (let pass = 0; pass < 2; pass++) {
+            const inside = isInsideGlass(p.x, p.y);
+            const nearBox =
+              p.x >= glassBounds.minX - pad - 4 &&
+              p.x <= glassBounds.maxX + pad + 4 &&
+              p.y >= glassBounds.minY - pad - 4 &&
+              p.y <= glassBounds.maxY + pad + 4;
 
-          if (inside || nearBox) {
-            const edge = closestGlassEdge(p.x, p.y);
-            if (inside || edge.dist < pad) {
-              // Push cleanly back outside the 2mm crystal edge along outward normal
-              p.x = edge.px + edge.nx * (pad + 0.8);
-              p.y = edge.py + edge.ny * (pad + 0.8);
+            if (inside || nearBox) {
+              const edge = closestGlassEdge(p.x, p.y);
+              if (inside || edge.dist < pad) {
+                p.x = edge.px + edge.nx * (pad + 0.8);
+                p.y = edge.py + edge.ny * (pad + 0.8);
 
-              const vn = p.vx * edge.nx + p.vy * edge.ny;
-              if (vn < 0) {
-                const restitution = 0.82;
-                // Reflect velocity off the glass plane + tiny crystalline scatter impulse
-                let rvx = p.vx - (1 + restitution) * vn * edge.nx;
-                let rvy = p.vy - (1 + restitution) * vn * edge.ny;
-                // Ensure a crisp minimum bounce separation so particles never stick to the glass
-                const outSpd = rvx * edge.nx + rvy * edge.ny;
-                if (outSpd < 22) {
-                  rvx += edge.nx * (22 - outSpd);
-                  rvy += edge.ny * (22 - outSpd);
-                }
-                const scatter = (Math.random() - 0.5) * 0.16;
-                const cs = Math.cos(scatter), sn = Math.sin(scatter);
-                p.vx = rvx * cs - rvy * sn;
-                p.vy = rvx * sn + rvy * cs;
-
-                if (p.hitCooldown <= 0) {
-                  p.impactFlash = 1.0;
-                  p.hitCooldown = 0.28;
-                  // Impact physically rattles & rolls the digit + micro spin jolt!
-                  if (!p.isDust) {
-                    p.rolling = true;
-                    p.rollProg = 0;
-                    p.tiltVel = (Math.random() < 0.5 ? -1 : 1) * (4.2 + Math.random() * 3.4);
+                const vn = p.vx * edge.nx + p.vy * edge.ny;
+                if (vn < 0) {
+                  const restitution = 0.82;
+                  let rvx = p.vx - (1 + restitution) * vn * edge.nx;
+                  let rvy = p.vy - (1 + restitution) * vn * edge.ny;
+                  const outSpd = rvx * edge.nx + rvy * edge.ny;
+                  if (outSpd < 22) {
+                    rvx += edge.nx * (22 - outSpd);
+                    rvy += edge.ny * (22 - outSpd);
                   }
-                  if (Math.abs(vn) > 12) {
-                    spawnRipple(edge.px, edge.py, p.isCrimson);
+                  const scatter = (Math.random() - 0.5) * 0.16;
+                  const cs = Math.cos(scatter), sn = Math.sin(scatter);
+                  p.vx = rvx * cs - rvy * sn;
+                  p.vy = rvx * sn + rvy * cs;
+
+                  if (p.hitCooldown <= 0) {
+                    p.impactFlash = 1.0;
+                    p.hitCooldown = 0.26;
+                    if (!p.isDust) {
+                      p.rolling = true;
+                      p.rollProg = 0;
+                      p.tiltVel = (Math.random() < 0.5 ? -1 : 1) * (4.2 + Math.random() * 3.4);
+                    }
+                    if (Math.abs(vn) > 12) {
+                      spawnRipple(edge.px, edge.py, p.isCrimson);
+                    }
                   }
+                } else {
+                  p.vx += edge.nx * 20;
+                  p.vy += edge.ny * 20;
                 }
-              } else {
-                // Nudged into glass from behind — push gently outward
-                p.vx += edge.nx * 20;
-                p.vy += edge.ny * 20;
+              }
+            }
+
+            // Collide against every Hero text box (Header lines + per-glyph Profiler © + folder tab words)
+            for (let t = 0; t < textRects.length; t++) {
+              const b = textRects[t];
+              if (p.x > b.x0 - pad && p.x < b.x1 + pad && p.y > b.y0 - pad && p.y < b.y1 + pad) {
+                const dL = p.x - (b.x0 - pad);
+                const dR = (b.x1 + pad) - p.x;
+                const dT = p.y - (b.y0 - pad);
+                const dB = (b.y1 + pad) - p.y;
+                const m = Math.min(dL, dR, dT, dB);
+                let nx = 0, ny = 0, cxT = p.x, cyT = p.y;
+                if (m === dT) {
+                  ny = -1; cyT = b.y0; p.y = b.y0 - pad - 0.6;
+                } else if (m === dB) {
+                  ny = 1; cyT = b.y1; p.y = b.y1 + pad + 0.6;
+                } else if (m === dL) {
+                  nx = -1; cxT = b.x0; p.x = b.x0 - pad - 0.6;
+                } else {
+                  nx = 1; cxT = b.x1; p.x = b.x1 + pad + 0.6;
+                }
+                cxT = Math.max(b.x0, Math.min(b.x1, cxT));
+                cyT = Math.max(b.y0, Math.min(b.y1, cyT));
+
+                const vn = p.vx * nx + p.vy * ny;
+                if (vn < 0) {
+                  const restitution = 0.80;
+                  let rvx = p.vx - (1 + restitution) * vn * nx;
+                  let rvy = p.vy - (1 + restitution) * vn * ny;
+                  const outSpd = rvx * nx + rvy * ny;
+                  if (outSpd < 20) {
+                    rvx += nx * (20 - outSpd);
+                    rvy += ny * (20 - outSpd);
+                  }
+                  const scatter = (Math.random() - 0.5) * 0.14;
+                  const cs = Math.cos(scatter), sn = Math.sin(scatter);
+                  p.vx = rvx * cs - rvy * sn;
+                  p.vy = rvx * sn + rvy * cs;
+
+                  if (p.hitCooldown <= 0) {
+                    p.impactFlash = 1.0;
+                    p.hitCooldown = 0.26;
+                    if (!p.isDust) {
+                      p.rolling = true;
+                      p.rollProg = 0;
+                      p.tiltVel = (Math.random() < 0.5 ? -1 : 1) * (4.0 + Math.random() * 3.2);
+                    }
+                    if (Math.abs(vn) > 10) {
+                      spawnRipple(cxT, cyT, p.isCrimson);
+                    }
+                  }
+                } else {
+                  p.vx += nx * 18;
+                  p.vy += ny * 18;
+                }
               }
             }
           }
@@ -1200,6 +1354,7 @@
         }
 
         if (p.x < -28 || p.x > vw + 28 || p.y < -28 || p.y > vh + 28) continue;
+        if (isInsideAnyText(p.x, p.y, 1.5)) continue;
 
         const distNow = Math.hypot(p.x - mass.x, p.y - mass.y);
         const innerFade = smoothstep(p.minR, p.minR + 30, distNow);
@@ -1300,7 +1455,7 @@
       raf = requestAnimationFrame(loop);
     }
 
-    return { setActive, resize };
+    return { setActive, resize, refreshColliders: updateGlassCollider };
   })();
 
   // ------------------------------------------------------------------------
@@ -3264,6 +3419,7 @@
         heroScrambleRaf = requestAnimationFrame(step);
       } else {
         resetHeroTitleScramble();
+        heroOrbitSim.refreshColliders();
       }
     }
 
@@ -4289,6 +4445,7 @@
     document.fonts.ready.then(() => {
       measureTabFallMetrics();
       updateRunwayLayout();
+      heroOrbitSim.refreshColliders();
       updateVisuals(currentScrollPx);
       if ((window.scrollY || 0) < 40 && !isEditing && !reducedMotion) {
         startHeroTitleScramble();
