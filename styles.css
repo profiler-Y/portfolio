@@ -191,11 +191,12 @@ button {
 .glass-dossier-stage {
   --hero-stage-w: min(100vw, calc(100svh * 5692 / 3200));
   --hero-stage-h: calc(var(--hero-stage-w) * 3200 / 5692);
+  --hero-stage-top: clamp(0px, calc((100svh - var(--hero-stage-h) * 1.56) * 0.50), 24svh);
   position: relative;
   z-index: 2;
   width: var(--hero-stage-w);
   aspect-ratio: 5692 / 3200;
-  margin-top: clamp(0px, calc((100svh - var(--hero-stage-h) * 1.56) * 0.50), 24svh);
+  margin-top: var(--hero-stage-top);
   container-type: inline-size;
   overflow: visible;
   will-change: transform, opacity;
@@ -1353,10 +1354,13 @@ html[data-theme="light"] .hero-moru-red-orb {
 */
 .hero-title-behind-clip {
   position: absolute;
-  inset: 0;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 187.83%;
   z-index: 2;
   pointer-events: none;
-  clip-path: polygon(38.4% 60.2%, 79.8% 55.2%, 80.7% 49.4%, 94.6% 47.9%, 95.6% 53.6%, 100% 53.0%, 100% 100%, 38.4% 100%);
+  clip-path: polygon(38.4% 32.05%, 79.8% 29.39%, 80.7% 26.30%, 94.6% 25.50%, 95.6% 28.54%, 100% 28.22%, 100% 79.50%, 38.4% 82.15%);
 }
 
 .hero-moru-front-surface {
@@ -1379,16 +1383,20 @@ html[data-theme="light"] .hero-moru-front-surface {
 
 .hero-title-front-clip {
   position: absolute;
-  inset: 0;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 187.83%;
   z-index: 5;
   pointer-events: none;
-  clip-path: polygon(-40% -20%, 100% -20%, 100% 53.0%, 95.6% 53.6%, 94.6% 47.9%, 80.7% 49.4%, 79.8% 55.2%, 38.4% 60.2%, 38.4% 115%, -40% 115%);
+  clip-path: polygon(-40% -20%, 100% -20%, 100% 28.22%, 95.6% 28.54%, 94.6% 25.50%, 80.7% 26.30%, 79.8% 29.39%, 38.4% 32.05%, 38.4% 120%, -40% 120%);
 }
 
 .hero-title-lockup {
   position: absolute;
   left: var(--hero-title-left, 3.65%);
-  bottom: 4.8%;
+  /* Tracks viewport bottom cleanly on taller/square aspect ratios while staying inside the tall Moru glass */
+  bottom: calc(var(--hero-stage-h) * 0.9263 - clamp(0px, calc(100svh - var(--hero-stage-top) - var(--hero-stage-h)), calc(var(--hero-stage-h) * 0.54)));
   display: inline-flex;
   align-items: baseline;
   color: var(--ink-white);
