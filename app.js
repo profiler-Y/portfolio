@@ -1128,8 +1128,9 @@
       p.size = tier === 0 ? (7.4 + Math.random() * 2.0) : (tier === 1 ? (7.8 + Math.random() * 2.2) : (7.0 + Math.random() * 1.9));
       p.depth = 0.68 + Math.random() * 0.50;
       p.tier = tier;
-      p.isCrimson = tier === 0 ? Math.random() < 0.22 : (tier === 1 ? Math.random() < 0.08 : false);
-      p.isDust = Math.random() < 0.22;
+      p.isCrimson = false; // Monochrome only (#efeeed / #000000)
+      p.isDust = true; // Pure grain-like dot particles (no digits)
+      p.dotR = 0.7 + Math.pow(Math.random(), 1.8) * 1.9; // 0.7px ~ 2.6px soft monochrome grains
       p.val = val;
       p.nextVal = nextRolledToken(val, tier);
       p.rollInterval = tier === 0 ? (0.45 + Math.random() * 0.65) : (tier === 1 ? (0.95 + Math.random() * 1.45) : (1.6 + Math.random() * 2.2));
@@ -1147,7 +1148,7 @@
 
     function rebuildParticles() {
       updateGlassCollider();
-      const targetCount = vw <= 640 ? 64 : 108;
+      const targetCount = vw <= 640 ? 36 : 64;
       particles.length = 0;
       impactRipples.length = 0;
       lastRippleTime = -1;
@@ -1182,7 +1183,7 @@
 
       // 0. Soft pairwise anti-clumping separation so digits always remain gracefully spaced out!
       if (dt > 0) {
-        const minSep = vw <= 640 ? 22 : 28;
+        const minSep = vw <= 640 ? 28 : 36;
         const minSepSq = minSep * minSep;
         const n = particles.length;
         for (let i = 0; i < n; i++) {
@@ -1421,22 +1422,14 @@
         const baseAlpha = Math.min(0.92, ((p.isDust ? 0.42 : 0.54) * p.depth * innerFade * p.fadeIn) + p.impactFlash * 0.36);
         if (baseAlpha < 0.025) continue;
 
-        if (p.impactFlash > 0.40 && !p.isCrimson) {
-          ctx.fillStyle = isLight
-            ? `rgba(184, 20, 42, ${(baseAlpha * 0.90).toFixed(3)})`
-            : `rgba(255, 255, 255, ${(baseAlpha * 0.94).toFixed(3)})`;
-        } else if (p.isCrimson) {
-          ctx.fillStyle = isLight
-            ? `rgba(184, 20, 42, ${(baseAlpha * 0.92).toFixed(3)})`
-            : `rgba(235, 58, 78, ${(baseAlpha * 0.95).toFixed(3)})`;
-        } else {
-          ctx.fillStyle = isLight
-            ? `rgba(24, 24, 26, ${(baseAlpha * 0.78).toFixed(3)})`
-            : `rgba(239, 238, 237, ${(baseAlpha * 0.86).toFixed(3)})`;
-        }
+        // Monochrome particles: White #efeeed on Dark / Black #000000 on Light
+        const monoA = Math.min(1, baseAlpha * (isLight ? 0.80 : 0.92));
+        ctx.fillStyle = isLight
+          ? `rgba(0, 0, 0, ${monoA.toFixed(3)})`
+          : `rgba(239, 238, 237, ${monoA.toFixed(3)})`;
 
         if (p.isDust) {
-          const rad = Math.max(0.65, (1.0 + p.impactFlash * 0.4) * p.depth);
+          const rad = Math.max(0.6, (p.dotR || 1.0) * p.depth * (1 + p.impactFlash * 0.45));
           ctx.beginPath();
           ctx.arc(p.x, p.y, rad, 0, Math.PI * 2);
           ctx.fill();
@@ -1478,9 +1471,9 @@
         ctx.beginPath();
         ctx.arc(rp.x, rp.y, rad, 0, Math.PI * 2);
         ctx.lineWidth = 0.7;
-        ctx.strokeStyle = rp.isCrimson
-          ? (isLight ? `rgba(184, 20, 42, ${alpha.toFixed(3)})` : `rgba(235, 58, 78, ${alpha.toFixed(3)})`)
-          : (isLight ? `rgba(24, 24, 26, ${(alpha * 0.75).toFixed(3)})` : `rgba(255, 255, 255, ${alpha.toFixed(3)})`);
+        ctx.strokeStyle = isLight
+          ? `rgba(0, 0, 0, ${(alpha * 0.70).toFixed(3)})`
+          : `rgba(239, 238, 237, ${alpha.toFixed(3)})`;
         ctx.stroke();
       }
     }
