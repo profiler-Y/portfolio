@@ -808,24 +808,6 @@
           </div>
         </div>
 
-        <!-- Match-Cut Zoom Transition: 1. 001 Zoom-In -> 2. #1a1a1a Clean Transition -> 3. Zoom-Out -->
-        <div class="zoom-in-layer" id="zoom-in-layer" aria-hidden="true">
-          <div class="zoom-in-stage-box" id="zoom-in-stage-box">
-            <div class="zoom-in-header">
-              <span class="zoom-in-num editable-field" data-path="evidenceBoard.items.0.num">001</span>
-              <span class="zoom-in-title editable-field" data-path="evidenceBoard.items.0.title">Performance</span>
-            </div>
-            <div class="zoom-in-polaroid-wrap">
-              <img src="assets/zoom_in_001_polaroid.jpg" alt="001 Performance — 경력 및 업무 성과" class="zoom-in-polaroid-img"
-                width="920" height="1431" loading="lazy" decoding="async" />
-              <video id="zoom-perf-video" class="zoom-in-polaroid-video" poster="assets/performance_001_poster.jpg?v=5"
-                muted loop playsinline webkit-playsinline autoplay preload="auto" aria-hidden="true">
-                <source src="assets/performance_001.mp4?v=5" type="video/mp4" />
-              </video>
-            </div>
-          </div>
-        </div>
-
         <!-- Floating Falling Paper Card (detaches from Senior card #1 and flutters past wall.png) -->
         <div class="falling-paper-stage" id="falling-paper-stage" aria-hidden="true">
           <article class="falling-paper-card" id="falling-paper-card">
@@ -887,8 +869,65 @@
       </div>
     </section>
 
+    <!-- 001 Performance — Profile Page (PROFILE · 경력 · 수상실적) -->
+    <section class="perf-profile" id="performance" aria-label="001 Performance — Profile">
+      <h2 class="perf-profile-title">
+        <span class="pp-title-word editable-field" data-path="performanceProfile.titleLine1">Performance</span>
+        <span class="pp-title-num editable-field" data-path="performanceProfile.titleLine2">(001)</span>
+      </h2>
+      <div class="pp-block pp-profile">
+        <h3 class="pp-heading editable-field" data-path="performanceProfile.profileHeading">PROFILE</h3>
+        <div class="pp-grid">
+          <dl class="pp-rows pp-info">
+            <div class="pp-row"><dt class="pp-label editable-field" data-path="performanceProfile.info.0.label">Name</dt><dd class="pp-value editable-field" data-path="performanceProfile.info.0.value">김지연 / Kim ji yeon</dd></div>
+            <div class="pp-row"><dt class="pp-label editable-field" data-path="performanceProfile.info.1.label">Phone</dt><dd class="pp-value editable-field" data-path="performanceProfile.info.1.value">010-2456-0511</dd></div>
+            <div class="pp-row"><dt class="pp-label editable-field" data-path="performanceProfile.info.2.label">E-mail</dt><dd class="pp-value editable-field" data-path="performanceProfile.info.2.value">paper.jiyeon@lghnh.com</dd></div>
+            <div class="pp-row"><dt class="pp-label editable-field" data-path="performanceProfile.info.3.label">Site</dt><dd class="pp-value editable-field" data-path="performanceProfile.info.3.value">https://profiler-y.github.io/portfolio</dd></div>
+          </dl>
+          <div class="pp-career">
+            <h4 class="pp-subheading editable-field" data-path="performanceProfile.careerHeading">경력 (담당)</h4>
+            <dl class="pp-rows">
+              <div class="pp-row"><dt class="pp-period editable-field" data-path="performanceProfile.career.0.period">2026 - 현재</dt><dd class="pp-desc editable-field" data-path="performanceProfile.career.0.desc">Dr.CNP 리뉴얼 및 그래픽 담당</dd></div>
+              <div class="pp-row"><dt class="pp-period editable-field" data-path="performanceProfile.career.1.period">2021 - 2024</dt><dd class="pp-desc editable-field" data-path="performanceProfile.career.1.desc">프레시안, CNP 그래픽 담당</dd></div>
+              <div class="pp-row"><dt class="pp-period editable-field" data-path="performanceProfile.career.2.period">2022 - 2023</dt><dd class="pp-desc editable-field" data-path="performanceProfile.career.2.desc">코드글로컬러 로고 리뉴얼</dd></div>
+              <div class="pp-row"><dt class="pp-period editable-field" data-path="performanceProfile.career.3.period">2020 - 2021</dt><dd class="pp-desc editable-field" data-path="performanceProfile.career.3.desc">프레시안 런칭 : 로고 및 BI시스템 개발</dd></div>
+              <div class="pp-row"><dt class="pp-period editable-field" data-path="performanceProfile.career.4.period">2019 - 2021</dt><dd class="pp-desc editable-field" data-path="performanceProfile.career.4.desc">VDL, fmgt 색조 그래픽 담당</dd></div>
+              <div class="pp-row"><dt class="pp-period editable-field" data-path="performanceProfile.career.5.period">2016 - 2019</dt><dd class="pp-desc editable-field" data-path="performanceProfile.career.5.desc">The Face Shop (잡화 등) 그래픽 담당</dd></div>
+              <div class="pp-row"><dt class="pp-period editable-field" data-path="performanceProfile.career.6.period">2011 - 2016</dt><dd class="pp-desc editable-field" data-path="performanceProfile.career.6.desc">한양대학교 시각·패키지디자인학과</dd></div>
+            </dl>
+          </div>
+        </div>
+      </div>
+      <div class="pp-block pp-block-last pp-awards">
+        <div class="pp-grid">
+          <div>
+            <h4 class="pp-subheading editable-field" data-path="performanceProfile.awardsHeading">수상실적</h4>
+            <ul class="pp-award-list">
+              <li class="pp-award editable-field" data-path="performanceProfile.awards.0">2023년 Good Design Award 2023 (freshian)</li>
+              <li class="pp-award editable-field" data-path="performanceProfile.awards.1">2022년 LG생활건강 디자인어워드 최우수상 (프레시안BI)</li>
+              <li class="pp-award editable-field" data-path="performanceProfile.awards.2">2022년 LG생활건강 ESG어워드 포상</li>
+              <li class="pp-award editable-field" data-path="performanceProfile.awards.3">2021년 LG생활건강 디자인센터스토리 우수프로젝트 (VDL x 파버카스텔)</li>
+              <li class="pp-award editable-field" data-path="performanceProfile.awards.4">2017년 LG인화원 MVP LG신입사원과정 일등상</li>
+              <li class="pp-award editable-field" data-path="performanceProfile.awards.5">2015년 대한민국 농수산품 포장디자인 공모전 최우수상</li>
+              <li class="pp-award editable-field" data-path="performanceProfile.awards.6">2015년 수산식품 패키지디자인 공모전 최우수상</li>
+              <li class="pp-award editable-field" data-path="performanceProfile.awards.7">2014년 캠퍼스 특허전략 유니버시아드 특허청장상</li>
+              <li class="pp-award editable-field" data-path="performanceProfile.awards.8">2015년 제18회 대한민국 관광기념품 공모전 입선</li>
+              <li class="pp-award editable-field" data-path="performanceProfile.awards.9">2014년 경기복지재단 디자인나눔프로젝트 표창</li>
+              <li class="pp-award editable-field" data-path="performanceProfile.awards.10">2014년 캡스톤디자인경진대회 은상</li>
+              <li class="pp-award editable-field" data-path="performanceProfile.awards.11">2014년 예비 창업스쿨 창업워크샵 수료</li>
+              <li class="pp-award editable-field" data-path="performanceProfile.awards.12">2013년 캠퍼스 특허전략 유니버시아드 우수상</li>
+            </ul>
+          </div>
+          <figure class="pp-logos">
+            <img class="is-dark" src="assets/profile_award_logos_dark.png" alt="수상 및 수여 기관 로고" width="1600" height="1314" loading="lazy" decoding="async" />
+            <img class="is-light" src="assets/profile_award_logos_light.png" alt="" aria-hidden="true" width="1600" height="1314" loading="lazy" decoding="async" />
+          </figure>
+        </div>
+      </div>
+    </section>
+
     <!-- 001 Performance — Embedded 2026 CNP Design Performance Archive Dashboard -->
-    <section class="performance-section" id="performance"
+    <section class="performance-section" id="performance-dashboard"
       aria-label="001 Performance — 2026 CNP Design Performance Archive">
       <div class="performance-iframe-wrap">
         <iframe id="performance-dashboard-iframe" class="performance-dashboard-iframe"

@@ -180,6 +180,77 @@ window.PORTFOLIO_CONTENT = {
       { num: "005", title: "Q&A", caption: "셀프 인터뷰" }
     ]
   },
+  // 001 Performance — Profile Page (PROFILE · 경력 · 수상실적)
+  performanceProfile: {
+    titleLine1: "Performance",
+    titleLine2: "(001)",
+    profileHeading: "PROFILE",
+    info: [
+      {
+        label: "Name",
+        value: "김지연 / Kim ji yeon"
+      },
+      {
+        label: "Phone",
+        value: "010-2456-0511"
+      },
+      {
+        label: "E-mail",
+        value: "paper.jiyeon@lghnh.com"
+      },
+      {
+        label: "Site",
+        value: "https://profiler-y.github.io/portfolio"
+      }
+    ],
+    careerHeading: "경력 (담당)",
+    career: [
+      {
+        period: "2026 - 현재",
+        desc: "Dr.CNP 리뉴얼 및 그래픽 담당"
+      },
+      {
+        period: "2021 - 2024",
+        desc: "프레시안, CNP 그래픽 담당"
+      },
+      {
+        period: "2022 - 2023",
+        desc: "코드글로컬러 로고 리뉴얼"
+      },
+      {
+        period: "2020 - 2021",
+        desc: "프레시안 런칭 : 로고 및 BI시스템 개발"
+      },
+      {
+        period: "2019 - 2021",
+        desc: "VDL, fmgt 색조 그래픽 담당"
+      },
+      {
+        period: "2016 - 2019",
+        desc: "The Face Shop (잡화 등) 그래픽 담당"
+      },
+      {
+        period: "2011 - 2016",
+        desc: "한양대학교 시각·패키지디자인학과"
+      }
+    ],
+    awardsHeading: "수상실적",
+    awards: [
+      "2023년 Good Design Award 2023 (freshian)",
+      "2022년 LG생활건강 디자인어워드 최우수상 (프레시안BI)",
+      "2022년 LG생활건강 ESG어워드 포상",
+      "2021년 LG생활건강 디자인센터스토리 우수프로젝트 (VDL x 파버카스텔)",
+      "2017년 LG인화원 MVP LG신입사원과정 일등상",
+      "2015년 대한민국 농수산품 포장디자인 공모전 최우수상",
+      "2015년 수산식품 패키지디자인 공모전 최우수상",
+      "2014년 캠퍼스 특허전략 유니버시아드 특허청장상",
+      "2015년 제18회 대한민국 관광기념품 공모전 입선",
+      "2014년 경기복지재단 디자인나눔프로젝트 표창",
+      "2014년 캡스톤디자인경진대회 은상",
+      "2014년 예비 창업스쿨 창업워크샵 수료",
+      "2013년 캠퍼스 특허전략 유니버시아드 우수상"
+    ]
+  },
   chapters: [
     {
       id: "performance",

@@ -206,7 +206,7 @@
   window.addEventListener("touchstart", retryVisiblePerfVideos, { passive: true });
   window.addEventListener("pointerdown", retryVisiblePerfVideos, { passive: true });
   const zoomInStageBox = document.getElementById("zoom-in-stage-box");
-  const performanceSection = document.getElementById("performance");
+  const performanceSection = document.getElementById("performance-dashboard");
   const performanceIframe = document.getElementById("performance-dashboard-iframe");
   const seniorSlide = document.getElementById("junior-senior");
   const seniorRedBg = document.getElementById("senior-red-bg");
@@ -2006,7 +2006,7 @@
       magState.ty = e.clientY;
 
       const target = e.target;
-      magState.overDock = Boolean(target && target.closest && target.closest("#editor-dock, #performance"));
+      magState.overDock = Boolean(target && target.closest && target.closest("#editor-dock, #performance-dashboard"));
       const hoveringInteractive = Boolean(
         target &&
         target.closest &&
@@ -2039,7 +2039,7 @@
   let horizontalDist = 2400;
   let dropDist = 2600;
   let stringDist = 1600;
-  let zoomDist = 3200;
+  let zoomDist = 0; // 001 Zoom-In match-cut removed (replaced by Performance Profile page)
   let targetScrollPx = 0;
   let currentScrollPx = 0;
   let currentFilmProgress = 0;
@@ -2924,7 +2924,7 @@
     horizontalDist = trackDist + cardsUnfoldDist;
     dropDist = Math.round(vh * (vw <= 640 ? 3.2 : 3.9));
     stringDist = Math.round(vh * (vw <= 640 ? 0.65 : 0.78));
-    zoomDist = Math.round(vh * (vw <= 640 ? 3.2 : 3.8));
+    zoomDist = 0;
     runway.style.height = `${Math.round(vh + verticalDist + horizontalDist + dropDist + stringDist + zoomDist)}px`;
     syncHeroTitleOpticalAlign();
     measureCardPackMetrics();
@@ -4275,13 +4275,13 @@
         return true;
       }
       // 9) At Evidence Board -> ONE single scroll executes cinematic dolly zoom-in into 001 Performance!
-      if (rawScrollPx < perfZoomEndPx - 28) {
+      if (zoomDist > 0 && rawScrollPx < perfZoomEndPx - 28) {
         triggerOneScrollDrop("perf-zoom");
         return true;
       }
     } else if (dir === "up") {
       // 00) At 001 Performance solo showcase (top of zoom end, before scrolling down into dashboard) -> reverse dolly zoom to Evidence Board!
-      if (rawScrollPx > evidencePx + 36 && rawScrollPx <= perfZoomEndPx + 64) {
+      if (zoomDist > 0 && rawScrollPx > evidencePx + 36 && rawScrollPx <= perfZoomEndPx + 64) {
         triggerOneScrollDrop("back-to-evidence");
         return true;
       }
