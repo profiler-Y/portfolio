@@ -20,7 +20,7 @@
   <link rel="preload" as="image" href="assets/hero_glass_light_tall.jpg?v=bottom1" />
   <link rel="preload" as="image" href="assets/lense_top_clear.png?v=opt1" />
 
-  <link rel="stylesheet" href="styles.css?v=particles1" />
+  <link rel="stylesheet" href="styles.css?v=particles3" />
   <style>
     .sticky-stage.is-eb-diving {
       position: fixed !important;
@@ -28,7 +28,7 @@
       width: 100% !important;
       height: 100vh !important;
       overflow: hidden !important;
-      z-index: 25 !important;
+      z-index: 35 !important;
     }
     .sticky-stage.is-eb-diving .evidence-panel {
       will-change: transform, filter;
@@ -41,15 +41,14 @@
     }
     .global-scroll-cue {
       position: fixed;
-      right: clamp(22px, 4.4vw, 68px);
-      top: 50%;
-      transform: translate3d(10px, -50%, 0);
+      right: clamp(24px, 4vw, 56px);
+      bottom: clamp(24px, 4vh, 48px);
+      transform: translate3d(0, 12px, 0);
       z-index: 45;
       display: inline-flex;
-      flex-direction: column;
       align-items: center;
-      gap: 10px;
-      padding: 10px 8px;
+      justify-content: center;
+      padding: 8px;
       border: none;
       background: transparent;
       color: rgba(239, 238, 237, 0.84);
@@ -63,7 +62,7 @@
       opacity: 1;
       visibility: visible;
       pointer-events: auto;
-      transform: translate3d(0, -50%, 0);
+      transform: translate3d(0, 0, 0);
     }
     .global-scroll-cue:hover {
       color: #ffffff;
@@ -74,22 +73,17 @@
     html[data-theme="light"] .global-scroll-cue:hover {
       color: #000000;
     }
-    .global-scroll-label {
-      font-family: var(--font-sans);
-      font-weight: 500;
-      font-size: 11px;
-      letter-spacing: 0.24em;
-      text-transform: uppercase;
-    }
     .global-scroll-cue svg {
-      width: 24px;
-      height: 48px;
+      width: clamp(92px, 7.6vw, 124px);
+      height: auto;
       display: block;
       overflow: visible;
+    }
+    .global-scroll-cue .global-scroll-arrow {
       animation: globalScrollNudge 1.8s ease-in-out infinite;
       animation-play-state: paused;
     }
-    .global-scroll-cue.is-visible svg {
+    .global-scroll-cue.is-visible .global-scroll-arrow {
       animation-play-state: running;
     }
     @keyframes globalScrollNudge {
@@ -97,11 +91,11 @@
         transform: translate3d(0, 0, 0);
       }
       50% {
-        transform: translate3d(0, 7px, 0);
+        transform: translate3d(0, 10px, 0);
       }
     }
     @media (prefers-reduced-motion: reduce) {
-      .global-scroll-cue svg {
+      .global-scroll-cue .global-scroll-arrow {
         animation: none !important;
       }
     }
@@ -775,17 +769,23 @@
               <svg class="wall-arrows-svg" viewBox="0 0 240 132" fill="none" xmlns="http://www.w3.org/2000/svg"
                 aria-hidden="true">
                 <g stroke="currentColor" stroke-width="1.35" stroke-linecap="round">
-                  <line x1="34" y1="2" x2="34" y2="128" />
-                  <path d="M 1.5 96 C 19.5 96 34 110.5 34 128" />
-                  <path d="M 66.5 96 C 48.5 96 34 110.5 34 128" />
+                  <g class="wall-arrow-item">
+                    <line x1="34" y1="2" x2="34" y2="128" />
+                    <path d="M 1.5 96 C 19.5 96 34 110.5 34 128" />
+                    <path d="M 66.5 96 C 48.5 96 34 110.5 34 128" />
+                  </g>
 
-                  <line x1="120" y1="2" x2="120" y2="128" />
-                  <path d="M 87.5 96 C 105.5 96 120 110.5 120 128" />
-                  <path d="M 152.5 96 C 134.5 96 120 110.5 120 128" />
+                  <g class="wall-arrow-item">
+                    <line x1="120" y1="2" x2="120" y2="128" />
+                    <path d="M 87.5 96 C 105.5 96 120 110.5 120 128" />
+                    <path d="M 152.5 96 C 134.5 96 120 110.5 120 128" />
+                  </g>
 
-                  <line x1="206" y1="2" x2="206" y2="128" />
-                  <path d="M 173.5 96 C 191.5 96 206 110.5 206 128" />
-                  <path d="M 238.5 96 C 220.5 96 206 110.5 206 128" />
+                  <g class="wall-arrow-item">
+                    <line x1="206" y1="2" x2="206" y2="128" />
+                    <path d="M 173.5 96 C 191.5 96 206 110.5 206 128" />
+                    <path d="M 238.5 96 C 220.5 96 206 110.5 206 128" />
+                  </g>
                 </g>
               </svg>
               <!-- Scroll-revealed #90adc1 Korean overlay lines (exact placement from wall_002.png) -->
@@ -1051,37 +1051,48 @@
   </div>
 
   <button type="button" class="global-scroll-cue" id="global-scroll-cue" aria-label="아래로 스크롤">
-    <span class="global-scroll-label">SCROLL</span>
-    <svg viewBox="0 0 36 56" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <line x1="18" y1="2" x2="18" y2="52" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
-      <path d="M 3 37 C 11.5 37 18 43.5 18 52" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
-      <path d="M 33 37 C 24.5 37 18 43.5 18 52" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
+    <svg viewBox="0 0 240 132" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <g stroke="currentColor" stroke-width="1.35" stroke-linecap="round">
+        <g class="global-scroll-arrow">
+          <line x1="34" y1="2" x2="34" y2="128" />
+          <path d="M 1.5 96 C 19.5 96 34 110.5 34 128" />
+          <path d="M 66.5 96 C 48.5 96 34 110.5 34 128" />
+        </g>
+
+        <g class="global-scroll-arrow">
+          <line x1="120" y1="2" x2="120" y2="128" />
+          <path d="M 87.5 96 C 105.5 96 120 110.5 120 128" />
+          <path d="M 152.5 96 C 134.5 96 120 110.5 120 128" />
+        </g>
+
+        <g class="global-scroll-arrow">
+          <line x1="206" y1="2" x2="206" y2="128" />
+          <path d="M 173.5 96 C 191.5 96 206 110.5 206 128" />
+          <path d="M 238.5 96 C 220.5 96 206 110.5 206 128" />
+        </g>
+      </g>
     </svg>
   </button>
 
   <script src="content.js?v=particles1"></script>
-  <script src="app.js?v=particles1"></script>
+  <script src="app.js?v=particles5"></script>
   <script>
     (function () {
       var heroRunway = document.getElementById("hero-runway");
       var stickyStage = document.getElementById("sticky-stage");
       var wallEvidenceLayer = document.getElementById("wall-evidence-layer");
+      var wallPanel = document.querySelector(".wall-panel");
       var evidenceBoard = document.getElementById("evidence-board");
       var photo001 = document.querySelector(".eb-photo-001");
       var perfVideo = document.getElementById("eb-perf-video");
       var pin001 = document.querySelector(".eb-pin-001");
       var performanceEl = document.getElementById("performance");
       var scrollCueBtn = document.getElementById("global-scroll-cue");
-      var seg0 = document.querySelector("#evidence-strings-svg .eb-string-line[data-seg='0']");
       var seg6 = document.querySelector("#evidence-strings-svg .eb-string-line[data-seg='6']");
       var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-      var stringSweepActive = false;
-      var stringSweepArmed = true;
       var diveActive = false;
       var diveArmed = true;
-      var landIdleFrames = 0;
-      var lastObservedY = window.scrollY;
       var wasSeg6Complete = false;
       var monitorRaf = 0;
 
@@ -1092,7 +1103,24 @@
       function updateScrollCue() {
         if (!scrollCueBtn) return;
         var canScroll = window.scrollY + window.innerHeight < document.documentElement.scrollHeight - 48;
-        var show = !document.body.classList.contains("is-editing") && !diveActive && !stringSweepActive && canScroll;
+        var wallLayerVisible = Boolean(wallEvidenceLayer && window.getComputedStyle(wallEvidenceLayer).visibility !== "hidden");
+        var inWallOrEvidence = false;
+        if (wallLayerVisible && (!performanceEl || window.scrollY < performanceEl.offsetTop - 20)) {
+          var vh = window.innerHeight;
+          if (wallPanel) {
+            var wRect = wallPanel.getBoundingClientRect();
+            if (wRect.bottom > vh * 0.2 && wRect.top < vh * 0.8) {
+              inWallOrEvidence = true;
+            }
+          }
+          if (!inWallOrEvidence && evidenceBoard) {
+            var eRect = evidenceBoard.getBoundingClientRect();
+            if (eRect.bottom > vh * 0.2 && eRect.top < vh * 0.85) {
+              inWallOrEvidence = true;
+            }
+          }
+        }
+        var show = !document.body.classList.contains("is-editing") && !diveActive && canScroll && !inWallOrEvidence && !document.body.classList.contains("is-auto-lens-seq");
         scrollCueBtn.classList.toggle("is-visible", show);
       }
 
@@ -1109,6 +1137,10 @@
       if (window.MutationObserver) {
         var bodyObserver = new MutationObserver(updateScrollCue);
         bodyObserver.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+        if (wallEvidenceLayer) {
+          var wallObserver = new MutationObserver(updateScrollCue);
+          wallObserver.observe(wallEvidenceLayer, { attributes: true, attributeFilter: ["style", "class"] });
+        }
       }
 
       window.addEventListener("scroll", updateScrollCue, { passive: true });
@@ -1256,98 +1288,41 @@
         window.requestAnimationFrame(stepDive);
       }
 
-      function startStringSweep(heroEnd) {
-        if (stringSweepActive || diveActive || document.body.classList.contains("is-editing")) return;
-        stringSweepActive = true;
-        stringSweepArmed = false;
-        updateScrollCue();
-
-        var fromY = window.scrollY;
-        var startTime = performance.now();
-        var duration = 460;
-
-        function stepSweep(now) {
-          var t = clamp((now - startTime) / duration, 0, 1);
-          var ease = 1 - Math.pow(1 - t, 3);
-          window.scrollTo({ top: Math.round(fromY + (heroEnd - fromY) * ease), behavior: "instant" });
-
-          if (t < 1) {
-            window.requestAnimationFrame(stepSweep);
-          } else {
-            stringSweepActive = false;
-            if (diveArmed && !document.body.classList.contains("is-editing")) {
-              startCameraDive();
-            } else {
-              updateScrollCue();
-            }
-          }
-        }
-
-        window.requestAnimationFrame(stepSweep);
-      }
-
       function monitorEvidence() {
         monitorRaf = 0;
         var curY = window.scrollY;
-        var heroEnd = heroRunway.offsetTop + heroRunway.offsetHeight - window.innerHeight;
         var wallVisible = window.getComputedStyle(wallEvidenceLayer).visibility !== "hidden";
         var bRect = evidenceBoard.getBoundingClientRect();
 
         if (!wallVisible || bRect.top > 80) {
-          stringSweepArmed = true;
           diveArmed = true;
-          landIdleFrames = 0;
           wasSeg6Complete = false;
-          lastObservedY = curY;
           return;
         }
 
         if (curY >= performanceEl.offsetTop - 40) {
           diveArmed = false;
-          stringSweepArmed = false;
-          lastObservedY = curY;
           return;
         }
 
         var isEditing = document.body.classList.contains("is-editing");
-        var seg0Hidden = seg0 && seg0.style.opacity === "0";
         var seg6Complete = Boolean(seg6 && seg6.style.opacity === "1" && parseFloat(seg6.style.strokeDashoffset || "999") <= 2);
 
-        if (wallVisible && Math.abs(bRect.top) <= 8 && seg0Hidden && curY < heroEnd - 24 && stringSweepArmed && !stringSweepActive && !diveActive && !isEditing) {
-          if (Math.abs(curY - lastObservedY) < 0.5) {
-            landIdleFrames += 1;
-          } else {
-            landIdleFrames = 0;
-          }
-          lastObservedY = curY;
-          if (landIdleFrames >= 1) {
-            landIdleFrames = 0;
-            startStringSweep(heroEnd);
-            return;
-          }
-          monitorRaf = window.requestAnimationFrame(monitorEvidence);
-          return;
-        } else {
-          landIdleFrames = 0;
-        }
-
-        if (seg6Complete && !wasSeg6Complete && wallVisible && diveArmed && !diveActive && !stringSweepActive && !isEditing) {
+        if (seg6Complete && !wasSeg6Complete && wallVisible && diveArmed && !diveActive && !isEditing) {
           wasSeg6Complete = true;
-          lastObservedY = curY;
           startCameraDive();
           return;
         }
 
         wasSeg6Complete = seg6Complete;
-        lastObservedY = curY;
 
-        if (!stringSweepActive && !diveActive && wallVisible && Math.abs(bRect.top) <= 8) {
+        if (!diveActive && wallVisible && Math.abs(bRect.top) <= 8) {
           monitorRaf = window.requestAnimationFrame(monitorEvidence);
         }
       }
 
       function scheduleMonitor() {
-        if (!monitorRaf && !diveActive && !stringSweepActive) {
+        if (!monitorRaf && !diveActive) {
           monitorRaf = window.requestAnimationFrame(monitorEvidence);
         }
       }

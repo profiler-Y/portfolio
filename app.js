@@ -3163,6 +3163,31 @@
     }, delayMs || 150);
   }
 
+  let autoCardsRackTimer = null;
+
+  function cancelAutoCardsRack() {
+    if (autoCardsRackTimer !== null) {
+      clearTimeout(autoCardsRackTimer);
+      autoCardsRackTimer = null;
+    }
+  }
+
+  function scheduleAutoCardsRack(delayMs) {
+    cancelAutoCardsRack();
+    if (isEditing || reducedMotion) return;
+    if (!packMetrics.ready || cardsUnfoldDist <= 0) return;
+    autoCardsRackTimer = setTimeout(() => {
+      autoCardsRackTimer = null;
+      if (isEditing || reducedMotion || dropAnim.active) return;
+      const scrollPx = computeScrollPx();
+      const focusPx = getLensFocusPx();
+      const rackPx = getCardsRackPx();
+      if (scrollPx >= focusPx - 48 && scrollPx < rackPx - 28) {
+        triggerOneScrollDrop("cards-rack");
+      }
+    }, delayMs || 900);
+  }
+
   function getIntroScrambleTargets() {
     const line1El = introHeading ? introHeading.querySelector('[data-path="chaptersIntro.headingLine1"]') : null;
     const line2El = introHeading ? introHeading.querySelector('[data-path="chaptersIntro.headingLine2"]') : null;
@@ -3354,6 +3379,9 @@
         resetLensTextScramble(false);
         if (lensNextCue && !isEditing) {
           lensNextCue.classList.add("is-visible");
+        }
+        if (!dropAnim.active) {
+          scheduleAutoCardsRack(900);
         }
       }
     }
@@ -3679,6 +3707,12 @@
         (lensScrambleDone || reducedMotion);
       lensNextCue.classList.toggle("is-visible", showLensCue);
     }
+
+    const autoLensEndPx = (packMetrics.ready && cardsUnfoldDist > 0)
+      ? getCardsUnfoldEndPx() - 40
+      : getLensFocusPx() + 40;
+    const inAutoLensSeq = currentScrollPx >= verticalDist * 0.50 && currentScrollPx < autoLensEndPx;
+    document.body.classList.toggle("is-auto-lens-seq", inAutoLensSeq);
 
     // Gently clear the giant floor letters inside the lens as the tiny micro-focused intro title enters center focus
     if (winaidLensRefractWrap && hTrackOffset > 8) {
@@ -4010,6 +4044,7 @@
   function cancelOneScrollDrop() {
     cancelAutoCardUnfold();
     cancelAutoLensFocus();
+    cancelAutoCardsRack();
     cancelAutoEvidenceStrings();
     if (dropAnim.raf !== null) {
       cancelAnimationFrame(dropAnim.raf);
@@ -4090,7 +4125,7 @@
     } else if (resolvedMode === "evidence-strings") {
       toPx = evidencePx;
       toV = 1;
-      duration = 960; // Sequentially connect all 7 investigation strings after the 0.5s Evidence Board landing beat!
+      duration = 1550; // Sequentially connect all 7 investigation strings at a deliberate, readable pace!
     } else if (resolvedMode === "perf-zoom") {
       toPx = perfZoomEndPx;
       toV = 1;
@@ -4193,6 +4228,10 @@
         if (finishedMode === "drop" || finishedMode === "topview") {
           scheduleAutoLensFocus(150);
         }
+        // Right after Lens Focus finishes (and scramble has completed), automatically glide straight into the orbiting cards!
+        if (finishedMode === "lens-focus" && lensScrambleDone) {
+          scheduleAutoCardsRack(900);
+        }
         // Brief 0.5-second poised 3D spin at cards-rack, then AUTOMATICALLY unfold all 10 cards with ZERO extra scroll!
         if (finishedMode === "cards-rack") {
           scheduleAutoCardUnfold(500);
@@ -4200,7 +4239,7 @@
         // Brief 0.5-second beat on clean Evidence Board (with 001 video playing), then AUTOMATICALLY connect all 7 strings!
         if (finishedMode === "evidence-board") {
           if (!reducedMotion) ensurePerfVideoPlaying(ebPerfVideo);
-          scheduleAutoEvidenceStrings(500);
+          scheduleAutoEvidenceStrings(320);
         }
       }
     };

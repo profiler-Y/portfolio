@@ -1036,12 +1036,12 @@ html[data-theme="light"] .hero-moru-red-orb {
   font-weight: 400;
   font-size: 16.5cqw;
   line-height: 0.90;
-  letter-spacing: -0.04em;
+  letter-spacing: 0.01em;
   font-variant-ligatures: common-ligatures contextual;
   font-feature-settings: "liga" 1, "clig" 1, "kern" 1;
   text-align: left;
   white-space: nowrap;
-  color: rgba(244, 243, 240, 0.34);
+  color: #535352;
 }
 
 /* 장평 +20 (120% horizontal glyph scale, anchored left-center for 1:1 lens alignment) */
@@ -1061,7 +1061,7 @@ html[data-theme="light"] .hero-moru-red-orb {
 
 .winaid-floor-word .fi-ligature,
 .winaid-lens-refract-word .fi-ligature {
-  margin-right: -0.04em;
+  margin-right: 0.01em;
 }
 
 /* Crisp Optical Impact Ring on Slam (aligned to +11cqw, +2.5cqw Top-View lens position) */
@@ -1167,7 +1167,7 @@ html[data-theme="light"] .hero-moru-red-orb {
   font-weight: 400;
   font-size: 16.5cqw;
   line-height: 0.90;
-  letter-spacing: -0.04em;
+  letter-spacing: 0.01em;
   font-variant-ligatures: common-ligatures contextual;
   font-feature-settings: "liga" 1, "clig" 1, "kern" 1;
   text-align: left;
@@ -1862,8 +1862,8 @@ body.is-editing .tab-performance:hover .tab-label {
   font-family: var(--font-serif);
   font-weight: 400;
   font-size: clamp(46px, 5.8vw, 82px);
-  line-height: 0.96;
-  letter-spacing: -0.015em;
+  line-height: 1.08;
+  letter-spacing: 0;
   color: var(--ink-white);
 }
 
@@ -3308,7 +3308,27 @@ body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-scroll-revealed .wha-
   color: var(--ink-white);
   pointer-events: none;
   display: block;
+  overflow: visible;
   transition: color 0.36s ease;
+}
+
+.wall-arrows-svg .wall-arrow-item {
+  animation: wallArrowBounce 1.8s ease-in-out infinite;
+}
+
+@keyframes wallArrowBounce {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, 10px, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wall-arrows-svg .wall-arrow-item {
+    animation: none !important;
+  }
 }
 
 /* Editable Instrument Serif English display typography (exact placement & scale from wall.png) */
@@ -3874,16 +3894,16 @@ body.is-editing .eb-caption.editable-field:focus {
   width: 100%;
   background-color: var(--bg-studio);
   color: var(--ink-white);
-  padding: clamp(40px, 6vh, 80px) var(--header-pad-x) clamp(56px, 8vh, 110px);
+  padding: clamp(68px, 8.5vh, 96px) var(--header-pad-x) clamp(56px, 8vh, 110px);
   font-family: var(--font-sans);
 }
 
 .perf-profile-title {
-  margin: 0 0 clamp(32px, 6vw, 96px);
+  margin: 0 0 clamp(22px, 3.6vh, 44px);
   font-family: var(--font-serif);
   font-weight: 400;
-  font-size: clamp(88px, 15.6vw, 300px);
-  line-height: 0.86;
+  font-size: clamp(72px, min(12.2vw, 17.5vh), 210px);
+  line-height: 0.88;
   letter-spacing: -0.04em;
   color: var(--ink-white);
 }
@@ -3908,14 +3928,14 @@ body.is-editing .eb-caption.editable-field:focus {
 }
 
 .pp-profile {
-  padding: clamp(18px, 2vw, 30px) 0 clamp(40px, 4vw, 66px);
+  padding: clamp(16px, 2.2vh, 26px) 0 clamp(28px, 4vh, 52px);
 }
 
 .pp-heading {
-  margin: 0 0 clamp(28px, 3.2vw, 56px);
+  margin: 0 0 clamp(18px, 2.6vh, 34px);
   font-family: var(--font-sans);
   font-weight: 700;
-  font-size: clamp(22px, 2vw, 36px);
+  font-size: clamp(18px, min(1.8vw, 2.8vh), 30px);
   letter-spacing: 0.24em;
   line-height: 1;
 }
@@ -3928,9 +3948,9 @@ body.is-editing .eb-caption.editable-field:focus {
 }
 
 .pp-subheading {
-  margin: -0.15em 0 clamp(10px, 1vw, 16px);
+  margin: -0.1em 0 clamp(8px, 1.1vh, 14px);
   font-weight: 700;
-  font-size: clamp(14px, 1.08vw, 19px);
+  font-size: clamp(13px, min(1.05vw, 1.85vh), 18px);
   line-height: 1.4;
 }
 
@@ -3939,15 +3959,15 @@ body.is-editing .eb-caption.editable-field:focus {
   padding: 0;
   list-style: none;
   display: grid;
-  row-gap: clamp(8px, 0.75vw, 14px);
+  row-gap: clamp(6px, 0.9vh, 12px);
 }
 
 .pp-row {
   display: grid;
   grid-template-columns: minmax(96px, 26%) 1fr;
   column-gap: 16px;
-  font-size: clamp(14px, 1.08vw, 19px);
-  line-height: 1.45;
+  font-size: clamp(13px, min(1.02vw, 1.8vh), 18px);
+  line-height: 1.42;
   font-weight: 400;
 }
 
@@ -5047,7 +5067,7 @@ html[data-theme="light"] .winaid-floor-surface {
 }
 
 html[data-theme="light"] .winaid-floor-word {
-  color: rgba(0, 0, 0, 0.28);
+  color: #acacab;
 }
 
 html[data-theme="light"] .winaid-lens-aperture {
