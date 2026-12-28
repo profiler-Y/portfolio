@@ -20,7 +20,7 @@
   <link rel="preload" as="image" href="assets/hero_glass_light_tall.jpg?v=bottom1" />
   <link rel="preload" as="image" href="assets/lense_top_clear.png?v=opt1" />
 
-  <link rel="stylesheet" href="styles.css?v=particles8" />
+  <link rel="stylesheet" href="styles.css?v=particles13" />
   <style>
     .sticky-stage.is-eb-diving {
       position: fixed !important;
@@ -253,21 +253,9 @@
       </div>
       <button type="button" class="theme-switch" id="btn-theme-toggle" role="switch" aria-checked="false"
         aria-label="라이트모드 전환" title="다크 / 라이트 모드 전환">
-        <svg class="theme-icon icon-sun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-          stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="4"></circle>
-          <path d="M12 2v2"></path>
-          <path d="M12 20v2"></path>
-          <path d="m4.93 4.93 1.41 1.41"></path>
-          <path d="m17.66 17.66 1.41 1.41"></path>
-          <path d="M2 12h2"></path>
-          <path d="M20 12h2"></path>
-          <path d="m6.34 17.66-1.41 1.41"></path>
-          <path d="m19.07 4.93-1.41 1.41"></path>
-        </svg>
-        <svg class="theme-icon icon-moon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-          stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        <svg class="theme-icon icon-contrast" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="2" />
+          <path d="M12 2.8A9.2 9.2 0 0 1 12 21.2Z" fill="currentColor" />
         </svg>
       </button>
     </div>
@@ -602,6 +590,11 @@
               </nav>
             </div>
           </div>
+          <button type="button" class="hero-deep-dive-cta" id="hero-scroll-arrow"
+            aria-label="Scroll to deep-dive — 다음 구간으로 이동">
+            <img src="assets/scroll_to_deep-dive.png" alt="Scroll to deep-dive" class="hero-deep-dive-img" width="1385"
+              height="553" decoding="async" />
+          </button>
         </div>
 
         <!-- Horizontal Chapters Track (slides seamlessly from the right as soon as Image Tracking finishes) -->
@@ -881,8 +874,9 @@
           </button>
         </div>
 
-        <!-- Subtle Horizontal Progress Bar (visible during horizontal scroll) -->
+        <!-- Subtle Horizontal Progress Bar (visible during horizontal scroll; vertical on right at Junior-Senior) -->
         <nav class="horizontal-hud" id="horizontal-hud" aria-label="Horizontal section progress">
+          <span class="h-hud-scroll-label">Scroll</span>
           <div class="h-hud-track">
             <div class="h-hud-fill" id="h-hud-fill"></div>
           </div>
@@ -1188,9 +1182,13 @@
     <!-- 001 Performance — Embedded 2026 CNP Design Performance Archive Dashboard -->
     <section class="performance-section" id="performance-dashboard"
       aria-label="001 Performance — 2026 CNP Design Performance Archive">
+      <h2 class="perf-profile-title perf-2026-title">
+        <span class="pp-title-word">Performance</span>
+        <span class="pp-title-num">(2026)</span>
+      </h2>
       <div class="performance-iframe-wrap">
         <iframe id="performance-dashboard-iframe" class="performance-dashboard-iframe"
-          src="cnp_2026_design_dashboard.html?embed=1&v=slot1" title="2026 CNP Design Performance Archive"
+          src="cnp_2026_design_dashboard.html?embed=1&v=slot3" title="2026 CNP Design Performance Archive"
           loading="lazy" scrolling="no" allowtransparency="true"></iframe>
       </div>
     </section>
@@ -1227,7 +1225,7 @@
   <div class="eb-dive-blackout" id="eb-dive-blackout" aria-hidden="true"></div>
 
   <script src="content.js?v=particles1"></script>
-  <script src="app.js?v=particles8"></script>
+  <script src="app.js?v=particles12"></script>
   <script>
     (function () {
       var heroRunway = document.getElementById("hero-runway");
@@ -1509,13 +1507,18 @@
       window.addEventListener("scroll", scheduleMonitor, { passive: true });
       scheduleMonitor();
 
-      // One-scroll snap between Performance (001) top (PROFILE / 경력) and 수상실적
+      // One-scroll snap between Performance (001) top (PROFILE / 경력), 수상실적, and Performance (2026)
       var awardsEl = document.querySelector("#performance .pp-awards");
+      var perf2026El = document.getElementById("performance-dashboard");
       var perfSnapActive = false;
       var perfSnapCooldownUntil = 0;
 
       function getPerfTop() {
         return Math.round(performanceEl.getBoundingClientRect().top + window.scrollY);
+      }
+
+      function getPerf2026Top() {
+        return perf2026El ? Math.round(perf2026El.getBoundingClientRect().top + window.scrollY) : 999999;
       }
 
       function getAwardsSnapY() {
@@ -1566,13 +1569,24 @@
           }
           var perfTop = getPerfTop();
           var awardsY = getAwardsSnapY();
+          var perf2026Y = getPerf2026Top();
           var y = window.scrollY;
-          if (e.deltaY > 0 && y >= perfTop - 24 && y < awardsY - 24) {
-            e.preventDefault();
-            animatePerfScroll(awardsY);
-          } else if (e.deltaY < 0 && y > perfTop + 24 && y <= awardsY + 48) {
-            e.preventDefault();
-            animatePerfScroll(perfTop);
+          if (e.deltaY > 0) {
+            if (y >= perfTop - 24 && y < awardsY - 24) {
+              e.preventDefault();
+              animatePerfScroll(awardsY);
+            } else if (perf2026El && y >= awardsY - 24 && y < perf2026Y - 24) {
+              e.preventDefault();
+              animatePerfScroll(perf2026Y);
+            }
+          } else if (e.deltaY < 0) {
+            if (perf2026El && y > awardsY + 24 && y <= perf2026Y + 48) {
+              e.preventDefault();
+              animatePerfScroll(awardsY);
+            } else if (y > perfTop + 24 && y <= awardsY + 48) {
+              e.preventDefault();
+              animatePerfScroll(perfTop);
+            }
           }
         }, { passive: false });
       }

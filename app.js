@@ -779,6 +779,12 @@
     heroScrollArrow.addEventListener("click", () => {
       triggerOneScrollDrop("down");
     });
+    const heroScrollImg = heroScrollArrow.querySelector("img");
+    if (heroScrollImg && !heroScrollImg.complete) {
+      heroScrollImg.addEventListener("load", () => {
+        syncHeroTitleOpticalAlign();
+      }, { once: true });
+    }
   }
 
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -2308,6 +2314,13 @@
     });
   }
 
+  if (horizontalHud) {
+    horizontalHud.addEventListener("click", () => {
+      if (isEditing || !horizontalHud.classList.contains("is-vertical-right")) return;
+      handleVerticalStepTrigger("down");
+    });
+  }
+
   function stepSelectedOrbitCard(dir) {
     if (cardOrbitState.selectedIdx < 0 || !packMetrics.cards.length) return;
     const total = packMetrics.cards.length;
@@ -2913,6 +2926,21 @@
       ? Math.max(-stageRect.left + 8, rawLeftPx)
       : stageRect.width * 0.0365;
     glassDossierStage.style.setProperty("--hero-title-left", `${alignedLeftPx.toFixed(2)}px`);
+
+    if (heroScrollArrow && heroLayer && stickyStage && !stickyStage.classList.contains("is-video-active")) {
+      const titleWord = document.querySelector("#hero-title-lockup .hero-title-word");
+      if (titleWord) {
+        const wordRect = titleWord.getBoundingClientRect();
+        const layerRect = heroLayer.getBoundingClientRect();
+        const ctaRect = heroScrollArrow.getBoundingClientRect();
+        if (wordRect.height > 10 && layerRect.height > 10 && ctaRect.height > 0) {
+          const titleBaselineY = wordRect.bottom - wordRect.height * 0.045;
+          const ctaBottomPad = ctaRect.height * 0.1139;
+          const bottomPx = Math.max(8, layerRect.bottom - titleBaselineY - ctaBottomPad);
+          heroLayer.style.setProperty("--hero-cta-bottom", `${bottomPx.toFixed(2)}px`);
+        }
+      }
+    }
   }
 
   function updateRunwayLayout() {
@@ -3695,11 +3723,18 @@
       resetLensTextScramble(true);
     }
 
-    // Show intuitive right-side SCROLL arrow across all horizontal-scroll sections
+    // Show intuitive right-side SCROLL arrow across horizontal-scroll sections (hidden on Junior-Senior)
+    const inHoriz1 = hOffset > 40 && dProg < 0.03;
+    const whyHowPx = getWhyHowCenterPx();
+    const juniorSeniorPx = getJuniorSeniorCenterPx();
+    const inJuniorSenior =
+      inHoriz1 &&
+      ((juniorSeniorPx > whyHowPx + 60 && currentScrollPx >= (whyHowPx + juniorSeniorPx) * 0.5) ||
+        (horizontalDist > 0 && hOffset >= horizontalDist * 0.88));
     if (lensNextCue) {
       const lensReady = suckRaw >= 0.86 && (lensScrambleDone || reducedMotion);
-      const inHorizRight = hOffset > 40 && dProg < 0.03 && (lensReady || lensStageShift >= vw * 0.42);
-      lensNextCue.classList.toggle("is-visible", !isEditing && inHorizRight);
+      const inHorizRight = inHoriz1 && (lensReady || lensStageShift >= vw * 0.42);
+      lensNextCue.classList.toggle("is-visible", !isEditing && inHorizRight && !inJuniorSenior);
       lensNextCue.classList.toggle("is-horiz-corner", lensStageShift >= vw * 0.42);
     }
 
@@ -3786,14 +3821,18 @@
       });
     }
 
-    // Horizontal progress bar visible during Horizontal #1 (and hides during vertical page_001 scroll)
+    // Horizontal progress bar visible during Horizontal #1 (switches to right vertical Scroll bar on Junior-Senior)
     const hProg = horizontalDist > 0 ? clamp01(hOffset / horizontalDist) : 0;
-    const inHoriz1 = hOffset > 40 && dProg < 0.03;
     if (horizontalHud) {
       horizontalHud.classList.toggle("is-visible", inHoriz1);
+      horizontalHud.classList.toggle("is-vertical-right", inJuniorSenior);
     }
     if (hHudFill) {
-      hHudFill.style.width = `${(hProg * 100).toFixed(2)}%`;
+      if (inJuniorSenior) {
+        hHudFill.style.width = "";
+      } else {
+        hHudFill.style.width = `${(hProg * 100).toFixed(2)}%`;
+      }
     }
 
     // Activate Frameless Optical Convex Lens from cards onward, disabling smoothly inside #performance dashboard (zero reflow!)
