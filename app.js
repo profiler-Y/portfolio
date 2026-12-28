@@ -785,8 +785,9 @@
 
   // ------------------------------------------------------------------------
   // 2b. Hero Cosmic Gravitational Orbit Simulation (Tiny Rolling Digit Particles)
-  //     Particles orbit an invisible central mass with Keplerian velocity & slow
-  //     inward gravitational accumulation; pauses off-screen to preserve 60fps.
+  //     Particles orbit an invisible central mass with gravitational attraction,
+  //     stay strictly outside the 6-sheet glass file silhouette, and physically
+  //     ricochet off the 2mm crystal edges with a rolling jolt & micro contact glint.
   // ------------------------------------------------------------------------
   const heroOrbitSim = (() => {
     if (!heroOrbitCanvas) return { setActive() {}, resize() {} };
@@ -801,12 +802,126 @@
     let lastTime = 0;
     let elapsedTotal = 0;
 
+    // Exact outer silhouette of the 6-sheet glass file stack in 187.83%-tall artboard normalized coords (0..1)
+    // Traced 1:1 from .spill-sheet-0..5 & completed 2mm crystal bottom staircase rims
+    const GLASS_SILHOUETTE_UV = [
+      [0.196, 0.111], // sheet-0 top-left corner
+      [0.285, 0.107], // before sheet-0 tab
+      [0.293, 0.075], // sheet-0 tab top-left
+      [0.449, 0.071], // sheet-0 tab top-right
+      [0.457, 0.100], // after sheet-0 tab
+      [1.005, 0.080], // top-right edge
+      [1.005, 0.798], // sheet-5 bottom-right crystal rim
+      [0.382, 0.824], // sheet-5 bottom-left crystal rim
+      [0.382, 0.792], // step to sheet-4
+      [0.345, 0.794], // sheet-4 bottom-left
+      [0.345, 0.758], // step to sheet-3
+      [0.308, 0.760], // sheet-3 bottom-left
+      [0.308, 0.724], // step to sheet-2
+      [0.271, 0.726], // sheet-2 bottom-left
+      [0.271, 0.690], // step to sheet-1
+      [0.234, 0.692], // sheet-1 bottom-left
+      [0.234, 0.656], // step to sheet-0
+      [0.196, 0.658]  // sheet-0 bottom-left
+    ];
+
+    let glassPoly = [];
+    let glassBounds = { minX: 9999, maxX: 0, minY: 9999, maxY: 0 };
+    let stageMetrics = { left: 0, top: 0, width: 1280, height: 720 };
+
+    function updateGlassCollider() {
+      const rect = glassDossierStage ? glassDossierStage.getBoundingClientRect() : null;
+      if (rect && rect.width > 20 && rect.height > 20) {
+        stageMetrics = { left: rect.left, top: rect.top, width: rect.width, height: rect.height };
+      } else {
+        const sw = Math.min(vw, vh * 5692 / 3200);
+        const sh = sw * 3200 / 5692;
+        const st = Math.max(0, Math.min(vh * 0.24, (vh - sh * 1.56) * 0.5));
+        stageMetrics = { left: vw - sw, top: st, width: sw, height: sh };
+      }
+      const tallH = stageMetrics.height * 1.8783;
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      glassPoly = GLASS_SILHOUETTE_UV.map(([u, v]) => {
+        const x = stageMetrics.left + u * stageMetrics.width;
+        const y = stageMetrics.top + v * tallH;
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+        return { x, y };
+      });
+      glassBounds = { minX, maxX, minY, maxY };
+    }
+
+    function isInsideGlass(x, y) {
+      if (x < glassBounds.minX || x > glassBounds.maxX || y < glassBounds.minY || y > glassBounds.maxY) {
+        return false;
+      }
+      let inside = false;
+      const n = glassPoly.length;
+      for (let i = 0, j = n - 1; i < n; j = i++) {
+        const xi = glassPoly[i].x, yi = glassPoly[i].y;
+        const xj = glassPoly[j].x, yj = glassPoly[j].y;
+        const intersect = ((yi > y) !== (yj > y)) && (x < ((xj - xi) * (y - yi)) / ((yj - yi) || 1e-6) + xi);
+        if (intersect) inside = !inside;
+      }
+      return inside;
+    }
+
+    // Closest point & outward unit normal on the clockwise glass polygon boundary
+    function closestGlassEdge(x, y) {
+      let bestDistSq = Infinity;
+      let bestX = x, bestY = y, bestNx = -1, bestNy = 0;
+      const n = glassPoly.length;
+      for (let i = 0; i < n; i++) {
+        const a = glassPoly[i];
+        const b = glassPoly[(i + 1) % n];
+        const ex = b.x - a.x;
+        const ey = b.y - a.y;
+        const lenSq = ex * ex + ey * ey || 1;
+        const t = clamp01(((x - a.x) * ex + (y - a.y) * ey) / lenSq);
+        const px = a.x + t * ex;
+        const py = a.y + t * ey;
+        const dx = x - px;
+        const dy = y - py;
+        const dSq = dx * dx + dy * dy;
+        if (dSq < bestDistSq) {
+          bestDistSq = dSq;
+          bestX = px;
+          bestY = py;
+          // GLASS_SILHOUETTE_UV is clockwise in screen coords (y-down) -> outward normal is (ey, -ex) normalized
+          const len = Math.sqrt(lenSq);
+          bestNx = ey / len;
+          bestNy = -ex / len;
+        }
+      }
+      return { dist: Math.sqrt(bestDistSq), px: bestX, py: bestY, nx: bestNx, ny: bestNy };
+    }
+
+    function getMassCenter() {
+      const isPortrait = vh > vw * 1.08;
+      if (isPortrait) {
+        // Open upper studio sky above the centered portrait glass stack
+        const skyY = Math.max(82, glassBounds.minY * 0.56);
+        return {
+          x: vw * 0.46 + Math.sin(elapsedTotal * 0.24) * 14 + ptr.cx,
+          y: skyY + Math.cos(elapsedTotal * 0.19) * 8 + ptr.cy * 0.6
+        };
+      }
+      // Open left studio space beside the crystal glass spine (with natural orbital arcs brushing the glass!)
+      const leftEdge = Math.max(140, glassBounds.minX);
+      return {
+        x: leftEdge * 0.52 + Math.sin(elapsedTotal * 0.22) * 12 + ptr.cx,
+        y: vh * 0.46 + Math.cos(elapsedTotal * 0.17) * 10 + ptr.cy
+      };
+    }
+
     // Subtle damped cursor attraction toward the invisible gravitational center
     const ptr = { tx: 0, ty: 0, cx: 0, cy: 0 };
     window.addEventListener("pointermove", (e) => {
       if (!active) return;
-      ptr.tx = ((e.clientX / Math.max(1, vw)) - 0.5) * 34;
-      ptr.ty = ((e.clientY / Math.max(1, vh)) - 0.5) * 24;
+      ptr.tx = ((e.clientX / Math.max(1, vw)) - 0.5) * 28;
+      ptr.ty = ((e.clientY / Math.max(1, vh)) - 0.5) * 20;
     }, { passive: true });
 
     function randomRollingToken(tier) {
@@ -827,7 +942,6 @@
     }
 
     function nextRolledToken(cur, tier) {
-      // 55% smooth sequential mechanical roll (+1), 45% fresh random quantum jump
       if (Math.random() < 0.55 && /^\d+$/.test(cur)) {
         const len = cur.length;
         const maxVal = Math.pow(10, len);
@@ -838,42 +952,86 @@
     }
 
     const particles = [];
+    const impactRipples = [];
+
+    function spawnRipple(x, y, isCrimson) {
+      if (impactRipples.length > 22) impactRipples.shift();
+      impactRipples.push({ x, y, age: 0, dur: 0.42, isCrimson });
+    }
 
     function spawnParticle(p, initialScatter) {
+      const mass = getMassCenter();
       const diag = Math.hypot(vw, vh);
-      const minR = Math.max(36, diag * 0.036);
-      const maxR = Math.max(240, diag * 0.44);
-      // Power-law radial density: denser accumulation near the invisible gravitational well
-      const u = initialScatter ? Math.pow(Math.random(), 1.38) : (0.86 + Math.random() * 0.14);
-      const r = minR + u * (maxR - minR);
-      const normR = (r - minR) / Math.max(1, maxR - minR);
-      const tier = normR < 0.28 ? 0 : (normR < 0.68 ? 1 : 2);
-      const val = randomRollingToken(tier);
+      const minR = Math.max(30, diag * 0.032);
+      const maxR = Math.max(190, diag * 0.36);
 
-      p.r = r;
+      // Find an orbital spawn point strictly OUTSIDE the glass file silhouette
+      let sx = mass.x, sy = mass.y, r = minR, theta = 0;
+      for (let attempt = 0; attempt < 18; attempt++) {
+        const u = initialScatter ? Math.pow(Math.random(), 1.25) : (0.70 + Math.random() * 0.30);
+        r = minR + u * (maxR - minR);
+        theta = Math.random() * Math.PI * 2;
+        const tx = mass.x + Math.cos(theta) * r;
+        const ty = mass.y + Math.sin(theta) * r * 0.86;
+        const edge = closestGlassEdge(tx, ty);
+        if (!isInsideGlass(tx, ty) && edge.dist > 14) {
+          sx = tx;
+          sy = ty;
+          break;
+        }
+        // Fallback: upper or left open margin around the glass silhouette
+        if (attempt === 17) {
+          const leftAvail = Math.max(40, glassBounds.minX - 24);
+          sx = 18 + Math.random() * leftAvail;
+          sy = 24 + Math.random() * Math.max(120, vh - 48);
+          r = Math.hypot(sx - mass.x, sy - mass.y);
+          theta = Math.atan2(sy - mass.y, sx - mass.x);
+        }
+      }
+
+      // Tangential Keplerian orbital velocity (clockwise/counter-clockwise galactic swirl)
+      const normR = clamp01((r - minR) / Math.max(1, maxR - minR));
+      const tier = normR < 0.30 ? 0 : (normR < 0.70 ? 1 : 2);
+      const refR = Math.max(90, diag * 0.14);
+      const speed = (28 + 38 * (1 - normR * 0.65)) * Math.pow(refR / Math.max(48, r), 0.35);
+      // Tangent unit vector (-sin, cos) + tiny radial variance so some orbits sweep onto the glass rim!
+      const dx = (sx - mass.x) / Math.max(1, r);
+      const dy = (sy - mass.y) / Math.max(1, r);
+      const radKick = (Math.random() - 0.52) * 14;
+      const vx = -dy * speed + dx * radKick;
+      const vy = dx * speed + dy * radKick;
+
+      const val = randomRollingToken(tier);
+      p.x = sx;
+      p.y = sy;
+      p.vx = vx;
+      p.vy = vy;
       p.minR = minR;
       p.maxR = maxR;
-      p.ecc = 0.06 + Math.random() * 0.24;
-      p.theta = Math.random() * Math.PI * 2;
-      p.incl = (Math.random() - 0.5) * 0.46;
-      p.yBobPhase = Math.random() * Math.PI * 2;
-      p.size = tier === 0 ? (7.4 + Math.random() * 2.2) : (tier === 1 ? (7.8 + Math.random() * 2.6) : (7.0 + Math.random() * 2.0));
+      p.size = tier === 0 ? (7.4 + Math.random() * 2.1) : (tier === 1 ? (7.8 + Math.random() * 2.4) : (7.0 + Math.random() * 2.0));
+      p.depth = 0.68 + Math.random() * 0.54;
       p.tier = tier;
       p.isCrimson = tier === 0 ? Math.random() < 0.24 : (tier === 1 ? Math.random() < 0.08 : false);
-      p.isDust = Math.random() < 0.22; // companion 1px cosmic dust specks enhancing gravitational depth
+      p.isDust = Math.random() < 0.20;
       p.val = val;
       p.nextVal = nextRolledToken(val, tier);
-      p.rollInterval = tier === 0 ? (0.38 + Math.random() * 0.65) : (tier === 1 ? (0.85 + Math.random() * 1.45) : (1.5 + Math.random() * 2.2));
+      p.rollInterval = tier === 0 ? (0.42 + Math.random() * 0.65) : (tier === 1 ? (0.90 + Math.random() * 1.45) : (1.5 + Math.random() * 2.2));
       p.rollTimer = Math.random() * p.rollInterval;
       p.rollProg = 0;
       p.rolling = false;
       p.fadeIn = initialScatter ? 1 : 0;
+      p.impactFlash = 0;
+      p.hitCooldown = 0;
+      p.tilt = 0;
+      p.tiltVel = 0;
       return p;
     }
 
     function rebuildParticles() {
-      const targetCount = vw <= 640 ? 78 : 132;
+      updateGlassCollider();
+      const targetCount = vw <= 640 ? 74 : 124;
       particles.length = 0;
+      impactRipples.length = 0;
       for (let i = 0; i < targetCount; i++) {
         particles.push(spawnParticle({}, true));
       }
@@ -899,47 +1057,131 @@
       ptr.cy += (ptr.ty - ptr.cy) * Math.min(1, dt * 3.5);
 
       const isLight = currentTheme === "light";
-      const isPortrait = vh > vw * 1.08;
-      // Place invisible gravitational mass in the open studio space beside the glass spine
-      const cx = vw * (isPortrait ? 0.44 : 0.34) + Math.sin(elapsedTotal * 0.22) * 14 + ptr.cx;
-      const cy = vh * (isPortrait ? 0.34 : 0.47) + Math.cos(elapsedTotal * 0.17) * 10 + ptr.cy;
+      const mass = getMassCenter();
+      const diag = Math.hypot(vw, vh);
+      const gm = diag * 320; // calibrated gravitational constant for serene cosmic orbital motion
 
-      // 3D inclined cosmic accretion plane (tilted galactic disc perspective)
-      const tiltX = 0.96; // ~55° perspective inclination
-      const cosTiltX = Math.cos(tiltX);
-      const sinTiltX = Math.sin(tiltX);
-      const tiltZ = -0.24; // graceful diagonal cosmic tilt
-      const cosTiltZ = Math.cos(tiltZ);
-      const sinTiltZ = Math.sin(tiltZ);
-      const persp = Math.max(680, Math.hypot(vw, vh) * 0.85);
-      const refR = Math.max(95, Math.hypot(vw, vh) * 0.14);
+      // 1. Apply hard inverse clip mask around the glass silhouette so ZERO digits ever enter the glass!
+      ctx.save();
+      if (glassPoly.length >= 3) {
+        ctx.beginPath();
+        ctx.rect(0, 0, vw, vh);
+        ctx.moveTo(glassPoly[0].x, glassPoly[0].y);
+        for (let k = 1; k < glassPoly.length; k++) {
+          ctx.lineTo(glassPoly[k].x, glassPoly[k].y);
+        }
+        ctx.closePath();
+        ctx.clip("evenodd");
+      }
 
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
 
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i];
-        const normR = clamp01((p.r - p.minR) / Math.max(1, p.maxR - p.minR));
 
         if (dt > 0) {
-          // Keplerian orbital velocity: omega ~ r^(-1.18) -> faster near invisible mass, serene in outer halo
-          const omega = 0.24 / Math.pow(Math.max(0.28, p.r / refR), 1.18);
-          p.theta += omega * dt;
+          const rx = mass.x - p.x;
+          const ry = mass.y - p.y;
+          const distSq = rx * rx + ry * ry;
+          const dist = Math.sqrt(distSq) || 1;
+          const nxM = rx / dist;
+          const nyM = ry / dist;
 
-          // Slow gravitational accumulation inward toward the invisible mass
-          const infall = (4.2 + 7.5 * (1 - normR)) * dt;
-          p.r -= infall;
-          if (p.fadeIn < 1) p.fadeIn = Math.min(1, p.fadeIn + dt * 0.9);
+          // Newtonian gravitational pull + gentle tangential orbital sustenance + slight cosmic accretion drag
+          const softDist = Math.max(68, dist);
+          const accel = gm / (softDist * softDist);
+          // Tangential vector (-nyM, nxM) gently sustains orbital swirl after glass bounces
+          const swirl = 7.5 / Math.max(0.45, dist / (diag * 0.16));
+          p.vx += (nxM * accel - nyM * swirl) * dt;
+          p.vy += (nyM * accel + nxM * swirl) * dt;
 
-          // Re-nucleate at outer halo once absorbed by the invisible central mass
-          if (p.r <= p.minR) {
+          // Subtle gravitational accumulation damping & soft speed ceiling
+          const drag = Math.pow(0.992, dt * 60);
+          p.vx *= drag;
+          p.vy *= drag;
+          const spd = Math.hypot(p.vx, p.vy);
+          const maxSpd = 128;
+          if (spd > maxSpd) {
+            p.vx = (p.vx / spd) * maxSpd;
+            p.vy = (p.vy / spd) * maxSpd;
+          }
+
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          if (p.fadeIn < 1) p.fadeIn = Math.min(1, p.fadeIn + dt * 1.1);
+          if (p.impactFlash > 0) p.impactFlash = Math.max(0, p.impactFlash - dt * 2.6);
+          if (p.hitCooldown > 0) p.hitCooldown = Math.max(0, p.hitCooldown - dt);
+
+          // Spring-damped micro tilt from glass collision jolt
+          if (Math.abs(p.tilt) > 0.001 || Math.abs(p.tiltVel) > 0.001) {
+            p.tiltVel += (-p.tilt * 36 - p.tiltVel * 7.2) * dt;
+            p.tilt += p.tiltVel * dt;
+          }
+
+          // Exact rigid-body collision & elastic bounce against the 6-sheet glass file silhouette!
+          const pad = p.isDust ? 3.5 : (p.size * p.depth * 0.72 + 4.5);
+          const inside = isInsideGlass(p.x, p.y);
+          const nearBox =
+            p.x >= glassBounds.minX - pad - 4 &&
+            p.x <= glassBounds.maxX + pad + 4 &&
+            p.y >= glassBounds.minY - pad - 4 &&
+            p.y <= glassBounds.maxY + pad + 4;
+
+          if (inside || nearBox) {
+            const edge = closestGlassEdge(p.x, p.y);
+            if (inside || edge.dist < pad) {
+              // Push cleanly back outside the 2mm crystal edge along outward normal
+              p.x = edge.px + edge.nx * (pad + 0.8);
+              p.y = edge.py + edge.ny * (pad + 0.8);
+
+              const vn = p.vx * edge.nx + p.vy * edge.ny;
+              if (vn < 0) {
+                const restitution = 0.82;
+                // Reflect velocity off the glass plane + tiny crystalline scatter impulse
+                let rvx = p.vx - (1 + restitution) * vn * edge.nx;
+                let rvy = p.vy - (1 + restitution) * vn * edge.ny;
+                // Ensure a crisp minimum bounce separation so particles never stick to the glass
+                const outSpd = rvx * edge.nx + rvy * edge.ny;
+                if (outSpd < 22) {
+                  rvx += edge.nx * (22 - outSpd);
+                  rvy += edge.ny * (22 - outSpd);
+                }
+                const scatter = (Math.random() - 0.5) * 0.16;
+                const cs = Math.cos(scatter), sn = Math.sin(scatter);
+                p.vx = rvx * cs - rvy * sn;
+                p.vy = rvx * sn + rvy * cs;
+
+                if (p.hitCooldown <= 0) {
+                  p.impactFlash = 1.0;
+                  p.hitCooldown = 0.28;
+                  // Impact physically rattles & rolls the digit + micro spin jolt!
+                  if (!p.isDust) {
+                    p.rolling = true;
+                    p.rollProg = 0;
+                    p.tiltVel = (Math.random() < 0.5 ? -1 : 1) * (4.2 + Math.random() * 3.4);
+                  }
+                  if (Math.abs(vn) > 12) {
+                    spawnRipple(edge.px, edge.py, p.isCrimson);
+                  }
+                }
+              } else {
+                // Nudged into glass from behind — push gently outward
+                p.vx += edge.nx * 20;
+                p.vy += edge.ny * 20;
+              }
+            }
+          }
+
+          // Re-nucleate at outer halo if absorbed into invisible central mass or drifted far off-screen
+          if (dist < p.minR || p.x < -140 || p.x > vw + 140 || p.y < -140 || p.y > vh + 140) {
             spawnParticle(p, false);
           }
 
           // Micro mechanical digit rolling update
           if (!p.isDust) {
             if (p.rolling) {
-              p.rollProg += dt / 0.22;
+              p.rollProg += dt / (p.impactFlash > 0.2 ? 0.14 : 0.22);
               if (p.rollProg >= 1) {
                 p.val = p.nextVal;
                 p.nextVal = nextRolledToken(p.val, p.tier);
@@ -957,68 +1199,75 @@
           }
         }
 
-        // Elliptical 3D orbit coordinates around the invisible mass
-        const a = p.r;
-        const b = p.r * (1 - p.ecc);
-        const ox = Math.cos(p.theta) * a;
-        const oy0 = Math.sin(p.theta) * b;
-        const oz0 = Math.sin(p.theta + p.yBobPhase) * a * Math.sin(p.incl) * 0.52;
+        if (p.x < -28 || p.x > vw + 28 || p.y < -28 || p.y > vh + 28) continue;
 
-        // Apply 3D accretion disc inclination (rotateX -> rotateZ)
-        const oy1 = oy0 * cosTiltX - oz0 * sinTiltX;
-        const oz1 = oy0 * sinTiltX + oz0 * cosTiltX;
-        const rx = ox * cosTiltZ - oy1 * sinTiltZ;
-        const ry = ox * sinTiltZ + oy1 * cosTiltZ;
-
-        const depthScale = persp / Math.max(180, persp - oz1);
-        const sx = cx + rx * depthScale;
-        const sy = cy + ry * depthScale;
-        if (sx < -32 || sx > vw + 32 || sy < -32 || sy > vh + 32) continue;
-
-        // Smooth fade-out at inner capture horizon & outer cosmic edge
-        const innerFade = smoothstep(p.minR, p.minR + 34, p.r);
-        const outerFade = 1 - smoothstep(p.maxR * 0.86, p.maxR, p.r);
-        const depthAlpha = clamp01(0.32 + (depthScale - 0.72) * 1.15);
-
-        // Gently attenuate particles deep inside the dense lower-right Moru glass sheet so open sky shines cleanest
-        const moruDamp = (sx > vw * 0.42 && sy > vh * 0.48) ? 0.56 : 1.0;
-        const baseAlpha = (p.isDust ? 0.44 : 0.54) * innerFade * outerFade * depthAlpha * p.fadeIn * moruDamp;
+        const distNow = Math.hypot(p.x - mass.x, p.y - mass.y);
+        const innerFade = smoothstep(p.minR, p.minR + 30, distNow);
+        const baseAlpha = Math.min(0.95, ((p.isDust ? 0.44 : 0.56) * p.depth * innerFade * p.fadeIn) + p.impactFlash * 0.44);
         if (baseAlpha < 0.025) continue;
 
-        if (p.isCrimson) {
+        if (p.impactFlash > 0.35 && !p.isCrimson) {
+          // Bright crisp specular flash right as the digit clinks off the crystal edge
+          ctx.fillStyle = isLight
+            ? `rgba(184, 20, 42, ${(baseAlpha * 0.92).toFixed(3)})`
+            : `rgba(255, 255, 255, ${(baseAlpha * 0.98).toFixed(3)})`;
+        } else if (p.isCrimson) {
           ctx.fillStyle = isLight
             ? `rgba(184, 20, 42, ${(baseAlpha * 0.92).toFixed(3)})`
             : `rgba(235, 58, 78, ${(baseAlpha * 0.95).toFixed(3)})`;
         } else {
           ctx.fillStyle = isLight
-            ? `rgba(24, 24, 26, ${(baseAlpha * 0.76).toFixed(3)})`
-            : `rgba(239, 238, 237, ${(baseAlpha * 0.86).toFixed(3)})`;
+            ? `rgba(24, 24, 26, ${(baseAlpha * 0.78).toFixed(3)})`
+            : `rgba(239, 238, 237, ${(baseAlpha * 0.88).toFixed(3)})`;
         }
 
         if (p.isDust) {
-          const rad = Math.max(0.6, 1.05 * depthScale);
+          const rad = Math.max(0.65, (1.05 + p.impactFlash * 0.5) * p.depth);
           ctx.beginPath();
-          ctx.arc(sx, sy, rad, 0, Math.PI * 2);
+          ctx.arc(p.x, p.y, rad, 0, Math.PI * 2);
           ctx.fill();
           continue;
         }
 
-        const pxSize = Math.max(6.5, Math.min(12, p.size * depthScale));
+        const pxSize = Math.max(6.5, Math.min(12.2, p.size * p.depth * (1 + p.impactFlash * 0.14)));
         ctx.font = `400 ${pxSize.toFixed(1)}px "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif`;
 
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        if (Math.abs(p.tilt) > 0.005) ctx.rotate(p.tilt);
         if (p.rolling) {
-          // Smooth vertical micro-odometer roll transition
           const ease = 1 - Math.pow(1 - p.rollProg, 3);
           const travel = pxSize * 0.92;
-          ctx.save();
           ctx.globalAlpha = 1 - ease;
-          ctx.fillText(p.val, sx, sy - ease * travel);
+          ctx.fillText(p.val, 0, -ease * travel);
           ctx.globalAlpha = ease;
-          ctx.fillText(p.nextVal, sx, sy + (1 - ease) * travel);
-          ctx.restore();
+          ctx.fillText(p.nextVal, 0, (1 - ease) * travel);
         } else {
-          ctx.fillText(p.val, sx, sy);
+          ctx.fillText(p.val, 0, 0);
         }
+        ctx.restore();
+      }
+      ctx.restore();
+
+      // 2. Render delicate crystalline contact micro-ripples right along the outer 2mm glass edge on impact!
+      for (let i = impactRipples.length - 1; i >= 0; i--) {
+        const rp = impactRipples[i];
+        if (dt > 0) rp.age += dt;
+        const u = rp.age / rp.dur;
+        if (u >= 1) {
+          impactRipples.splice(i, 1);
+          continue;
+        }
+        const ease = 1 - Math.pow(1 - u, 3);
+        const rad = 2.0 + ease * 10.5;
+        const alpha = (1 - ease) * 0.48;
+        ctx.beginPath();
+        ctx.arc(rp.x, rp.y, rad, 0, Math.PI * 2);
+        ctx.lineWidth = 0.75;
+        ctx.strokeStyle = rp.isCrimson
+          ? (isLight ? `rgba(184, 20, 42, ${alpha.toFixed(3)})` : `rgba(235, 58, 78, ${alpha.toFixed(3)})`)
+          : (isLight ? `rgba(24, 24, 26, ${(alpha * 0.75).toFixed(3)})` : `rgba(255, 255, 255, ${alpha.toFixed(3)})`);
+        ctx.stroke();
       }
     }
 
