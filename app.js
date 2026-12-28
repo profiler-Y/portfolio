@@ -3380,9 +3380,6 @@
         if (lensNextCue && !isEditing) {
           lensNextCue.classList.add("is-visible");
         }
-        if (!dropAnim.active) {
-          scheduleAutoCardsRack(900);
-        }
       }
     }
 
@@ -4227,10 +4224,6 @@
         // Right after Top-View finishes, automatically glide "Profiling why we work" into the lens with ZERO extra scroll!
         if (finishedMode === "drop" || finishedMode === "topview") {
           scheduleAutoLensFocus(150);
-        }
-        // Right after Lens Focus finishes (and scramble has completed), automatically glide straight into the orbiting cards!
-        if (finishedMode === "lens-focus" && lensScrambleDone) {
-          scheduleAutoCardsRack(900);
         }
         // Brief 0.5-second poised 3D spin at cards-rack, then AUTOMATICALLY unfold all 10 cards with ZERO extra scroll!
         if (finishedMode === "cards-rack") {
