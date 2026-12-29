@@ -3091,7 +3091,7 @@
     measureCardPackMetrics();
     if (futureCardsRunway) {
       const whaTravelDist = packMetrics.whaTravelDist || Math.round(vw * 0.8);
-      futureCardsRunway.style.height = `${Math.round(vh + cardsUnfoldDist + whaTravelDist)}px`;
+      futureCardsRunway.style.height = `${Math.round(vh + whaTravelDist * 2)}px`;
     }
     measureFallingPaperOrigin();
     profilingGeoCache.valid = false;
@@ -4077,37 +4077,33 @@
     const vw = window.innerWidth || 1280;
     const vh = window.innerHeight || 800;
     const fRect = futureCardsRunway.getBoundingClientRect();
-    const whaTravelDist = packMetrics.whaTravelDist || Math.round(vw * 0.8);
-    const fTotal = cardsUnfoldDist + whaTravelDist;
+    const legDist = packMetrics.whaTravelDist || Math.round(vw * 0.8);
+    const fTotal = legDist * 2;
     const fScroll = Math.max(0, Math.min(fTotal, -fRect.top));
     const fInView = fRect.top < vh && fRect.bottom > 0;
     const fStickyActive = fRect.top <= 12 && fRect.bottom >= vh - 12;
 
+    const span = packMetrics.whaCenterOffset - packMetrics.cardsPinOffset;
     let fTrackOffset;
-    let cardUnfoldProg;
-    if (isEditing || reducedMotion || cardsUnfoldDist <= 0) {
-      cardUnfoldProg = 1;
-      const travelProg = whaTravelDist > 0 ? clamp01(fScroll / whaTravelDist) : 1;
-      fTrackOffset = packMetrics.cardsPinOffset + travelProg * (packMetrics.whaCenterOffset - packMetrics.cardsPinOffset);
-    } else if (fScroll < cardsUnfoldDist) {
-      cardUnfoldProg = clamp01(fScroll / cardsUnfoldDist);
-      fTrackOffset = packMetrics.cardsPinOffset;
+    if (fScroll <= legDist) {
+      // Leg 1: pan LEFT — Why -> How -> Archive exits right while 8 cards fly out of the folder into the 4x2 grid
+      const leg1Prog = legDist > 0 ? clamp01(fScroll / legDist) : 0;
+      fTrackOffset = packMetrics.whaCenterOffset - leg1Prog * span;
     } else {
-      cardUnfoldProg = 1;
-      const travelProg = whaTravelDist > 0 ? clamp01((fScroll - cardsUnfoldDist) / whaTravelDist) : 1;
-      fTrackOffset = packMetrics.cardsPinOffset + travelProg * (packMetrics.whaCenterOffset - packMetrics.cardsPinOffset);
+      // Leg 2: pan RIGHT — 8 cards sweep back into the Self-Profiling folder as Why -> How -> Archive glides back to center
+      const leg2Prog = legDist > 0 ? clamp01((fScroll - legDist) / legDist) : 1;
+      fTrackOffset = packMetrics.cardsPinOffset + leg2Prog * span;
     }
 
     futureCardsLayer.style.transform = `translate3d(${(vw - fTrackOffset).toFixed(2)}px, 0, 0)`;
     futureCardsLayer.classList.toggle("is-active", fInView);
-    updateCardsIntoFolder(fTrackOffset, cardUnfoldProg, fInView);
+    updateCardsIntoFolder(fTrackOffset, 1, fInView);
 
     magState.inFutureCards = fStickyActive;
     syncMagnifierVisibility();
 
     if (futureCardsCue) {
-      const fInCardsOrbit = !reducedMotion && cardsUnfoldDist > 0 && cardUnfoldProg < 0.95;
-      futureCardsCue.classList.toggle("is-visible", !isEditing && fStickyActive && !fInCardsOrbit);
+      futureCardsCue.classList.toggle("is-visible", !isEditing && fStickyActive);
     }
   }
 
@@ -4531,23 +4527,17 @@
 
     const step = (now) => {
       const t = clamp01((now - dropAnim.startTime) / dropAnim.duration);
-      const ease = mode === "future-cards-unfold"
-        ? (0.45 * t + 0.55 * easeInOutCubic(t))
-        : (mode === "future-cards-rack" ? (1 - Math.pow(1 - t, 3.0)) : easeInOutCubic(t));
+      const ease = easeInOutCubic(t);
       const y = fromY + (targetY - fromY) * ease;
       window.scrollTo({ top: Math.round(y), behavior: "instant" });
       updateFutureCardsStage();
       if (t < 1) {
         dropAnim.raf = requestAnimationFrame(step);
       } else {
-        const finishedMode = dropAnim.mode;
         dropAnim.active = false;
         dropAnim.mode = "";
         dropAnim.raf = null;
         dropAnim.cooldownUntil = performance.now() + 260;
-        if (finishedMode === "future-cards-rack") {
-          scheduleAutoCardUnfold(500);
-        }
       }
     };
     dropAnim.raf = requestAnimationFrame(step);
@@ -4561,30 +4551,22 @@
     const fTop = Math.round(futureCardsRunway.getBoundingClientRect().top + y);
     const fvTop = fvEl ? Math.round(fvEl.getBoundingClientRect().top + y) : Math.max(0, fTop - window.innerHeight);
     const qaTop = qaEl ? Math.round(qaEl.getBoundingClientRect().top + y) : (fTop + futureCardsRunway.offsetHeight);
-    const whaTravelDist = packMetrics.whaTravelDist || Math.round((window.innerWidth || 1280) * 0.8);
-    const unfoldEndY = fTop + cardsUnfoldDist;
-    const whaEndY = unfoldEndY + whaTravelDist;
+    const legDist = packMetrics.whaTravelDist || Math.round((window.innerWidth || 1280) * 0.8);
+    const selfProfilingY = fTop + legDist;
+    const whaEndY = fTop + legDist * 2;
     const fScroll = y - fTop;
-
-    if (dir === "unfold") {
-      if (cardsUnfoldDist > 0) {
-        triggerFutureCardsScroll("future-cards-unfold", unfoldEndY, 620);
-        return true;
-      }
-      return false;
-    }
 
     if (dir === "down") {
       if (y >= fvTop - 60 && y < fTop - 28) {
-        triggerFutureCardsScroll("future-cards-rack", fTop, 640);
+        triggerFutureCardsScroll("future-wha-start", fTop, 680);
         return true;
       }
-      if (cardsUnfoldDist > 0 && fScroll >= -28 && fScroll < cardsUnfoldDist - 28) {
-        triggerFutureCardsScroll("future-cards-unfold", unfoldEndY, 620);
+      if (fScroll >= -28 && fScroll < legDist - 28) {
+        triggerFutureCardsScroll("future-to-self-profiling", selfProfilingY, 1250);
         return true;
       }
-      if (fScroll >= cardsUnfoldDist - 28 && fScroll < (cardsUnfoldDist + whaTravelDist) - 28) {
-        triggerFutureCardsScroll("future-why-how", whaEndY, 1550);
+      if (fScroll >= legDist - 28 && fScroll < legDist * 2 - 28) {
+        triggerFutureCardsScroll("future-to-wha-end", whaEndY, 1400);
         return true;
       }
       if (y >= whaEndY - 36 && y < qaTop - 28) {
@@ -4593,19 +4575,19 @@
       }
     } else if (dir === "up") {
       if (y > whaEndY + 36 && y <= qaTop + 56) {
-        triggerFutureCardsScroll("back-to-future-wha", whaEndY, 720);
+        triggerFutureCardsScroll("back-to-future-wha-end", whaEndY, 720);
         return true;
       }
-      if (fScroll > cardsUnfoldDist + 36 && fScroll <= (cardsUnfoldDist + whaTravelDist) + 48) {
-        triggerFutureCardsScroll("back-to-future-unfolded", unfoldEndY, 1250);
+      if (fScroll > legDist + 36 && fScroll <= legDist * 2 + 48) {
+        triggerFutureCardsScroll("back-to-future-self-profiling", selfProfilingY, 1250);
         return true;
       }
-      if (cardsUnfoldDist > 0 && fScroll > 36 && fScroll <= cardsUnfoldDist + 48) {
-        triggerFutureCardsScroll("back-to-future-vision", fvTop, 700);
+      if (fScroll > 36 && fScroll <= legDist + 48) {
+        triggerFutureCardsScroll("back-to-future-wha-start", fTop, 1300);
         return true;
       }
       if (y >= fTop - 48 && y <= fTop + 36) {
-        triggerFutureCardsScroll("back-to-future-vision", fvTop, 660);
+        triggerFutureCardsScroll("back-to-future-vision", fvTop, 680);
         return true;
       }
     }
