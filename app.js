@@ -4545,19 +4545,19 @@
 
   function handleFutureCardsStep(dir) {
     if (!futureCardsRunway || !packMetrics.ready) return false;
-    const fvEl = document.getElementById("future-vision");
-    const qaEl = document.getElementById("qa");
+    const prevEl = document.getElementById("proactive");
+    const nextEl = document.getElementById("role-expansion");
     const y = window.scrollY;
     const fTop = Math.round(futureCardsRunway.getBoundingClientRect().top + y);
-    const fvTop = fvEl ? Math.round(fvEl.getBoundingClientRect().top + y) : Math.max(0, fTop - window.innerHeight);
-    const qaTop = qaEl ? Math.round(qaEl.getBoundingClientRect().top + y) : (fTop + futureCardsRunway.offsetHeight);
+    const prevTop = prevEl ? Math.round(prevEl.getBoundingClientRect().top + y) : Math.max(0, fTop - window.innerHeight);
+    const nextTop = nextEl ? Math.round(nextEl.getBoundingClientRect().top + y) : (fTop + futureCardsRunway.offsetHeight);
     const legDist = packMetrics.whaTravelDist || Math.round((window.innerWidth || 1280) * 0.8);
     const selfProfilingY = fTop + legDist;
     const whaEndY = fTop + legDist * 2;
     const fScroll = y - fTop;
 
     if (dir === "down") {
-      if (y >= fvTop - 60 && y < fTop - 28) {
+      if (y >= prevTop - 60 && y < fTop - 28) {
         triggerFutureCardsScroll("future-wha-start", fTop, 680);
         return true;
       }
@@ -4569,12 +4569,12 @@
         triggerFutureCardsScroll("future-to-wha-end", whaEndY, 1400);
         return true;
       }
-      if (y >= whaEndY - 36 && y < qaTop - 28) {
-        triggerFutureCardsScroll("future-to-qa", qaTop, 720);
+      if (y >= whaEndY - 36 && y < nextTop - 28) {
+        triggerFutureCardsScroll("future-to-next", nextTop, 720);
         return true;
       }
     } else if (dir === "up") {
-      if (y > whaEndY + 36 && y <= qaTop + 56) {
+      if (y > whaEndY + 36 && y <= nextTop + 56) {
         triggerFutureCardsScroll("back-to-future-wha-end", whaEndY, 720);
         return true;
       }
@@ -4587,7 +4587,7 @@
         return true;
       }
       if (y >= fTop - 48 && y <= fTop + 36) {
-        triggerFutureCardsScroll("back-to-future-vision", fvTop, 680);
+        triggerFutureCardsScroll("back-to-prev-chapter", prevTop, 680);
         return true;
       }
     }
