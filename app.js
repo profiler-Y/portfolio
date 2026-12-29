@@ -78,18 +78,26 @@
       }
     }
   }
-  // Ensure 9th & 10th Self-Profiling cards exist and use the latest line-broken copy even with older localStorage edits
+  // Sync Self-Profiling cards to latest 8-card deck & updated copy even with older localStorage edits
   if (Array.isArray(content.selfProfiling) && Array.isArray(DEFAULT_CONTENT.selfProfiling)) {
-    while (content.selfProfiling.length < DEFAULT_CONTENT.selfProfiling.length) {
-      content.selfProfiling.push(structuredClone(DEFAULT_CONTENT.selfProfiling[content.selfProfiling.length]));
-    }
-    if (content.selfProfiling[8] && DEFAULT_CONTENT.selfProfiling[8] && typeof content.selfProfiling[8].body === "string" && content.selfProfiling[8].body.includes("직원의 생각")) {
-      content.selfProfiling[8].title = DEFAULT_CONTENT.selfProfiling[8].title;
-      content.selfProfiling[8].body = DEFAULT_CONTENT.selfProfiling[8].body;
-    }
-    if (content.selfProfiling[9] && DEFAULT_CONTENT.selfProfiling[9] && typeof content.selfProfiling[9].body === "string" && content.selfProfiling[9].body.includes("권한을 주는 게 아닐까")) {
-      content.selfProfiling[9].title = DEFAULT_CONTENT.selfProfiling[9].title;
-      content.selfProfiling[9].body = DEFAULT_CONTENT.selfProfiling[9].body;
+    const hasRemovedCard = content.selfProfiling.some(
+      (card) =>
+        card &&
+        typeof card.title === "string" &&
+        (card.title.includes("모든 일을 잘해내야만") || card.title.includes("나와 다른 방식으로 일하는 사람에게서도"))
+    );
+    if (hasRemovedCard || content.selfProfiling.length !== DEFAULT_CONTENT.selfProfiling.length) {
+      content.selfProfiling = structuredClone(DEFAULT_CONTENT.selfProfiling);
+    } else {
+      const targetCard = content.selfProfiling.find(
+        (card) => card && typeof card.title === "string" && card.title.includes("나는 어떤 사람들과 함께")
+      );
+      const defaultTarget = DEFAULT_CONTENT.selfProfiling.find(
+        (card) => card && typeof card.title === "string" && card.title.includes("나는 어떤 사람들과 함께")
+      );
+      if (targetCard && defaultTarget && typeof targetCard.body === "string" && !targetCard.body.includes("서로의 생각을 나누고")) {
+        targetCard.body = defaultTarget.body;
+      }
     }
   }
 
@@ -438,17 +446,21 @@
     }
   }
 
+  // Exact 4x2 order from assets/card_back_8.png
+  const CARD_BACK_ORDER = [0, 3, 5, 8, 6, 9, 7, 4];
+
   function renderSelfProfiling() {
     if (!selfProfilingGrid || !Array.isArray(content.selfProfiling)) return;
     selfProfilingGrid.innerHTML = "";
 
     const baseItems = content.selfProfiling;
     const baseLen = baseItems.length;
-    // 2x card density (20 cards = 2 cycles) for full 3D radial turbine wheel with lighter GPU cost
+    // 2x card density for full 3D radial turbine wheel with lighter GPU cost
     const totalOrbitCards = baseLen * 2;
 
     for (let idx = 0; idx < totalOrbitCards; idx++) {
       const contentIdx = idx % baseLen;
+      const backId = CARD_BACK_ORDER[contentIdx % CARD_BACK_ORDER.length];
       const item = baseItems[contentIdx];
       const isClone = idx >= baseLen;
       const card = document.createElement("article");
@@ -462,20 +474,23 @@
       const bodyAttr = isClone ? `data-mirror="selfProfiling.${contentIdx}.body"` : `data-path="selfProfiling.${contentIdx}.body"`;
 
       card.innerHTML = `
-        <div class="profile-card-copy">
-          <h3 class="profile-card-title${isClone ? "" : " editable-field"}" ${titleAttr}></h3>
-          <p class="profile-card-body${isClone ? "" : " editable-field"}" ${bodyAttr}></p>
+        <div class="profile-card-front">
+          <div class="profile-card-copy">
+            <h3 class="profile-card-title${isClone ? "" : " editable-field"}" ${titleAttr}></h3>
+            <p class="profile-card-body${isClone ? "" : " editable-field"}" ${bodyAttr}></p>
+          </div>
+          <img
+            src="${item.avatar}"
+            alt=""
+            class="profile-card-avatar"
+            width="240"
+            height="240"
+            loading="lazy"
+            decoding="async"
+            aria-hidden="true"
+          />
         </div>
-        <img
-          src="${item.avatar}"
-          alt=""
-          class="profile-card-avatar"
-          width="240"
-          height="240"
-          loading="lazy"
-          decoding="async"
-          aria-hidden="true"
-        />
+        <div class="profile-card-back" aria-hidden="true" style="background-image: url('assets/card_backs/back_${backId}.jpg');"></div>
       `;
 
       card.querySelector(".profile-card-title").textContent = item.title;
@@ -493,6 +508,37 @@
       });
       selfProfilingGrid.appendChild(card);
     }
+
+    // Floating blurred background specimens matching assets/card_back_8.png 4x2 order
+    const bgLayer = document.createElement("div");
+    bgLayer.className = "cards-bg-objects";
+    bgLayer.setAttribute("aria-hidden", "true");
+    const floatPresets = [
+      { dur: "9.2s", delay: "-0.8s", dx: "7px", dy: "-14px", rot: "2.4deg" },
+      { dur: "10.6s", delay: "-3.1s", dx: "-6px", dy: "-11px", rot: "-2.8deg" },
+      { dur: "8.8s", delay: "-1.9s", dx: "5px", dy: "-16px", rot: "1.8deg" },
+      { dur: "11.4s", delay: "-4.4s", dx: "-8px", dy: "-12px", rot: "-2.2deg" },
+      { dur: "10.2s", delay: "-2.5s", dx: "-5px", dy: "-13px", rot: "2.6deg" },
+      { dur: "9.5s", delay: "-5.0s", dx: "8px", dy: "-10px", rot: "-1.9deg" },
+      { dur: "11.0s", delay: "-1.2s", dx: "-7px", dy: "-15px", rot: "2.1deg" },
+      { dur: "9.8s", delay: "-3.7s", dx: "6px", dy: "-12px", rot: "-2.5deg" }
+    ];
+    CARD_BACK_ORDER.forEach((backId, slotIdx) => {
+      const p = floatPresets[slotIdx % floatPresets.length];
+      const cell = document.createElement("div");
+      cell.className = "cards-bg-obj";
+      const img = document.createElement("div");
+      img.className = "cards-bg-obj-img";
+      img.style.backgroundImage = `url('assets/card_backs/back_${backId}.jpg')`;
+      img.style.setProperty("--obj-dur", p.dur);
+      img.style.setProperty("--obj-delay", p.delay);
+      img.style.setProperty("--obj-dx", p.dx);
+      img.style.setProperty("--obj-dy", p.dy);
+      img.style.setProperty("--obj-rot", p.rot);
+      cell.appendChild(img);
+      bgLayer.appendChild(cell);
+    });
+    selfProfilingGrid.appendChild(bgLayer);
 
     if (isEditing) {
       applyEditableAttributes(true);
@@ -2256,27 +2302,11 @@
     return bestIdx;
   }
 
-  function launchLeadCardUnfold(preferredIdx, riseMs) {
+  function launchLeadCardUnfold() {
     cancelAutoCardUnfold();
-    if (isEditing || reducedMotion) {
-      triggerOneScrollDrop("cards-unfold");
-      return;
-    }
-    const dur = riseMs || 430;
-    cardOrbitState.leadIdx = typeof preferredIdx === "number" && preferredIdx >= 0
-      ? preferredIdx
-      : pickFrontmostPrimaryCard();
+    cardOrbitState.leadIdx = -1;
     cardOrbitState.leadLift = 0;
-    cardOrbitState.leadStartTime = performance.now();
-    cardOrbitState.leadRiseMs = dur;
-    ensureCardOrbitLoop();
-    cardOrbitState.leadUnfoldTimer = setTimeout(() => {
-      cardOrbitState.leadUnfoldTimer = null;
-      if (isEditing || reducedMotion || dropAnim.active) return;
-      if (cardOrbitState.lastUnfoldProg < 0.12 && cardOrbitState.active) {
-        triggerOneScrollDrop("cards-unfold");
-      }
-    }, dur);
+    triggerOneScrollDrop("cards-unfold");
   }
 
   function scheduleAutoCardUnfold(delayMs) {
@@ -2493,6 +2523,8 @@
         if (c._hov !== nextHov) { c.el.classList.toggle("is-orbit-hovered", nextHov); c._hov = nextHov; }
         const nextSel = selL > 0.15;
         if (c._sel !== nextSel) { c.el.classList.toggle("is-orbit-selected", nextSel); c._sel = nextSel; }
+        const isBack = Math.abs(orbitRotY) > 90;
+        if (c._back !== isBack) { c.el.classList.toggle("is-back-face", isBack); c._back = isBack; }
         return;
       }
 
@@ -2511,6 +2543,7 @@
         if (c._unfold) { c.el.classList.remove("is-unfolding"); c._unfold = false; }
         if (c._hov) { c.el.classList.remove("is-orbit-hovered"); c._hov = false; }
         if (c._sel) { c.el.classList.remove("is-orbit-selected"); c._sel = false; }
+        if (c._back) { c.el.classList.remove("is-back-face"); c._back = false; }
         if (!c._flat) { c.el.classList.add("is-flat-card"); c._flat = true; }
         return;
       }
@@ -2588,6 +2621,8 @@
       if (c._hov !== nextHov) { c.el.classList.toggle("is-orbit-hovered", nextHov); c._hov = nextHov; }
       const nextSel = selL > 0.15;
       if (c._sel !== nextSel) { c.el.classList.toggle("is-orbit-selected", nextSel); c._sel = nextSel; }
+      const isBack = Math.abs(rotY) > 90;
+      if (c._back !== isBack) { c.el.classList.toggle("is-back-face", isBack); c._back = isBack; }
     });
   }
 
@@ -2776,6 +2811,7 @@
     // Keep all 8 primary cards upright and hide orbit-only clones while in Edit Text mode or reduced-motion
     if (isEditing || reducedMotion) {
       stopCardOrbitLoop();
+      if (selfProfilingGrid) selfProfilingGrid.classList.add("is-cards-unfolded");
       cards.forEach(({ el, isClone }) => {
         if (isClone) {
           el.style.opacity = "0";
@@ -2790,7 +2826,7 @@
         el.style.pointerEvents = "auto";
         el.style.setProperty("--stand", "0");
         el.style.setProperty("--unfold-glow", "0");
-        el.classList.remove("is-unfolding", "is-orbit-hovered", "is-orbit-selected");
+        el.classList.remove("is-unfolding", "is-orbit-hovered", "is-orbit-selected", "is-back-face");
         el.classList.add("is-flat-card");
       });
       if (folderEl) {
@@ -2802,6 +2838,7 @@
 
     // Phase 1: Sharp-Edged Glass Cards orbiting around central pivot + hover lift -> sequentially unfold
     if (cardUnfoldProg < 0.9995) {
+      if (selfProfilingGrid) selfProfilingGrid.classList.toggle("is-cards-unfolded", cardUnfoldProg >= 0.72);
       if (!(cardOrbitState.active && cardUnfoldProg < 0.001)) {
         renderOrbitingCards(cardUnfoldProg);
       }
@@ -2827,6 +2864,7 @@
     const startX = Math.min(vw * 1.06, folderScreenXAtPin - 24);
     const endX = vw * 0.28;
     const packProg = clamp01((startX - folderScreenX) / Math.max(240, startX - endX));
+    if (selfProfilingGrid) selfProfilingGrid.classList.toggle("is-cards-unfolded", packProg < 0.55);
 
     cards.forEach((c) => {
       if (c.isClone) {
@@ -2840,6 +2878,7 @@
       if (c._unfold) { c.el.classList.remove("is-unfolding"); c._unfold = false; }
       if (c._hov) { c.el.classList.remove("is-orbit-hovered"); c._hov = false; }
       if (c._sel) { c.el.classList.remove("is-orbit-selected"); c._sel = false; }
+      if (c._back) { c.el.classList.remove("is-back-face"); c._back = false; }
       const u = clamp01((packProg - c.start) / c.duration);
 
       if (u <= 0.0005) {
@@ -3773,7 +3812,7 @@
       resetLensTextScramble(true);
     }
 
-    // Show intuitive right-side SCROLL arrow across horizontal-scroll sections (hidden on Junior-Senior)
+    // Show right-center vertical Scroll bar continuously across all horizontal-scroll sections (no jump/handoff on Junior-Senior)
     const inHoriz1 = hOffset > 40 && dProg < 0.03;
     const whyHowPx = getWhyHowCenterPx();
     const juniorSeniorPx = getJuniorSeniorCenterPx();
@@ -3784,8 +3823,7 @@
     if (lensNextCue) {
       const lensReady = suckRaw >= 0.86 && (lensScrambleDone || reducedMotion);
       const inHorizRight = inHoriz1 && (lensReady || lensStageShift >= vw * 0.42);
-      lensNextCue.classList.toggle("is-visible", !isEditing && inHorizRight && !inJuniorSenior);
-      lensNextCue.classList.toggle("is-horiz-corner", lensStageShift >= vw * 0.42);
+      lensNextCue.classList.toggle("is-visible", !isEditing && inHorizRight);
     }
 
     const autoLensEndPx = (packMetrics.ready && cardsUnfoldDist > 0)
@@ -3878,18 +3916,14 @@
       });
     }
 
-    // Horizontal progress bar visible during Horizontal #1 (switches to right vertical Scroll bar on Junior-Senior)
+    // Bottom horizontal progress bar visible during Horizontal #1 (fades out cleanly on Junior-Senior)
     const hProg = horizontalDist > 0 ? clamp01(hOffset / horizontalDist) : 0;
     if (horizontalHud) {
-      horizontalHud.classList.toggle("is-visible", inHoriz1);
-      horizontalHud.classList.toggle("is-vertical-right", inJuniorSenior);
+      horizontalHud.classList.toggle("is-visible", inHoriz1 && !inJuniorSenior);
+      horizontalHud.classList.remove("is-vertical-right");
     }
     if (hHudFill) {
-      if (inJuniorSenior) {
-        hHudFill.style.width = "";
-      } else {
-        hHudFill.style.width = `${(hProg * 100).toFixed(2)}%`;
-      }
+      hHudFill.style.width = `${(hProg * 100).toFixed(2)}%`;
     }
 
     // Activate Frameless Optical Convex Lens from cards onward, disabling smoothly inside #performance dashboard (zero reflow!)
@@ -4216,7 +4250,7 @@
     } else if (resolvedMode === "evidence-strings") {
       toPx = evidencePx;
       toV = 1;
-      duration = 1550; // Sequentially connect all 7 investigation strings at a deliberate, readable pace!
+      duration = 2400; // Sequentially connect all 7 investigation strings at a slower, deliberate pace!
     } else if (resolvedMode === "perf-zoom") {
       toPx = perfZoomEndPx;
       toV = 1;
@@ -4323,10 +4357,10 @@
         if (finishedMode === "cards-rack") {
           scheduleAutoCardUnfold(500);
         }
-        // Brief 0.5-second beat on clean Evidence Board (with 001 video playing), then AUTOMATICALLY connect all 7 strings!
+        // Immediately start connecting all 7 strings on Evidence Board with zero delay
         if (finishedMode === "evidence-board") {
           if (!reducedMotion) ensurePerfVideoPlaying(ebPerfVideo);
-          scheduleAutoEvidenceStrings(320);
+          if (!isEditing && !reducedMotion) triggerOneScrollDrop("evidence-strings");
         }
       }
     };
@@ -4366,13 +4400,9 @@
         triggerOneScrollDrop("cards-rack");
         return true;
       }
-      // 4) At 3D Orbiting Cards -> lift 1 lead card upward then immediately burst all 10 cards open!
+      // 4) At 3D Orbiting Cards -> immediately burst all 10 cards open!
       if (hasCardRack && scrollPx < unfoldEndPx - 28) {
-        if (cardOrbitState.leadIdx < 0 && cardOrbitState.lastUnfoldProg < 0.08 && !reducedMotion) {
-          launchLeadCardUnfold(-1, 380);
-        } else {
-          triggerOneScrollDrop("cards-unfold");
-        }
+        triggerOneScrollDrop("cards-unfold");
         return true;
       }
       // 5) At Unfolded 8 Cards -> ONE single scroll packs all 8 cards into Self-Profiling folder & centers Why -> How -> Archive!

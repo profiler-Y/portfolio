@@ -1544,6 +1544,13 @@ body.is-editing .hero-title-word.is-front-word {
   transition: color 0.2s ease;
 }
 
+.hero-scroll-bar-sublabel {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+}
+
 .hero-scroll-bar-track {
   position: relative;
   display: block;
@@ -2168,16 +2175,17 @@ html[data-theme="light"] .scramble-dash {
   }
 }
 
-/* 10-Card Self-Profiling 5x2 Grid (with 3D Radial Glass Wheel -> Sequential Unfold stage) */
+/* 8-Card Self-Profiling 4x2 Grid (with 3D Radial Glass Wheel -> Sequential Unfold stage) */
 .self-profiling-grid {
   position: relative;
   z-index: 3;
   overflow: visible;
   display: grid;
-  grid-template-columns: repeat(5, clamp(188px, 14.4vw, 236px));
+  grid-template-columns: repeat(4, clamp(200px, 16.5vw, 256px));
   grid-template-rows: repeat(2, clamp(248px, 34svh, 326px));
   gap: clamp(10px, 1.05vw, 16px);
   padding-right: clamp(48px, 6.5vw, 110px);
+  margin-right: clamp(140px, 18vw, 360px);
   perspective: 1450px;
   perspective-origin: 50% 50%;
   transform-style: flat;
@@ -2185,6 +2193,19 @@ html[data-theme="light"] .scramble-dash {
 
 .profile-card {
   position: relative;
+  border-radius: 6px;
+  overflow: visible;
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+  transform-origin: center center;
+  will-change: transform, opacity;
+}
+
+.profile-card-front {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
   isolation: isolate;
   display: flex;
   flex-direction: column;
@@ -2199,21 +2220,126 @@ html[data-theme="light"] .scramble-dash {
       rgba(22, 23, 26, 0.94) 100%);
   background-size: 96px 96px, auto;
   border: none;
-  border-radius: 6px;
+  border-radius: inherit;
   box-shadow:
     0 12px 24px rgba(0, 0, 0, 0.68),
     inset 0 1.5px 1.5px rgba(255, 255, 255, 0.44),
     inset 0 -2px 4px rgba(0, 0, 0, 0.48);
   overflow: hidden;
   contain: layout style paint;
-  transform-origin: center center;
-  backface-visibility: visible;
-  will-change: transform, opacity;
+  opacity: 1;
+  visibility: visible;
+  transform: none;
   transition: background 0.24s ease, box-shadow 0.24s ease;
 }
 
+.profile-card-back {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  contain: layout style paint;
+  opacity: 0;
+  visibility: hidden;
+  transform: scaleX(-1);
+  background-color: rgba(20, 20, 22, 0.72);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  pointer-events: none;
+  box-shadow:
+    0 12px 24px rgba(0, 0, 0, 0.68),
+    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.28),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.56);
+}
+
+.profile-card.is-back-face .profile-card-front {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.profile-card.is-back-face .profile-card-back {
+  opacity: 0.5;
+  visibility: visible;
+  filter: none;
+}
+
+.profile-card-back::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(ellipse 84% 84% at 50% 50%, transparent 50%, rgba(0, 0, 0, 0.36) 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+
+.profile-card.is-flat-card .profile-card-back {
+  opacity: 0;
+  visibility: hidden;
+}
+
+body.is-editing .profile-card-back {
+  display: none;
+}
+
 .profile-card.is-flat-card {
-  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), background 0.24s ease, box-shadow 0.24s ease;
+  z-index: 2;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Blurred floating specimen objects behind the unfolded 4x2 cards (matches card_back_8.png order) */
+.cards-bg-objects {
+  position: absolute;
+  inset: -7% calc(clamp(48px, 6.5vw, 110px) - 3%) -7% -3%;
+  z-index: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  gap: clamp(10px, 1.05vw, 16px);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.self-profiling-grid.is-cards-unfolded .cards-bg-objects {
+  opacity: 1;
+}
+
+.cards-bg-obj {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cards-bg-obj-img {
+  width: 96%;
+  height: 96%;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  -webkit-mask-image: radial-gradient(ellipse 68% 68% at 50% 50%, #000 36%, transparent 80%);
+  mask-image: radial-gradient(ellipse 68% 68% at 50% 50%, #000 36%, transparent 80%);
+  mix-blend-mode: screen;
+  filter: blur(5px) brightness(0.92) contrast(1.32);
+  opacity: 0.4;
+  animation: cardBgObjFloat var(--obj-dur, 9s) ease-in-out var(--obj-delay, 0s) infinite;
+  animation-play-state: paused;
+  will-change: transform;
+}
+
+.self-profiling-grid.is-cards-unfolded .cards-bg-obj-img {
+  animation-play-state: running;
+}
+
+@keyframes cardBgObjFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+  }
+  50% {
+    transform: translate3d(var(--obj-dx, 6px), var(--obj-dy, -12px), 0) rotate(var(--obj-rot, 2.5deg)) scale(1.045);
+  }
 }
 
 body:not(.is-editing) .profile-card.is-flat-card:hover {
@@ -2229,7 +2355,7 @@ body:not(.is-editing) .profile-card.is-flat-card:hover {
   position: absolute;
   left: 0;
   top: 0;
-  width: clamp(188px, 14.4vw, 236px);
+  width: clamp(200px, 16.5vw, 256px);
   height: clamp(248px, 34svh, 326px);
 }
 
@@ -2238,19 +2364,22 @@ body.is-editing .profile-card.is-orbit-clone {
 }
 
 /* Right-Side Intuitive Scroll Arrow Cue after Lens Text Reveal */
+/* Right-Center Vertical Scroll Bar (Profiling why we work / Cards / Why-How-Archive) */
 .lens-next-cue {
   position: absolute;
-  right: clamp(22px, 4.4vw, 68px);
+  right: clamp(18px, 3vw, 44px);
   top: 50%;
   transform: translate3d(14px, -50%, 0);
   z-index: 33;
-  display: inline-flex;
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 14px;
-  padding: 12px 16px;
+  gap: 12px;
+  padding: 8px 6px;
+  margin: 0;
   border: none;
   background: transparent;
-  color: rgba(239, 238, 237, 0.88);
+  color: rgba(239, 238, 237, 0.86);
   cursor: pointer;
   opacity: 0;
   visibility: hidden;
@@ -2269,18 +2398,7 @@ body.is-editing .profile-card.is-orbit-clone {
   transform: translate3d(0, -50%, 0);
 }
 
-.lens-next-cue.is-horiz-corner {
-  top: auto;
-  bottom: clamp(16px, 2.8vh, 30px);
-  right: clamp(20px, 3.4vw, 48px);
-  transform: translate3d(14px, 0, 0);
-}
-
-.lens-next-cue.is-horiz-corner.is-visible {
-  transform: translate3d(0, 0, 0);
-}
-
-.lens-next-cue:hover {
+.lens-next-cue:hover .lens-next-label {
   color: #ffffff;
 }
 
@@ -2288,45 +2406,160 @@ body.is-editing .profile-card.is-orbit-clone {
   font-family: var(--font-sans);
   font-weight: 500;
   font-size: 11px;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  text-transform: none;
+  color: rgba(239, 238, 237, 0.86);
+  line-height: 1;
+  white-space: nowrap;
+  transition: color 0.2s ease;
 }
 
-.lens-next-arrow {
-  width: clamp(54px, 5.2vw, 76px);
-  height: auto;
+.lens-next-track {
+  position: relative;
   display: block;
+  width: 1px;
+  height: clamp(110px, 18vh, 180px);
+  background: linear-gradient(to bottom,
+      rgba(226, 232, 240, 0) 0%,
+      rgba(226, 232, 240, 0.34) 10%,
+      rgba(226, 232, 240, 0.34) 90%,
+      rgba(226, 232, 240, 0) 100%);
   overflow: visible;
-  animation: lensCueNudge 1.9s ease-in-out infinite;
-  animation-play-state: paused;
 }
 
-.lens-next-cue.is-visible .lens-next-arrow {
+.lens-next-fill {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 20%;
+  background: linear-gradient(to bottom,
+      rgba(226, 232, 240, 0) 0%,
+      rgba(226, 232, 240, 0.45) 35%,
+      rgba(255, 255, 255, 0.92) 96%,
+      #ffffff 100%);
+  overflow: visible;
+  animation: hHudVertGlide 2.4s ease-in-out infinite;
+  animation-play-state: paused;
+  will-change: height, opacity;
+}
+
+.lens-next-cue.is-visible .lens-next-fill {
   animation-play-state: running;
 }
 
-@keyframes lensCueNudge {
-
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0);
-  }
-
-  50% {
-    transform: translate3d(10px, 0, 0);
-  }
+.lens-next-fill::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 14px;
+  height: 56px;
+  transform: translate(-50%, 50%);
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 50%,
+      #ffffff 0%,
+      rgba(255, 255, 255, 0.92) 1.5px,
+      rgba(214, 228, 255, 0.36) 4px,
+      transparent 7px),
+    linear-gradient(to bottom,
+      transparent 0%,
+      rgba(214, 228, 255, 0.38) 32%,
+      #ffffff 50%,
+      rgba(214, 228, 255, 0.38) 68%,
+      transparent 100%) 50% 50% / 1px 100% no-repeat;
 }
 
-html[data-theme="light"] .lens-next-cue {
-  color: rgba(0, 0, 0, 0.82);
+.lens-next-fill::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 22px;
+  height: 1px;
+  transform: translate(-50%, 50%);
+  pointer-events: none;
+  background: linear-gradient(to right,
+      transparent 0%,
+      rgba(214, 228, 255, 0.36) 28%,
+      #ffffff 50%,
+      rgba(214, 228, 255, 0.36) 72%,
+      transparent 100%);
 }
 
-html[data-theme="light"] .lens-next-cue:hover {
+html[data-theme="light"] .lens-next-cue,
+html[data-theme="light"] .lens-next-label {
+  color: rgba(23, 22, 22, 0.84);
+}
+
+html[data-theme="light"] .lens-next-cue:hover .lens-next-label {
   color: #000000;
 }
 
+html[data-theme="light"] .lens-next-track {
+  background: linear-gradient(to bottom,
+      rgba(23, 22, 22, 0) 0%,
+      rgba(23, 22, 22, 0.22) 10%,
+      rgba(23, 22, 22, 0.22) 90%,
+      rgba(23, 22, 22, 0) 100%);
+}
+
+html[data-theme="light"] .lens-next-fill {
+  background: linear-gradient(to bottom,
+      rgba(23, 22, 22, 0) 0%,
+      rgba(23, 22, 22, 0.38) 35%,
+      rgba(17, 17, 17, 0.88) 96%,
+      #111111 100%);
+}
+
+html[data-theme="light"] .lens-next-fill::before {
+  background:
+    radial-gradient(circle at 50% 50%,
+      #111111 0%,
+      rgba(17, 17, 17, 0.86) 1.5px,
+      rgba(23, 22, 22, 0.26) 4px,
+      transparent 7px),
+    linear-gradient(to bottom,
+      transparent 0%,
+      rgba(23, 22, 22, 0.34) 32%,
+      #111111 50%,
+      rgba(23, 22, 22, 0.34) 68%,
+      transparent 100%) 50% 50% / 1px 100% no-repeat;
+}
+
+html[data-theme="light"] .lens-next-fill::after {
+  background: linear-gradient(to right,
+      transparent 0%,
+      rgba(23, 22, 22, 0.34) 28%,
+      #111111 50%,
+      rgba(23, 22, 22, 0.34) 72%,
+      transparent 100%);
+}
+
+@media (max-width: 640px) {
+  .lens-next-cue {
+    right: 10px;
+    padding: 6px 4px;
+    gap: 8px;
+  }
+
+  .lens-next-label {
+    font-size: 9.5px;
+    letter-spacing: 0.1em;
+  }
+
+  .lens-next-track {
+    height: 96px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .lens-next-arrow {
+  .lens-next-fill {
+    animation: none !important;
+    height: 55%;
+  }
+
+  .cards-bg-obj-img {
     animation: none !important;
   }
 }
@@ -2419,8 +2652,8 @@ html[data-theme="light"] .orbit-nav-counter {
   color: rgba(0, 0, 0, 0.78);
 }
 
-.profile-card.is-orbit-hovered,
-.profile-card.is-orbit-selected {
+.profile-card.is-orbit-hovered .profile-card-front,
+.profile-card.is-orbit-selected .profile-card-front {
   box-shadow:
     0 3px 0 0 rgba(10, 11, 14, 0.98),
     0 4px 0 0 rgba(214, 222, 234, 0.58),
@@ -2433,7 +2666,7 @@ html[data-theme="light"] .orbit-nav-counter {
 }
 
 /* Soft diffused internal 3D cushion light behind frosted glass (no glossy line) */
-.profile-card::before {
+.profile-card-front::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -2448,7 +2681,7 @@ html[data-theme="light"] .orbit-nav-counter {
 }
 
 /* 3D Standing Frosted-Glass Slab Rim & Directional Studio Reflection (active while queued sideways) */
-.profile-card::after {
+.profile-card-front::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -2469,7 +2702,7 @@ html[data-theme="light"] .orbit-nav-counter {
     inset -2px 0 6px rgba(0, 0, 0, 0.62);
 }
 
-.profile-card[data-rack-side="right"]::after {
+.profile-card[data-rack-side="right"] .profile-card-front::after {
   background:
     linear-gradient(270deg,
       rgba(255, 255, 255, 0.34) 0%,
@@ -2483,23 +2716,23 @@ html[data-theme="light"] .orbit-nav-counter {
     inset 2px 0 6px rgba(0, 0, 0, 0.62);
 }
 
-.profile-card.is-flat-card::after {
+.profile-card.is-flat-card .profile-card-front::after {
   opacity: 0;
 }
 
-.profile-card.is-unfolding {
+.profile-card.is-unfolding .profile-card-front {
   box-shadow:
     0 12px 24px rgba(0, 0, 0, 0.68),
     0 0 22px rgba(230, 36, 58, 0.16),
     inset 0 1.5px 1.5px rgba(255, 255, 255, 0.48);
 }
 
-.profile-card>* {
+.profile-card-front>* {
   position: relative;
   z-index: 2;
 }
 
-.profile-card:hover {
+.profile-card:hover .profile-card-front {
   box-shadow:
     0 4px 0 0 rgba(10, 11, 14, 0.98),
     0 5px 0 0 rgba(190, 198, 210, 0.46),
@@ -2512,7 +2745,7 @@ html[data-theme="light"] .orbit-nav-counter {
     inset -1.5px 0 3px rgba(0, 0, 0, 0.40);
 }
 
-.profile-card:hover::before {
+.profile-card:hover .profile-card-front::before {
   opacity: 1;
 }
 
@@ -4598,7 +4831,16 @@ html[data-theme="light"] body.is-editing .perf-profile .editable-field {
 .performance-iframe-wrap {
   width: 100%;
   margin: 0 auto;
+  padding-left: var(--perf-2026-indent, clamp(300px, 30vw, 460px));
+  padding-right: var(--header-pad-x);
   background-color: var(--bg-studio);
+}
+
+@media (max-width: 960px) {
+  .performance-iframe-wrap {
+    padding-left: var(--header-pad-x);
+    padding-right: var(--header-pad-x);
+  }
 }
 
 .performance-dashboard-iframe {
@@ -5273,13 +5515,13 @@ body.is-editing .editable-field:focus {
    ========================================================================== */
 @media (max-width: 1024px) {
   .self-profiling-grid {
-    grid-template-columns: repeat(5, calc((100vw - 88px) / 5));
+    grid-template-columns: repeat(4, calc((100vw - 78px) / 4));
     grid-template-rows: repeat(2, clamp(210px, 32svh, 290px));
     gap: 10px;
   }
 
   .profile-card.is-orbit-clone {
-    width: calc((100vw - 88px) / 5);
+    width: calc((100vw - 78px) / 4);
     height: clamp(210px, 32svh, 290px);
   }
 }
@@ -5367,19 +5609,29 @@ body.is-editing .editable-field:focus {
     gap: 10px;
   }
 
-  /* 2x5 compact portrait-ratio phone layout so all 10 cards fit cleanly on screen at a glance */
+  /* 2x4 compact portrait-ratio phone layout so all 8 cards fit cleanly on screen at a glance */
   .self-profiling-grid {
     --mob-card-h: clamp(122px, 17.6svh, 166px);
     --mob-card-w: min(calc((100vw - 44px) / 2), max(126px, calc(var(--mob-card-h) * 0.88)));
     grid-template-columns: repeat(2, var(--mob-card-w));
-    grid-template-rows: repeat(5, var(--mob-card-h));
+    grid-template-rows: repeat(4, var(--mob-card-h));
     gap: 8px;
     padding-right: 28px;
+    margin-right: 72px;
+  }
+
+  .cards-bg-objects {
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(4, 1fr);
+    inset: -4% 24px -4% -2%;
   }
 
   .profile-card {
-    padding: 9px 9px 8px;
     border-radius: 5px;
+  }
+
+  .profile-card-front {
+    padding: 9px 9px 8px;
     justify-content: flex-start;
   }
 
@@ -5841,7 +6093,7 @@ html[data-theme="light"] .p-ray-telemetry {
 }
 
 /* Light Mode 3D Sculpted Sandblasted Frosted Glass Cards (exact match to Marketing ref & 3D folders — zero 2D lines!) */
-html[data-theme="light"] .profile-card {
+html[data-theme="light"] .profile-card-front {
   background:
     url("assets/frost_grain.png?v=silky1") repeat,
     linear-gradient(174deg,
@@ -5856,7 +6108,20 @@ html[data-theme="light"] .profile-card {
     inset 0 -2px 4px rgba(0, 0, 0, 0.12);
 }
 
-html[data-theme="light"] .profile-card::before {
+html[data-theme="light"] .profile-card-back {
+  box-shadow:
+    0 12px 24px rgba(0, 0, 0, 0.18),
+    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.34),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.48);
+}
+
+html[data-theme="light"] .cards-bg-obj-img {
+  mix-blend-mode: multiply;
+  filter: invert(1) blur(5px) contrast(1.26) brightness(1.02);
+  opacity: 0.18;
+}
+
+html[data-theme="light"] .profile-card-front::before {
   background:
     radial-gradient(ellipse 74% 52% at 50% 24%,
       rgba(255, 255, 255, 0.28) 0%,
@@ -5864,7 +6129,7 @@ html[data-theme="light"] .profile-card::before {
   opacity: 0.9;
 }
 
-html[data-theme="light"] .profile-card::after {
+html[data-theme="light"] .profile-card-front::after {
   background:
     linear-gradient(90deg,
       rgba(255, 255, 255, 0.82) 0%,
@@ -5878,7 +6143,7 @@ html[data-theme="light"] .profile-card::after {
     inset -2px 0 6px rgba(0, 0, 0, 0.16);
 }
 
-html[data-theme="light"] .profile-card[data-rack-side="right"]::after {
+html[data-theme="light"] .profile-card[data-rack-side="right"] .profile-card-front::after {
   background:
     linear-gradient(270deg,
       rgba(255, 255, 255, 0.82) 0%,
@@ -5892,14 +6157,14 @@ html[data-theme="light"] .profile-card[data-rack-side="right"]::after {
     inset 2px 0 6px rgba(0, 0, 0, 0.16);
 }
 
-html[data-theme="light"] .profile-card.is-unfolding {
+html[data-theme="light"] .profile-card.is-unfolding .profile-card-front {
   box-shadow:
     0 12px 24px rgba(0, 0, 0, 0.14),
     0 0 22px rgba(184, 20, 42, 0.14),
     inset 0 2px 2px #ffffff;
 }
 
-html[data-theme="light"] .profile-card:hover {
+html[data-theme="light"] .profile-card:hover .profile-card-front {
   box-shadow:
     0 4px 0 0 rgba(42, 44, 48, 0.74),
     0 6px 2px -0.5px rgba(20, 21, 24, 0.46),
@@ -5912,8 +6177,8 @@ html[data-theme="light"] .profile-card:hover {
     inset -1.5px 0 3px rgba(0, 0, 0, 0.07);
 }
 
-html[data-theme="light"] .profile-card.is-orbit-hovered,
-html[data-theme="light"] .profile-card.is-orbit-selected {
+html[data-theme="light"] .profile-card.is-orbit-hovered .profile-card-front,
+html[data-theme="light"] .profile-card.is-orbit-selected .profile-card-front {
   box-shadow:
     0 3px 0 0 rgba(36, 38, 42, 0.78),
     0 5px 2px -0.5px rgba(18, 19, 22, 0.48),
