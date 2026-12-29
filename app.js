@@ -128,6 +128,7 @@
   const winaidTopPhoto = document.getElementById("winaid-top-photo");
   const winaidLensRimAnchor = document.getElementById("winaid-lens-rim-anchor");
   const winaidLensRefractWrap = document.getElementById("winaid-lens-refract-wrap");
+  const winaidTopPrismCanvas = document.querySelector(".winaid-lens-aperture .winaid-lens-prism-canvas");
   const winaidSideMagWrap = document.getElementById("winaid-side-mag-wrap");
   const winaidSideMagShadow = document.getElementById("winaid-side-mag-shadow");
   const winaidSideMagBody = document.getElementById("winaid-side-mag-body");
@@ -443,8 +444,8 @@
 
     const baseItems = content.selfProfiling;
     const baseLen = baseItems.length;
-    // 3x card density (24 cards = 3 cycles of the 8 reflections) for a lush architectural 3D radial turbine wheel!
-    const totalOrbitCards = baseLen * 3;
+    // 2x card density (20 cards = 2 cycles) for full 3D radial turbine wheel with lighter GPU cost
+    const totalOrbitCards = baseLen * 2;
 
     for (let idx = 0; idx < totalOrbitCards; idx++) {
       const contentIdx = idx % baseLen;
@@ -656,6 +657,7 @@
     applyEditableAttributes(isEditing);
 
     if (isEditing) {
+      profilingGeoCache.valid = false;
       const vNow = verticalDist > 0 ? clamp01(window.scrollY / verticalDist) : 0;
       if (window.scrollY > 10 && vNow < 0.78) {
         window.scrollTo({ top: 0, behavior: "smooth" });
@@ -664,6 +666,7 @@
       syncMagnifierVisibility();
       showToast("편집 모드 활성화 — 텍스트를 클릭해 바로 수정하세요.");
     } else {
+      profilingGeoCache.valid = false;
       document.querySelectorAll(SERIF_LIGATURE_SELECTOR).forEach((el) => {
         const p = el.dataset.path || el.dataset.mirror;
         if (!p) return;
@@ -779,12 +782,6 @@
     heroScrollArrow.addEventListener("click", () => {
       triggerOneScrollDrop("down");
     });
-    const heroScrollImg = heroScrollArrow.querySelector("img");
-    if (heroScrollImg && !heroScrollImg.complete) {
-      heroScrollImg.addEventListener("load", () => {
-        syncHeroTitleOpticalAlign();
-      }, { once: true });
-    }
   }
 
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -2443,11 +2440,11 @@
         const fadeOut = smoothstep(0.0, 0.24, cardUnfoldProg);
         if (fadeOut >= 0.995) {
           c.el.style.opacity = "0";
-          c.el.style.visibility = "hidden";
-          c.el.style.pointerEvents = "none";
+          if (c._vis !== "hidden") { c.el.style.visibility = "hidden"; c._vis = "hidden"; }
+          if (c._pe !== "none") { c.el.style.pointerEvents = "none"; c._pe = "none"; }
           return;
         }
-        c.el.style.visibility = "visible";
+        if (c._vis !== "visible") { c.el.style.visibility = "visible"; c._vis = "visible"; }
 
         const theta = (c.idx / total) * Math.PI * 2 + cardOrbitState.angle;
         const sinT = Math.sin(theta);
@@ -2480,25 +2477,22 @@
         const orbitScale = (rawScale + (1.16 - rawScale) * selEase) * (1 - fadeOut * 0.24);
         const orbitOp = (rawOp + (1 - rawOp) * selEase) * (1 - fadeOut);
 
-        const bladeEdge = Math.min(1, Math.abs(Math.sin(orbitRotY * Math.PI / 180)) * 1.12);
-        const edgeFactor = bladeEdge * (1 - selEase);
-        const desiredSide = orbitRotY >= 0 ? "left" : "right";
-        if (c.el.dataset.rackSide !== desiredSide) c.el.dataset.rackSide = desiredSide;
-
         c.el.style.transform =
           `translate3d(${(orbitX - c.cx).toFixed(2)}px, ${(orbitY - c.cy).toFixed(2)}px, ${orbitZ.toFixed(2)}px) ` +
           `rotateX(${orbitRotX.toFixed(2)}deg) rotateY(${orbitRotY.toFixed(2)}deg) ` +
           `scale(${orbitScale.toFixed(4)})`;
         c.el.style.opacity = orbitOp.toFixed(4);
         const baseZ = Math.round(frontFactor * 80) + 1;
-        c.el.style.zIndex = selL > 0.05
+        const nextZ = selL > 0.05
           ? String(210 + Math.round(selL * 30))
           : (hoverL > 0.12 ? String(130 + Math.round(hoverL * 20)) : String(baseZ));
-        c.el.style.pointerEvents = fadeOut < 0.2 ? "auto" : "none";
-        c.el.style.setProperty("--stand", edgeFactor.toFixed(4));
-        c.el.style.setProperty("--unfold-glow", (selEase * 0.65).toFixed(4));
-        c.el.classList.toggle("is-orbit-hovered", hoverL > 0.15 && selL <= 0.05);
-        c.el.classList.toggle("is-orbit-selected", selL > 0.15);
+        if (c._z !== nextZ) { c.el.style.zIndex = nextZ; c._z = nextZ; }
+        const nextPe = fadeOut < 0.2 ? "auto" : "none";
+        if (c._pe !== nextPe) { c.el.style.pointerEvents = nextPe; c._pe = nextPe; }
+        const nextHov = hoverL > 0.15 && selL <= 0.05;
+        if (c._hov !== nextHov) { c.el.classList.toggle("is-orbit-hovered", nextHov); c._hov = nextHov; }
+        const nextSel = selL > 0.15;
+        if (c._sel !== nextSel) { c.el.classList.toggle("is-orbit-selected", nextSel); c._sel = nextSel; }
         return;
       }
 
@@ -2511,20 +2505,20 @@
       if (u >= 0.9995) {
         c.el.style.transform = "none";
         c.el.style.opacity = "1";
-        c.el.style.visibility = "visible";
-        c.el.style.zIndex = "";
-        c.el.style.pointerEvents = "auto";
-        c.el.style.setProperty("--stand", "0");
-        c.el.style.setProperty("--unfold-glow", "0");
-        c.el.classList.remove("is-unfolding", "is-orbit-hovered", "is-orbit-selected");
-        c.el.classList.add("is-flat-card");
+        if (c._vis !== "visible") { c.el.style.visibility = "visible"; c._vis = "visible"; }
+        if (c._z !== "") { c.el.style.zIndex = ""; c._z = ""; }
+        if (c._pe !== "auto") { c.el.style.pointerEvents = "auto"; c._pe = "auto"; }
+        if (c._unfold) { c.el.classList.remove("is-unfolding"); c._unfold = false; }
+        if (c._hov) { c.el.classList.remove("is-orbit-hovered"); c._hov = false; }
+        if (c._sel) { c.el.classList.remove("is-orbit-selected"); c._sel = false; }
+        if (!c._flat) { c.el.classList.add("is-flat-card"); c._flat = true; }
         return;
       }
 
-      c.el.style.visibility = "visible";
-      c.el.classList.remove("is-flat-card");
+      if (c._vis !== "visible") { c.el.style.visibility = "visible"; c._vis = "visible"; }
+      if (c._flat) { c.el.classList.remove("is-flat-card"); c._flat = false; }
 
-      // True 3D Radial Spoke Wheel around central vertical axis (24 blades spaced every 15°)
+      // True 3D Radial Spoke Wheel around central vertical axis
       const theta = (c.idx / total) * Math.PI * 2 + cardOrbitState.angle;
       const sinT = Math.sin(theta);
       const cosT = Math.cos(theta);
@@ -2575,30 +2569,25 @@
       const scale = 1 + (orbitScale - 1) * invPos + swingArc * 0.03;
       const op = 1 + (orbitOp - 1) * invPos;
 
-      const bladeEdge = Math.min(1, Math.abs(Math.sin(orbitRotY * Math.PI / 180)) * 1.12);
-      const edgeFactor = bladeEdge * invRot * (1 - focusEase);
-      const desiredSide = orbitRotY >= 0 ? "left" : "right";
-      if (c.el.dataset.rackSide !== desiredSide) {
-        c.el.dataset.rackSide = desiredSide;
-      }
-
       c.el.style.transform =
         `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, ${tz.toFixed(2)}px) ` +
         `rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) rotateZ(${rotZ.toFixed(2)}deg) ` +
         `scale(${scale.toFixed(4)})`;
       c.el.style.opacity = op.toFixed(4);
       const baseZ = Math.round(frontFactor * 80) + 1;
-      c.el.style.zIndex = focusEase > 0.05
+      const nextZ = focusEase > 0.05
         ? String(210 + Math.round(focusEase * 30))
         : (hoverL > 0.12
           ? String(130 + Math.round(hoverL * 20))
           : (u > 0.005 ? String(100 + c.idx) : String(baseZ)));
-      c.el.style.pointerEvents = "auto";
-      c.el.style.setProperty("--stand", edgeFactor.toFixed(4));
-      c.el.style.setProperty("--unfold-glow", Math.max(swingArc, focusEase * 0.65).toFixed(4));
-      c.el.classList.toggle("is-unfolding", u > 0.01 && u < 0.96);
-      c.el.classList.toggle("is-orbit-hovered", hoverL > 0.15 && selL <= 0.05);
-      c.el.classList.toggle("is-orbit-selected", selL > 0.15);
+      if (c._z !== nextZ) { c.el.style.zIndex = nextZ; c._z = nextZ; }
+      if (c._pe !== "auto") { c.el.style.pointerEvents = "auto"; c._pe = "auto"; }
+      const nextUnfold = u > 0.01 && u < 0.96;
+      if (c._unfold !== nextUnfold) { c.el.classList.toggle("is-unfolding", nextUnfold); c._unfold = nextUnfold; }
+      const nextHov = hoverL > 0.15 && selL <= 0.05;
+      if (c._hov !== nextHov) { c.el.classList.toggle("is-orbit-hovered", nextHov); c._hov = nextHov; }
+      const nextSel = selL > 0.15;
+      if (c._sel !== nextSel) { c.el.classList.toggle("is-orbit-selected", nextSel); c._sel = nextSel; }
     });
   }
 
@@ -2811,9 +2800,11 @@
       return;
     }
 
-    // Phase 1: 8 Sharp-Edged Glass Cards orbiting around central pivot + hover lift -> sequentially unfold (1 -> 8)
+    // Phase 1: Sharp-Edged Glass Cards orbiting around central pivot + hover lift -> sequentially unfold
     if (cardUnfoldProg < 0.9995) {
-      renderOrbitingCards(cardUnfoldProg);
+      if (!(cardOrbitState.active && cardUnfoldProg < 0.001)) {
+        renderOrbitingCards(cardUnfoldProg);
+      }
       // Only run 60fps orbital spin RAF while the cards slide is actually near/on screen!
       const cardsVisible = hTrackOffset > Math.max(40, packMetrics.cardsStartX - vw * 0.25);
       if (cardsVisible) {
@@ -2830,7 +2821,7 @@
 
     stopCardOrbitLoop();
 
-    // Phase 2: All 8 cards unfolded flat -> sweep into the Self-Profiling 3D folder as Why -> How -> Archive enters
+    // Phase 2: All cards unfolded flat -> sweep into the Self-Profiling 3D folder as Why -> How -> Archive enters
     const folderScreenX = (vw - hTrackOffset) + folderCenterX;
     const folderScreenXAtPin = (vw - cardsPinOffset) + folderCenterX;
     const startX = Math.min(vw * 1.06, folderScreenXAtPin - 24);
@@ -2840,15 +2831,15 @@
     cards.forEach((c) => {
       if (c.isClone) {
         c.el.style.opacity = "0";
-        c.el.style.visibility = "hidden";
-        c.el.style.pointerEvents = "none";
+        if (c._vis !== "hidden") { c.el.style.visibility = "hidden"; c._vis = "hidden"; }
+        if (c._pe !== "none") { c.el.style.pointerEvents = "none"; c._pe = "none"; }
         return;
       }
-      c.el.style.visibility = "visible";
-      c.el.style.zIndex = "";
-      c.el.style.setProperty("--stand", "0");
-      c.el.style.setProperty("--unfold-glow", "0");
-      c.el.classList.remove("is-unfolding", "is-orbit-hovered", "is-orbit-selected");
+      if (c._vis !== "visible") { c.el.style.visibility = "visible"; c._vis = "visible"; }
+      if (c._z !== "") { c.el.style.zIndex = ""; c._z = ""; }
+      if (c._unfold) { c.el.classList.remove("is-unfolding"); c._unfold = false; }
+      if (c._hov) { c.el.classList.remove("is-orbit-hovered"); c._hov = false; }
+      if (c._sel) { c.el.classList.remove("is-orbit-selected"); c._sel = false; }
       const u = clamp01((packProg - c.start) / c.duration);
 
       if (u <= 0.0005) {
@@ -2920,27 +2911,12 @@
     // Optical hanging alignment (Option 2):
     // Align Instrument Serif capital 'P' thick vertical stem directly under "Jiyeon Kim"'s 'J'
     // while letting only the thin left serif overhang slightly (~1.75% of stage width at 24.2cqw).
-    const serifOverhang = stageRect.width * 0.0175;
+    const serifOverhang = stageRect.width * 0.0156;
     const rawLeftPx = headerRect.left - stageRect.left - serifOverhang;
     const alignedLeftPx = stageRect.left <= headerRect.left
       ? Math.max(-stageRect.left + 8, rawLeftPx)
       : stageRect.width * 0.0365;
     glassDossierStage.style.setProperty("--hero-title-left", `${alignedLeftPx.toFixed(2)}px`);
-
-    if (heroScrollArrow && heroLayer && stickyStage && !stickyStage.classList.contains("is-video-active")) {
-      const titleWord = document.querySelector("#hero-title-lockup .hero-title-word");
-      if (titleWord) {
-        const wordRect = titleWord.getBoundingClientRect();
-        const layerRect = heroLayer.getBoundingClientRect();
-        const ctaRect = heroScrollArrow.getBoundingClientRect();
-        if (wordRect.height > 10 && layerRect.height > 10 && ctaRect.height > 0) {
-          const titleBaselineY = wordRect.bottom - wordRect.height * 0.045;
-          const ctaBottomPad = ctaRect.height * 0.1139;
-          const bottomPx = Math.max(8, layerRect.bottom - titleBaselineY - ctaBottomPad);
-          heroLayer.style.setProperty("--hero-cta-bottom", `${bottomPx.toFixed(2)}px`);
-        }
-      }
-    }
   }
 
   function updateRunwayLayout() {
@@ -2957,6 +2933,7 @@
     syncHeroTitleOpticalAlign();
     measureCardPackMetrics();
     measureFallingPaperOrigin();
+    profilingGeoCache.valid = false;
 
     // Refresh zero-reflow scroll cache once after layout settles
     layoutCache.runwayTop = runway ? Math.round(runway.getBoundingClientRect().top + window.scrollY) : 0;
@@ -3046,7 +3023,80 @@
     return { rays, originDot };
   })();
 
-  function updateProfilingRays(hOffset, vw, suckProg) {
+  const profilingGeoCache = {
+    valid: false,
+    stageLeft: 0,
+    stageTop: 0,
+    lensBaseLeft: 0,
+    lensBaseTop: 0,
+    lensW: 0,
+    lensH: 0,
+    rimBaseRight: 0,
+    rimBaseTop: 0,
+    rimH: 0,
+    anchorTrackX: 0,
+    anchorTrackY: 0,
+    anchorW: 0,
+    anchorH: 0,
+    headTrackLeft: 0,
+    headTrackTop: 0,
+    headW: 0,
+    headH: 0,
+    rayOffsets: []
+  };
+
+  function ensureProfilingGeoCache(hTrackOffset, vw, lensStageShift, panY) {
+    if (profilingGeoCache.valid) return true;
+    const lensEl = winaidTopPhoto || winaidFloorMagStage;
+    if (!stickyStage || !lensEl || !introCopyAnchor || !introHeading || !winaidLensRimAnchor) return false;
+    const stageRect = stickyStage.getBoundingClientRect();
+    const lensRect = lensEl.getBoundingClientRect();
+    const rimRect = winaidLensRimAnchor.getBoundingClientRect();
+    const anchorRect = introCopyAnchor.getBoundingClientRect();
+    const headRect = introHeading.getBoundingClientRect();
+    if (lensRect.width <= 10 || anchorRect.width <= 10 || headRect.width <= 10) return false;
+
+    const trackOriginX = vw - hTrackOffset;
+    profilingGeoCache.stageLeft = stageRect.left;
+    profilingGeoCache.stageTop = stageRect.top;
+    profilingGeoCache.lensBaseLeft = lensRect.left + lensStageShift;
+    profilingGeoCache.lensBaseTop = lensRect.top;
+    profilingGeoCache.lensW = lensRect.width;
+    profilingGeoCache.lensH = lensRect.height;
+    profilingGeoCache.rimBaseRight = rimRect.right + lensStageShift;
+    profilingGeoCache.rimBaseTop = rimRect.top;
+    profilingGeoCache.rimH = rimRect.height;
+    profilingGeoCache.anchorTrackX = anchorRect.left - trackOriginX;
+    profilingGeoCache.anchorTrackY = anchorRect.top + panY;
+    profilingGeoCache.anchorW = anchorRect.width;
+    profilingGeoCache.anchorH = anchorRect.height;
+    profilingGeoCache.headTrackLeft = headRect.left - trackOriginX;
+    profilingGeoCache.headTrackTop = headRect.top + panY;
+    profilingGeoCache.headW = headRect.width;
+    profilingGeoCache.headH = headRect.height;
+
+    const lineEls = introHeading.querySelectorAll(".editable-field");
+    profilingGeoCache.rayOffsets = profilingRays
+      ? profilingRays.rays.map(({ spec }) => {
+          const lineEl = lineEls[spec.lineIdx] || null;
+          const gRect = getGlyphRect(lineEl, spec.matcher, spec.charOffset);
+          if (gRect) {
+            return {
+              relX: (gRect.left + gRect.width * spec.fx) - headRect.left,
+              relY: (gRect.top + gRect.height * spec.fy) - headRect.top
+            };
+          }
+          return {
+            relX: headRect.width * spec.fbX,
+            relY: headRect.height * spec.fbY
+          };
+        })
+      : [];
+    profilingGeoCache.valid = true;
+    return true;
+  }
+
+  function updateProfilingRays(hOffset, vw, suckProg, lensStageShift, panY) {
     if (!profilingRays || !profilingRaysSvg || !winaidLensRimAnchor || !introHeading || !stickyStage) return;
 
     const cardsStartX = packMetrics.cardsStartX || vw * 0.36;
@@ -3058,13 +3108,20 @@
       return;
     }
 
-    const stageRect = stickyStage.getBoundingClientRect();
-    const boxRect = winaidLensRimAnchor.getBoundingClientRect();
-    const headRect = introHeading.getBoundingClientRect();
+    if (!ensureProfilingGeoCache(hOffset, vw, lensStageShift || 0, panY || 0)) {
+      profilingRaysSvg.style.opacity = "0";
+      raysInteractiveActive = false;
+      return;
+    }
 
-    const ox = boxRect.right - stageRect.left;
-    const headLeft = headRect.left - stageRect.left;
-    const headRight = headRect.right - stageRect.left;
+    const g = profilingGeoCache;
+    const shift = lensStageShift || 0;
+    const curPanY = panY || 0;
+    const ox = (g.rimBaseRight - shift) - g.stageLeft;
+    const headLeftAbs = (vw - hOffset) + g.headTrackLeft;
+    const headTopAbs = g.headTrackTop - curPanY;
+    const headLeft = headLeftAbs - g.stageLeft;
+    const headRight = headLeft + g.headW;
 
     // Fade rays smoothly as intro copy glides inside the camera lens aperture
     const suckFade = 1 - smoothstep(0.32, 0.78, suckProg || 0);
@@ -3090,24 +3147,19 @@
     raysInteractiveActive = !isEditing;
     profilingRaysSvg.style.opacity = layerOpacity.toFixed(4);
 
-    const oy = (boxRect.top - stageRect.top) + boxRect.height * 0.50;
+    const oy = (g.rimBaseTop - g.stageTop) + g.rimH * 0.50;
     profilingRays.originDot.setAttribute("cx", ox.toFixed(2));
     profilingRays.originDot.setAttribute("cy", oy.toFixed(2));
     profilingRays.originDot.style.opacity = smoothstep(0, 14, ox).toFixed(3);
 
-    const lineEls = introHeading.querySelectorAll(".editable-field");
+    const headTopRel = headTopAbs - g.stageTop;
     const visLeft = Math.max(0, ox);
     const visGap = headLeft - visLeft;
 
-    profilingRays.rays.forEach(({ spec, line, dotEl, telEl }) => {
-      const lineEl = lineEls[spec.lineIdx] || null;
-      const gRect = getGlyphRect(lineEl, spec.matcher, spec.charOffset);
-      const tx = gRect
-        ? (gRect.left - stageRect.left) + gRect.width * spec.fx
-        : (headRect.left - stageRect.left) + headRect.width * spec.fbX;
-      const ty = gRect
-        ? (gRect.top - stageRect.top) + gRect.height * spec.fy
-        : (headRect.top - stageRect.top) + headRect.height * spec.fbY;
+    profilingRays.rays.forEach(({ spec, line, dotEl, telEl }, idx) => {
+      const off = g.rayOffsets[idx];
+      const tx = off ? headLeft + off.relX : headLeft + g.headW * spec.fbX;
+      const ty = off ? headTopRel + off.relY : headTopRel + g.headH * spec.fbY;
 
       const raw = clamp01((masterProg - spec.stagger) / Math.max(0.20, 0.74 - spec.stagger * 0.4));
       const u = reducedMotion ? (raw > 0 ? 1 : 0) : (1 - Math.pow(1 - raw, 3));
@@ -3333,6 +3385,7 @@
       lensScrambleDone = false;
       if (lensNextCue) lensNextCue.classList.remove("is-visible");
     }
+    profilingGeoCache.valid = false;
   }
 
   function startLensTextScramble() {
@@ -3686,29 +3739,26 @@
         introCopy.style.transform = "none";
         introCopy.style.opacity = "1";
       } else if (lensStageShift >= vw + 40) {
-        // Lens already exited off-screen left — skip DOM getBoundingClientRect() completely!
+        // Lens already exited off-screen left — skip completely!
         introCopy.style.opacity = "0";
-      } else {
-        // Measure live circular lens center from actual lense_top_clear.png <img> (exact 50%, 50% circular center!)
-        // and untransformed natural text center from never-transformed #intro-copy-anchor (100% immune to offsetParent bugs!)
-        const lensRect = (winaidTopPhoto || winaidFloorMagStage).getBoundingClientRect();
-        const anchorRect = introCopyAnchor.getBoundingClientRect();
-        const lensCx = lensRect.left + lensRect.width * 0.5;
-        const lensCy = lensRect.top + lensRect.height * 0.5;
-        const natCx = anchorRect.left + anchorRect.width * 0.5;
-        const natCy = anchorRect.top + anchorRect.height * 0.5;
+      } else if (ensureProfilingGeoCache(hTrackOffset, vw, lensStageShift, panY)) {
+        const g = profilingGeoCache;
+        const lensLeft = g.lensBaseLeft - lensStageShift;
+        const lensCx = lensLeft + g.lensW * 0.5;
+        const lensCy = g.lensBaseTop + g.lensH * 0.5;
+        const natCx = (vw - hTrackOffset) + g.anchorTrackX + g.anchorW * 0.5;
+        const natCy = (g.anchorTrackY - panY) + g.anchorH * 0.5;
 
         const pullX = (lensCx - natCx) * suckEase;
         const pullY = (lensCy - natCy) * suckEase;
-        // Balanced B-scale focal size (0.55 on desktop) inside the circular camera lens, capped cleanly to inner glass aperture
         const desiredScale = vw <= 640 ? 0.48 : 0.55;
         const maxFitScale = Math.min(
-          (lensRect.width * 0.60) / Math.max(1, anchorRect.width),
-          (lensRect.height * 0.50) / Math.max(1, anchorRect.height)
+          (g.lensW * 0.60) / Math.max(1, g.anchorW),
+          (g.lensH * 0.50) / Math.max(1, g.anchorH)
         );
         const targetScale = Math.min(desiredScale, Math.max(0.38, maxFitScale));
         const curScale = 1 - (1 - targetScale) * suckEase;
-        const lensExitOp = smoothstep(-lensRect.width * 0.6, 20, lensRect.right);
+        const lensExitOp = smoothstep(-g.lensW * 0.6, 20, lensLeft + g.lensW);
 
         introCopy.style.transform =
           `translate3d(${pullX.toFixed(2)}px, ${pullY.toFixed(2)}px, 0) scale(${curScale.toFixed(4)})`;
@@ -3745,10 +3795,17 @@
     document.body.classList.toggle("is-auto-lens-seq", inAutoLensSeq);
 
     // Gently clear the giant floor letters inside the lens as the tiny micro-focused intro title enters center focus
-    if (winaidLensRefractWrap && hTrackOffset > 8) {
+    let topLensDimmedOp = 0;
+    if (winaidLensRefractWrap) {
       const baseOp = parseFloat(winaidLensRefractWrap.style.opacity || "1") || 0;
-      const dimmedOp = baseOp * (1 - suckEase * 0.86);
-      winaidLensRefractWrap.style.opacity = dimmedOp.toFixed(4);
+      topLensDimmedOp = hTrackOffset > 8 ? baseOp * (1 - suckEase * 0.86) : baseOp;
+      if (hTrackOffset > 8) {
+        winaidLensRefractWrap.style.opacity = topLensDimmedOp.toFixed(4);
+      }
+    }
+    if (winaidTopPrismCanvas) {
+      const prismNeeded = currentFilmProgress >= 0.04 && lensStageShift < vw + 40 && topLensDimmedOp > 0.02;
+      winaidTopPrismCanvas.style.filter = prismNeeded ? "" : "none";
     }
     if (winaidFloorTypo) {
       winaidFloorTypo.style.opacity = (1 - suckEase * 0.68).toFixed(4);
@@ -3760,7 +3817,7 @@
     }
 
     // Radiate ultra-thin forensic hairlines from the left camera lens rim onto "Profiling why we work"
-    updateProfilingRays(hTrackOffset, vw, suckRaw);
+    updateProfilingRays(hTrackOffset, vw, suckRaw, lensStageShift, panY);
 
     // Seamless vertical wall.png -> Evidence_Board-001.png (stay visibility:hidden until vertical pan actually begins!)
     if (wallEvidenceLayer) {
