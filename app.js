@@ -3259,6 +3259,7 @@
   let lensScrambleRaf = null;
   let lensScramblePlayed = false;
   let lensScrambleDone = false;
+  let lensCueEligible = false;
   let autoLensFocusTimer = null;
 
   function cancelAutoLensFocus() {
@@ -3422,6 +3423,7 @@
     if (rearm) {
       lensScramblePlayed = false;
       lensScrambleDone = false;
+      lensCueEligible = false;
       if (lensNextCue) lensNextCue.classList.remove("is-visible");
     }
     profilingGeoCache.valid = false;
@@ -3497,7 +3499,7 @@
       } else {
         lensScrambleDone = true;
         resetLensTextScramble(false);
-        if (lensNextCue && !isEditing) {
+        if (lensNextCue && !isEditing && lensCueEligible) {
           lensNextCue.classList.add("is-visible");
         }
       }
@@ -3820,9 +3822,16 @@
       inHoriz1 &&
       ((juniorSeniorPx > whyHowPx + 60 && currentScrollPx >= (whyHowPx + juniorSeniorPx) * 0.5) ||
         (horizontalDist > 0 && hOffset >= horizontalDist * 0.88));
+    const inCardsOrbit =
+      !reducedMotion &&
+      packMetrics.ready &&
+      cardsUnfoldDist > 0 &&
+      hOffset > suckEnd + 24 &&
+      cardUnfoldProg < 0.95;
+    lensCueEligible = inHoriz1 && !inCardsOrbit && suckRaw >= 0.86;
     if (lensNextCue) {
       const lensReady = suckRaw >= 0.86 && (lensScrambleDone || reducedMotion);
-      const inHorizRight = inHoriz1 && (lensReady || lensStageShift >= vw * 0.42);
+      const inHorizRight = inHoriz1 && !inCardsOrbit && (lensReady || lensStageShift >= vw * 0.42);
       lensNextCue.classList.toggle("is-visible", !isEditing && inHorizRight);
     }
 
