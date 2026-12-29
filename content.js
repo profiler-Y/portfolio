@@ -45,7 +45,7 @@ window.PORTFOLIO_CONTENT = {
   chaptersIntro: {
     headingLine1: "Profiling",
     headingLine2: "why we work",
-    noteKo: "일하는 마음을 프로파일링 하다."
+    noteKo: "일하는 이유와 책임에 대해\n'프로파일링'(분석) 하다."
   },
   selfProfiling: [
     {

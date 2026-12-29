@@ -52,6 +52,15 @@
   }
 
   let content = loadContent();
+  // Sync Profiling why we work Korean subtitle line break even with older cached localStorage edits
+  if (content.chaptersIntro && DEFAULT_CONTENT.chaptersIntro && typeof content.chaptersIntro.noteKo === "string") {
+    if (
+      content.chaptersIntro.noteKo.includes("일하는 마음을 프로파일링") ||
+      (content.chaptersIntro.noteKo.includes("일하는 이유와 책임에 대해") && !content.chaptersIntro.noteKo.includes("\n"))
+    ) {
+      content.chaptersIntro.noteKo = DEFAULT_CONTENT.chaptersIntro.noteKo;
+    }
+  }
   // Always use the latest mastered film sequence asset path regardless of older cached localStorage text edits
   if (content.film && DEFAULT_CONTENT.film) {
     content.film.framePathPattern = DEFAULT_CONTENT.film.framePathPattern;
@@ -144,6 +153,8 @@
   const winaidSideLensRefractWrap = document.getElementById("winaid-side-lens-refract-wrap");
   const scrollCue = document.getElementById("scroll-cue");
   const heroScrollArrow = document.getElementById("hero-scroll-arrow");
+  const btnHeaderToHero = document.getElementById("btn-header-to-hero");
+  const btnHeroToBoard = document.getElementById("btn-hero-to-board");
   const filmHud = document.getElementById("film-hud");
   const hudFill = document.getElementById("hud-fill");
   const hudTime = document.getElementById("hud-time");
@@ -155,6 +166,10 @@
   const chaptersList = document.getElementById("chapters-list");
   const horizontalLayer = document.getElementById("horizontal-layer");
   const horizontalTrack = document.getElementById("horizontal-track");
+  const futureCardsRunway = document.getElementById("future-cards-runway");
+  const futureCardsLayer = document.getElementById("future-cards-layer");
+  const futureCardsTrack = document.getElementById("future-cards-track");
+  const futureCardsCue = document.getElementById("future-cards-cue");
   const introSlideEl = document.getElementById("h-intro-slide");
   const introCopyAnchor = document.getElementById("intro-copy-anchor");
   const introCopy = document.getElementById("intro-copy");
@@ -166,6 +181,7 @@
   const horizontalHud = document.getElementById("horizontal-hud");
   const hHudFill = document.getElementById("h-hud-fill");
   const wallEvidenceLayer = document.getElementById("wall-evidence-layer");
+  const wallSlide = document.getElementById("wall-slide");
   const wallKoLines = Array.from(document.querySelectorAll(".wall-ko-line"));
   const evidenceStageBox = document.getElementById("evidence-stage-box");
   const evidenceStringsSvg = document.getElementById("evidence-strings-svg");
@@ -229,6 +245,9 @@
   const orbitNavNext = document.getElementById("orbit-nav-next");
   const orbitNavCounter = document.getElementById("orbit-nav-counter");
 
+  const postEbNav = document.getElementById("post-eb-nav");
+  const btnReturnHero = document.getElementById("btn-return-hero");
+  const btnReturnBoard = document.getElementById("btn-return-board");
   const btnThemeToggle = document.getElementById("btn-theme-toggle");
   const btnEditToggle = document.getElementById("btn-edit-toggle");
   const btnEditLabel = document.getElementById("btn-edit-label");
@@ -586,7 +605,7 @@
   // 1b. Dark / Light Theme Switch Controller (synced with localStorage & iframe)
   // ------------------------------------------------------------------------
   const THEME_STORAGE_KEY = "profiler_theme_v1";
-  let currentTheme = document.documentElement.dataset.theme === "light" ? "light" : "dark";
+  let currentTheme = "dark";
 
   function syncThemeToIframe(theme) {
     if (!performanceIframe || !performanceIframe.contentWindow) return;
@@ -616,11 +635,51 @@
     syncThemeToIframe(currentTheme);
   }
 
-  applyTheme(currentTheme, false);
+  function syncThemeToggleVisibility(panProg = 0) {
+    const perf001El = document.getElementById("performance");
+    if (!perf001El) return;
+    const vh = window.innerHeight || 800;
+    const perfRect = perf001El.getBoundingClientRect();
+    const inPostEb = !isEditing && perfRect.top <= vh * 0.45;
+    const inJuniorSenior = !isEditing && !inPostEb && panProg >= 0.40 && panProg < 0.85 && !stickyStage.classList.contains("is-eb-diving");
+    const inEvidenceBoard = !isEditing && !inPostEb && panProg >= 0.85 && !stickyStage.classList.contains("is-eb-diving");
+    if (btnThemeToggle) {
+      const inPerfZone = !isEditing && perfRect.top <= vh * 0.45 && perfRect.bottom >= vh * 0.35;
+      btnThemeToggle.classList.toggle("is-visible", inPerfZone);
+    }
+    if (postEbNav) {
+      postEbNav.classList.toggle("is-visible", inPostEb || inJuniorSenior || inEvidenceBoard);
+      postEbNav.classList.toggle("is-home-only", inEvidenceBoard);
+    }
+  }
+
+  applyTheme("dark", false);
 
   if (btnThemeToggle) {
     btnThemeToggle.addEventListener("click", () => {
-      applyTheme(currentTheme === "light" ? "dark" : "light", true);
+      applyTheme(currentTheme === "light" ? "dark" : "light", false);
+    });
+  }
+
+  if (btnReturnHero) {
+    btnReturnHero.addEventListener("click", () => {
+      cancelOneScrollDrop();
+      window.scrollTo({ top: 0, behavior: "instant" });
+      targetScrollPx = 0;
+      currentScrollPx = 0;
+      updateVisuals(0);
+    });
+  }
+
+  if (btnReturnBoard) {
+    btnReturnBoard.addEventListener("click", () => {
+      cancelOneScrollDrop();
+      const targetPx = getEvidenceBoardPx();
+      const targetY = Math.round(getRunwayTop() + targetPx);
+      window.scrollTo({ top: targetY, behavior: "instant" });
+      targetScrollPx = targetPx;
+      currentScrollPx = targetPx;
+      updateVisuals(targetPx);
     });
   }
 
@@ -650,7 +709,7 @@
     const path = el.dataset.path;
     if (!path) return;
 
-    const newText = el.textContent.replace(/\r?\n/g, " ");
+    const newText = (el.innerText || "").replace(/\r\n/g, "\n").replace(/\n$/, "");
     setByPath(content, path, newText);
     persistContent();
 
@@ -669,7 +728,7 @@
   }
 
   function handleEditableKeydown(e) {
-    if (e.key === "Enter") {
+    if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
       e.preventDefault();
       e.currentTarget.blur();
     }
@@ -710,6 +769,7 @@
       }
       updateVisuals(currentScrollPx);
       syncMagnifierVisibility();
+      syncThemeToggleVisibility();
       showToast("편집 모드 활성화 — 텍스트를 클릭해 바로 수정하세요.");
     } else {
       profilingGeoCache.valid = false;
@@ -723,6 +783,7 @@
       updateRunwayLayout();
       updateVisuals(currentScrollPx);
       syncMagnifierVisibility();
+      syncThemeToggleVisibility();
       showToast("텍스트 변경사항이 저장되었습니다.");
     }
   }
@@ -730,6 +791,7 @@
   btnEditToggle.addEventListener("click", () => setEditMode(!isEditing));
 
   function scrollToChapterById(chapterId) {
+    cancelOneScrollDrop();
     const targetCard = document.getElementById(chapterId);
     if (targetCard) {
       targetCard.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -744,15 +806,10 @@
 
   folderTabs.forEach((tab) => {
     tab.addEventListener("click", (e) => {
-      if (isEditing) {
-        e.preventDefault();
-        return;
-      }
-      const href = tab.getAttribute("href") || "";
-      if (href.startsWith("#")) {
-        e.preventDefault();
-        scrollToChapterById(href.slice(1));
-      }
+      e.preventDefault();
+      if (isEditing) return;
+      e.stopPropagation();
+      triggerOneScrollDrop("down");
     });
   });
 
@@ -765,7 +822,17 @@
       const href = link.getAttribute("href") || "";
       if (href.startsWith("#")) {
         e.preventDefault();
-        scrollToChapterById(href.slice(1));
+        const chapterId = href.slice(1);
+        cancelOneScrollDrop();
+        if (
+          chapterId === "performance" &&
+          !reducedMotion &&
+          typeof window.__startEvidenceDive === "function" &&
+          window.__startEvidenceDive()
+        ) {
+          return;
+        }
+        scrollToChapterById(chapterId);
       }
     });
   });
@@ -825,7 +892,43 @@
   }
 
   if (heroScrollArrow) {
-    heroScrollArrow.addEventListener("click", () => {
+    heroScrollArrow.addEventListener("click", (e) => {
+      e.stopPropagation();
+      triggerOneScrollDrop("down");
+    });
+  }
+
+  if (btnHeaderToHero) {
+    btnHeaderToHero.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (isEditing) return;
+      cancelOneScrollDrop();
+      window.scrollTo({ top: 0, behavior: "instant" });
+      targetScrollPx = 0;
+      currentScrollPx = 0;
+      updateVisuals(0);
+    });
+  }
+
+  if (btnHeroToBoard) {
+    btnHeroToBoard.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (isEditing) return;
+      cancelOneScrollDrop();
+      const targetPx = getEvidenceBoardPx();
+      const targetY = Math.round(getRunwayTop() + targetPx);
+      window.scrollTo({ top: targetY, behavior: "instant" });
+      targetScrollPx = targetPx;
+      currentScrollPx = targetPx;
+      updateVisuals(targetPx);
+    });
+  }
+
+  if (stickyStage) {
+    stickyStage.addEventListener("click", (e) => {
+      if (isEditing || dropAnim.active) return;
+      if (stickyStage.classList.contains("is-video-active") || window.scrollY > 4) return;
+      if (e.target && e.target.closest && e.target.closest("#editor-dock, #btn-theme-toggle, #hero-board-shortcut")) return;
       triggerOneScrollDrop("down");
     });
   }
@@ -893,7 +996,7 @@
           }
         });
         const themeBtn = document.getElementById("btn-theme-toggle");
-        if (themeBtn) {
+        if (themeBtn && themeBtn.classList.contains("is-visible")) {
           const br = themeBtn.getBoundingClientRect();
           if (br.width > 4 && br.height > 4) {
             rects.push({ x0: br.left - 2, y0: br.top - 2, x1: br.right + 2, y1: br.bottom + 2 });
@@ -1985,6 +2088,7 @@
 
   const magState = {
     inHorizontal: false,
+    inFutureCards: false,
     zoneActive: false,
     hasPointer: false,
     overDock: false,
@@ -1998,12 +2102,12 @@
   };
 
   function computeMagnifierZoneActive() {
-    if (!selfProfilingGrid || !magState.inHorizontal) return false;
+    if (magState.inFutureCards) return true;
+    if (!magState.inHorizontal) return false;
     const vw = window.innerWidth || 1280;
-    const gridLeft = (vw - lastHTrackOffset) + (packMetrics.cardsStartX || vw * 0.36);
-    // Active once Profiling why we work title is passed (gridLeft <= 12) OR cursor enters the cards region
-    if (gridLeft <= 12) return true;
-    return magState.hasPointer && magState.tx >= gridLeft - 12;
+    const introEndLeft = (vw - lastHTrackOffset) + (packMetrics.introEndX || vw * 0.36);
+    if (introEndLeft <= 12) return true;
+    return magState.hasPointer && magState.tx >= introEndLeft - 12;
   }
 
   function syncMagnifierVisibility() {
@@ -2243,9 +2347,12 @@
     folderCenterX: 0,
     orbitFolder: null,
     orbitCenterX: 0,
-    cardsStartX: 460,
+    introEndX: 460,
+    cardsStartX: 0,
     cardsPinOffset: 0,
     whaCenterOffset: 0,
+    whaTravelDist: 0,
+    wallCenterOffset: 0,
     seniorCenterOffset: 0,
     cardsCenterX: 0,
     cardsCenterY: 0,
@@ -2306,7 +2413,7 @@
     cancelAutoCardUnfold();
     cardOrbitState.leadIdx = -1;
     cardOrbitState.leadLift = 0;
-    triggerOneScrollDrop("cards-unfold");
+    handleFutureCardsStep("unfold");
   }
 
   function scheduleAutoCardUnfold(delayMs) {
@@ -2338,6 +2445,13 @@
     lensNextCue.addEventListener("click", () => {
       if (isEditing) return;
       handleVerticalStepTrigger("down");
+    });
+  }
+
+  if (futureCardsCue) {
+    futureCardsCue.addEventListener("click", () => {
+      if (isEditing) return;
+      handleFutureCardsStep("down");
     });
   }
 
@@ -2627,7 +2741,32 @@
   }
 
   function measureCardPackMetrics() {
-    if (!horizontalTrack || !selfProfilingGrid || !whaFolders) return;
+    const vw = window.innerWidth || 1280;
+
+    // 1) Measure #horizontal-track independently (Intro -> Wall)
+    let introEndX = vw * 0.36;
+    let wallCenterOffset = trackDist;
+    if (horizontalTrack) {
+      const hTrackRect = horizontalTrack.getBoundingClientRect();
+      if (introSlideEl) {
+        introEndX = Math.max(120, (introSlideEl.getBoundingClientRect().right - hTrackRect.left) + 32);
+      }
+      if (horizontalLayer) {
+        horizontalLayer.style.setProperty("--cards-start-x", `${Math.round(introEndX)}px`);
+      }
+      if (wallSlide) {
+        const wallRect = wallSlide.getBoundingClientRect();
+        const wallCenterX = (wallRect.left - hTrackRect.left) + wallRect.width * 0.5;
+        wallCenterOffset = Math.max(0, Math.min(trackDist, wallCenterX + vw * 0.5));
+      }
+    }
+    // Cache Junior->Senior red highlighter elements (driven by vertical panProg now)
+    layoutCache.hlItems = jsRows
+      ? Array.from(jsRows.querySelectorAll(".js-red-highlight"))
+      : [];
+
+    // 2) Measure #future-cards-track (Self-Profiling Cards -> Why -> How -> Archive)
+    if (!futureCardsTrack || !selfProfilingGrid || !whaFolders) return;
     const cardEls = Array.from(selfProfilingGrid.querySelectorAll(".profile-card"));
     const folderEl = whaFolders.querySelector(".wha-folder-card");
     if (!cardEls.length || !folderEl) return;
@@ -2642,12 +2781,8 @@
     });
     folderEl.style.transform = "none";
 
-    const vw = window.innerWidth || 1280;
-    const trackRect = horizontalTrack.getBoundingClientRect();
-    const cardsStartX = Math.max(120, selfProfilingGrid.getBoundingClientRect().left - trackRect.left);
-    if (horizontalLayer) {
-      horizontalLayer.style.setProperty("--cards-start-x", `${Math.round(cardsStartX)}px`);
-    }
+    const trackRect = futureCardsTrack.getBoundingClientRect();
+    const cardsStartX = Math.max(0, selfProfilingGrid.getBoundingClientRect().left - trackRect.left);
     const folderRect = folderEl.getBoundingClientRect();
     const folderCenterX = (folderRect.left - trackRect.left) + folderRect.width * 0.5;
     const folderCenterY = (folderRect.top - trackRect.top) + folderRect.height * 0.56;
@@ -2662,7 +2797,7 @@
       orbitFolder.style.setProperty("--orbit-r", `${Math.round(ow * 0.67)}px`);
     }
 
-    // Measure exact bounding box of the 8 primary resting cards (excluding grid padding-right & orbit clones)
+    // Measure exact bounding box of the primary resting cards (excluding grid padding-right & orbit clones)
     const rawRects = cardEls.map((el) => el.getBoundingClientRect());
     let minLeft = Infinity;
     let maxRight = -Infinity;
@@ -2684,21 +2819,17 @@
     const cardsCenterY = (minTop + maxBottom) * 0.5;
     const cardsBlockW = Math.max(240, maxRight - minLeft);
 
-    // Pin horizontalTrack right when the 8-card block centers dead-center in the viewport
-    const cardsPinOffset = Math.max(0, Math.min(trackDist, cardsCenterX + vw * 0.5));
+    // Pin futureCardsTrack right when the card block centers dead-center in the viewport
+    const cardsPinOffset = cardsCenterX + vw * 0.5;
 
-    // Measure exact Why -> How -> Archive center so 1 scroll sweeps all 8 cards into Self-Profiling folder & centers WHA!
+    // Measure exact Why -> How -> Archive center so 1 scroll sweeps cards into Self-Profiling folder & centers WHA!
     const whaSlideEl = document.getElementById("why-how-archive");
     const whaRect = whaSlideEl ? whaSlideEl.getBoundingClientRect() : folderRect;
     const whaCenterX = (whaRect.left - trackRect.left) + whaRect.width * 0.5;
-    const whaCenterOffset = Math.max(cardsPinOffset, Math.min(trackDist, whaCenterX + vw * 0.5));
+    const whaCenterOffset = Math.max(cardsPinOffset, whaCenterX + vw * 0.5);
+    const whaTravelDist = Math.max(Math.round(vw * 0.6), Math.round(whaCenterOffset - cardsPinOffset));
 
-    // Measure exact Junior -> Senior center so 1 scroll glides directly from Why -> How -> Archive into Junior -> Senior!
-    const seniorRect = seniorSlide ? seniorSlide.getBoundingClientRect() : whaRect;
-    const seniorCenterX = (seniorRect.left - trackRect.left) + seniorRect.width * 0.5;
-    const seniorCenterOffset = Math.max(whaCenterOffset, Math.min(trackDist, seniorCenterX + vw * 0.5));
-
-    // 3D Radial Spoke Wheel radii around central vertical hub (30 dense glass blades!)
+    // 3D Radial Spoke Wheel radii around central vertical hub
     const orbitRx = Math.min(vw * 0.30, cardsBlockW * 0.36);
     const orbitRz = Math.min(vw * 0.22, 255);
     const orbitBaseScale = vw <= 640 ? 1.0 : 1.02;
@@ -2714,15 +2845,13 @@
       const r = rawRects[idx];
       const cx = (r.left - trackRect.left) + r.width * 0.5;
       const cy = (r.top - trackRect.top) + r.height * 0.5;
-      const row = Math.floor(idx / cols); // 0 = top row, 1 = bottom row (for primary 0..9 in 5x2 grid)
-      const col = idx % cols;             // 0..4 left to right
+      const row = Math.floor(idx / cols);
+      const col = idx % cols;
 
-      // Unified immediate 10-card fan-out right after the lead card rises upward (micro 0.00 -> 0.14 wave)
       const unfoldStep = baseCount > 1 ? (0.14 / (baseCount - 1)) : 0.02;
       const unfoldStart = 0.01 + (idx % baseCount) * unfoldStep;
       const unfoldDur = 0.84;
 
-      // Subsequent folder-pack timing (rightmost columns enter folder first across all 5 columns!)
       const orderFromRight = (cols - 1) - col;
       const start = orderFromRight * 0.092 + row * 0.042;
       const duration = 0.50;
@@ -2750,24 +2879,19 @@
       folderCenterX,
       orbitFolder,
       orbitCenterX,
+      introEndX,
       cardsStartX,
       cardsPinOffset,
       whaCenterOffset,
-      seniorCenterOffset,
+      whaTravelDist,
+      wallCenterOffset,
+      seniorCenterOffset: wallCenterOffset,
       cardsCenterX,
       cardsCenterY,
       orbitRx,
       orbitRz,
       cards
     };
-
-    // Cache Junior->Senior red highlighter track-space centers once (zero per-frame getBoundingClientRect!)
-    layoutCache.hlItems = jsRows
-      ? Array.from(jsRows.querySelectorAll(".js-red-highlight")).map((el) => {
-        const r = el.getBoundingClientRect();
-        return { el, trackCenterX: (r.left - trackRect.left) + r.width * 0.5 };
-      })
-      : [];
   }
 
   function mapHorizontalScroll(hScroll) {
@@ -2790,7 +2914,7 @@
     };
   }
 
-  function updateCardsIntoFolder(hTrackOffset, cardUnfoldProg) {
+  function updateCardsIntoFolder(hTrackOffset, cardUnfoldProg, fInView = true) {
     if (!packMetrics.ready) return;
     const vw = window.innerWidth || 1280;
     const { folderEl, folderCenterX, orbitFolder, orbitCenterX, cardsPinOffset, cards } = packMetrics;
@@ -2842,9 +2966,8 @@
       if (!(cardOrbitState.active && cardUnfoldProg < 0.001)) {
         renderOrbitingCards(cardUnfoldProg);
       }
-      // Only run 60fps orbital spin RAF while the cards slide is actually near/on screen!
-      const cardsVisible = hTrackOffset > Math.max(40, packMetrics.cardsStartX - vw * 0.25);
-      if (cardsVisible) {
+      // Only run 60fps orbital spin RAF while the cards runway is actually near/on screen!
+      if (fInView) {
         ensureCardOrbitLoop();
       } else {
         stopCardOrbitLoop();
@@ -2964,13 +3087,17 @@
     verticalDist = Math.round(vh * (vw <= 640 ? 3.4 : 4.1));
     trackDist = horizontalTrack ? Math.max(vw, horizontalTrack.scrollWidth) : vw;
     cardsUnfoldDist = (isEditing || reducedMotion) ? 0 : Math.round(vh * (vw <= 640 ? 1.35 : 1.75));
-    horizontalDist = trackDist + cardsUnfoldDist;
+    horizontalDist = trackDist;
     dropDist = Math.round(vh * (vw <= 640 ? 3.2 : 3.9));
     stringDist = Math.round(vh * (vw <= 640 ? 0.65 : 0.78));
     zoomDist = 0;
     runway.style.height = `${Math.round(vh + verticalDist + horizontalDist + dropDist + stringDist + zoomDist)}px`;
     syncHeroTitleOpticalAlign();
     measureCardPackMetrics();
+    if (futureCardsRunway) {
+      const whaTravelDist = packMetrics.whaTravelDist || Math.round(vw * 0.8);
+      futureCardsRunway.style.height = `${Math.round(vh + cardsUnfoldDist + whaTravelDist)}px`;
+    }
     measureFallingPaperOrigin();
     profilingGeoCache.valid = false;
 
@@ -3138,7 +3265,7 @@
   function updateProfilingRays(hOffset, vw, suckProg, lensStageShift, panY) {
     if (!profilingRays || !profilingRaysSvg || !winaidLensRimAnchor || !introHeading || !stickyStage) return;
 
-    const cardsStartX = packMetrics.cardsStartX || vw * 0.36;
+    const cardsStartX = packMetrics.introEndX || vw * 0.36;
     if (hOffset <= 8 || !winaidLayer || (suckProg || 0) >= 0.78 || hOffset > cardsStartX * 1.45) {
       if (profilingRaysSvg.style.opacity !== "0") {
         profilingRaysSvg.style.opacity = "0";
@@ -3374,7 +3501,7 @@
     const dashChar = isKorean ? "—" : "–";
     let dashStr = "";
     for (let i = activeEnd; i < total; i++) {
-      dashStr += /\s/.test(text[i]) ? " " : dashChar;
+      dashStr += text[i] === "\n" ? "\n" : (/\s/.test(text[i]) ? " " : dashChar);
     }
 
     el.textContent = "";
@@ -3713,8 +3840,8 @@
     const vw = window.innerWidth || 1280;
     const vh = window.innerHeight || 800;
 
-    // Split raw horizontal scroll into pinned 3D card-rack unfold window + smooth horizontal track translation
-    const { hTrackOffset, cardUnfoldProg } = mapHorizontalScroll(hOffset);
+    // #hero-runway horizontal track now goes directly: Intro ("Profiling why we work") -> Junior -> Senior
+    const hTrackOffset = hOffset;
     lastHTrackOffset = hTrackOffset;
 
     // Keep Junior->Senior on unified Dark black / Light white studio background (no burgundy wall crossfade)
@@ -3729,20 +3856,13 @@
     const panProg = clamp01((dProg - 0.145) / (0.920 - 0.145));
     const panY = panProg * (vh * 2);
 
-    // Smoothly hide fixed top header while cards occupy screen (prevents overlap!) AND during vertical post-Senior scroll
-    const cardsStartX = packMetrics.cardsStartX || vw * 0.36;
+    const cardsStartX = packMetrics.introEndX || vw * 0.36;
     const cardsScreenX = (vw - hTrackOffset) + cardsStartX;
-    const whaOffset = packMetrics.whaCenterOffset || (cardsStartX + vw * 1.4);
-    const cardsOverlapHeader =
-      !isEditing &&
-      hOffset > 20 &&
-      cardsScreenX < vw * 0.88 &&
-      hTrackOffset < (whaOffset - vw * 0.22);
 
     if (siteHeader) {
       const hideAllHeader = panProg > 0.01;
       siteHeader.classList.toggle("is-hidden-vertical", hideAllHeader);
-      siteHeader.classList.toggle("is-cards-minimal", !hideAllHeader && cardsOverlapHeader);
+      siteHeader.classList.toggle("is-cards-minimal", false);
     }
 
     // Keep Top-View Camera Lens following cleanly alongside "Profiling why we work"
@@ -3814,30 +3934,29 @@
       resetLensTextScramble(true);
     }
 
-    // Show right-center vertical Scroll bar continuously across all horizontal-scroll sections (no jump/handoff on Junior-Senior)
+    // Show right-center vertical Scroll bar across horizontal-scroll sections, Junior -> Senior, and Evidence Board once strings finish
     const inHoriz1 = hOffset > 40 && dProg < 0.03;
-    const whyHowPx = getWhyHowCenterPx();
-    const juniorSeniorPx = getJuniorSeniorCenterPx();
-    const inJuniorSenior =
+    const wallPxNow = getWallCenterPx();
+    const inWallSlide =
       inHoriz1 &&
-      ((juniorSeniorPx > whyHowPx + 60 && currentScrollPx >= (whyHowPx + juniorSeniorPx) * 0.5) ||
+      ((wallPxNow > verticalDist + 60 && currentScrollPx >= wallPxNow - vw * 0.35) ||
         (horizontalDist > 0 && hOffset >= horizontalDist * 0.88));
-    const inCardsOrbit =
-      !reducedMotion &&
-      packMetrics.ready &&
-      cardsUnfoldDist > 0 &&
-      hOffset > suckEnd + 24 &&
-      cardUnfoldProg < 0.95;
-    lensCueEligible = inHoriz1 && !inCardsOrbit && suckRaw >= 0.86;
+    const inJuniorSeniorReady = panProg >= 0.42 && panProg <= 0.62 && zoomProg < 0.05;
+    const inEvidenceReady =
+      panProg >= 0.98 &&
+      stringProg >= 0.98 &&
+      zoomProg < 0.05 &&
+      (window.scrollY + vh * 0.25) < layoutCache.perfTop &&
+      !stickyStage.classList.contains("is-eb-diving");
+    const hideCueOnWall = inHoriz1 && hOffset > suckEnd + 24;
+    lensCueEligible = inHoriz1 && !hideCueOnWall && suckRaw >= 0.86;
     if (lensNextCue) {
       const lensReady = suckRaw >= 0.86 && (lensScrambleDone || reducedMotion);
-      const inHorizRight = inHoriz1 && !inCardsOrbit && (lensReady || lensStageShift >= vw * 0.42);
-      lensNextCue.classList.toggle("is-visible", !isEditing && inHorizRight);
+      const inHorizRight = inHoriz1 && !hideCueOnWall && (lensReady || lensStageShift >= vw * 0.42);
+      lensNextCue.classList.toggle("is-visible", !isEditing && (inHorizRight || inJuniorSeniorReady || inEvidenceReady));
     }
 
-    const autoLensEndPx = (packMetrics.ready && cardsUnfoldDist > 0)
-      ? getCardsUnfoldEndPx() - 40
-      : getLensFocusPx() + 40;
+    const autoLensEndPx = getLensFocusPx() + 40;
     const inAutoLensSeq = currentScrollPx >= verticalDist * 0.50 && currentScrollPx < autoLensEndPx;
     document.body.classList.toggle("is-auto-lens-seq", inAutoLensSeq);
 
@@ -3885,11 +4004,11 @@
 
     // Play 001 Performance Polaroid monochrome videos reliably whenever Evidence Board / Zoom-In is in view
     if (ebPerfVideo) {
-      const ebVidVisible = panProg > 0.22 && zoomProg < 0.66 && !reducedMotion;
+      const ebVidVisible = panProg > 0.55 && zoomProg < 0.66 && !reducedMotion;
       perfVideoState.ebWant = ebVidVisible;
       if (ebVidVisible) {
         ensurePerfVideoPlaying(ebPerfVideo);
-      } else if ((panProg < 0.05 || zoomProg > 0.72) && !ebPerfVideo.paused) {
+      } else if ((panProg < 0.35 || zoomProg > 0.72) && !ebPerfVideo.paused) {
         ebPerfVideo.pause();
       }
     }
@@ -3906,16 +4025,20 @@
       }
     }
 
-    // Reveal all 3 red Korean labels overlapping English first, then buoyantly float & drift apart
+    // Reveal all 3 red Korean labels overlapping English as Wall slides in horizontally, then buoyantly float & drift apart
     if (wallKoLines.length) {
-      const wallVisible = panProg > 0.001 && zoomProg < 0.58;
-      const t = reducedMotion ? (dProg >= 0.30 ? 1 : 0) : smoothstep(0.20, 0.42, dProg);
-      if (!wallVisible || panProg <= 0.02 || panProg >= 0.96) {
+      const wallCenterOffset = packMetrics.wallCenterOffset || horizontalDist;
+      const wallArrivalProg = wallCenterOffset > suckEnd
+        ? clamp01((hTrackOffset - suckEnd) / (wallCenterOffset - suckEnd))
+        : 1;
+      const wallVisible = hOffset > suckEnd && panProg < 0.48;
+      const t = reducedMotion ? (wallVisible ? 1 : 0) : smoothstep(0.18, 0.72, wallArrivalProg);
+      if (!wallVisible || wallArrivalProg <= 0.05) {
         wallKoSpreadActive = false;
-      } else if (dProg >= 0.46 && dProg <= 0.62) {
+      } else if (wallArrivalProg >= 0.72) {
         wallKoSpreadActive = true;
       }
-      const shouldDrift = wallKoSpreadActive || isEditing || (reducedMotion && wallVisible && dProg >= 0.30);
+      const shouldDrift = wallKoSpreadActive || isEditing || (reducedMotion && wallVisible);
       const shouldFloat = wallVisible && wallKoSpreadActive && !isEditing && !reducedMotion;
       wallKoLines.forEach((line) => {
         line.style.opacity = t.toFixed(4);
@@ -3925,10 +4048,10 @@
       });
     }
 
-    // Bottom horizontal progress bar visible during Horizontal #1 (fades out cleanly on Junior-Senior)
+    // Bottom horizontal progress bar visible during Horizontal #1 (fades out cleanly on Wall)
     const hProg = horizontalDist > 0 ? clamp01(hOffset / horizontalDist) : 0;
     if (horizontalHud) {
-      horizontalHud.classList.toggle("is-visible", inHoriz1 && !inJuniorSenior);
+      horizontalHud.classList.toggle("is-visible", inHoriz1 && !inWallSlide);
       horizontalHud.classList.remove("is-vertical-right");
     }
     if (hHudFill) {
@@ -3951,18 +4074,10 @@
       }
     }
 
-    // Animate the 8 Self-Profiling cards: 3D sideways rack -> sequential 1..8 unfold -> tuck into Self-Profiling folder
-    updateCardsIntoFolder(hTrackOffset, cardUnfoldProg);
-
-    // Scroll-driven crimson highlighter sweep under "문화 개선으로 조직 성장 기여" (zero per-frame getBoundingClientRect!)
+    // Scroll-driven crimson highlighter sweep on Junior -> Senior as it pans vertically into view
     if (layoutCache.hlItems.length) {
-      layoutCache.hlItems.forEach(({ el, trackCenterX }) => {
-        if (reducedMotion || dProg > 0) {
-          el.style.setProperty("--hl-progress", "1");
-          return;
-        }
-        const centerX = (vw - hTrackOffset) + trackCenterX;
-        const hlProg = smoothstep(vw * 0.96, vw * 0.70, centerX);
+      const hlProg = reducedMotion ? (panProg >= 0.25 ? 1 : 0) : smoothstep(0.18, 0.48, panProg);
+      layoutCache.hlItems.forEach((el) => {
         el.style.setProperty("--hl-progress", hlProg.toFixed(4));
       });
     }
@@ -3974,6 +4089,45 @@
     if (fallingPaperCard) {
       fallingPaperCard.style.visibility = "hidden";
       fallingPaperCard.style.opacity = "0";
+    }
+  }
+
+  function updateFutureCardsStage() {
+    if (!futureCardsRunway || !futureCardsLayer || !packMetrics.ready) return;
+    const vw = window.innerWidth || 1280;
+    const vh = window.innerHeight || 800;
+    const fRect = futureCardsRunway.getBoundingClientRect();
+    const whaTravelDist = packMetrics.whaTravelDist || Math.round(vw * 0.8);
+    const fTotal = cardsUnfoldDist + whaTravelDist;
+    const fScroll = Math.max(0, Math.min(fTotal, -fRect.top));
+    const fInView = fRect.top < vh && fRect.bottom > 0;
+    const fStickyActive = fRect.top <= 12 && fRect.bottom >= vh - 12;
+
+    let fTrackOffset;
+    let cardUnfoldProg;
+    if (isEditing || reducedMotion || cardsUnfoldDist <= 0) {
+      cardUnfoldProg = 1;
+      const travelProg = whaTravelDist > 0 ? clamp01(fScroll / whaTravelDist) : 1;
+      fTrackOffset = packMetrics.cardsPinOffset + travelProg * (packMetrics.whaCenterOffset - packMetrics.cardsPinOffset);
+    } else if (fScroll < cardsUnfoldDist) {
+      cardUnfoldProg = clamp01(fScroll / cardsUnfoldDist);
+      fTrackOffset = packMetrics.cardsPinOffset;
+    } else {
+      cardUnfoldProg = 1;
+      const travelProg = whaTravelDist > 0 ? clamp01((fScroll - cardsUnfoldDist) / whaTravelDist) : 1;
+      fTrackOffset = packMetrics.cardsPinOffset + travelProg * (packMetrics.whaCenterOffset - packMetrics.cardsPinOffset);
+    }
+
+    futureCardsLayer.style.transform = `translate3d(${(vw - fTrackOffset).toFixed(2)}px, 0, 0)`;
+    futureCardsLayer.classList.toggle("is-active", fInView);
+    updateCardsIntoFolder(fTrackOffset, cardUnfoldProg, fInView);
+
+    magState.inFutureCards = fStickyActive;
+    syncMagnifierVisibility();
+
+    if (futureCardsCue) {
+      const fInCardsOrbit = !reducedMotion && cardsUnfoldDist > 0 && cardUnfoldProg < 0.95;
+      futureCardsCue.classList.toggle("is-visible", !isEditing && fStickyActive && !fInCardsOrbit);
     }
   }
 
@@ -4034,6 +4188,11 @@
 
     // Phase C, D, E & F: Horizontal #1 -> Vertical Drop -> Black Strings -> 001 Zoom-In/Match-Cut/Zoom-Out -> Vertical page_001
     updateHorizontalAndDropStages(hOffset, dProg, stringProg, zoomProg);
+    // Future Vision (004) Continuation: 3D Orbiting Cards -> Unfold -> Why -> How -> Archive
+    updateFutureCardsStage();
+    // Show Home button on Junior->Senior / Evidence Board, Home+Board post-EB, and theme toggle ONLY on Performance (001)
+    const panProgForNav = clamp01((dProg - 0.145) / (0.920 - 0.145));
+    syncThemeToggleVisibility(panProgForNav);
   }
 
   let rafId = null;
@@ -4067,34 +4226,31 @@
 
   function getLensFocusPx() {
     const vw = window.innerWidth || 1280;
-    const cardsStartX = packMetrics.cardsStartX || vw * 0.36;
+    const cardsStartX = packMetrics.introEndX || vw * 0.36;
     const suckStart = Math.max(110, cardsStartX * 0.48);
     const suckEnd = Math.max(suckStart + 180, cardsStartX * 1.04);
     return verticalDist + Math.min(horizontalDist, suckEnd);
   }
 
   function getCardsRackPx() {
-    if (!packMetrics.ready || cardsUnfoldDist <= 0) return getLensFocusPx();
-    return verticalDist + packMetrics.cardsPinOffset;
+    return getLensFocusPx();
   }
 
   function getCardsUnfoldEndPx() {
-    if (!packMetrics.ready || cardsUnfoldDist <= 0) return getLensFocusPx();
-    return verticalDist + packMetrics.cardsPinOffset + cardsUnfoldDist;
+    return getLensFocusPx();
   }
 
   function getWhyHowCenterPx() {
-    if (!packMetrics.ready || !packMetrics.whaCenterOffset) return getCardsUnfoldEndPx();
-    return verticalDist + cardsUnfoldDist + packMetrics.whaCenterOffset;
-  }
-
-  function getJuniorSeniorCenterPx() {
-    if (!packMetrics.ready || !packMetrics.seniorCenterOffset) return getWhyHowCenterPx();
-    return verticalDist + cardsUnfoldDist + packMetrics.seniorCenterOffset;
+    return getLensFocusPx();
   }
 
   function getWallCenterPx() {
-    // panProg = 0.50 -> dProg = 0.145 + 0.50 * (0.920 - 0.145) = 0.5325 (Wall centered full-screen with all 3 Korean labels revealed!)
+    if (!packMetrics.ready || !packMetrics.wallCenterOffset) return verticalDist + horizontalDist;
+    return verticalDist + packMetrics.wallCenterOffset;
+  }
+
+  function getJuniorSeniorCenterPx() {
+    // panProg = 0.50 -> dProg = 0.145 + 0.50 * (0.920 - 0.145) = 0.5325 (Junior -> Senior centered vertically right under Wall arrows!)
     return verticalDist + horizontalDist + Math.round(dropDist * 0.5325);
   }
 
@@ -4377,16 +4533,114 @@
     dropAnim.raf = requestAnimationFrame(step);
   }
 
+  function triggerFutureCardsScroll(mode, toY, duration) {
+    if (isEditing) return;
+    if (dropAnim.active && dropAnim.mode === mode) return;
+    cancelOneScrollDrop();
+    if (rafId !== null) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+
+    const fromY = window.scrollY;
+    const targetY = Math.max(0, Math.round(toY));
+    dropAnim.active = true;
+    dropAnim.mode = mode;
+    dropAnim.startTime = performance.now();
+    dropAnim.duration = reducedMotion ? 180 : duration;
+
+    const step = (now) => {
+      const t = clamp01((now - dropAnim.startTime) / dropAnim.duration);
+      const ease = mode === "future-cards-unfold"
+        ? (0.45 * t + 0.55 * easeInOutCubic(t))
+        : (mode === "future-cards-rack" ? (1 - Math.pow(1 - t, 3.0)) : easeInOutCubic(t));
+      const y = fromY + (targetY - fromY) * ease;
+      window.scrollTo({ top: Math.round(y), behavior: "instant" });
+      updateFutureCardsStage();
+      if (t < 1) {
+        dropAnim.raf = requestAnimationFrame(step);
+      } else {
+        const finishedMode = dropAnim.mode;
+        dropAnim.active = false;
+        dropAnim.mode = "";
+        dropAnim.raf = null;
+        dropAnim.cooldownUntil = performance.now() + 260;
+        if (finishedMode === "future-cards-rack") {
+          scheduleAutoCardUnfold(500);
+        }
+      }
+    };
+    dropAnim.raf = requestAnimationFrame(step);
+  }
+
+  function handleFutureCardsStep(dir) {
+    if (!futureCardsRunway || !packMetrics.ready) return false;
+    const fvEl = document.getElementById("future-vision");
+    const qaEl = document.getElementById("qa");
+    const y = window.scrollY;
+    const fTop = Math.round(futureCardsRunway.getBoundingClientRect().top + y);
+    const fvTop = fvEl ? Math.round(fvEl.getBoundingClientRect().top + y) : Math.max(0, fTop - window.innerHeight);
+    const qaTop = qaEl ? Math.round(qaEl.getBoundingClientRect().top + y) : (fTop + futureCardsRunway.offsetHeight);
+    const whaTravelDist = packMetrics.whaTravelDist || Math.round((window.innerWidth || 1280) * 0.8);
+    const unfoldEndY = fTop + cardsUnfoldDist;
+    const whaEndY = unfoldEndY + whaTravelDist;
+    const fScroll = y - fTop;
+
+    if (dir === "unfold") {
+      if (cardsUnfoldDist > 0) {
+        triggerFutureCardsScroll("future-cards-unfold", unfoldEndY, 620);
+        return true;
+      }
+      return false;
+    }
+
+    if (dir === "down") {
+      if (y >= fvTop - 60 && y < fTop - 28) {
+        triggerFutureCardsScroll("future-cards-rack", fTop, 640);
+        return true;
+      }
+      if (cardsUnfoldDist > 0 && fScroll >= -28 && fScroll < cardsUnfoldDist - 28) {
+        triggerFutureCardsScroll("future-cards-unfold", unfoldEndY, 620);
+        return true;
+      }
+      if (fScroll >= cardsUnfoldDist - 28 && fScroll < (cardsUnfoldDist + whaTravelDist) - 28) {
+        triggerFutureCardsScroll("future-why-how", whaEndY, 1550);
+        return true;
+      }
+      if (y >= whaEndY - 36 && y < qaTop - 28) {
+        triggerFutureCardsScroll("future-to-qa", qaTop, 720);
+        return true;
+      }
+    } else if (dir === "up") {
+      if (y > whaEndY + 36 && y <= qaTop + 56) {
+        triggerFutureCardsScroll("back-to-future-wha", whaEndY, 720);
+        return true;
+      }
+      if (fScroll > cardsUnfoldDist + 36 && fScroll <= (cardsUnfoldDist + whaTravelDist) + 48) {
+        triggerFutureCardsScroll("back-to-future-unfolded", unfoldEndY, 1250);
+        return true;
+      }
+      if (cardsUnfoldDist > 0 && fScroll > 36 && fScroll <= cardsUnfoldDist + 48) {
+        triggerFutureCardsScroll("back-to-future-vision", fvTop, 700);
+        return true;
+      }
+      if (y >= fTop - 48 && y <= fTop + 36) {
+        triggerFutureCardsScroll("back-to-future-vision", fvTop, 660);
+        return true;
+      }
+    }
+    return false;
+  }
+
   function handleVerticalStepTrigger(dir) {
     if (verticalDist <= 0) return false;
+    if (window.scrollY >= layoutCache.perfTop - 40) {
+      return handleFutureCardsStep(dir);
+    }
     const rawScrollPx = Math.max(0, (window.scrollY || 0) - layoutCache.runwayTop);
     const scrollPx = computeScrollPx();
     const topPx = verticalDist * TOP_VIEW_VPROG;
     const focusPx = getLensFocusPx();
-    const hasCardRack = packMetrics.ready && cardsUnfoldDist > 0;
-    const rackPx = getCardsRackPx();
-    const unfoldEndPx = getCardsUnfoldEndPx();
-    const whyHowPx = getWhyHowCenterPx();
     const juniorSeniorPx = getJuniorSeniorCenterPx();
     const wallPx = getWallCenterPx();
     const evidenceLandPx = getEvidenceBoardLandPx();
@@ -4404,78 +4658,56 @@
         triggerOneScrollDrop("lens-focus");
         return true;
       }
-      // 3) At Lens Focus -> one single scroll gliding the 24 orbiting 3D cards dead-center!
-      if (hasCardRack && scrollPx < rackPx - 28) {
-        triggerOneScrollDrop("cards-rack");
-        return true;
-      }
-      // 4) At 3D Orbiting Cards -> immediately burst all 10 cards open!
-      if (hasCardRack && scrollPx < unfoldEndPx - 28) {
-        triggerOneScrollDrop("cards-unfold");
-        return true;
-      }
-      // 5) At Unfolded 8 Cards -> ONE single scroll packs all 8 cards into Self-Profiling folder & centers Why -> How -> Archive!
-      if (hasCardRack && whyHowPx > unfoldEndPx + 60 && scrollPx < whyHowPx - 28) {
-        triggerOneScrollDrop("why-how");
-        return true;
-      }
-      // 6) At Why -> How -> Archive -> ONE single scroll glides straight into Junior -> Senior!
-      if (hasCardRack && juniorSeniorPx > whyHowPx + 60 && scrollPx < juniorSeniorPx - 28) {
-        triggerOneScrollDrop("junior-senior");
-        return true;
-      }
-      // 7) At Junior -> Senior -> ONE single scroll transitions vertically straight into Wall + all 3 Korean labels!
-      if (scrollPx < wallPx - 28) {
+      // 3) At Lens Focus -> ONE single scroll glides horizontally straight into Wall!
+      if (wallPx > focusPx + 60 && scrollPx < wallPx - 28) {
         triggerOneScrollDrop("wall");
         return true;
       }
-      // 8) At Wall -> ONE single scroll lands on clean Evidence Board, then after 0.5s automatically connects all 7 strings!
+      // 4) At Wall -> ONE single scroll transitions vertically down into Junior -> Senior!
+      if (scrollPx < juniorSeniorPx - 28) {
+        triggerOneScrollDrop("junior-senior");
+        return true;
+      }
+      // 5) At Junior -> Senior -> ONE single scroll lands on clean Evidence Board, then connects all 7 strings!
       if (scrollPx < evidenceLandPx - 28) {
         triggerOneScrollDrop("evidence-board");
         return true;
       }
-      // 8b) If user scrolls again during the 0.5s Evidence Board beat, connect all 7 strings right away
+      // 5b) If user scrolls again during the Evidence Board beat, connect all 7 strings right away
       if (scrollPx < evidencePx - 28) {
         triggerOneScrollDrop("evidence-strings");
         return true;
       }
-      // 9) At Evidence Board -> ONE single scroll executes cinematic dolly zoom-in into 001 Performance!
+      // 6) At Evidence Board -> always enter 001 Performance via camera dive (block native scroll past Evidence Board)
+      const perf001El = document.getElementById("performance");
+      const perf001Top = perf001El ? Math.round(perf001El.getBoundingClientRect().top + window.scrollY) : 999999;
+      if (!reducedMotion && rawScrollPx >= evidencePx - 36 && window.scrollY < perf001Top - 24) {
+        if (typeof window.__triggerEvidenceDiveIfReady === "function") {
+          window.__triggerEvidenceDiveIfReady();
+        }
+        return true;
+      }
       if (zoomDist > 0 && rawScrollPx < perfZoomEndPx - 28) {
         triggerOneScrollDrop("perf-zoom");
         return true;
       }
     } else if (dir === "up") {
-      // 00) At 001 Performance solo showcase (top of zoom end, before scrolling down into dashboard) -> reverse dolly zoom to Evidence Board!
       if (zoomDist > 0 && rawScrollPx > evidencePx + 36 && rawScrollPx <= perfZoomEndPx + 64) {
         triggerOneScrollDrop("back-to-evidence");
         return true;
       }
-      // 0a) At Evidence Board -> one single upward scroll returns cleanly to Wall!
-      if (rawScrollPx > wallPx + 36 && rawScrollPx <= evidencePx + 56) {
-        triggerOneScrollDrop("back-to-wall");
-        return true;
-      }
-      // 0b) At Wall -> one single upward scroll returns cleanly to Junior -> Senior!
-      if (scrollPx > juniorSeniorPx + 36 && scrollPx <= wallPx + 56) {
+      if (rawScrollPx > juniorSeniorPx + 36 && rawScrollPx <= evidencePx + 56) {
         triggerOneScrollDrop("back-to-junior-senior");
         return true;
       }
-      // 1) At Junior -> Senior -> one single upward scroll returns cleanly to Why -> How -> Archive!
-      if (hasCardRack && juniorSeniorPx > whyHowPx + 60 && scrollPx > whyHowPx + 36 && scrollPx <= juniorSeniorPx + 48) {
-        triggerOneScrollDrop("back-to-why-how");
+      if (scrollPx > wallPx + 36 && scrollPx <= juniorSeniorPx + 56) {
+        triggerOneScrollDrop("back-to-wall");
         return true;
       }
-      // 2) At Why -> How -> Archive (or mid-pack) -> one single upward scroll pulls 8 cards back out into 4x2 grid!
-      if (hasCardRack && whyHowPx > unfoldEndPx + 60 && scrollPx > unfoldEndPx + 36 && scrollPx <= whyHowPx + 48) {
-        triggerOneScrollDrop("back-to-unfolded");
-        return true;
-      }
-      // 3) At unfolded 8-card grid (or mid-orbit) -> one single upward scroll returns cleanly to Lens Focus (avoids auto-unfold loop!)
-      if (hasCardRack && scrollPx > focusPx + 36 && scrollPx <= unfoldEndPx + 48) {
+      if (wallPx > focusPx + 60 && scrollPx > focusPx + 36 && scrollPx <= wallPx + 48) {
         triggerOneScrollDrop("back-to-lens-focus");
         return true;
       }
-      // 4) At Lens Focus (or mid-drop) -> one single upward scroll returns cleanly to Hero (avoids auto-lens-focus loop!)
       if (scrollPx > 10 && scrollPx <= focusPx + 48) {
         triggerOneScrollDrop("back-to-hero");
         return true;
@@ -4650,6 +4882,7 @@
 
       if (data.type === "cnp-dashboard-resize" && typeof data.height === "number" && data.height > 100) {
         performanceIframe.style.height = `${Math.ceil(data.height)}px`;
+        updateFutureCardsStage();
       } else if (data.type === "cnp-dashboard-scroll-to" && typeof data.offsetTop === "number") {
         const iframeTop = performanceIframe.getBoundingClientRect().top + window.scrollY;
         const headerHidden = siteHeader && siteHeader.classList.contains("is-hidden-vertical");

@@ -20,7 +20,7 @@
   <link rel="preload" as="image" href="assets/hero_glass_light_tall.jpg?v=bottom1" />
   <link rel="preload" as="image" href="assets/lense_top_clear.png?v=opt1" />
 
-  <link rel="stylesheet" href="styles.css?v=particles31" />
+  <link rel="stylesheet" href="styles.css?v=particles42" />
   <style>
     .sticky-stage.is-eb-diving {
       position: fixed !important;
@@ -29,6 +29,12 @@
       height: 100vh !important;
       overflow: hidden !important;
       z-index: 35 !important;
+    }
+
+    .sticky-stage.is-eb-diving .lens-next-cue {
+      opacity: 0 !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
     }
 
     .sticky-stage.is-eb-diving .evidence-panel {
@@ -51,12 +57,7 @@
   </style>
   <script>
     (function () {
-      try {
-        var saved = localStorage.getItem("profiler_theme_v1");
-        if (saved === "light" || saved === "dark") {
-          document.documentElement.dataset.theme = saved;
-        }
-      } catch (e) { }
+      document.documentElement.dataset.theme = "dark";
     })();
   </script>
 </head>
@@ -226,17 +227,36 @@
       <div class="header-line editable-field" data-path="header.centerLine2">2027 CNP Creative Unit.</div>
     </div>
     <div class="header-col header-right">
+      <div class="header-nav-shortcuts" id="header-nav-shortcuts">
+        <div class="post-eb-item header-home-shortcut" id="header-home-shortcut">
+          <button type="button" class="post-eb-btn" id="btn-header-to-hero"
+            aria-label="첫(히어로) 페이지로 돌아가기" title="Hero">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 10.5 12 3l9 7.5"></path>
+              <path d="M5.5 9.5V20h13V9.5"></path>
+            </svg>
+          </button>
+          <span class="post-eb-label" aria-hidden="true">Hero</span>
+        </div>
+        <div class="post-eb-item hero-board-shortcut" id="hero-board-shortcut">
+          <button type="button" class="post-eb-btn" id="btn-hero-to-board"
+            aria-label="Evidence Board로 바로 이동" title="Evidence Board">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+              <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+              <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+              <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+            </svg>
+          </button>
+          <span class="post-eb-label" aria-hidden="true">Board</span>
+        </div>
+      </div>
       <div class="header-right-meta">
         <div class="header-line editable-field" data-path="header.rightLine1">2027 © paper.jiyeon@lghnh.com</div>
         <div class="header-line editable-field" data-path="header.rightLine2">all rights reserved.</div>
       </div>
-      <button type="button" class="theme-switch" id="btn-theme-toggle" role="switch" aria-checked="false"
-        aria-label="라이트모드 전환" title="다크 / 라이트 모드 전환">
-        <svg class="theme-icon icon-contrast" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="2" />
-          <path d="M12 2.8A9.2 9.2 0 0 1 12 21.2Z" fill="currentColor" />
-        </svg>
-      </button>
     </div>
   </header>
 
@@ -589,9 +609,7 @@
                     <span class="editable-field" data-path="chaptersIntro.headingLine1">Profiling</span><br />
                     <span class="editable-field" data-path="chaptersIntro.headingLine2">why we work</span>
                   </h2>
-                  <p class="h-intro-note editable-field" id="intro-note" data-path="chaptersIntro.noteKo">일하는 마음을 프로파일링
-                    하다.
-                  </p>
+                  <p class="h-intro-note editable-field" id="intro-note" data-path="chaptersIntro.noteKo">일하는 이유와 책임에 대해&#10;'프로파일링'(분석) 하다.</p>
                 </div>
               </div>
               <div class="h-scroll-hint" id="h-scroll-hint" aria-hidden="true">
@@ -607,67 +625,47 @@
               </div>
             </div>
 
-            <!-- 8-Card Self-Profiling 4x2 Grid (matches self_profiling_001.png & self_profiling_002.png) -->
-            <div class="h-slide self-profiling-grid" id="self-profiling-grid" aria-label="Self profiling reflections">
-            </div>
-
-            <!-- Why -> How -> Archive Folder Methodology Slide (matches why_how-archive.png) -->
-            <section class="h-slide why-how-slide" id="why-how-archive" aria-label="Why, How, Archive methodology">
-              <header class="wha-header">
-                <h2 class="wha-title">
-                  <span class="wha-word editable-field" data-path="whyHowArchive.step1">Why</span>
-                  <svg class="wha-title-arrow" viewBox="0 0 116 56" fill="none" xmlns="http://www.w3.org/2000/svg"
-                    aria-hidden="true">
-                    <line x1="1.5" y1="28" x2="114.5" y2="28" stroke="currentColor" stroke-width="1.35"
-                      stroke-linecap="round" />
-                    <path d="M 86 2 C 86 16.5 99 28 114.5 28" stroke="currentColor" stroke-width="1.35"
-                      stroke-linecap="round" />
-                    <path d="M 86 54 C 86 39.5 99 28 114.5 28" stroke="currentColor" stroke-width="1.35"
-                      stroke-linecap="round" />
-                  </svg>
-                  <span class="wha-word editable-field" data-path="whyHowArchive.step2">How</span>
-                  <svg class="wha-title-arrow" viewBox="0 0 116 56" fill="none" xmlns="http://www.w3.org/2000/svg"
-                    aria-hidden="true">
-                    <line x1="1.5" y1="28" x2="114.5" y2="28" stroke="currentColor" stroke-width="1.35"
-                      stroke-linecap="round" />
-                    <path d="M 86 2 C 86 16.5 99 28 114.5 28" stroke="currentColor" stroke-width="1.35"
-                      stroke-linecap="round" />
-                    <path d="M 86 54 C 86 39.5 99 28 114.5 28" stroke="currentColor" stroke-width="1.35"
-                      stroke-linecap="round" />
-                  </svg>
-                  <span class="wha-word wha-word-accent editable-field" data-path="whyHowArchive.step3">Archive</span>
-                </h2>
-                <p class="wha-subtitle">
-                  <span class="editable-field" data-path="whyHowArchive.subtitlePrefix">일하는 이유를 이해하고, 더 나은 방법을 배우고,
-                  </span><span class="wha-highlight editable-field" data-path="whyHowArchive.subtitleHighlight">조직의
-                    자산</span><span class="editable-field" data-path="whyHowArchive.subtitleSuffix">으로 축적하고자 합니다.</span>
-                </p>
-              </header>
-
-              <div class="wha-folders" id="wha-folders">
-                <!-- Populated from content.js -->
-              </div>
-            </section>
-
-            <!-- Junior -> Senior Comparison Slide (matches Senior.png; horizontal scroll ends cleanly here) -->
-            <section class="h-slide senior-slide" id="junior-senior"
-              aria-label="Junior to Senior designer growth comparison">
-              <div class="senior-red-bg" id="senior-red-bg" aria-hidden="true"></div>
-              <div class="js-grid">
-                <!-- Top Column Headers -->
-                <div class="js-col-spacer" aria-hidden="true"></div>
-                <div class="js-col-header js-header-junior">
-                  <span class="js-en editable-field" data-path="juniorSenior.juniorEn">Junior</span>
-                  <span class="js-ko editable-field" data-path="juniorSenior.juniorKo">선임 디자이너</span>
+            <!-- Wall Slide (horizontal continuation right after Profiling why we work; 3 arrows point down to Junior -> Senior) -->
+            <section class="h-slide wall-panel" id="wall-slide" aria-label="Wall identity and specialization">
+              <div class="wall-stage-box">
+                <!-- Editable English Display Typography (Instrument Serif Regular, exact placement from wall.png) -->
+                <div class="wall-en-overlay" id="wall-en-overlay">
+                  <p class="wall-en-line editable-field" data-path="wallOverlay.enLine1">Structural Packaging Specialist
+                  </p>
+                  <p class="wall-en-line editable-field" data-path="wallOverlay.enLine2">Brand &amp; Graphic Designer</p>
+                  <p class="wall-en-line editable-field" data-path="wallOverlay.enLine3">Exploring Digital &amp; AI
+                    Workflow</p>
                 </div>
-                <div class="js-col-spacer" aria-hidden="true"></div>
-                <div class="js-col-header js-header-senior">
-                  <span class="js-en editable-field" data-path="juniorSenior.seniorEn">Senior</span>
-                  <span class="js-ko js-ko-senior editable-field" data-path="juniorSenior.seniorKo">책임 디자이너</span>
-                </div>
+                <!-- Three downward arrows (crisp vector on pure #5b1c1f background, exact proportions from wall.png) -->
+                <svg class="wall-arrows-svg" viewBox="0 0 240 132" fill="none" xmlns="http://www.w3.org/2000/svg"
+                  aria-hidden="true">
+                  <g stroke="currentColor" stroke-width="1.35" stroke-linecap="round">
+                    <g class="wall-arrow-item">
+                      <line x1="34" y1="2" x2="34" y2="128" />
+                      <path d="M 1.5 96 C 19.5 96 34 110.5 34 128" />
+                      <path d="M 66.5 96 C 48.5 96 34 110.5 34 128" />
+                    </g>
 
-                <!-- 3 Comparison Rows (populated from content.js) -->
-                <div class="js-rows" id="js-rows"></div>
+                    <g class="wall-arrow-item">
+                      <line x1="120" y1="2" x2="120" y2="128" />
+                      <path d="M 87.5 96 C 105.5 96 120 110.5 120 128" />
+                      <path d="M 152.5 96 C 134.5 96 120 110.5 120 128" />
+                    </g>
+
+                    <g class="wall-arrow-item">
+                      <line x1="206" y1="2" x2="206" y2="128" />
+                      <path d="M 173.5 96 C 191.5 96 206 110.5 206 128" />
+                      <path d="M 238.5 96 C 220.5 96 206 110.5 206 128" />
+                    </g>
+                  </g>
+                </svg>
+                <!-- Scroll-revealed #90adc1 Korean overlay lines (exact placement from wall_002.png) -->
+                <div class="wall-ko-overlay" id="wall-ko-overlay">
+                  <span class="wall-ko-line wall-ko-1 editable-field" data-path="wallOverlay.line1">지기구조 전문가</span>
+                  <span class="wall-ko-line wall-ko-2 editable-field" data-path="wallOverlay.line2">브랜드 &amp; 그래픽
+                    디자이너</span>
+                  <span class="wall-ko-line wall-ko-3 editable-field" data-path="wallOverlay.line3">AI 전문 디자이너로의 도약</span>
+                </div>
               </div>
             </section>
           </div>
@@ -676,54 +674,33 @@
         <!-- Radial Forensic Hairlines connecting left tracking box (Enneagram) -> Profiling why we work -->
         <svg class="profiling-rays-svg" id="profiling-rays-svg" aria-hidden="true"></svg>
 
-        <!-- Vertical Post-Senior Sequence: wall.png -> Evidence_Board-001.png -->
-        <div class="wall-evidence-layer" id="wall-evidence-layer" aria-label="Wall transition and Evidence Board">
-          <div class="wall-panel">
-            <div class="wall-stage-box">
-              <!-- Editable English Display Typography (Instrument Serif Regular, exact placement from wall.png) -->
-              <div class="wall-en-overlay" id="wall-en-overlay">
-                <p class="wall-en-line editable-field" data-path="wallOverlay.enLine1">Structural Packaging Specialist
-                </p>
-                <p class="wall-en-line editable-field" data-path="wallOverlay.enLine2">Brand &amp; Graphic Designer</p>
-                <p class="wall-en-line editable-field" data-path="wallOverlay.enLine3">Exploring Digital &amp; AI
-                  Workflow</p>
+        <!-- Vertical Post-Wall Sequence: Junior -> Senior -> Evidence_Board-001.png -->
+        <div class="wall-evidence-layer" id="wall-evidence-layer" aria-label="Junior to Senior and Evidence Board">
+          <!-- Junior -> Senior Comparison Slide (matches Senior.png; vertical pan down from Wall arrows) -->
+          <section class="h-slide senior-slide" id="junior-senior"
+            aria-label="Junior to Senior designer growth comparison">
+            <div class="senior-red-bg" id="senior-red-bg" aria-hidden="true"></div>
+            <div class="js-grid">
+              <!-- Top Column Headers -->
+              <div class="js-col-spacer" aria-hidden="true"></div>
+              <div class="js-col-header js-header-junior">
+                <span class="js-en editable-field" data-path="juniorSenior.juniorEn">Junior</span>
+                <span class="js-ko editable-field" data-path="juniorSenior.juniorKo">선임 디자이너</span>
               </div>
-              <!-- Three downward arrows (crisp vector on pure #5b1c1f background, exact proportions from wall.png) -->
-              <svg class="wall-arrows-svg" viewBox="0 0 240 132" fill="none" xmlns="http://www.w3.org/2000/svg"
-                aria-hidden="true">
-                <g stroke="currentColor" stroke-width="1.35" stroke-linecap="round">
-                  <g class="wall-arrow-item">
-                    <line x1="34" y1="2" x2="34" y2="128" />
-                    <path d="M 1.5 96 C 19.5 96 34 110.5 34 128" />
-                    <path d="M 66.5 96 C 48.5 96 34 110.5 34 128" />
-                  </g>
-
-                  <g class="wall-arrow-item">
-                    <line x1="120" y1="2" x2="120" y2="128" />
-                    <path d="M 87.5 96 C 105.5 96 120 110.5 120 128" />
-                    <path d="M 152.5 96 C 134.5 96 120 110.5 120 128" />
-                  </g>
-
-                  <g class="wall-arrow-item">
-                    <line x1="206" y1="2" x2="206" y2="128" />
-                    <path d="M 173.5 96 C 191.5 96 206 110.5 206 128" />
-                    <path d="M 238.5 96 C 220.5 96 206 110.5 206 128" />
-                  </g>
-                </g>
-              </svg>
-              <!-- Scroll-revealed #90adc1 Korean overlay lines (exact placement from wall_002.png) -->
-              <div class="wall-ko-overlay" id="wall-ko-overlay">
-                <span class="wall-ko-line wall-ko-1 editable-field" data-path="wallOverlay.line1">지기구조 전문가</span>
-                <span class="wall-ko-line wall-ko-2 editable-field" data-path="wallOverlay.line2">브랜드 &amp; 그래픽
-                  디자이너</span>
-                <span class="wall-ko-line wall-ko-3 editable-field" data-path="wallOverlay.line3">AI 전문 디자이너로의 도약</span>
+              <div class="js-col-spacer" aria-hidden="true"></div>
+              <div class="js-col-header js-header-senior">
+                <span class="js-en editable-field" data-path="juniorSenior.seniorEn">Senior</span>
+                <span class="js-ko js-ko-senior editable-field" data-path="juniorSenior.seniorKo">책임 디자이너</span>
               </div>
+
+              <!-- 3 Comparison Rows (populated from content.js) -->
+              <div class="js-rows" id="js-rows"></div>
             </div>
-          </div>
+          </section>
 
           <div class="evidence-panel" id="evidence-board">
             <div class="evidence-stage-box" id="evidence-stage-box">
-              <img src="assets/evidence_board_001.png"
+              <img src="assets/evidence_board_001.png?v=swap2"
                 alt="Evidence Board — 001 Performance, 002 Proactive, 003 Role Expansion, 004 Future Vision, 005 Q&A"
                 class="evidence-panel-img" width="3200" height="1799" loading="lazy" decoding="async" />
               <!-- Live Monochrome 3:4 Video embedded inside 001 Performance Polaroid -->
@@ -833,25 +810,6 @@
           </span>
           <span class="lens-next-label lens-next-sublabel">to deep-dive</span>
         </button>
-
-        <!-- Orbiting Card Reader Prev/Next Arrow Overlay (visible when a spinning card is clicked) -->
-        <div class="orbit-card-nav" id="orbit-card-nav" aria-label="Selected card navigation">
-          <button type="button" class="orbit-nav-btn is-prev" id="orbit-nav-prev" aria-label="이전 카드">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
-              stroke-linejoin="round" aria-hidden="true">
-              <line x1="19" y1="12" x2="5" y2="12"></line>
-              <polyline points="11 6 5 12 11 18"></polyline>
-            </svg>
-          </button>
-          <span class="orbit-nav-counter" id="orbit-nav-counter">01 / 08</span>
-          <button type="button" class="orbit-nav-btn is-next" id="orbit-nav-next" aria-label="다음 카드">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
-              stroke-linejoin="round" aria-hidden="true">
-              <line x1="5" y1="12" x2="19" y2="12"></line>
-              <polyline points="13 6 19 12 13 18"></polyline>
-            </svg>
-          </button>
-        </div>
 
         <!-- Subtle Horizontal Progress Bar (visible during horizontal scroll; vertical on right at Junior-Senior) -->
         <nav class="horizontal-hud" id="horizontal-hud" aria-label="Horizontal section progress">
@@ -1171,7 +1129,157 @@
           loading="lazy" scrolling="no" allowtransparency="true"></iframe>
       </div>
     </section>
+
+    <!-- 002 Proactive -->
+    <section class="perf-profile chapter-placeholder" id="proactive" aria-label="002 Proactive — 업무 주도성">
+      <h2 class="perf-profile-title">
+        <span class="pp-title-word editable-field" data-path="evidenceBoard.items.1.title">Proactive</span>
+        <span class="pp-title-num">(002)</span>
+      </h2>
+    </section>
+
+    <!-- 003 Role Expansion -->
+    <section class="perf-profile chapter-placeholder" id="role-expansion" aria-label="003 Role Expansion — 조직 기여 사례">
+      <h2 class="perf-profile-title">
+        <span class="pp-title-word editable-field" data-path="evidenceBoard.items.2.title">Role Expansion</span>
+        <span class="pp-title-num">(003)</span>
+      </h2>
+    </section>
+
+    <!-- 004 Future Vision -->
+    <section class="perf-profile chapter-placeholder" id="future-vision" aria-label="004 Future Vision — 책임 직급 수행 계획">
+      <h2 class="perf-profile-title">
+        <span class="pp-title-word editable-field" data-path="evidenceBoard.items.3.title">Future Vision</span>
+        <span class="pp-title-num">(004)</span>
+      </h2>
+    </section>
+
+    <!-- Future Vision (004) Continuation: 3D Orbiting Cards -> Unfold -> Why -> How -> Archive -->
+    <section class="future-cards-runway" id="future-cards-runway" aria-label="Self profiling cards and Why, How, Archive">
+      <div class="future-cards-sticky" id="future-cards-sticky">
+        <div class="future-cards-layer horizontal-layer" id="future-cards-layer">
+          <div class="horizontal-track future-cards-track" id="future-cards-track">
+            <!-- 8-Card Self-Profiling 4x2 Grid (matches self_profiling_001.png & self_profiling_002.png) -->
+            <div class="h-slide self-profiling-slide">
+              <h2 class="self-profiling-title">Self-Pro<span class="fi-lig">fi</span>ling</h2>
+              <div class="self-profiling-grid" id="self-profiling-grid" aria-label="Self profiling reflections">
+              </div>
+            </div>
+
+            <!-- Why -> How -> Archive Folder Methodology Slide (matches why_how-archive.png) -->
+            <section class="h-slide why-how-slide" id="why-how-archive" aria-label="Why, How, Archive methodology">
+              <header class="wha-header">
+                <h2 class="wha-title">
+                  <span class="wha-word editable-field" data-path="whyHowArchive.step1">Why</span>
+                  <svg class="wha-title-arrow" viewBox="0 0 116 56" fill="none" xmlns="http://www.w3.org/2000/svg"
+                    aria-hidden="true">
+                    <line x1="1.5" y1="28" x2="114.5" y2="28" stroke="currentColor" stroke-width="1.35"
+                      stroke-linecap="round" />
+                    <path d="M 86 2 C 86 16.5 99 28 114.5 28" stroke="currentColor" stroke-width="1.35"
+                      stroke-linecap="round" />
+                    <path d="M 86 54 C 86 39.5 99 28 114.5 28" stroke="currentColor" stroke-width="1.35"
+                      stroke-linecap="round" />
+                  </svg>
+                  <span class="wha-word editable-field" data-path="whyHowArchive.step2">How</span>
+                  <svg class="wha-title-arrow" viewBox="0 0 116 56" fill="none" xmlns="http://www.w3.org/2000/svg"
+                    aria-hidden="true">
+                    <line x1="1.5" y1="28" x2="114.5" y2="28" stroke="currentColor" stroke-width="1.35"
+                      stroke-linecap="round" />
+                    <path d="M 86 2 C 86 16.5 99 28 114.5 28" stroke="currentColor" stroke-width="1.35"
+                      stroke-linecap="round" />
+                    <path d="M 86 54 C 86 39.5 99 28 114.5 28" stroke="currentColor" stroke-width="1.35"
+                      stroke-linecap="round" />
+                  </svg>
+                  <span class="wha-word wha-word-accent editable-field" data-path="whyHowArchive.step3">Archive</span>
+                </h2>
+                <p class="wha-subtitle">
+                  <span class="editable-field" data-path="whyHowArchive.subtitlePrefix">일하는 이유를 이해하고, 더 나은 방법을 배우고,
+                  </span><span class="wha-highlight editable-field" data-path="whyHowArchive.subtitleHighlight">조직의
+                    자산</span><span class="editable-field" data-path="whyHowArchive.subtitleSuffix">으로 축적하고자 합니다.</span>
+                </p>
+              </header>
+
+              <div class="wha-folders" id="wha-folders">
+                <!-- Populated from content.js -->
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <button type="button" class="lens-next-cue future-cards-cue" id="future-cards-cue"
+          aria-label="Scroll to deep-dive — 다음 구간으로 이동">
+          <span class="lens-next-label">Scroll</span>
+          <span class="lens-next-track" aria-hidden="true">
+            <span class="lens-next-fill"></span>
+          </span>
+          <span class="lens-next-label lens-next-sublabel">to deep-dive</span>
+        </button>
+
+        <!-- Orbiting Card Reader Prev/Next Arrow Overlay (visible when a spinning card is clicked) -->
+        <div class="orbit-card-nav" id="orbit-card-nav" aria-label="Selected card navigation">
+          <button type="button" class="orbit-nav-btn is-prev" id="orbit-nav-prev" aria-label="이전 카드">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
+              stroke-linejoin="round" aria-hidden="true">
+              <line x1="19" y1="12" x2="5" y2="12"></line>
+              <polyline points="11 6 5 12 11 18"></polyline>
+            </svg>
+          </button>
+          <span class="orbit-nav-counter" id="orbit-nav-counter">01 / 08</span>
+          <button type="button" class="orbit-nav-btn is-next" id="orbit-nav-next" aria-label="다음 카드">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
+              stroke-linejoin="round" aria-hidden="true">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="13 6 19 12 13 18"></polyline>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 005 Q&A -->
+    <section class="perf-profile chapter-placeholder" id="qa" aria-label="005 Q&amp;A — 셀프 인터뷰">
+      <h2 class="perf-profile-title">
+        <span class="pp-title-word editable-field" data-path="evidenceBoard.items.4.title">Q&amp;A</span>
+        <span class="pp-title-num">(005)</span>
+      </h2>
+    </section>
   </main>
+
+  <!-- Fixed Top-Right Controls: return buttons (post-Evidence Board) + theme toggle (Performance 001 only) -->
+  <div class="top-right-controls" id="top-right-controls">
+    <nav class="post-eb-nav" id="post-eb-nav" aria-label="페이지 이동">
+      <div class="post-eb-item">
+        <button type="button" class="post-eb-btn" id="btn-return-hero" aria-label="첫(히어로) 페이지로 돌아가기" title="Hero">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 10.5 12 3l9 7.5"></path>
+            <path d="M5.5 9.5V20h13V9.5"></path>
+          </svg>
+        </button>
+        <span class="post-eb-label" aria-hidden="true">Hero</span>
+      </div>
+      <div class="post-eb-item post-eb-item-board">
+        <button type="button" class="post-eb-btn" id="btn-return-board" aria-label="Evidence Board로 돌아가기" title="Evidence Board">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+          </svg>
+        </button>
+        <span class="post-eb-label" aria-hidden="true">Board</span>
+      </div>
+    </nav>
+
+    <button type="button" class="theme-switch" id="btn-theme-toggle" role="switch" aria-checked="false"
+      aria-label="라이트모드 전환" title="다크 / 라이트 모드 전환">
+      <svg class="theme-icon icon-contrast" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="2" />
+        <path d="M12 2.8A9.2 9.2 0 0 1 12 21.2Z" fill="currentColor" />
+      </svg>
+    </button>
+  </div>
 
   <!-- Unobtrusive Live Text Editor Controls -->
   <div class="editor-dock" id="editor-dock" role="region" aria-label="Text editing controls">
@@ -1203,8 +1311,8 @@
 
   <div class="eb-dive-blackout" id="eb-dive-blackout" aria-hidden="true"></div>
 
-  <script src="content.js?v=particles2"></script>
-  <script src="app.js?v=particles23"></script>
+  <script src="content.js?v=particles3"></script>
+  <script src="app.js?v=particles33"></script>
   <script>
     (function () {
       var heroRunway = document.getElementById("hero-runway");
@@ -1222,6 +1330,7 @@
       var diveActive = false;
       var diveArmed = true;
       var wasSeg6Complete = false;
+      var seg6ReadyAt = 0;
       var monitorRaf = 0;
 
       function clamp(value, min, max) {
@@ -1444,6 +1553,25 @@
         window.requestAnimationFrame(stepDive);
       }
 
+      window.__startEvidenceDive = function () {
+        if (diveActive || document.body.classList.contains("is-editing")) return false;
+        startCameraDive();
+        return true;
+      };
+
+      window.__triggerEvidenceDiveIfReady = function () {
+        if (diveActive || document.body.classList.contains("is-editing")) return true;
+        var wallVisible = window.getComputedStyle(wallEvidenceLayer).visibility !== "hidden";
+        var seg6Complete = Boolean(seg6 && seg6.style.opacity === "1" && parseFloat(seg6.style.strokeDashoffset || "999") <= 2);
+        if (wallVisible && window.scrollY < performanceEl.offsetTop - 24) {
+          if (seg6Complete) {
+            startCameraDive();
+          }
+          return true;
+        }
+        return false;
+      };
+
       function monitorEvidence() {
         monitorRaf = 0;
         var curY = window.scrollY;
@@ -1453,6 +1581,7 @@
         if (!wallVisible || bRect.top > 80) {
           diveArmed = true;
           wasSeg6Complete = false;
+          seg6ReadyAt = 0;
           return;
         }
 
@@ -1461,13 +1590,12 @@
           return;
         }
 
-        var isEditing = document.body.classList.contains("is-editing");
         var seg6Complete = Boolean(seg6 && seg6.style.opacity === "1" && parseFloat(seg6.style.strokeDashoffset || "999") <= 2);
 
-        if (seg6Complete && !wasSeg6Complete && wallVisible && diveArmed && !diveActive && !isEditing) {
-          wasSeg6Complete = true;
-          startCameraDive();
-          return;
+        if (seg6Complete && !wasSeg6Complete) {
+          seg6ReadyAt = performance.now();
+        } else if (!seg6Complete) {
+          seg6ReadyAt = 0;
         }
 
         wasSeg6Complete = seg6Complete;

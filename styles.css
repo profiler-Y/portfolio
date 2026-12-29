@@ -1686,6 +1686,44 @@ body.is-editing .hero-scroll-bar {
   opacity: 0.4;
 }
 
+/* Header Right Shortcuts (Hero: Board only; Profiling / Wall: Hero + Board) */
+.header-nav-shortcuts {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex: 0 0 auto;
+  pointer-events: auto;
+  transition: opacity 0.28s ease, visibility 0.28s ease;
+}
+
+.header-nav-shortcuts .post-eb-item {
+  position: relative;
+}
+
+.header-nav-shortcuts .post-eb-label {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 50%;
+  transform: translate(-50%, -2px);
+  white-space: nowrap;
+}
+
+.header-nav-shortcuts .post-eb-item:hover .post-eb-label,
+.header-nav-shortcuts .post-eb-item:focus-within .post-eb-label {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.site-header:not(.is-scrolled) .header-home-shortcut {
+  display: none;
+}
+
+body.is-editing .header-nav-shortcuts {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
 /* 5 Interactive, Editable & Falling Folder Tabs (Instrument Serif Regular) */
 .folder-tabs {
   position: absolute;
@@ -2067,16 +2105,20 @@ body.is-editing .tab-performance:hover .tab-label {
   margin: 0 0 28px;
   font-family: var(--font-sans);
   font-weight: 500;
-  font-size: clamp(18px, 1.6vw, 23px);
+  font-size: clamp(20px, 1.85vw, 26px);
   line-height: 1.5;
   letter-spacing: -0.02em;
   color: rgba(239, 238, 237, 0.78);
+  white-space: pre-line;
 }
 
 /* Progressive Text Scramble / Decode Reveal states inside the crystal lens (inspired by typing.mov) */
-.h-intro-copy.is-scrambling .chapters-heading,
-.h-intro-copy.is-scrambling .h-intro-note {
+.h-intro-copy.is-scrambling .chapters-heading {
   white-space: nowrap;
+}
+
+.h-intro-copy.is-scrambling .h-intro-note {
+  white-space: pre;
 }
 
 .scramble-active {
@@ -3263,7 +3305,7 @@ body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-scroll-revealed .wha-
 }
 
 .js-ko-senior {
-  color: #96122c;
+  color: #ff4a5f;
   font-weight: 600;
 }
 
@@ -3384,7 +3426,8 @@ body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-scroll-revealed .wha-
   animation-play-state: paused;
 }
 
-.horizontal-layer.is-active .js-senior-red-orb {
+.horizontal-layer.is-active .js-senior-red-orb,
+.wall-evidence-layer.is-active .js-senior-red-orb {
   animation-play-state: running;
 }
 
@@ -3710,6 +3753,28 @@ body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-scroll-revealed .wha-
   pointer-events: auto;
 }
 
+#horizontal-track {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.horizontal-track .wall-panel {
+  width: 100vw;
+  height: 100vh;
+  height: 100svh;
+  flex: 0 0 auto;
+}
+
+.wall-evidence-layer .senior-slide {
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  flex: 0 0 auto;
+  background-color: var(--bg-studio);
+  overflow: hidden;
+  transition: background-color 0.36s ease;
+}
+
 .wall-panel {
   position: relative;
   width: 100%;
@@ -4025,6 +4090,7 @@ body.is-editing .evidence-hotspots {
   position: absolute;
   border-radius: 3px;
   border: 1px solid transparent;
+  cursor: pointer;
   transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
 }
 
@@ -4357,6 +4423,70 @@ body.is-editing .eb-caption.editable-field:focus {
 
 .perf-profile-title .pp-title-num {
   margin-left: -0.04em;
+}
+
+.chapter-placeholder {
+  min-height: 100vh;
+  min-height: 100svh;
+  border-top: 1px solid rgba(239, 238, 237, 0.14);
+}
+
+html[data-theme="light"] .chapter-placeholder {
+  border-top-color: rgba(23, 22, 22, 0.14);
+}
+
+.future-cards-runway {
+  position: relative;
+  z-index: 25;
+  width: 100%;
+  background-color: var(--bg-studio);
+}
+
+.future-cards-sticky {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  background-color: var(--bg-studio);
+  transition: background-color 0.36s ease;
+}
+
+.future-cards-layer.horizontal-layer {
+  background: var(--bg-studio) !important;
+  transform: translate3d(0, 0, 0);
+  pointer-events: auto;
+}
+
+.future-cards-track {
+  padding: clamp(24px, 3.6svh, 48px) 0;
+}
+
+.self-profiling-slide {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(18px, 2.8svh, 30px);
+  margin-right: clamp(140px, 18vw, 360px);
+}
+
+.self-profiling-slide .self-profiling-grid {
+  margin-right: 0;
+}
+
+.self-profiling-title {
+  margin: 0;
+  padding-right: clamp(48px, 6.5vw, 110px);
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(38px, 4.4vw, 66px);
+  line-height: 0.98;
+  letter-spacing: -0.015em;
+  color: var(--ink-white);
+  text-align: center;
+  white-space: nowrap;
 }
 
 .pp-block {
@@ -5275,10 +5405,129 @@ html[data-theme="light"] body.is-editing .perf-profile .editable-field {
   gap: 8px;
 }
 
-/* Minimal Top-Header Dark / Light Mode Icon Toggle */
-.theme-switch {
+/* Fixed Top-Right Controls: Post-Evidence Board return buttons + Performance (001) theme toggle */
+.top-right-controls {
+  position: fixed;
+  top: clamp(18px, 2.6vh, 32px);
+  right: var(--header-pad-x);
+  z-index: 60;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.post-eb-nav {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(-6px);
+  transition: opacity 0.28s ease, visibility 0.28s ease, transform 0.28s ease;
+}
+
+.post-eb-nav.is-visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.post-eb-nav.is-home-only .post-eb-item-board {
+  display: none;
+}
+
+.editable-field {
+  white-space: pre-line;
+}
+
+.wall-en-line.editable-field {
+  white-space: pre;
+}
+
+.post-eb-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.post-eb-btn {
   position: relative;
   display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(20, 20, 20, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: rgba(239, 238, 237, 0.84);
+  cursor: pointer;
+  pointer-events: auto;
+  transition: background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease, transform 0.22s ease;
+}
+
+.post-eb-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.45);
+  color: #ffffff;
+  transform: scale(1.06);
+}
+
+.post-eb-btn:active {
+  transform: scale(0.94);
+}
+
+.post-eb-btn:focus-visible {
+  outline: 1.5px solid rgba(242, 241, 239, 0.72);
+  outline-offset: 2px;
+}
+
+.post-eb-label {
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: rgba(239, 238, 237, 0.78);
+  opacity: 0;
+  transform: translateY(-2px);
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.post-eb-item:hover .post-eb-label,
+.post-eb-item:focus-within .post-eb-label {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+html[data-theme="light"] .post-eb-btn {
+  border-color: rgba(23, 22, 22, 0.2);
+  background: rgba(255, 255, 255, 0.78);
+  color: rgba(23, 22, 22, 0.84);
+}
+
+html[data-theme="light"] .post-eb-btn:hover {
+  background: rgba(23, 22, 22, 0.08);
+  border-color: rgba(23, 22, 22, 0.45);
+  color: #000000;
+}
+
+html[data-theme="light"] .post-eb-label {
+  color: rgba(23, 22, 22, 0.78);
+}
+
+/* Minimal Top-Right Dark / Light Mode Icon Toggle (Performance 001 only) */
+.theme-switch {
+  position: relative;
+  display: none;
   align-items: center;
   justify-content: center;
   flex: 0 0 auto;
@@ -5290,8 +5539,13 @@ html[data-theme="light"] body.is-editing .perf-profile .editable-field {
   background: #e8e8e8;
   color: #000000;
   cursor: pointer;
-  pointer-events: auto;
+  pointer-events: none;
   transition: background-color 0.24s ease, color 0.24s ease, transform 0.24s ease;
+}
+
+.theme-switch.is-visible {
+  display: inline-flex;
+  pointer-events: auto;
 }
 
 .theme-switch:hover {
@@ -5473,6 +5727,10 @@ body.is-editing .editable-field:focus {
   /* Keep normal pointer over utility buttons so toggling stays effortless */
   body.is-magnifier-cursor .editor-dock,
   body.is-magnifier-cursor .editor-dock *,
+  body.is-magnifier-cursor .header-nav-shortcuts,
+  body.is-magnifier-cursor .header-nav-shortcuts *,
+  body.is-magnifier-cursor .post-eb-nav,
+  body.is-magnifier-cursor .post-eb-nav *,
   body.is-magnifier-cursor .theme-switch,
   body.is-magnifier-cursor .theme-switch * {
     cursor: pointer !important;
