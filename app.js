@@ -178,8 +178,6 @@
   const hScrollHint = document.getElementById("h-scroll-hint");
   const winaidFloorTypo = document.querySelector(".winaid-floor-typo");
   const profilingRaysSvg = document.getElementById("profiling-rays-svg");
-  const horizontalHud = document.getElementById("horizontal-hud");
-  const hHudFill = document.getElementById("h-hud-fill");
   const wallEvidenceLayer = document.getElementById("wall-evidence-layer");
   const wallSlide = document.getElementById("wall-slide");
   const wallKoLines = Array.from(document.querySelectorAll(".wall-ko-line"));
@@ -640,12 +638,16 @@
     if (!perf001El) return;
     const vh = window.innerHeight || 800;
     const perfRect = perf001El.getBoundingClientRect();
+    const isInPerfProfile = perfRect.top <= vh * 0.45 && perfRect.bottom >= vh * 0.35;
     const inPostEb = !isEditing && perfRect.top <= vh * 0.45;
     const inJuniorSenior = !isEditing && !inPostEb && panProg >= 0.40 && panProg < 0.85 && !stickyStage.classList.contains("is-eb-diving");
     const inEvidenceBoard = !isEditing && !inPostEb && panProg >= 0.85 && !stickyStage.classList.contains("is-eb-diving");
     if (btnThemeToggle) {
-      const inPerfZone = !isEditing && perfRect.top <= vh * 0.45 && perfRect.bottom >= vh * 0.35;
+      const inPerfZone = !isEditing && isInPerfProfile;
       btnThemeToggle.classList.toggle("is-visible", inPerfZone);
+    }
+    if (!isInPerfProfile && currentTheme !== "dark") {
+      applyTheme("dark", false);
     }
     if (postEbNav) {
       postEbNav.classList.toggle("is-visible", inPostEb || inJuniorSenior || inEvidenceBoard);
@@ -2455,13 +2457,6 @@
     });
   }
 
-  if (horizontalHud) {
-    horizontalHud.addEventListener("click", () => {
-      if (isEditing || !horizontalHud.classList.contains("is-vertical-right")) return;
-      handleVerticalStepTrigger("down");
-    });
-  }
-
   function stepSelectedOrbitCard(dir) {
     if (cardOrbitState.selectedIdx < 0 || !packMetrics.cards.length) return;
     const total = packMetrics.cards.length;
@@ -3936,11 +3931,6 @@
 
     // Show right-center vertical Scroll bar across horizontal-scroll sections, Junior -> Senior, and Evidence Board once strings finish
     const inHoriz1 = hOffset > 40 && dProg < 0.03;
-    const wallPxNow = getWallCenterPx();
-    const inWallSlide =
-      inHoriz1 &&
-      ((wallPxNow > verticalDist + 60 && currentScrollPx >= wallPxNow - vw * 0.35) ||
-        (horizontalDist > 0 && hOffset >= horizontalDist * 0.88));
     const inJuniorSeniorReady = panProg >= 0.42 && panProg <= 0.62 && zoomProg < 0.05;
     const inEvidenceReady =
       panProg >= 0.98 &&
@@ -4046,16 +4036,6 @@
         line.classList.toggle("is-floating", shouldFloat);
         line.style.transform = "";
       });
-    }
-
-    // Bottom horizontal progress bar visible during Horizontal #1 (fades out cleanly on Wall)
-    const hProg = horizontalDist > 0 ? clamp01(hOffset / horizontalDist) : 0;
-    if (horizontalHud) {
-      horizontalHud.classList.toggle("is-visible", inHoriz1 && !inWallSlide);
-      horizontalHud.classList.remove("is-vertical-right");
-    }
-    if (hHudFill) {
-      hHudFill.style.width = `${(hProg * 100).toFixed(2)}%`;
     }
 
     // Activate Frameless Optical Convex Lens from cards onward, disabling smoothly inside #performance dashboard (zero reflow!)

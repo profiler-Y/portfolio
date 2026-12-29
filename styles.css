@@ -2054,7 +2054,7 @@ body.is-editing .tab-performance:hover .tab-label {
 
 .h-intro-slide {
   position: relative;
-  width: clamp(260px, 27vw, 390px);
+  width: clamp(280px, 29vw, 430px);
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -2105,8 +2105,8 @@ body.is-editing .tab-performance:hover .tab-label {
   margin: 0 0 28px;
   font-family: var(--font-sans);
   font-weight: 500;
-  font-size: clamp(20px, 1.85vw, 26px);
-  line-height: 1.5;
+  font-size: clamp(24px, 2.3vw, 32px);
+  line-height: 1.46;
   letter-spacing: -0.02em;
   color: rgba(239, 238, 237, 0.78);
   white-space: pre-line;
