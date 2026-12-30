@@ -56,7 +56,9 @@
   if (content.chaptersIntro && DEFAULT_CONTENT.chaptersIntro && typeof content.chaptersIntro.noteKo === "string") {
     if (
       content.chaptersIntro.noteKo.includes("일하는 마음을 프로파일링") ||
-      (content.chaptersIntro.noteKo.includes("일하는 이유와 책임에 대해") && !content.chaptersIntro.noteKo.includes("\n"))
+      (content.chaptersIntro.noteKo.includes("일하는 이유와 책임에 대해") && !content.chaptersIntro.noteKo.includes("\n")) ||
+      content.chaptersIntro.noteKo.includes("프로파일러란?") ||
+      (content.chaptersIntro.noteKo.includes("프로수집러의") && !content.chaptersIntro.noteKo.includes("김지연"))
     ) {
       content.chaptersIntro.noteKo = DEFAULT_CONTENT.chaptersIntro.noteKo;
     }
@@ -3316,19 +3318,19 @@
     const lineEls = introHeading.querySelectorAll(".editable-field");
     profilingGeoCache.rayOffsets = profilingRays
       ? profilingRays.rays.map(({ spec }) => {
-          const lineEl = lineEls[spec.lineIdx] || null;
-          const gRect = getGlyphRect(lineEl, spec.matcher, spec.charOffset);
-          if (gRect) {
-            return {
-              relX: (gRect.left + gRect.width * spec.fx) - headRect.left,
-              relY: (gRect.top + gRect.height * spec.fy) - headRect.top
-            };
-          }
+        const lineEl = lineEls[spec.lineIdx] || null;
+        const gRect = getGlyphRect(lineEl, spec.matcher, spec.charOffset);
+        if (gRect) {
           return {
-            relX: headRect.width * spec.fbX,
-            relY: headRect.height * spec.fbY
+            relX: (gRect.left + gRect.width * spec.fx) - headRect.left,
+            relY: (gRect.top + gRect.height * spec.fy) - headRect.top
           };
-        })
+        }
+        return {
+          relX: headRect.width * spec.fbX,
+          relY: headRect.height * spec.fbY
+        };
+      })
       : [];
     profilingGeoCache.valid = true;
     return true;
@@ -3578,9 +3580,13 @@
 
     el.textContent = "";
     if (lockedStr) {
-      if (isSerif && lockedStr.includes("fi")) {
+      if (isSerif && (lockedStr.includes("fi") || lockedStr.includes("©"))) {
         const frag = document.createElement("span");
         renderWithFiLigature(frag, lockedStr);
+        while (frag.firstChild) el.appendChild(frag.firstChild);
+      } else if (!isSerif && lockedStr.includes("©")) {
+        const frag = document.createElement("span");
+        renderWithInlineCopy(frag, lockedStr);
         while (frag.firstChild) el.appendChild(frag.firstChild);
       } else {
         el.appendChild(document.createTextNode(lockedStr));
@@ -3610,7 +3616,7 @@
       if (item.isSerif) {
         renderWithFiLigature(item.el, item.text);
       } else {
-        item.el.textContent = item.text;
+        renderWithInlineCopy(item.el, item.text);
       }
       item.el.style.opacity = "";
     });
@@ -4979,6 +4985,7 @@
     const WORDS = [
       "",
       "fessional",
+      "motion",
       "file",
       "ject",
       "active",
@@ -4989,7 +4996,6 @@
       "cess",
       "ven",
       "mise",
-      "motion",
       ""
     ];
     const STEP_MS = [320, 280, 250, 230, 220, 210, 210, 210, 220, 230, 260, 320, 520];

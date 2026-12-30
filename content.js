@@ -56,7 +56,7 @@ window.PORTFOLIO_CONTENT = {
   "chaptersIntro": {
     "headingLine1": "Profiler©",
     "headingLine2": "-",
-    "noteKo": "프로파일러©란?\n\n프로수집러의 \n포트폴리오 브랜딩입니다."
+    "noteKo": "프로파일러©란?\n\n프로파일러가 되고 싶은\n프로수집러 : 김지연의\n포트폴리오 브랜딩입니다."
   },
   "selfProfiling": [
     {

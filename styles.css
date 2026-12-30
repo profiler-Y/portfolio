@@ -4858,12 +4858,20 @@ html[data-theme="light"] .proposal-open-cue {
 .inline-copy {
   font-family: var(--font-sans);
   font-weight: 400;
-  font-size: 0.56em;
+  font-size: 0.42em;
   line-height: 1;
-  margin: 0 0.06em 0 0.04em;
+  margin: 0 0.05em 0 0.03em;
   display: inline-block;
-  transform: translateY(-0.32em);
+  transform: translateY(-0.42em);
   opacity: 0.9;
+}
+
+.h-intro-note .inline-copy {
+  font-size: 0.36em;
+  font-weight: 400;
+  margin: 0 0.08em 0 0.03em;
+  transform: translateY(-0.52em);
+  opacity: 0.88;
 }
 
 .ending-final-meta {
