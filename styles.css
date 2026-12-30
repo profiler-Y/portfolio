@@ -128,6 +128,14 @@ button {
   font-size: clamp(13px, 1.38vw, 18px);
 }
 
+body:not(.is-editing) .header-left {
+  cursor: pointer;
+}
+
+body:not(.is-editing) .header-left:hover {
+  opacity: 0.76;
+}
+
 .header-left .header-strong {
   font-weight: 600;
   letter-spacing: -0.02em;
@@ -4454,7 +4462,7 @@ html[data-theme="light"] .chapter-placeholder {
   border-top-color: rgba(23, 22, 22, 0.14);
 }
 
-/* Proposal 2027 (002) Side Projects Grid */
+/* Proposal 2027 (002) Side Projects — 3D Folder Cards */
 #proactive.perf-profile {
   display: flex;
   flex-direction: column;
@@ -4464,65 +4472,150 @@ html[data-theme="light"] .chapter-placeholder {
 }
 
 #proactive .perf-profile-title {
-  font-size: clamp(56px, min(9.2vw, 13vh), 156px);
+  font-size: clamp(48px, min(7.8vw, 10.5vh), 124px);
   line-height: 0.96;
-  margin-bottom: clamp(16px, 2.6vh, 30px);
+  margin-bottom: clamp(12px, 2vh, 22px);
 }
 
 .proposal-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(20px, 2.6vw, 40px);
+  gap: clamp(28px, 4vw, 64px);
+  justify-items: center;
   border-top: 1px solid rgba(239, 238, 237, 0.24);
-  padding-top: clamp(18px, 2.8vh, 34px);
+  padding-top: clamp(22px, 3.2vh, 40px);
 }
 
-.proposal-card-box {
+.proposal-card {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  text-align: center;
-  height: clamp(175px, 27svh, 280px);
-  padding: clamp(18px, 2.4vh, 32px) clamp(20px, 2.4vw, 36px);
-  border: 1px solid rgba(239, 238, 237, 0.32);
-  background-color: transparent;
+  width: 100%;
+  max-width: clamp(320px, 38vw, 520px);
 }
 
-.proposal-card-num,
-.proposal-card-label {
-  display: block;
+.proposal-folder-card {
+  width: 100%;
+  max-width: clamp(300px, 34vw, 480px);
+  height: clamp(260px, 38svh, 355px);
+  --orbit-r: clamp(185px, 20.5vw, 285px);
+}
+
+.proposal-folder-card .wha-folder-plane {
+  padding: clamp(44px, 6.2svh, 66px) clamp(24px, 2.6vw, 40px) clamp(22px, 2.8svh, 34px);
+  justify-content: flex-start;
+}
+
+.proposal-folder-card .wha-folder-plane::after {
+  opacity: 0.92;
+  transform: scale(1.04);
+}
+
+.proposal-folder-card .wha-folder-3d-shell {
+  filter: drop-shadow(0 18px 40px rgba(180, 18, 36, 0.34));
+}
+
+body:not(.is-editing) .proposal-folder-card:hover .wha-folder-plane::after,
+body:not(.is-editing) .proposal-folder-card:focus-visible .wha-folder-plane::after {
+  opacity: 1;
+  transform: scale(1.1);
+}
+
+body:not(.is-editing) .proposal-folder-card:hover .wha-folder-3d-shell,
+body:not(.is-editing) .proposal-folder-card:focus-visible .wha-folder-3d-shell {
+  filter: drop-shadow(0 22px 46px rgba(210, 22, 46, 0.48));
+}
+
+.proposal-folder-title {
+  position: relative;
+  z-index: 2;
+  margin: 0 0 clamp(10px, 1.4svh, 18px);
   font-family: var(--font-serif);
   font-weight: 400;
-  font-size: clamp(24px, min(2.4vw, 3.6vh), 38px);
-  line-height: 1.12;
-  letter-spacing: -0.02em;
-  color: rgba(239, 238, 237, 0.62);
+  font-size: clamp(26px, 2.3vw, 36px);
+  line-height: 1.05;
+  letter-spacing: -0.015em;
+  color: rgba(239, 238, 237, 0.86);
+  white-space: nowrap;
 }
 
-.proposal-card-agent {
-  margin: clamp(14px, 2.2vh, 28px) 0 0;
-  font-family: var(--font-sans);
+.proposal-folder-num {
+  position: relative;
+  z-index: 2;
+  display: block;
+  margin: 0 0 clamp(16px, 2.2svh, 26px);
+  font-family: var(--font-serif);
   font-weight: 400;
-  font-size: clamp(12px, 1.02vw, 15px);
-  line-height: 1.4;
-  letter-spacing: -0.01em;
-  color: rgba(239, 238, 237, 0.48);
+  font-size: clamp(23px, 2.0vw, 31px);
+  line-height: 1;
+  letter-spacing: 0.01em;
+  color: var(--ink-white);
 }
 
-.proposal-card-meta {
-  margin-top: clamp(12px, 1.8vh, 20px);
-}
-
-.proposal-card-title {
-  margin: 0 0 clamp(6px, 0.9vh, 10px);
+.proposal-folder-ko {
+  position: relative;
+  z-index: 2;
+  margin: 0 0 clamp(14px, 2.0svh, 22px);
   font-family: var(--font-sans);
   font-weight: 500;
-  font-size: clamp(15px, 1.3vw, 20px);
-  line-height: 1.4;
+  font-size: clamp(13px, 1.05vw, 16px);
+  line-height: 1.54;
   letter-spacing: -0.02em;
   color: var(--ink-white);
   word-break: keep-all;
+}
+
+.proposal-folder-en {
+  position: relative;
+  z-index: 2;
+  margin: 0;
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: clamp(11.5px, 0.9vw, 13.5px);
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+  color: rgba(188, 168, 169, 0.56);
+}
+
+/* Always-on 3D Coming Soon Orbit Ring matching Work-Profiling */
+.proposal-folder-card .wha-orbit-char {
+  opacity: 1;
+  transform: translate(-50%, -50%) rotateY(calc(var(--i) * var(--orbit-step, 6.4286deg))) translateZ(var(--orbit-r, 240px));
+}
+
+body:not(.is-editing) .proposal-folder-card.is-in-view .wha-orbit-spinner,
+body:not(.is-editing) .proposal-folder-card:hover .wha-orbit-spinner,
+body:not(.is-editing) .proposal-folder-card:focus-visible .wha-orbit-spinner {
+  animation-play-state: running;
+}
+
+.proposal-open-cue {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: clamp(11.5px, 0.9vw, 13px);
+  letter-spacing: -0.01em;
+  color: rgba(239, 238, 237, 0.62);
+  cursor: pointer;
+  transition: color 0.25s ease, transform 0.25s ease;
+}
+
+.proposal-open-cue:hover,
+.proposal-card:has(#proposal-card-002:hover) .proposal-open-cue,
+.proposal-card:has(#proposal-card-002:focus-visible) .proposal-open-cue {
+  color: #e6243a;
+  transform: translateX(4px);
+}
+
+.proposal-card-meta {
+  margin-top: clamp(14px, 2vh, 22px);
+  width: 100%;
 }
 
 .proposal-card-list {
@@ -4556,27 +4649,34 @@ html[data-theme="light"] .proposal-grid {
   border-top-color: rgba(23, 22, 22, 0.18);
 }
 
-html[data-theme="light"] .proposal-card-box {
-  border-color: rgba(23, 22, 22, 0.24);
+html[data-theme="light"] .proposal-folder-title,
+html[data-theme="light"] .proposal-folder-num,
+html[data-theme="light"] .proposal-folder-ko {
+  color: #171616;
 }
 
-html[data-theme="light"] .proposal-card-num,
-html[data-theme="light"] .proposal-card-label {
-  color: rgba(23, 22, 22, 0.58);
-}
-
-html[data-theme="light"] .proposal-card-agent {
-  color: rgba(23, 22, 22, 0.46);
+html[data-theme="light"] .proposal-folder-en {
+  color: rgba(23, 22, 22, 0.56);
 }
 
 html[data-theme="light"] .proposal-card-list li {
   color: rgba(23, 22, 22, 0.76);
 }
 
+html[data-theme="light"] .proposal-open-cue {
+  color: rgba(23, 22, 22, 0.6);
+}
+
 @media (max-width: 768px) {
   .proposal-grid {
     grid-template-columns: 1fr;
-    gap: 32px;
+    gap: 40px;
+  }
+
+  .proposal-folder-card {
+    max-width: 320px;
+    height: 280px;
+    --orbit-r: 176px;
   }
 }
 
@@ -4587,40 +4687,27 @@ html[data-theme="light"] .proposal-card-list li {
   position: relative;
   z-index: 25;
   width: 100%;
-  min-height: 100vh;
-  min-height: 100svh;
+  height: 100vh;
+  height: 100svh;
   background-color: var(--bg-studio);
   color: var(--ink-white);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: var(--header-pad-y) var(--header-pad-x);
+  padding: 0 var(--header-pad-x);
   border-top: 1px solid rgba(239, 238, 237, 0.14);
 }
 
 .ending-lockup {
   display: inline-flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: center;
-  font-size: clamp(22px, 5.8vw, 108px);
+  font-size: clamp(34px, 7.6vw, 124px);
   line-height: 1.15;
   letter-spacing: -0.025em;
   color: var(--ink-white);
   user-select: none;
   white-space: nowrap;
-}
-
-.ending-word-group {
-  display: inline-flex;
-  flex-direction: column;
-}
-
-.ending-word-left {
-  align-items: flex-start;
-}
-
-.ending-word-right {
-  align-items: flex-end;
 }
 
 .ending-serif {
@@ -4644,18 +4731,51 @@ html[data-theme="light"] .proposal-card-list li {
   transform: translateY(-0.52em);
 }
 
-.ending-ko {
-  margin-top: clamp(6px, 0.8vh, 12px);
+.ending-final-meta {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding: 0 clamp(8px, 1vw, 16px) 0.16em 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.ending-section.is-final .ending-final-meta {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.ending-final-line {
+  display: block;
+  min-height: 1.55em;
   font-family: var(--font-sans);
   font-weight: 500;
   font-size: clamp(11px, 1.05vw, 15px);
-  line-height: 1.3;
-  letter-spacing: -0.01em;
-  color: rgba(239, 238, 237, 0.82);
+  line-height: 1.55;
+  letter-spacing: -0.015em;
+  color: var(--ink-white);
+  text-align: right;
+  white-space: nowrap;
 }
 
-.ending-word-right .ending-ko {
-  padding-right: clamp(12px, 1.5vw, 26px);
+.ending-final-line.is-typing::after {
+  content: "";
+  display: inline-block;
+  width: 1px;
+  height: 0.92em;
+  margin-left: 2px;
+  vertical-align: -0.1em;
+  background-color: currentColor;
+  animation: endingCursorBlink 0.65s step-end infinite;
+}
+
+@keyframes endingCursorBlink {
+  0%, 50% { opacity: 1; }
+  50.01%, 100% { opacity: 0; }
 }
 
 .ending-paren-group {
@@ -4709,6 +4829,10 @@ html[data-theme="light"] .proposal-card-list li {
   background-color: var(--bg-studio);
 }
 
+.future-cards-runway.is-collapsed {
+  display: none;
+}
+
 .future-cards-sticky {
   position: sticky;
   top: 0;
@@ -4717,7 +4841,57 @@ html[data-theme="light"] .proposal-card-list li {
   height: 100svh;
   overflow: hidden;
   background-color: var(--bg-studio);
-  transition: background-color 0.36s ease;
+  transition: background-color 0.36s ease, opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.future-cards-runway.is-opening .future-cards-sticky {
+  opacity: 0;
+  transform: scale(0.975);
+}
+
+.future-cards-runway.is-opening.is-revealed .future-cards-sticky {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.wha-close-btn {
+  position: absolute;
+  top: clamp(20px, 3vh, 32px);
+  left: var(--header-pad-x);
+  z-index: 30;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(239, 238, 237, 0.24);
+  background: rgba(18, 18, 20, 0.68);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  color: var(--ink-white);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+}
+
+.wha-close-btn svg {
+  width: 14px;
+  height: 14px;
+  display: block;
+}
+
+.wha-close-btn:hover {
+  background: rgba(36, 36, 40, 0.88);
+  border-color: rgba(239, 238, 237, 0.55);
+  transform: translateY(-1px);
+}
+
+html[data-theme="light"] .wha-close-btn {
+  border-color: rgba(23, 22, 22, 0.22);
+  background: rgba(245, 244, 242, 0.78);
+  color: #171616;
 }
 
 .future-cards-layer.horizontal-layer {

@@ -167,6 +167,8 @@
   const horizontalLayer = document.getElementById("horizontal-layer");
   const horizontalTrack = document.getElementById("horizontal-track");
   const futureCardsRunway = document.getElementById("future-cards-runway");
+  let whaUnlocked = false;
+  let closeWhyHowArchiveFn = null;
   const futureCardsLayer = document.getElementById("future-cards-layer");
   const futureCardsTrack = document.getElementById("future-cards-track");
   const futureCardsCue = document.getElementById("future-cards-cue");
@@ -646,8 +648,8 @@
     const endingPageEl = document.getElementById("ending-page");
     const isIn003 = Boolean(role003El && role003El.getBoundingClientRect().top <= vh * 0.45 && role003El.getBoundingClientRect().bottom >= vh * 0.35);
     const isIn004 = Boolean(future004El && future004El.getBoundingClientRect().top <= vh * 0.45 && future004El.getBoundingClientRect().bottom >= vh * 0.35);
+    const isInThemeToggleZone = isInPerfProfile || isIn003 || isIn004;
     const isInEnding = Boolean(endingPageEl && endingPageEl.getBoundingClientRect().top <= vh * 0.48);
-    const isInLightAutoZone = isIn003 || isIn004;
     const inPostEb = !isEditing && perfRect.top <= vh * 0.45;
     const inJuniorSenior = !isEditing && !inPostEb && panProg >= 0.40 && panProg < 0.85 && !stickyStage.classList.contains("is-eb-diving");
     const inEvidenceBoard = !isEditing && !inPostEb && panProg >= 0.85 && !stickyStage.classList.contains("is-eb-diving");
@@ -656,16 +658,14 @@
       siteHeader.classList.remove("is-cards-minimal");
     }
     if (btnThemeToggle) {
-      const showToggle = !isEditing && (isInPerfProfile || isInLightAutoZone);
+      const showToggle = !isEditing && isInThemeToggleZone;
       btnThemeToggle.classList.toggle("is-visible", showToggle);
     }
-    const themeZone = isInPerfProfile ? "perf" : (isInLightAutoZone ? "light-auto" : "dark");
+    const themeZone = isInThemeToggleZone ? "manual" : "dark";
     if (themeZone !== lastThemeZone) {
       lastThemeZone = themeZone;
-      if (themeZone === "light-auto") {
-        if (currentTheme !== "light") applyTheme("light", false);
-      } else if (themeZone === "dark") {
-        if (currentTheme !== "dark") applyTheme("dark", false);
+      if (themeZone === "dark" && currentTheme !== "dark") {
+        applyTheme("dark", false);
       }
     }
     if (postEbNav) {
@@ -682,13 +682,27 @@
     });
   }
 
+  function goHomeHero() {
+    if (isEditing) return;
+    cancelOneScrollDrop();
+    window.scrollTo({ top: 0, behavior: "instant" });
+    targetScrollPx = 0;
+    currentScrollPx = 0;
+    updateVisuals(0);
+  }
+
   if (btnReturnHero) {
-    btnReturnHero.addEventListener("click", () => {
-      cancelOneScrollDrop();
-      window.scrollTo({ top: 0, behavior: "instant" });
-      targetScrollPx = 0;
-      currentScrollPx = 0;
-      updateVisuals(0);
+    btnReturnHero.addEventListener("click", goHomeHero);
+  }
+
+  const headerHomeLink = document.getElementById("header-home-link");
+  if (headerHomeLink) {
+    headerHomeLink.addEventListener("click", goHomeHero);
+    headerHomeLink.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        goHomeHero();
+      }
     });
   }
 
@@ -4108,6 +4122,7 @@
 
   function updateFutureCardsStage() {
     if (!futureCardsRunway || !futureCardsLayer || !packMetrics.ready) return;
+    if (!whaUnlocked || futureCardsRunway.classList.contains("is-collapsed")) return;
     const vw = window.innerWidth || 1280;
     const vh = window.innerHeight || 800;
     const fRect = futureCardsRunway.getBoundingClientRect();
@@ -4580,6 +4595,7 @@
 
   function handleFutureCardsStep(dir) {
     if (!futureCardsRunway || !packMetrics.ready) return false;
+    if (!whaUnlocked || futureCardsRunway.classList.contains("is-collapsed")) return false;
     const prevEl = document.getElementById("proactive");
     const nextEl = document.getElementById("role-expansion");
     const y = window.scrollY;
@@ -4592,10 +4608,6 @@
     const fScroll = y - fTop;
 
     if (dir === "down") {
-      if (y >= prevTop - 60 && y < fTop - 28) {
-        triggerFutureCardsScroll("future-wha-start", fTop, 680);
-        return true;
-      }
       if (fScroll >= -28 && fScroll < legDist - 28) {
         triggerFutureCardsScroll("future-to-self-profiling", selfProfilingY, 1250);
         return true;
@@ -4605,14 +4617,10 @@
         return true;
       }
       if (y >= whaEndY - 36 && y < nextTop - 28) {
-        triggerFutureCardsScroll("future-to-next", nextTop, 720);
+        if (closeWhyHowArchiveFn) closeWhyHowArchiveFn();
         return true;
       }
     } else if (dir === "up") {
-      if (y > whaEndY + 36 && y <= nextTop + 56) {
-        triggerFutureCardsScroll("back-to-future-wha-end", whaEndY, 720);
-        return true;
-      }
       if (fScroll > legDist + 36 && fScroll <= legDist * 2 + 48) {
         triggerFutureCardsScroll("back-to-future-self-profiling", selfProfilingY, 1250);
         return true;
@@ -4622,7 +4630,7 @@
         return true;
       }
       if (y >= fTop - 48 && y <= fTop + 36) {
-        triggerFutureCardsScroll("back-to-prev-chapter", prevTop, 680);
+        if (closeWhyHowArchiveFn) closeWhyHowArchiveFn();
         return true;
       }
     }
@@ -4927,7 +4935,15 @@
     const endingSection = document.getElementById("ending-page");
     const slotViewport = document.getElementById("ending-slot-viewport");
     const slotReel = document.getElementById("ending-slot-reel");
+    const finalMeta = document.getElementById("ending-final-meta");
+    const finalLineEls = finalMeta ? Array.from(finalMeta.querySelectorAll(".ending-final-line")) : [];
     if (!endingSection || !slotViewport || !slotReel) return;
+
+    const FINAL_LINES = [
+      { text: "프로 수집가", charMs: 85 },
+      { text: ": 김지연", charMs: 85 },
+      { text: "paper.jiyeon@lghnh.com", charMs: 45 }
+    ];
 
     const WORDS = [
       "fessional",
@@ -4942,13 +4958,13 @@
       "ven",
       "mise",
       "motion",
-      "Jiyeon Kim's portfolio"
+      ""
     ];
     const STEP_MS = [280, 250, 230, 220, 210, 210, 210, 220, 230, 260, 320, 520];
     const HOLD_AFTER_MS = [260, 230, 210, 200, 190, 190, 190, 200, 210, 260, 340];
     const HOLD_START_MS = 650;
 
-    // Build reel in reverse order (index 9 "thank you" at top -> index 0 "fessional" at bottom)
+    // Build reel in reverse order (index 12 "" at top -> index 0 "fessional" at bottom)
     // so advancing stepIdx moves the reel downward like a slot machine.
     const wordTextEls = new Array(WORDS.length);
     for (let i = WORDS.length - 1; i >= 0; i--) {
@@ -4965,13 +4981,75 @@
     let wordWidths = new Array(WORDS.length).fill(0);
     let currentStep = 0;
     let slotTimer = null;
+    let finalTypingTimer = null;
     let hasPlayedInView = false;
 
+    function clearFinalTypingTimer() {
+      if (finalTypingTimer !== null) {
+        clearTimeout(finalTypingTimer);
+        finalTypingTimer = null;
+      }
+    }
+
+    function resetFinalTyping() {
+      clearFinalTypingTimer();
+      finalLineEls.forEach((el) => {
+        el.classList.remove("is-typing");
+        el.textContent = "";
+      });
+    }
+
+    function startFinalTyping() {
+      if (!finalLineEls.length) return;
+      clearFinalTypingTimer();
+      if (reducedMotion) {
+        finalLineEls.forEach((el, idx) => {
+          el.classList.remove("is-typing");
+          el.textContent = FINAL_LINES[idx] ? FINAL_LINES[idx].text : "";
+        });
+        return;
+      }
+      finalLineEls.forEach((el) => {
+        el.classList.remove("is-typing");
+        el.textContent = "";
+      });
+
+      let lineIdx = 0;
+      let charPos = 0;
+      const typeStep = () => {
+        if (lineIdx >= FINAL_LINES.length || !finalLineEls[lineIdx]) {
+          const lastEl = finalLineEls[finalLineEls.length - 1];
+          finalTypingTimer = setTimeout(() => {
+            if (lastEl) lastEl.classList.remove("is-typing");
+            finalTypingTimer = null;
+          }, 550);
+          return;
+        }
+        const el = finalLineEls[lineIdx];
+        const cfg = FINAL_LINES[lineIdx];
+        finalLineEls.forEach((node, i) => node.classList.toggle("is-typing", i === lineIdx));
+        charPos += 1;
+        el.textContent = cfg.text.slice(0, charPos);
+        if (charPos < cfg.text.length) {
+          finalTypingTimer = setTimeout(typeStep, cfg.charMs);
+        } else {
+          lineIdx += 1;
+          charPos = 0;
+          finalTypingTimer = setTimeout(typeStep, lineIdx < FINAL_LINES.length ? 140 : 0);
+        }
+      };
+
+      finalTypingTimer = setTimeout(typeStep, 320);
+    }
+
     function measureWords() {
-      for (let i = 0; i < WORDS.length; i++) {
+      const vw = window.innerWidth || 1280;
+      for (let i = 0; i < WORDS.length - 1; i++) {
         const rect = wordTextEls[i].getBoundingClientRect();
         wordWidths[i] = Math.ceil(rect.width) + 2;
       }
+      // Final wide blank slot accommodating the 3 right-aligned lines with generous left breathing room
+      wordWidths[WORDS.length - 1] = Math.max(210, Math.min(420, Math.round(vw * 0.27)));
       if (wordWidths[currentStep] > 0) {
         slotViewport.style.width = `${wordWidths[currentStep]}px`;
       }
@@ -4987,6 +5065,15 @@
         slotViewport.style.width = `${wordWidths[idx]}px`;
       }
       slotReel.style.transform = `translate3d(0, calc(-${reelIndex} * 1.15em), 0)`;
+      const isFinal = idx === WORDS.length - 1;
+      endingSection.classList.toggle("is-final", isFinal);
+      if (isFinal) {
+        if (durationMs > 0 || reducedMotion) {
+          startFinalTyping();
+        }
+      } else {
+        resetFinalTyping();
+      }
     }
 
     function clearSlotTimer() {
@@ -4998,6 +5085,7 @@
 
     function resetSlot() {
       clearSlotTimer();
+      resetFinalTyping();
       hasPlayedInView = false;
       applyStep(0, 0, "linear");
     }
@@ -5066,10 +5154,131 @@
     }
   })();
 
+  function initProposalCards() {
+    const cards = Array.from(document.querySelectorAll(".proposal-folder-card"));
+    const proactiveEl = document.getElementById("proactive");
+    cards.forEach((card) => {
+      const orbitText = card.dataset.orbitText || "";
+      if (orbitText) {
+        const orbitStep = (360 / orbitText.length).toFixed(4);
+        const ring = document.createElement("div");
+        ring.className = "wha-orbit-ring";
+        ring.style.setProperty("--orbit-step", `${orbitStep}deg`);
+        ring.setAttribute("aria-hidden", "true");
+        const spinner = document.createElement("div");
+        spinner.className = "wha-orbit-spinner";
+        spinner.innerHTML = Array.from(orbitText)
+          .map((ch, ci) => `<span class="wha-orbit-char" style="--i: ${ci};">${ch === " " ? "&nbsp;" : ch}</span>`)
+          .join("");
+        ring.appendChild(spinner);
+        // Append directly inside .proposal-folder-card so preserve-3d interleaves behind/in-front of folder plane
+        card.appendChild(ring);
+      }
+      if (card.id === "proposal-card-001") {
+        card.addEventListener("click", () => {
+          if (isEditing) return;
+          if (window.matchMedia("(hover: none)").matches) {
+            card.classList.toggle("is-touched");
+          }
+        });
+      }
+    });
+
+    if (proactiveEl && "IntersectionObserver" in window) {
+      const proposalObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            cards.forEach((c) => c.classList.toggle("is-in-view", entry.isIntersecting));
+          });
+        },
+        { threshold: 0.1 }
+      );
+      proposalObserver.observe(proactiveEl);
+    } else {
+      cards.forEach((c) => c.classList.add("is-in-view"));
+    }
+
+    const card002 = document.getElementById("proposal-card-002");
+    const openCue002 = document.getElementById("proposal-open-cue-002");
+    const closeWhaBtn = document.getElementById("wha-close-btn");
+
+    const openWhyHowArchive = () => {
+      if (isEditing || !futureCardsRunway || !card002) return;
+      if (!whaUnlocked) {
+        whaUnlocked = true;
+        futureCardsRunway.classList.remove("is-collapsed");
+        futureCardsRunway.classList.add("is-opening");
+        futureCardsRunway.classList.remove("is-revealed");
+        card002.setAttribute("aria-expanded", "true");
+        updateRunwayLayout();
+        updateFutureCardsStage();
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            futureCardsRunway.classList.add("is-revealed");
+          });
+        });
+      }
+      const fTop = Math.round(futureCardsRunway.getBoundingClientRect().top + window.scrollY);
+      triggerFutureCardsScroll("future-wha-start", fTop, 680);
+    };
+
+    let whaClosing = false;
+    const closeWhyHowArchive = () => {
+      if (!whaUnlocked || whaClosing || !futureCardsRunway || !card002) return;
+      whaClosing = true;
+      const targetY = proactiveEl
+        ? Math.round(proactiveEl.getBoundingClientRect().top + window.scrollY)
+        : 0;
+      futureCardsRunway.classList.remove("is-revealed");
+      triggerFutureCardsScroll("back-to-prev-chapter", targetY, 560);
+      setTimeout(() => {
+        whaUnlocked = false;
+        whaClosing = false;
+        futureCardsRunway.classList.add("is-collapsed");
+        futureCardsRunway.classList.remove("is-opening", "is-revealed");
+        card002.setAttribute("aria-expanded", "false");
+        updateRunwayLayout();
+        if (proactiveEl) {
+          window.scrollTo({
+            top: Math.round(proactiveEl.getBoundingClientRect().top + window.scrollY),
+            behavior: "instant"
+          });
+        }
+        syncThemeToggleVisibility();
+      }, 580);
+    };
+    closeWhyHowArchiveFn = closeWhyHowArchive;
+
+    if (card002 && futureCardsRunway) {
+      card002.addEventListener("click", openWhyHowArchive);
+      card002.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openWhyHowArchive();
+        }
+      });
+    }
+    if (openCue002) {
+      openCue002.addEventListener("click", openWhyHowArchive);
+    }
+    if (closeWhaBtn) {
+      closeWhaBtn.addEventListener("click", closeWhyHowArchive);
+    }
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && whaUnlocked && futureCardsRunway && !isEditing) {
+        const fRect = futureCardsRunway.getBoundingClientRect();
+        if (fRect.top <= 40 && fRect.bottom >= (window.innerHeight || 800) - 40) {
+          closeWhyHowArchive();
+        }
+      }
+    });
+  }
+
   // ------------------------------------------------------------------------
   // 7. Initialize
   // ------------------------------------------------------------------------
   renderContentToDOM();
+  initProposalCards();
   measureTabFallMetrics();
   updateRunwayLayout();
   targetScrollPx = computeScrollPx();
