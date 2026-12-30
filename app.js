@@ -643,12 +643,18 @@
     const isInPerfProfile = perfRect.top <= vh * 0.45 && perfRect.bottom >= vh * 0.35;
     const role003El = document.getElementById("role-expansion");
     const future004El = document.getElementById("future-vision");
+    const endingPageEl = document.getElementById("ending-page");
     const isIn003 = Boolean(role003El && role003El.getBoundingClientRect().top <= vh * 0.45 && role003El.getBoundingClientRect().bottom >= vh * 0.35);
     const isIn004 = Boolean(future004El && future004El.getBoundingClientRect().top <= vh * 0.45 && future004El.getBoundingClientRect().bottom >= vh * 0.35);
+    const isInEnding = Boolean(endingPageEl && endingPageEl.getBoundingClientRect().top <= vh * 0.48);
     const isInLightAutoZone = isIn003 || isIn004;
     const inPostEb = !isEditing && perfRect.top <= vh * 0.45;
     const inJuniorSenior = !isEditing && !inPostEb && panProg >= 0.40 && panProg < 0.85 && !stickyStage.classList.contains("is-eb-diving");
     const inEvidenceBoard = !isEditing && !inPostEb && panProg >= 0.85 && !stickyStage.classList.contains("is-eb-diving");
+    if (siteHeader && isInEnding) {
+      siteHeader.classList.remove("is-hidden-vertical");
+      siteHeader.classList.remove("is-cards-minimal");
+    }
     if (btnThemeToggle) {
       const showToggle = !isEditing && (isInPerfProfile || isInLightAutoZone);
       btnThemeToggle.classList.toggle("is-visible", showToggle);
@@ -663,7 +669,7 @@
       }
     }
     if (postEbNav) {
-      postEbNav.classList.toggle("is-visible", inPostEb || inJuniorSenior || inEvidenceBoard);
+      postEbNav.classList.toggle("is-visible", !isInEnding && (inPostEb || inJuniorSenior || inEvidenceBoard));
       postEbNav.classList.toggle("is-home-only", inEvidenceBoard);
     }
   }
@@ -1762,7 +1768,7 @@
 
         const dir = idx % 2 === 0 ? -1 : 1;
         const dropY = fall * (128 + (5 - fromFront) * 14); // vh-equivalent % of stage height -> pours cleanly off bottom!
-        const driftX = dir * (9.5 + fromFront * 1.6) * Math.pow(sp, 1.25);
+        const driftX = dir * (6.55 + fromFront * 1.10) * Math.pow(sp, 1.25);
         const rotZ = dir * (15 + Math.abs(idx - 2.5) * 2.8) * Math.pow(sp, 1.3);
         const rotX = -10 * Math.pow(sp, 1.15);
         const rotY = dir * 12 * Math.pow(sp, 1.2);
@@ -1771,6 +1777,7 @@
 
         sheet.style.opacity = opacity.toFixed(4);
         sheet.style.transform =
+          `perspective(1450px) ` +
           `translate3d(${driftX.toFixed(2)}%, ${dropY.toFixed(2)}%, ${(sp * 42).toFixed(1)}px) ` +
           `rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) rotateZ(${rotZ.toFixed(2)}deg) ` +
           `scale(${scale.toFixed(4)})`;
@@ -3880,7 +3887,9 @@
     const cardsScreenX = (vw - hTrackOffset) + cardsStartX;
 
     if (siteHeader) {
-      const hideAllHeader = panProg > 0.01;
+      const endingEl = document.getElementById("ending-page");
+      const inEnding = Boolean(endingEl && endingEl.getBoundingClientRect().top <= vh * 0.48);
+      const hideAllHeader = panProg > 0.01 && !inEnding;
       siteHeader.classList.toggle("is-hidden-vertical", hideAllHeader);
       siteHeader.classList.toggle("is-cards-minimal", false);
     }
@@ -4910,6 +4919,152 @@
   } else if ((window.scrollY || 0) < 40 && !isEditing && !reducedMotion) {
     startHeroTitleScramble();
   }
+
+  // ------------------------------------------------------------------------
+  // 6c. Ending Page — Pro(...)filer© Slot-Machine Word Drop
+  // ------------------------------------------------------------------------
+  (() => {
+    const endingSection = document.getElementById("ending-page");
+    const slotViewport = document.getElementById("ending-slot-viewport");
+    const slotReel = document.getElementById("ending-slot-reel");
+    if (!endingSection || !slotViewport || !slotReel) return;
+
+    const WORDS = [
+      "fessional",
+      "file",
+      "ject",
+      "active",
+      "posal",
+      "logue",
+      "duct",
+      "totype",
+      "cess",
+      "ven",
+      "mise",
+      "motion",
+      "Jiyeon Kim's portfolio"
+    ];
+    const STEP_MS = [280, 250, 230, 220, 210, 210, 210, 220, 230, 260, 320, 520];
+    const HOLD_AFTER_MS = [260, 230, 210, 200, 190, 190, 190, 200, 210, 260, 340];
+    const HOLD_START_MS = 650;
+
+    // Build reel in reverse order (index 9 "thank you" at top -> index 0 "fessional" at bottom)
+    // so advancing stepIdx moves the reel downward like a slot machine.
+    const wordTextEls = new Array(WORDS.length);
+    for (let i = WORDS.length - 1; i >= 0; i--) {
+      const item = document.createElement("span");
+      item.className = "ending-slot-item";
+      const txt = document.createElement("span");
+      txt.className = "ending-slot-text";
+      renderWithFiLigature(txt, WORDS[i]);
+      item.appendChild(txt);
+      slotReel.appendChild(item);
+      wordTextEls[i] = txt;
+    }
+
+    let wordWidths = new Array(WORDS.length).fill(0);
+    let currentStep = 0;
+    let slotTimer = null;
+    let hasPlayedInView = false;
+
+    function measureWords() {
+      for (let i = 0; i < WORDS.length; i++) {
+        const rect = wordTextEls[i].getBoundingClientRect();
+        wordWidths[i] = Math.ceil(rect.width) + 2;
+      }
+      if (wordWidths[currentStep] > 0) {
+        slotViewport.style.width = `${wordWidths[currentStep]}px`;
+      }
+    }
+
+    function applyStep(idx, durationMs, easing) {
+      currentStep = idx;
+      const reelIndex = WORDS.length - 1 - idx;
+      const transition = durationMs > 0 ? `${durationMs}ms ${easing}` : "none";
+      slotViewport.style.transition = durationMs > 0 ? `width ${transition}` : "none";
+      slotReel.style.transition = durationMs > 0 ? `transform ${transition}` : "none";
+      if (wordWidths[idx] > 0) {
+        slotViewport.style.width = `${wordWidths[idx]}px`;
+      }
+      slotReel.style.transform = `translate3d(0, calc(-${reelIndex} * 1.15em), 0)`;
+    }
+
+    function clearSlotTimer() {
+      if (slotTimer !== null) {
+        clearTimeout(slotTimer);
+        slotTimer = null;
+      }
+    }
+
+    function resetSlot() {
+      clearSlotTimer();
+      hasPlayedInView = false;
+      applyStep(0, 0, "linear");
+    }
+
+    function advanceSlot() {
+      const nextIdx = currentStep + 1;
+      if (nextIdx >= WORDS.length) {
+        slotTimer = null;
+        return;
+      }
+      const isLast = nextIdx === WORDS.length - 1;
+      const stepIndex = nextIdx - 1;
+      const dur = STEP_MS[stepIndex] || 240;
+      const easing = isLast ? "cubic-bezier(0.16, 1, 0.3, 1)" : "cubic-bezier(0.28, 0.84, 0.42, 1)";
+      applyStep(nextIdx, dur, easing);
+      if (!isLast) {
+        const hold = HOLD_AFTER_MS[stepIndex] || 220;
+        slotTimer = setTimeout(advanceSlot, dur + hold);
+      } else {
+        slotTimer = null;
+      }
+    }
+
+    function startSlot() {
+      if (hasPlayedInView) return;
+      hasPlayedInView = true;
+      clearSlotTimer();
+      measureWords();
+      if (reducedMotion) {
+        applyStep(WORDS.length - 1, 0, "linear");
+        return;
+      }
+      applyStep(0, 0, "linear");
+      slotTimer = setTimeout(advanceSlot, HOLD_START_MS);
+    }
+
+    measureWords();
+    applyStep(0, 0, "linear");
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        measureWords();
+        applyStep(currentStep, 0, "linear");
+      });
+    }
+    window.addEventListener("resize", () => {
+      measureWords();
+    });
+
+    if ("IntersectionObserver" in window) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting && entry.intersectionRatio >= 0.45) {
+              startSlot();
+            } else if (!entry.isIntersecting) {
+              resetSlot();
+            }
+          });
+        },
+        { threshold: [0, 0.45] }
+      );
+      observer.observe(endingSection);
+    } else {
+      startSlot();
+    }
+  })();
 
   // ------------------------------------------------------------------------
   // 7. Initialize

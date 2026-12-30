@@ -261,19 +261,19 @@ html[data-theme="light"] .hero-orbit-canvas {
   transform-style: preserve-3d;
 }
 
-.hero-3d-rest,
-.hero-3d-spill-layers {
+.hero-3d-rest {
   position: absolute;
   inset: 0;
   transform-style: preserve-3d;
-}
-
-.hero-3d-rest {
   transform-origin: 54% 58%;
   will-change: transform, opacity;
 }
 
 .hero-3d-spill-layers {
+  position: absolute;
+  inset: 0;
+  transform-style: flat;
+  isolation: isolate;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -364,40 +364,44 @@ html[data-theme="light"] .hero-3d-bottom-tail.is-light {
   position: absolute;
   top: 0;
   left: 0;
-  right: 0;
+  right: -45%;
   height: 187.83%;
-  transform-origin: 56% 34%;
+  transform-origin: 38.62% 34%;
   will-change: transform, opacity;
+}
+
+.hero-spill-sheet .hero-moru-red-sweep {
+  right: 31.0345%;
 }
 
 .spill-sheet-0 {
   z-index: 1;
-  clip-path: polygon(19.8% 11.29%, 28.6% 10.86%, 29.4% 7.77%, 44.8% 7.35%, 45.6% 10.22%, 100% 8.20%, 100% 100%, 19.8% 100%);
+  clip-path: polygon(13.66% 11.29%, 19.72% 10.86%, 20.28% 7.77%, 30.90% 7.35%, 31.45% 10.22%, 68.97% 8.20%, 100% 6.53%, 100% 100%, 13.66% 100%);
 }
 
 .spill-sheet-1 {
   z-index: 2;
-  clip-path: polygon(23.6% 15.65%, 50.6% 14.27%, 51.5% 11.18%, 66.2% 10.65%, 67.0% 13.52%, 100% 12.14%, 100% 100%, 23.6% 100%);
+  clip-path: polygon(16.28% 15.65%, 34.90% 14.27%, 35.52% 11.18%, 45.66% 10.65%, 46.21% 13.52%, 68.97% 12.14%, 100% 10.26%, 100% 100%, 16.28% 100%);
 }
 
 .spill-sheet-2 {
   z-index: 3;
-  clip-path: polygon(27.3% 19.70%, 70.4% 17.46%, 71.3% 14.37%, 85.8% 13.84%, 86.6% 16.72%, 100% 15.97%, 100% 100%, 27.3% 100%);
+  clip-path: polygon(18.83% 19.70%, 48.55% 17.46%, 49.17% 14.37%, 59.17% 13.84%, 59.72% 16.72%, 68.97% 15.97%, 100% 13.45%, 100% 100%, 18.83% 100%);
 }
 
 .spill-sheet-3 {
   z-index: 4;
-  clip-path: polygon(31.0% 23.74%, 37.0% 23.32%, 37.9% 20.02%, 53.2% 19.38%, 54.0% 22.36%, 100% 20.12%, 100% 100%, 31.0% 100%);
+  clip-path: polygon(21.38% 23.74%, 25.52% 23.32%, 26.14% 20.02%, 36.69% 19.38%, 37.24% 22.36%, 68.97% 20.12%, 100% 17.93%, 100% 100%, 21.38% 100%);
 }
 
 .spill-sheet-4 {
   z-index: 5;
-  clip-path: polygon(34.7% 27.68%, 58.6% 26.09%, 59.4% 22.89%, 74.4% 22.36%, 75.2% 25.34%, 100% 23.96%, 100% 100%, 34.7% 100%);
+  clip-path: polygon(23.93% 27.68%, 40.41% 26.09%, 40.97% 22.89%, 51.31% 22.36%, 51.86% 25.34%, 68.97% 23.96%, 100% 21.46%, 100% 100%, 23.93% 100%);
 }
 
 .spill-sheet-5 {
   z-index: 6;
-  clip-path: polygon(38.4% 31.84%, 79.6% 28.96%, 80.5% 25.55%, 94.8% 25.02%, 95.6% 28.00%, 100% 27.68%, 100% 100%, 38.4% 100%);
+  clip-path: polygon(26.48% 31.84%, 54.90% 28.96%, 55.52% 25.55%, 65.38% 25.02%, 65.93% 28.00%, 68.97% 27.68%, 100% 24.53%, 100% 100%, 26.48% 100%);
 }
 
 /* Animated Crimson-Ruby Light Gliding Left <-> Right Strictly Inside the Completed Front Fluted Moru Glass Rim */
@@ -4451,12 +4455,26 @@ html[data-theme="light"] .chapter-placeholder {
 }
 
 /* Proposal 2027 (002) Side Projects Grid */
+#proactive.perf-profile {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-top: clamp(36px, 5.2vh, 64px);
+  padding-bottom: clamp(28px, 4vh, 52px);
+}
+
+#proactive .perf-profile-title {
+  font-size: clamp(56px, min(9.2vw, 13vh), 156px);
+  line-height: 0.96;
+  margin-bottom: clamp(16px, 2.6vh, 30px);
+}
+
 .proposal-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: clamp(20px, 2.6vw, 40px);
   border-top: 1px solid rgba(239, 238, 237, 0.24);
-  padding-top: clamp(28px, 4.8vh, 56px);
+  padding-top: clamp(18px, 2.8vh, 34px);
 }
 
 .proposal-card-box {
@@ -4465,9 +4483,8 @@ html[data-theme="light"] .chapter-placeholder {
   align-items: center;
   justify-content: center;
   text-align: center;
-  aspect-ratio: 16 / 10;
-  min-height: clamp(210px, 30vh, 340px);
-  padding: clamp(24px, 3vw, 44px);
+  height: clamp(175px, 27svh, 280px);
+  padding: clamp(18px, 2.4vh, 32px) clamp(20px, 2.4vw, 36px);
   border: 1px solid rgba(239, 238, 237, 0.32);
   background-color: transparent;
 }
@@ -4477,14 +4494,14 @@ html[data-theme="light"] .chapter-placeholder {
   display: block;
   font-family: var(--font-serif);
   font-weight: 400;
-  font-size: clamp(26px, 2.7vw, 42px);
+  font-size: clamp(24px, min(2.4vw, 3.6vh), 38px);
   line-height: 1.12;
   letter-spacing: -0.02em;
   color: rgba(239, 238, 237, 0.62);
 }
 
 .proposal-card-agent {
-  margin: clamp(22px, 3.6vh, 42px) 0 0;
+  margin: clamp(14px, 2.2vh, 28px) 0 0;
   font-family: var(--font-sans);
   font-weight: 400;
   font-size: clamp(12px, 1.02vw, 15px);
@@ -4494,14 +4511,14 @@ html[data-theme="light"] .chapter-placeholder {
 }
 
 .proposal-card-meta {
-  margin-top: clamp(16px, 2.2vh, 24px);
+  margin-top: clamp(12px, 1.8vh, 20px);
 }
 
 .proposal-card-title {
-  margin: 0 0 clamp(8px, 1.1vh, 12px);
+  margin: 0 0 clamp(6px, 0.9vh, 10px);
   font-family: var(--font-sans);
   font-weight: 500;
-  font-size: clamp(15px, 1.42vw, 22px);
+  font-size: clamp(15px, 1.3vw, 20px);
   line-height: 1.4;
   letter-spacing: -0.02em;
   color: var(--ink-white);
@@ -4523,8 +4540,8 @@ html[data-theme="light"] .chapter-placeholder {
   gap: 0.48em;
   font-family: var(--font-sans);
   font-weight: 400;
-  font-size: clamp(12.5px, 1.02vw, 15px);
-  line-height: 1.58;
+  font-size: clamp(12.5px, 0.98vw, 14.5px);
+  line-height: 1.5;
   letter-spacing: -0.015em;
   color: rgba(239, 238, 237, 0.78);
   word-break: keep-all;
@@ -4561,6 +4578,128 @@ html[data-theme="light"] .proposal-card-list li {
     grid-template-columns: 1fr;
     gap: 32px;
   }
+}
+
+/* ==========================================================================
+   Ending Page — Pro(...)filer© Slot-Machine Typography
+   ========================================================================== */
+.ending-section {
+  position: relative;
+  z-index: 25;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100svh;
+  background-color: var(--bg-studio);
+  color: var(--ink-white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--header-pad-y) var(--header-pad-x);
+  border-top: 1px solid rgba(239, 238, 237, 0.14);
+}
+
+.ending-lockup {
+  display: inline-flex;
+  align-items: flex-start;
+  justify-content: center;
+  font-size: clamp(22px, 5.8vw, 108px);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: var(--ink-white);
+  user-select: none;
+  white-space: nowrap;
+}
+
+.ending-word-group {
+  display: inline-flex;
+  flex-direction: column;
+}
+
+.ending-word-left {
+  align-items: flex-start;
+}
+
+.ending-word-right {
+  align-items: flex-end;
+}
+
+.ending-serif {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 1em;
+  line-height: 1.15;
+  height: 1.15em;
+  display: inline-flex;
+  align-items: baseline;
+}
+
+.ending-copy {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 0.25em;
+  line-height: 1;
+  margin-left: 0.14em;
+  opacity: 0.92;
+  display: inline-block;
+  transform: translateY(-0.52em);
+}
+
+.ending-ko {
+  margin-top: clamp(6px, 0.8vh, 12px);
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: clamp(11px, 1.05vw, 15px);
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: rgba(239, 238, 237, 0.82);
+}
+
+.ending-word-right .ending-ko {
+  padding-right: clamp(12px, 1.5vw, 26px);
+}
+
+.ending-paren-group {
+  display: inline-flex;
+  align-items: flex-start;
+}
+
+.ending-paren {
+  flex-shrink: 0;
+}
+
+.ending-slot-viewport {
+  display: inline-block;
+  position: relative;
+  height: 1.15em;
+  overflow: hidden;
+  vertical-align: top;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 10%, #000 90%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 10%, #000 90%, transparent 100%);
+  will-change: width;
+}
+
+.ending-slot-reel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  will-change: transform;
+}
+
+.ending-slot-item {
+  height: 1.15em;
+  line-height: 1.15;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 1em;
+  white-space: nowrap;
+}
+
+.ending-slot-text {
+  display: inline-block;
+  padding: 0 0.03em;
 }
 
 .future-cards-runway {
