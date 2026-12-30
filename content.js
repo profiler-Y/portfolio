@@ -56,7 +56,7 @@ window.PORTFOLIO_CONTENT = {
   "chaptersIntro": {
     "headingLine1": "Profiler©",
     "headingLine2": "-",
-    "noteKo": "프로파일러©란?\n\n프로파일러가 되고 싶은\n프로수집러 : 김지연의\n포트폴리오 브랜딩입니다."
+    "noteKo": "프로파일러©란?\n\n프로수집러 : 김지연의\n승진심사용 포트폴리오\n아카이빙 브랜드입니다."
   },
   "selfProfiling": [
     {
@@ -276,7 +276,7 @@ window.PORTFOLIO_CONTENT = {
     "cards": [
       {
         "num": "(001)",
-        "titleKo": "Dr.CNP\n'가상의 피부과 건물'\n반응형 웹페이지 제안\n(온라인 팝업공간 겸)",
+        "titleKo": "Dr.CNP\n'가상의 피부과 건물'\n반응형 Web 제안\n(온라인 팝업공간 겸)",
         "tags": [
           "#바이브코딩",
           "#스크롤리텔링",
@@ -285,14 +285,17 @@ window.PORTFOLIO_CONTENT = {
       },
       {
         "num": "(002)",
-        "titleKo": "AI로 제작하는\nDr.CNP 카드뉴스\n및 숏폼 컨텐츠 제안\n(자동발행)",
+        "titleKo": "Dr.CNP\n'가상의 데이터센터'\nAI SNS 계정 제안\n(컨텐츠 자동발행)",
         "tags": [
-          "#SNS컨텐츠자동화발행",
+          "#가상의SNS계정",
           "#카드뉴스",
           "#숏폼컨텐츠"
         ]
       }
     ]
+  },
+  "ending": {
+    "closingNote": "믿고 맡겨 주십시오."
   },
   "chapters": [
     {

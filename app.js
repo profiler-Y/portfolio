@@ -58,9 +58,28 @@
       content.chaptersIntro.noteKo.includes("일하는 마음을 프로파일링") ||
       (content.chaptersIntro.noteKo.includes("일하는 이유와 책임에 대해") && !content.chaptersIntro.noteKo.includes("\n")) ||
       content.chaptersIntro.noteKo.includes("프로파일러란?") ||
+      content.chaptersIntro.noteKo.includes("포트폴리오 브랜딩입니다.") ||
       (content.chaptersIntro.noteKo.includes("프로수집러의") && !content.chaptersIntro.noteKo.includes("김지연"))
     ) {
       content.chaptersIntro.noteKo = DEFAULT_CONTENT.chaptersIntro.noteKo;
+    }
+  }
+  // Sync Proposal 2027 copy even with older cached localStorage edits
+  if (content.proposal2027 && DEFAULT_CONTENT.proposal2027 && Array.isArray(content.proposal2027.cards)) {
+    const p0 = content.proposal2027.cards[0];
+    const dp0 = DEFAULT_CONTENT.proposal2027.cards[0];
+    if (p0 && dp0 && typeof p0.titleKo === "string" && p0.titleKo.includes("반응형 웹페이지 제안")) {
+      p0.titleKo = dp0.titleKo;
+    }
+    const p1 = content.proposal2027.cards[1];
+    const dp1 = DEFAULT_CONTENT.proposal2027.cards[1];
+    if (p1 && dp1) {
+      if (typeof p1.titleKo === "string" && p1.titleKo.includes("AI로 제작하는")) {
+        p1.titleKo = dp1.titleKo;
+      }
+      if (Array.isArray(p1.tags) && p1.tags[0] === "#SNS컨텐츠자동화발행") {
+        p1.tags[0] = dp1.tags[0];
+      }
     }
   }
   // Always use the latest mastered film sequence asset path regardless of older cached localStorage text edits
@@ -172,6 +191,7 @@
   let whaUnlocked = false;
   let closeWhyHowArchiveFn = null;
   let stopProposalTypingFn = null;
+  let stopEndingTypingFn = null;
   const futureCardsLayer = document.getElementById("future-cards-layer");
   const futureCardsTrack = document.getElementById("future-cards-track");
   const futureCardsCue = document.getElementById("future-cards-cue");
@@ -823,6 +843,9 @@
     if (isEditing && typeof stopProposalTypingFn === "function") {
       stopProposalTypingFn(true);
     }
+    if (isEditing && typeof stopEndingTypingFn === "function") {
+      stopEndingTypingFn(true);
+    }
     document.body.classList.toggle("is-editing", isEditing);
     btnEditToggle.setAttribute("aria-pressed", String(isEditing));
     btnEditLabel.textContent = isEditing ? "Done Editing" : "Edit Text";
@@ -995,9 +1018,22 @@
   if (stickyStage) {
     stickyStage.addEventListener("click", (e) => {
       if (isEditing || dropAnim.active) return;
-      if (stickyStage.classList.contains("is-video-active") || window.scrollY > 4) return;
-      if (e.target && e.target.closest && e.target.closest("#editor-dock, #btn-theme-toggle, #hero-board-shortcut")) return;
-      triggerOneScrollDrop("down");
+      if (
+        e.target &&
+        e.target.closest &&
+        e.target.closest("a, button, #editor-dock, #btn-theme-toggle, #hero-board-shortcut, #top-right-controls")
+      ) {
+        return;
+      }
+      if (!stickyStage.classList.contains("is-video-active") && window.scrollY <= 4) {
+        triggerOneScrollDrop("down");
+        return;
+      }
+      const scrollPx = computeScrollPx();
+      const wallPx = getWallCenterPx();
+      if (scrollPx > 4 && scrollPx < wallPx - 28) {
+        handleVerticalStepTrigger("down");
+      }
     });
   }
 
@@ -5019,10 +5055,12 @@
     const slotReel = document.getElementById("ending-slot-reel");
     const finalMeta = document.getElementById("ending-final-meta");
     const finalLineEls = finalMeta ? Array.from(finalMeta.querySelectorAll(".ending-final-line")) : [];
+    const closingNoteEl = endingSection.querySelector("#ending-closing-note");
+    const endingFilerEl = endingSection.querySelector("#ending-filer-word");
     if (!endingSection || !slotViewport || !slotReel) return;
 
     const FINAL_LINES = [
-      { text: "프로 수집가", charMs: 85 },
+      { text: "프로 수집러", charMs: 85 },
       { text: ": 김지연", charMs: 85 },
       { text: "paper.jiyeon@lghnh.com", charMs: 45 }
     ];
@@ -5065,7 +5103,27 @@
     let currentStep = 0;
     let slotTimer = null;
     let finalTypingTimer = null;
+    let closingScrambleRaf = null;
     let hasPlayedInView = false;
+
+    const getClosingNoteText = () =>
+      String(getByPath(content, "ending.closingNote") || "믿고 맡겨 주십시오.");
+
+    function syncClosingNotePosition() {
+      if (!closingNoteEl || !endingFilerEl || !endingSection) return;
+      const secRect = endingSection.getBoundingClientRect();
+      const filerRect = endingFilerEl.getBoundingClientRect();
+      if (filerRect.width > 0) {
+        closingNoteEl.style.left = `${Math.max(0, filerRect.left - secRect.left).toFixed(1)}px`;
+      }
+    }
+
+    function clearClosingNoteAnim() {
+      if (closingScrambleRaf !== null) {
+        cancelAnimationFrame(closingScrambleRaf);
+        closingScrambleRaf = null;
+      }
+    }
 
     function clearFinalTypingTimer() {
       if (finalTypingTimer !== null) {
@@ -5074,38 +5132,158 @@
       }
     }
 
+    function stopEndingTyping(restoreFull) {
+      clearFinalTypingTimer();
+      clearClosingNoteAnim();
+      finalLineEls.forEach((el, idx) => {
+        el.classList.remove("is-typing");
+        if (restoreFull && FINAL_LINES[idx]) {
+          el.textContent = FINAL_LINES[idx].text;
+        }
+      });
+      if (closingNoteEl) {
+        closingNoteEl.classList.remove("is-typing");
+        closingNoteEl.style.opacity = "";
+        if (restoreFull) {
+          syncClosingNotePosition();
+          closingNoteEl.classList.add("is-visible");
+          closingNoteEl.textContent = getClosingNoteText();
+        }
+      }
+    }
+    stopEndingTypingFn = stopEndingTyping;
+
+    function startClosingNoteScramble() {
+      if (!closingNoteEl) return;
+      clearClosingNoteAnim();
+      const fullText = getClosingNoteText();
+      const item = {
+        el: closingNoteEl,
+        text: fullText,
+        isSerif: false,
+        isKorean: /[\uAC00-\uD7A3]/.test(fullText)
+      };
+      closingNoteEl.classList.add("is-visible");
+      syncClosingNotePosition();
+      if (isEditing || reducedMotion || !fullText.length) {
+        closingNoteEl.classList.remove("is-typing");
+        closingNoteEl.textContent = fullText;
+        closingNoteEl.style.opacity = "";
+        return;
+      }
+
+      const t0 = performance.now();
+      const durMs = Math.max(580, Math.min(1400, fullText.length * 68));
+      const TICK_MS = 38;
+      const wave = 3;
+      let lastTick = -1;
+
+      closingNoteEl.classList.add("is-typing");
+      renderScrambleLine(item, 0, "");
+      closingNoteEl.style.opacity = "0.55";
+
+      const finishClosingScramble = () => {
+        closingNoteEl.textContent = fullText;
+        closingNoteEl.style.opacity = "";
+        closingScrambleRaf = null;
+        closingNoteEl.classList.add("is-typing");
+      };
+
+      const step = (now) => {
+        if (isEditing) {
+          stopEndingTyping(true);
+          return;
+        }
+        const elapsed = now - t0;
+        const tickIdx = Math.floor(elapsed / TICK_MS);
+
+        if (tickIdx !== lastTick) {
+          lastTick = tickIdx;
+          const prog = clamp01(elapsed / durMs);
+          if (prog >= 1) {
+            finishClosingScramble();
+            return;
+          }
+          const lockedCount = Math.floor(prog * fullText.length);
+          const activeLen = Math.min(wave, fullText.length - lockedCount);
+          let activeStr = "";
+          for (let i = 0; i < activeLen; i++) {
+            activeStr += pickScrambleGlyph(fullText[lockedCount + i], item.isKorean);
+          }
+          renderScrambleLine(item, lockedCount, activeStr);
+          closingNoteEl.style.opacity = (0.55 + prog * 0.45).toFixed(3);
+        }
+
+        if (elapsed < durMs + 40) {
+          closingScrambleRaf = requestAnimationFrame(step);
+        } else {
+          finishClosingScramble();
+        }
+      };
+
+      closingScrambleRaf = requestAnimationFrame(step);
+    }
+
     function resetFinalTyping() {
       clearFinalTypingTimer();
+      clearClosingNoteAnim();
       finalLineEls.forEach((el) => {
         el.classList.remove("is-typing");
         el.textContent = "";
       });
+      if (!isEditing && closingNoteEl) {
+        closingNoteEl.classList.remove("is-visible", "is-typing");
+        closingNoteEl.style.opacity = "";
+        closingNoteEl.textContent = "";
+      }
     }
 
     function startFinalTyping() {
       if (!finalLineEls.length) return;
       clearFinalTypingTimer();
+      clearClosingNoteAnim();
+      if (isEditing) {
+        stopEndingTyping(true);
+        return;
+      }
       if (reducedMotion) {
         finalLineEls.forEach((el, idx) => {
           el.classList.remove("is-typing");
           el.textContent = FINAL_LINES[idx] ? FINAL_LINES[idx].text : "";
         });
+        if (closingNoteEl) {
+          syncClosingNotePosition();
+          closingNoteEl.classList.remove("is-typing");
+          closingNoteEl.classList.add("is-visible");
+          closingNoteEl.style.opacity = "";
+          closingNoteEl.textContent = getClosingNoteText();
+        }
         return;
       }
       finalLineEls.forEach((el) => {
         el.classList.remove("is-typing");
         el.textContent = "";
       });
+      if (closingNoteEl) {
+        closingNoteEl.classList.remove("is-visible", "is-typing");
+        closingNoteEl.style.opacity = "";
+        closingNoteEl.textContent = "";
+      }
 
       let lineIdx = 0;
       let charPos = 0;
       const typeStep = () => {
+        if (isEditing) {
+          stopEndingTyping(true);
+          return;
+        }
         if (lineIdx >= FINAL_LINES.length || !finalLineEls[lineIdx]) {
           const lastEl = finalLineEls[finalLineEls.length - 1];
           finalTypingTimer = setTimeout(() => {
             if (lastEl) lastEl.classList.remove("is-typing");
             finalTypingTimer = null;
-          }, 550);
+            startClosingNoteScramble();
+          }, 320);
           return;
         }
         const el = finalLineEls[lineIdx];
@@ -5213,10 +5391,13 @@
       document.fonts.ready.then(() => {
         measureWords();
         applyStep(currentStep, 0, "linear");
+        syncClosingNotePosition();
       });
     }
+    slotViewport.addEventListener("transitionend", syncClosingNotePosition);
     window.addEventListener("resize", () => {
       measureWords();
+      syncClosingNotePosition();
     });
 
     if ("IntersectionObserver" in window) {

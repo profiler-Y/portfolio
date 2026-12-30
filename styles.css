@@ -4971,6 +4971,47 @@ html[data-theme="light"] .proposal-open-cue {
   padding: 0 0.03em;
 }
 
+.ending-closing-note {
+  position: absolute;
+  left: 60%;
+  bottom: clamp(12vh, 16vh, 18vh);
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: clamp(18px, 1.85vw, 28px);
+  line-height: 1.5;
+  letter-spacing: -0.02em;
+  color: var(--ink-white);
+  text-align: left;
+  white-space: pre-wrap;
+  word-break: keep-all;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.ending-closing-note.is-visible,
+body.is-editing .ending-closing-note {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+body.is-editing .ending-closing-note {
+  min-width: 2ch;
+  min-height: 1.5em;
+  user-select: text;
+}
+
+.ending-closing-note.is-typing::after {
+  content: "";
+  display: inline-block;
+  width: 1px;
+  height: 0.92em;
+  margin-left: 3px;
+  vertical-align: -0.1em;
+  background-color: currentColor;
+  animation: endingCursorBlink 0.65s step-end infinite;
+}
+
 .future-cards-runway {
   position: relative;
   z-index: 25;
