@@ -22,7 +22,7 @@
   <link rel="preload" as="image" href="assets/hero_glass_light_spill.jpg?v=ext1" />
   <link rel="preload" as="image" href="assets/lense_top_clear.png?v=opt1" />
 
-  <link rel="stylesheet" href="styles.css?v=particles60" />
+  <link rel="stylesheet" href="styles.css?v=particles61" />
   <style>
     .sticky-stage.is-eb-diving {
       position: fixed !important;
@@ -60,6 +60,10 @@
   <script>
     (function () {
       document.documentElement.dataset.theme = "dark";
+      var rm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (!rm && (window.scrollY || 0) < 40) {
+        document.documentElement.classList.add("hero-title-loading");
+      }
     })();
   </script>
 </head>
@@ -1410,7 +1414,7 @@
   <div class="eb-dive-blackout" id="eb-dive-blackout" aria-hidden="true"></div>
 
   <script src="content.js?v=particles10"></script>
-  <script src="app.js?v=particles46"></script>
+  <script src="app.js?v=particles47"></script>
   <script>
     (function () {
       var heroRunway = document.getElementById("hero-runway");

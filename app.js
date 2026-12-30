@@ -3742,6 +3742,8 @@
       } else {
         el.appendChild(document.createTextNode(typedStr));
       }
+    } else {
+      el.appendChild(document.createTextNode("\u200B"));
     }
     if (caretMode && caretMode !== "none") {
       const caret = document.createElement("span");
@@ -3760,8 +3762,15 @@
       heroScrambleRaf = null;
     }
     const { words, copies, text } = getHeroScrambleElements();
-    words.forEach((el) => renderWithFiLigature(el, text));
-    copies.forEach((cp) => { cp.style.opacity = ""; });
+    words.forEach((el) => {
+      el.style.width = "";
+      el.style.display = "";
+      renderWithFiLigature(el, text);
+    });
+    copies.forEach((cp) => {
+      cp.style.transition = "";
+      cp.style.opacity = "";
+    });
   }
 
   function startHeroTitleScramble() {
@@ -3772,6 +3781,20 @@
     if (heroScrambleRaf) {
       cancelAnimationFrame(heroScrambleRaf);
       heroScrambleRaf = null;
+    }
+
+    // Measure full word width before typing so the behind-Moru SVG filter box & © position never shift per keystroke
+    words.forEach((el) => {
+      el.style.width = "";
+      el.style.display = "";
+      renderWithFiLigature(el, text);
+    });
+    const fullW = words[0].getBoundingClientRect().width;
+    if (fullW > 0) {
+      words.forEach((el) => {
+        el.style.display = "inline-block";
+        el.style.width = `${fullW.toFixed(2)}px`;
+      });
     }
 
     // Natural editorial keystroke cadence (ms per character)
@@ -3791,10 +3814,14 @@
     const t0 = performance.now();
     let lastCount = -1;
     let lastStage = "";
+    let copyRevealed = false;
 
     // Start with blinking thin caret on empty line across both layers
     words.forEach((el) => renderHeroTypingWord(el, text, 0, "blink"));
-    copies.forEach((cp) => { cp.style.opacity = "0"; });
+    copies.forEach((cp) => {
+      cp.style.transition = "none";
+      cp.style.opacity = "0";
+    });
 
     function step(now) {
       if (isEditing) {
@@ -3829,8 +3856,12 @@
         words.forEach((el) => renderHeroTypingWord(el, text, count, caretMode));
       }
 
-      if (elapsed >= COPY_REVEAL_MS) {
-        copies.forEach((cp) => { cp.style.opacity = "1"; });
+      if (!copyRevealed && elapsed >= COPY_REVEAL_MS) {
+        copyRevealed = true;
+        copies.forEach((cp) => {
+          cp.style.transition = "";
+          cp.style.opacity = "1";
+        });
       }
 
       if (elapsed < TOTAL_MS) {
@@ -4228,7 +4259,7 @@
     if (vProg > 0.14) {
       heroScrambleArmed = true;
       if (heroScrambleRaf) resetHeroTitleScramble();
-    } else if (vProg <= 0.025 && heroScrambleArmed && !isEditing && !reducedMotion) {
+    } else if (vProg <= 0.005 && heroScrambleArmed && !isEditing && !reducedMotion) {
       heroScrambleArmed = false;
       startHeroTitleScramble();
     }
@@ -4791,13 +4822,14 @@
     targetScrollPx = computeScrollPx();
     const vTarget = verticalDist > 0 ? clamp01(targetScrollPx / verticalDist) : 0;
     const videoActive = (window.scrollY > 2 || vTarget > 0.001) && (!isEditing || vTarget >= 0.78);
-    stickyStage.classList.toggle("is-video-active", videoActive);
+    if (videoActive) stickyStage.classList.add("is-video-active");
     if (rafId === null) {
       rafId = requestAnimationFrame(tick);
     }
   }
 
   function onResize() {
+    if (heroScrambleRaf) resetHeroTitleScramble();
     heroOrbitSim.resize();
     measureTabFallMetrics();
     updateRunwayLayout();
@@ -4951,6 +4983,15 @@
 
   // Re-measure once webfont (Instrument Serif) finishes loading so heights/widths are exact,
   // and fire initial Hero "Profiler ©" Text Scramble / Decode Reveal on top arrival
+  let heroTitleRevealed = false;
+  function revealHeroTitleOnce() {
+    if (heroTitleRevealed) return;
+    heroTitleRevealed = true;
+    document.documentElement.classList.remove("hero-title-loading");
+  }
+  if (document.documentElement.classList.contains("hero-title-loading")) {
+    setTimeout(revealHeroTitleOnce, 1200);
+  }
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(() => {
       measureTabFallMetrics();
@@ -4960,9 +5001,13 @@
       if ((window.scrollY || 0) < 40 && !isEditing && !reducedMotion) {
         startHeroTitleScramble();
       }
+      revealHeroTitleOnce();
     });
-  } else if ((window.scrollY || 0) < 40 && !isEditing && !reducedMotion) {
-    startHeroTitleScramble();
+  } else {
+    if ((window.scrollY || 0) < 40 && !isEditing && !reducedMotion) {
+      startHeroTitleScramble();
+    }
+    revealHeroTitleOnce();
   }
 
   // ------------------------------------------------------------------------
