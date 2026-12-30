@@ -604,6 +604,7 @@
   // ------------------------------------------------------------------------
   const THEME_STORAGE_KEY = "profiler_theme_v1";
   let currentTheme = "dark";
+  let lastThemeZone = "dark";
 
   function syncThemeToIframe(theme) {
     if (!performanceIframe || !performanceIframe.contentWindow) return;
@@ -639,15 +640,26 @@
     const vh = window.innerHeight || 800;
     const perfRect = perf001El.getBoundingClientRect();
     const isInPerfProfile = perfRect.top <= vh * 0.45 && perfRect.bottom >= vh * 0.35;
+    const role003El = document.getElementById("role-expansion");
+    const future004El = document.getElementById("future-vision");
+    const isIn003 = Boolean(role003El && role003El.getBoundingClientRect().top <= vh * 0.45 && role003El.getBoundingClientRect().bottom >= vh * 0.35);
+    const isIn004 = Boolean(future004El && future004El.getBoundingClientRect().top <= vh * 0.45 && future004El.getBoundingClientRect().bottom >= vh * 0.35);
+    const isInLightAutoZone = isIn003 || isIn004;
     const inPostEb = !isEditing && perfRect.top <= vh * 0.45;
     const inJuniorSenior = !isEditing && !inPostEb && panProg >= 0.40 && panProg < 0.85 && !stickyStage.classList.contains("is-eb-diving");
     const inEvidenceBoard = !isEditing && !inPostEb && panProg >= 0.85 && !stickyStage.classList.contains("is-eb-diving");
     if (btnThemeToggle) {
-      const inPerfZone = !isEditing && isInPerfProfile;
-      btnThemeToggle.classList.toggle("is-visible", inPerfZone);
+      const showToggle = !isEditing && (isInPerfProfile || isInLightAutoZone);
+      btnThemeToggle.classList.toggle("is-visible", showToggle);
     }
-    if (!isInPerfProfile && currentTheme !== "dark") {
-      applyTheme("dark", false);
+    const themeZone = isInPerfProfile ? "perf" : (isInLightAutoZone ? "light-auto" : "dark");
+    if (themeZone !== lastThemeZone) {
+      lastThemeZone = themeZone;
+      if (themeZone === "light-auto") {
+        if (currentTheme !== "light") applyTheme("light", false);
+      } else if (themeZone === "dark") {
+        if (currentTheme !== "dark") applyTheme("dark", false);
+      }
     }
     if (postEbNav) {
       postEbNav.classList.toggle("is-visible", inPostEb || inJuniorSenior || inEvidenceBoard);
@@ -4531,6 +4543,7 @@
       const y = fromY + (targetY - fromY) * ease;
       window.scrollTo({ top: Math.round(y), behavior: "instant" });
       updateFutureCardsStage();
+      syncThemeToggleVisibility();
       if (t < 1) {
         dropAnim.raf = requestAnimationFrame(step);
       } else {
