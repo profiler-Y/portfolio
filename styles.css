@@ -2863,6 +2863,16 @@ html[data-theme="light"] .orbit-nav-counter {
   gap: clamp(14px, 2svh, 22px);
 }
 
+.wha-eyebrow {
+  margin: 0 0 -4px;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: clamp(12px, 1.02vw, 15px);
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  color: rgba(239, 238, 237, 0.62);
+}
+
 .wha-title {
   margin: 0;
   display: inline-flex;
@@ -4440,6 +4450,119 @@ html[data-theme="light"] .chapter-placeholder {
   border-top-color: rgba(23, 22, 22, 0.14);
 }
 
+/* Proposal 2027 (002) Side Projects Grid */
+.proposal-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(20px, 2.6vw, 40px);
+  border-top: 1px solid rgba(239, 238, 237, 0.24);
+  padding-top: clamp(28px, 4.8vh, 56px);
+}
+
+.proposal-card-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  aspect-ratio: 16 / 10;
+  min-height: clamp(210px, 30vh, 340px);
+  padding: clamp(24px, 3vw, 44px);
+  border: 1px solid rgba(239, 238, 237, 0.32);
+  background-color: transparent;
+}
+
+.proposal-card-num,
+.proposal-card-label {
+  display: block;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(26px, 2.7vw, 42px);
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  color: rgba(239, 238, 237, 0.62);
+}
+
+.proposal-card-agent {
+  margin: clamp(22px, 3.6vh, 42px) 0 0;
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: clamp(12px, 1.02vw, 15px);
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  color: rgba(239, 238, 237, 0.48);
+}
+
+.proposal-card-meta {
+  margin-top: clamp(16px, 2.2vh, 24px);
+}
+
+.proposal-card-title {
+  margin: 0 0 clamp(8px, 1.1vh, 12px);
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: clamp(15px, 1.42vw, 22px);
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+  color: var(--ink-white);
+  word-break: keep-all;
+}
+
+.proposal-card-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.proposal-card-list li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.48em;
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: clamp(12.5px, 1.02vw, 15px);
+  line-height: 1.58;
+  letter-spacing: -0.015em;
+  color: rgba(239, 238, 237, 0.78);
+  word-break: keep-all;
+}
+
+.proposal-card-list li::before {
+  content: "•";
+  flex-shrink: 0;
+}
+
+html[data-theme="light"] .proposal-grid {
+  border-top-color: rgba(23, 22, 22, 0.18);
+}
+
+html[data-theme="light"] .proposal-card-box {
+  border-color: rgba(23, 22, 22, 0.24);
+}
+
+html[data-theme="light"] .proposal-card-num,
+html[data-theme="light"] .proposal-card-label {
+  color: rgba(23, 22, 22, 0.58);
+}
+
+html[data-theme="light"] .proposal-card-agent {
+  color: rgba(23, 22, 22, 0.46);
+}
+
+html[data-theme="light"] .proposal-card-list li {
+  color: rgba(23, 22, 22, 0.76);
+}
+
+@media (max-width: 768px) {
+  .proposal-grid {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+}
+
 .future-cards-runway {
   position: relative;
   z-index: 25;
@@ -4498,12 +4621,64 @@ html[data-theme="light"] .chapter-placeholder {
   white-space: nowrap;
 }
 
-.sp-title-arrow {
-  width: clamp(40px, 4.5vw, 68px);
-  height: auto;
-  color: rgba(242, 241, 239, 0.64);
-  flex-shrink: 0;
-  transform: translateY(5%);
+.self-profiling-grid-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.sp-to-wha-btn {
+  position: absolute;
+  top: 50%;
+  right: clamp(-6px, 0.8vw, 20px);
+  transform: translateY(-50%);
+  z-index: 12;
+  width: clamp(42px, 3.6vw, 54px);
+  height: clamp(42px, 3.6vw, 54px);
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1.5px solid rgba(239, 238, 237, 0.82);
+  background: transparent;
+  color: var(--ink-white);
+  cursor: pointer;
+  transition: transform 0.25s ease, background-color 0.25s ease, border-color 0.25s ease, opacity 0.25s ease;
+}
+
+.sp-to-wha-btn svg {
+  width: 48%;
+  height: 48%;
+  display: block;
+}
+
+.sp-to-wha-btn:hover {
+  background: rgba(239, 238, 237, 0.12);
+  border-color: var(--ink-white);
+  transform: translateY(-50%) scale(1.06);
+}
+
+.sp-to-wha-btn:active {
+  transform: translateY(-50%) scale(0.96);
+}
+
+html[data-theme="light"] .sp-to-wha-btn {
+  border-color: rgba(23, 22, 22, 0.78);
+  color: #171616;
+}
+
+html[data-theme="light"] .sp-to-wha-btn:hover {
+  background: rgba(23, 22, 22, 0.08);
+  border-color: #171616;
+}
+
+@media (max-width: 768px) {
+  .sp-to-wha-btn {
+    right: 8px;
+    width: 38px;
+    height: 38px;
+  }
 }
 
 .pp-block {
@@ -5962,6 +6137,11 @@ body.is-editing .editable-field:focus {
     gap: 10px;
   }
 
+  .wha-eyebrow {
+    font-size: clamp(11px, 2.8vw, 13px);
+    margin-bottom: -2px;
+  }
+
   .wha-title {
     font-size: clamp(30px, 8.8vw, 40px);
     gap: 8px;
@@ -6474,6 +6654,10 @@ html[data-theme="light"] .profile-card-body {
 }
 
 /* Why -> How -> Archive Light Apple Liquid Glass Folders (Continue-pill translucent ruby glow on Work-Profiling) */
+html[data-theme="light"] .wha-eyebrow {
+  color: rgba(23, 22, 22, 0.58);
+}
+
 html[data-theme="light"] .wha-word-accent,
 html[data-theme="light"] .wha-highlight {
   color: #b8142a;

@@ -170,6 +170,7 @@
   const futureCardsLayer = document.getElementById("future-cards-layer");
   const futureCardsTrack = document.getElementById("future-cards-track");
   const futureCardsCue = document.getElementById("future-cards-cue");
+  const spToWhaBtn = document.getElementById("sp-to-wha-btn");
   const introSlideEl = document.getElementById("h-intro-slide");
   const introCopyAnchor = document.getElementById("intro-copy-anchor");
   const introCopy = document.getElementById("intro-copy");
@@ -2466,6 +2467,18 @@
     futureCardsCue.addEventListener("click", () => {
       if (isEditing) return;
       handleFutureCardsStep("down");
+    });
+  }
+
+  if (spToWhaBtn) {
+    spToWhaBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (isEditing || !futureCardsRunway || !packMetrics.ready) return;
+      const y = window.scrollY;
+      const fTop = Math.round(futureCardsRunway.getBoundingClientRect().top + y);
+      const legDist = packMetrics.whaTravelDist || Math.round((window.innerWidth || 1280) * 0.8);
+      const whaEndY = fTop + legDist * 2;
+      triggerFutureCardsScroll("future-to-wha-end", whaEndY, 1400);
     });
   }
 
