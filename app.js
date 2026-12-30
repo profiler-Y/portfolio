@@ -169,6 +169,7 @@
   const futureCardsRunway = document.getElementById("future-cards-runway");
   let whaUnlocked = false;
   let closeWhyHowArchiveFn = null;
+  let stopProposalTypingFn = null;
   const futureCardsLayer = document.getElementById("future-cards-layer");
   const futureCardsTrack = document.getElementById("future-cards-track");
   const futureCardsCue = document.getElementById("future-cards-cue");
@@ -264,19 +265,44 @@
 
   function renderWithFiLigature(el, text) {
     if (!el || typeof text !== "string") return;
-    if (!text.includes("fi")) {
+    if (!text.includes("fi") && !text.includes("©")) {
       el.textContent = text;
       return;
     }
     const isHeroWord = el.classList.contains("hero-title-word");
     const ligClass = isHeroWord ? "hero-fi-ligature" : "fi-ligature";
-    const parts = text.split(/(fi)/g);
+    const parts = text.split(/(fi|©)/g);
     el.textContent = "";
     parts.forEach((part) => {
       if (part === "fi") {
         const span = document.createElement("span");
         span.className = ligClass;
         span.textContent = "fi";
+        el.appendChild(span);
+      } else if (part === "©") {
+        const span = document.createElement("span");
+        span.className = "serif-copy";
+        span.textContent = "©";
+        el.appendChild(span);
+      } else if (part) {
+        el.appendChild(document.createTextNode(part));
+      }
+    });
+  }
+
+  function renderWithInlineCopy(el, text) {
+    if (!el || typeof text !== "string") return;
+    if (!text.includes("©")) {
+      el.textContent = text;
+      return;
+    }
+    const parts = text.split(/(©)/g);
+    el.textContent = "";
+    parts.forEach((part) => {
+      if (part === "©") {
+        const span = document.createElement("span");
+        span.className = "inline-copy";
+        span.textContent = "©";
         el.appendChild(span);
       } else if (part) {
         el.appendChild(document.createTextNode(part));
@@ -295,6 +321,8 @@
       if (typeof val === "string") {
         if (el.matches(SERIF_LIGATURE_SELECTOR)) {
           renderWithFiLigature(el, val);
+        } else if (val.includes("©")) {
+          renderWithInlineCopy(el, val);
         } else {
           el.textContent = val;
         }
@@ -789,6 +817,9 @@
     }
     if (isEditing && typeof resetHeroTitleScramble === "function") {
       resetHeroTitleScramble();
+    }
+    if (isEditing && typeof stopProposalTypingFn === "function") {
+      stopProposalTypingFn(true);
     }
     document.body.classList.toggle("is-editing", isEditing);
     btnEditToggle.setAttribute("aria-pressed", String(isEditing));
@@ -3532,7 +3563,7 @@
       if (isSerif) {
         renderWithFiLigature(el, text);
       } else {
-        el.textContent = text;
+        renderWithInlineCopy(el, text);
       }
       return;
     }
@@ -4946,6 +4977,7 @@
     ];
 
     const WORDS = [
+      "",
       "fessional",
       "file",
       "ject",
@@ -4960,8 +4992,8 @@
       "motion",
       ""
     ];
-    const STEP_MS = [280, 250, 230, 220, 210, 210, 210, 220, 230, 260, 320, 520];
-    const HOLD_AFTER_MS = [260, 230, 210, 200, 190, 190, 190, 200, 210, 260, 340];
+    const STEP_MS = [320, 280, 250, 230, 220, 210, 210, 210, 220, 230, 260, 320, 520];
+    const HOLD_AFTER_MS = [280, 260, 230, 210, 200, 190, 190, 190, 200, 210, 260, 340];
     const HOLD_START_MS = 650;
 
     // Build reel in reverse order (index 12 "" at top -> index 0 "fessional" at bottom)
@@ -5044,7 +5076,8 @@
 
     function measureWords() {
       const vw = window.innerWidth || 1280;
-      for (let i = 0; i < WORDS.length - 1; i++) {
+      wordWidths[0] = Math.max(24, Math.min(56, Math.round(vw * 0.036)));
+      for (let i = 1; i < WORDS.length - 1; i++) {
         const rect = wordTextEls[i].getBoundingClientRect();
         wordWidths[i] = Math.ceil(rect.width) + 2;
       }
@@ -5157,6 +5190,14 @@
   function initProposalCards() {
     const cards = Array.from(document.querySelectorAll(".proposal-folder-card"));
     const proactiveEl = document.getElementById("proactive");
+    const syncProposalOrbitRadius = () => {
+      cards.forEach((card) => {
+        const ow = card.getBoundingClientRect().width;
+        if (ow > 0) {
+          card.style.setProperty("--orbit-r", `${Math.round(ow * 0.61)}px`);
+        }
+      });
+    };
     cards.forEach((card) => {
       const orbitText = card.dataset.orbitText || "";
       if (orbitText) {
@@ -5183,12 +5224,76 @@
         });
       }
     });
+    syncProposalOrbitRadius();
+    window.addEventListener("resize", syncProposalOrbitRadius);
+
+    const headerDescEl = proactiveEl ? proactiveEl.querySelector(".proposal-header-desc") : null;
+    let proposalTypeTimer = null;
+    let proposalTypeDone = false;
+
+    const getProposalHeaderText = () =>
+      String(getByPath(content, "proposal2027.headerDesc") || "2027년 책임지고\n진행해보고 싶은\nAI 프로젝트");
+
+    const stopProposalTyping = (restoreFull) => {
+      if (proposalTypeTimer) {
+        clearTimeout(proposalTypeTimer);
+        proposalTypeTimer = null;
+      }
+      if (!headerDescEl) return;
+      headerDescEl.classList.remove("is-typing");
+      if (restoreFull) {
+        headerDescEl.textContent = getProposalHeaderText();
+      }
+    };
+    stopProposalTypingFn = stopProposalTyping;
+
+    const startProposalTyping = () => {
+      if (!headerDescEl || isEditing) return;
+      stopProposalTyping(false);
+      const fullText = getProposalHeaderText();
+      if (reducedMotion) {
+        headerDescEl.textContent = fullText;
+        return;
+      }
+      const chars = Array.from(fullText);
+      let idx = 0;
+      headerDescEl.textContent = "";
+      headerDescEl.classList.add("is-typing");
+
+      const step = () => {
+        if (isEditing) {
+          stopProposalTyping(true);
+          return;
+        }
+        if (idx >= chars.length) {
+          proposalTypeTimer = setTimeout(() => {
+            headerDescEl.classList.remove("is-typing");
+            proposalTypeTimer = null;
+          }, 1100);
+          return;
+        }
+        const ch = chars[idx++];
+        headerDescEl.textContent = chars.slice(0, idx).join("");
+        const delay = ch === "\n" ? 180 : 52;
+        proposalTypeTimer = setTimeout(step, delay);
+      };
+      proposalTypeTimer = setTimeout(step, 140);
+    };
 
     if (proactiveEl && "IntersectionObserver" in window) {
       const proposalObserver = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
             cards.forEach((c) => c.classList.toggle("is-in-view", entry.isIntersecting));
+            if (entry.isIntersecting) {
+              if (!isEditing && !proposalTypeDone) {
+                proposalTypeDone = true;
+                startProposalTyping();
+              }
+            } else if (!isEditing) {
+              proposalTypeDone = false;
+              stopProposalTyping(false);
+            }
           });
         },
         { threshold: 0.1 }
@@ -5252,6 +5357,7 @@
     if (card002 && futureCardsRunway) {
       card002.addEventListener("click", openWhyHowArchive);
       card002.addEventListener("keydown", (e) => {
+        if (isEditing) return;
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
           openWhyHowArchive();

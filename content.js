@@ -54,9 +54,9 @@ window.PORTFOLIO_CONTENT = {
     "box2Label": "Enneagram"
   },
   "chaptersIntro": {
-    "headingLine1": "Profiling",
-    "headingLine2": "why we work",
-    "noteKo": "왜 프로파일러인가?\n\n내가 일하는 이유를\n들여다보는 포트폴리오 파일"
+    "headingLine1": "Profiler©",
+    "headingLine2": "-",
+    "noteKo": "프로파일러©란?\n\n프로수집러의 \n포트폴리오 브랜딩입니다."
   },
   "selfProfiling": [
     {
@@ -269,6 +269,29 @@ window.PORTFOLIO_CONTENT = {
       "2014년 캡스톤디자인경진대회 은상",
       "2014년 예비 창업스쿨 창업워크샵 수료",
       "2013년 캠퍼스 특허전략 유니버시아드 우수상"
+    ]
+  },
+  "proposal2027": {
+    "headerDesc": "2027년 책임지고\n진행해보고 싶은\nAI 프로젝트",
+    "cards": [
+      {
+        "num": "(001)",
+        "titleKo": "Dr.CNP\n'가상의 피부과 건물'\n반응형 웹페이지 제안\n(온라인 팝업공간 겸)",
+        "tags": [
+          "#바이브코딩",
+          "#스크롤리텔링",
+          "#브랜드세계관구축"
+        ]
+      },
+      {
+        "num": "(002)",
+        "titleKo": "AI로 제작하는\nDr.CNP 카드뉴스\n및 숏폼 컨텐츠 제안\n(자동발행)",
+        "tags": [
+          "#SNS컨텐츠자동화발행",
+          "#카드뉴스",
+          "#숏폼컨텐츠"
+        ]
+      }
     ]
   },
   "chapters": [
