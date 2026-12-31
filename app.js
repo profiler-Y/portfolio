@@ -68,19 +68,32 @@
   if (content.proposal2027 && DEFAULT_CONTENT.proposal2027 && Array.isArray(content.proposal2027.cards)) {
     const p0 = content.proposal2027.cards[0];
     const dp0 = DEFAULT_CONTENT.proposal2027.cards[0];
-    if (p0 && dp0 && typeof p0.titleKo === "string" && p0.titleKo.includes("반응형 웹페이지 제안")) {
+    if (p0 && dp0 && typeof p0.titleKo === "string" && (p0.titleKo.includes("반응형 웹페이지 제안") || p0.titleKo.includes("가상의 피부과 건물'\n반응형 Web 제안"))) {
       p0.titleKo = dp0.titleKo;
     }
     const p1 = content.proposal2027.cards[1];
     const dp1 = DEFAULT_CONTENT.proposal2027.cards[1];
     if (p1 && dp1) {
-      if (typeof p1.titleKo === "string" && p1.titleKo.includes("AI로 제작하는")) {
+      if (typeof p1.titleKo === "string" && (p1.titleKo.includes("AI로 제작하는") || p1.titleKo.includes("가상의 데이터센터'\nAI SNS 계정 제안"))) {
         p1.titleKo = dp1.titleKo;
       }
       if (Array.isArray(p1.tags) && p1.tags[0] === "#SNS컨텐츠자동화발행") {
         p1.tags[0] = dp1.tags[0];
       }
     }
+    const p2 = content.proposal2027.cards[2];
+    const dp2 = DEFAULT_CONTENT.proposal2027.cards[2];
+    if (!p2 && dp2) {
+      content.proposal2027.cards[2] = JSON.parse(JSON.stringify(dp2));
+    } else if (p2 && dp2 && typeof p2.titleKo === "string" && p2.titleKo.includes("팀장님들을 위한")) {
+      p2.titleKo = dp2.titleKo;
+      if (Array.isArray(p2.tags) && p2.tags[1] === "#팀리더십지원") {
+        p2.tags[1] = dp2.tags[1];
+      }
+    }
+    content.proposal2027.cards.forEach((card) => {
+      if (card && !Array.isArray(card.tags)) card.tags = [];
+    });
   }
   // Always use the latest mastered film sequence asset path regardless of older cached localStorage text edits
   if (content.film && DEFAULT_CONTENT.film) {
@@ -368,7 +381,77 @@
     renderSelfProfiling();
     renderWhyHowArchive();
     renderJuniorSenior();
+    renderProposalTags();
     renderChapters();
+  }
+
+  function renderProposalTags() {
+    if (!content.proposal2027 || !Array.isArray(content.proposal2027.cards)) return;
+    document.querySelectorAll(".proposal-chip-row[data-proposal-tags]").forEach((row) => {
+      const cardIdx = Number(row.dataset.proposalTags);
+      const card = content.proposal2027.cards[cardIdx];
+      if (!card) return;
+      if (!Array.isArray(card.tags)) card.tags = [];
+
+      row.innerHTML = "";
+      card.tags.forEach((tag, tagIdx) => {
+        const wrap = document.createElement("span");
+        wrap.className = "proposal-chip-wrap";
+
+        const chip = document.createElement("span");
+        chip.className = "proposal-chip editable-field";
+        chip.dataset.path = `proposal2027.cards.${cardIdx}.tags.${tagIdx}`;
+        chip.textContent = typeof tag === "string" ? tag : "";
+
+        const removeBtn = document.createElement("button");
+        removeBtn.type = "button";
+        removeBtn.className = "proposal-chip-remove";
+        removeBtn.setAttribute("aria-label", "해시태그 삭제");
+        removeBtn.title = "삭제";
+        removeBtn.textContent = "×";
+        removeBtn.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (!isEditing) return;
+          card.tags.splice(tagIdx, 1);
+          persistContent();
+          renderProposalTags();
+          applyEditableAttributes(isEditing);
+        });
+
+        wrap.appendChild(chip);
+        wrap.appendChild(removeBtn);
+        row.appendChild(wrap);
+      });
+
+      const addBtn = document.createElement("button");
+      addBtn.type = "button";
+      addBtn.className = "proposal-chip-add";
+      addBtn.setAttribute("aria-label", "해시태그 추가");
+      addBtn.textContent = "+ 태그 추가";
+      addBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (!isEditing) return;
+        const newIdx = card.tags.length;
+        card.tags.push("#새태그");
+        persistContent();
+        renderProposalTags();
+        applyEditableAttributes(isEditing);
+        const newChip = row.querySelector(`.proposal-chip[data-path="proposal2027.cards.${cardIdx}.tags.${newIdx}"]`);
+        if (newChip) {
+          newChip.focus();
+          const sel = window.getSelection();
+          if (sel) {
+            const range = document.createRange();
+            range.selectNodeContents(newChip);
+            sel.removeAllRanges();
+            sel.addRange(range);
+          }
+        }
+      });
+      row.appendChild(addBtn);
+    });
   }
 
   function renderJuniorSenior() {
@@ -5443,7 +5526,7 @@
       cards.forEach((card) => {
         const ow = card.getBoundingClientRect().width;
         if (ow > 0) {
-          card.style.setProperty("--orbit-r", `${Math.round(ow * 0.61)}px`);
+          card.style.setProperty("--orbit-r", `${Math.round(ow * 0.65)}px`);
         }
       });
     };
@@ -5464,7 +5547,7 @@
         // Append directly inside .proposal-folder-card so preserve-3d interleaves behind/in-front of folder plane
         card.appendChild(ring);
       }
-      if (card.id === "proposal-card-001") {
+      if (card.id === "proposal-card-001" || card.id === "proposal-card-003") {
         card.addEventListener("click", () => {
           if (isEditing) return;
           if (window.matchMedia("(hover: none)").matches) {

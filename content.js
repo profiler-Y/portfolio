@@ -276,7 +276,7 @@ window.PORTFOLIO_CONTENT = {
     "cards": [
       {
         "num": "(001)",
-        "titleKo": "Dr.CNP\n'가상의 피부과 건물'\n반응형 Web 제안\n(온라인 팝업공간 겸)",
+        "titleKo": "반응형 Web 제안 :\n\nDr.CNP\n'가상의 피부과 건물'\n\n(온라인 팝업공간)",
         "tags": [
           "#바이브코딩",
           "#스크롤리텔링",
@@ -285,11 +285,20 @@ window.PORTFOLIO_CONTENT = {
       },
       {
         "num": "(002)",
-        "titleKo": "Dr.CNP\n'가상의 데이터센터'\nAI SNS 계정 제안\n(컨텐츠 자동발행)",
+        "titleKo": "AI SNS 계정 제안 :\n\nDr.CNP\n'가상의 데이터센터'\n\n(컨텐츠 자동발행)",
         "tags": [
           "#가상의SNS계정",
           "#카드뉴스",
           "#숏폼컨텐츠"
+        ]
+      },
+      {
+        "num": "(003)",
+        "titleKo": "업무 운영 플랫폼 제안 :\n\n팀을 위한\n업무 현황 관리\n시스템 (웹앱) 기획",
+        "tags": [
+          "#업무현황대시보드",
+          "#팀리소스관리",
+          "#웹앱프로토타입"
         ]
       }
     ]

@@ -4126,8 +4126,19 @@ body.is-editing .evidence-hotspots {
   animation: eb001PolaroidNudge 3.6s ease-in-out infinite;
 }
 
+/* Effect 3: 001 Number Opacity Breathe */
+.eb-head-001 .eb-num.is-cta-ready {
+  animation: eb001NumBreathe 3.2s ease-in-out infinite;
+}
+
+body.is-editing .eb-head-001 .eb-num.is-cta-ready {
+  animation: none;
+  opacity: 1;
+}
+
 .sticky-stage.is-eb-diving .eb-polaroid-001,
-.sticky-stage.is-eb-diving .eb-cap-001 {
+.sticky-stage.is-eb-diving .eb-cap-001,
+.sticky-stage.is-eb-diving .eb-head-001 .eb-num {
   animation: none !important;
   transform: none !important;
 }
@@ -4141,6 +4152,15 @@ body.is-editing .evidence-hotspots {
   22%, 100% { transform: rotate(0deg); }
 }
 
+@keyframes eb001NumBreathe {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.24;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .eb-polaroid-001.is-cta-ready {
     animation: none;
@@ -4149,6 +4169,10 @@ body.is-editing .evidence-hotspots {
   .eb-cap-001.is-cta-ready {
     animation: none;
     transform: none;
+  }
+  .eb-head-001 .eb-num.is-cta-ready {
+    animation: none;
+    opacity: 1;
   }
 }
 
@@ -4589,16 +4613,17 @@ html[data-theme="light"] #proactive .perf-profile-title .proposal-header-desc {
 }
 
 #proactive .perf-profile-title {
-  font-size: clamp(54px, min(10.2vw, 13.5svh), 168px);
+  font-size: clamp(52px, min(9.5vw, 12.2svh), 152px);
   line-height: 0.95;
   margin-bottom: clamp(8px, 1.4svh, 16px);
 }
 
 .proposal-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(28px, 4vw, 64px);
-  justify-items: center;
+  grid-template-columns: repeat(3, clamp(210px, 18.2vw, 276px));
+  gap: clamp(24px, 3.8vw, 64px);
+  justify-content: center;
+  align-items: start;
   margin-top: auto;
   margin-bottom: auto;
   padding-top: clamp(8px, 1.4svh, 18px);
@@ -4610,19 +4635,19 @@ html[data-theme="light"] #proactive .perf-profile-title .proposal-header-desc {
   flex-direction: column;
   align-items: center;
   width: 100%;
-  max-width: clamp(360px, 39vw, 560px);
+  max-width: none;
 }
 
 .wha-folder-card.proposal-folder-card {
   width: 100%;
-  max-width: clamp(320px, 35vw, 500px);
-  height: clamp(230px, 37svh, 360px);
-  --orbit-r: clamp(195px, 21vw, 305px);
+  max-width: none;
+  height: clamp(296px, 44svh, 396px);
+  --orbit-r: 174px;
 }
 
 .proposal-folder-card .wha-folder-plane {
-  padding: clamp(16px, 2.2svh, 26px) clamp(22px, 2.4vw, 36px) clamp(46px, 6.2svh, 66px);
-  justify-content: center;
+  padding: clamp(64px, 8.8svh, 92px) clamp(18px, 1.8vw, 26px) clamp(44px, 5.5svh, 64px);
+  justify-content: flex-start;
   align-items: center;
   text-align: center;
 }
@@ -4717,20 +4742,27 @@ body.is-editing .proposal-folder-num {
   color: rgba(188, 168, 169, 0.56);
 }
 
-/* Always-on 3D Coming Soon Orbit Ring wrapping around the Proposal folder */
+/* Hover-only 3D Coming Soon Orbit Ring wrapping around the Proposal folder */
 .wha-folder-card.proposal-folder-card .wha-orbit-ring {
-  top: 56%;
+  top: 72%;
 }
 
 .wha-folder-card.proposal-folder-card .wha-orbit-char {
-  opacity: 1;
-  font-size: clamp(18px, 1.8vw, 26px);
-  transform: translate(-50%, -50%) rotateY(calc(var(--i) * var(--orbit-step, 6.4286deg))) translateZ(var(--orbit-r, 240px));
+  opacity: 0;
+  font-size: clamp(24px, 2.4vw, 36px);
+  transform: translate(-50%, -50%) rotateY(calc(var(--i) * var(--orbit-step, 8.5714deg))) translateZ(calc(var(--orbit-r, 174px) * 0.88));
 }
 
-body:not(.is-editing) .proposal-folder-card.is-in-view .wha-orbit-spinner,
+body:not(.is-editing) .proposal-folder-card:hover .wha-orbit-char,
+body:not(.is-editing) .proposal-folder-card:focus-visible .wha-orbit-char,
+body:not(.is-editing) .proposal-folder-card.is-touched .wha-orbit-char {
+  opacity: 1;
+  transform: translate(-50%, -50%) rotateY(calc(var(--i) * var(--orbit-step, 8.5714deg))) translateZ(var(--orbit-r, 174px));
+}
+
 body:not(.is-editing) .proposal-folder-card:hover .wha-orbit-spinner,
-body:not(.is-editing) .proposal-folder-card:focus-visible .wha-orbit-spinner {
+body:not(.is-editing) .proposal-folder-card:focus-visible .wha-orbit-spinner,
+body:not(.is-editing) .proposal-folder-card.is-touched .wha-orbit-spinner {
   animation-play-state: running;
 }
 
@@ -4808,6 +4840,86 @@ html[data-theme="light"] .proposal-chip:hover {
   color: rgba(23, 22, 22, 0.94);
 }
 
+.proposal-chip-wrap {
+  display: inline-flex;
+  align-items: center;
+  position: relative;
+}
+
+.proposal-chip-remove,
+.proposal-chip-add {
+  display: none;
+}
+
+body.is-editing .proposal-chip-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  margin-left: -6px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid rgba(239, 238, 237, 0.24);
+  background: rgba(24, 24, 26, 0.92);
+  color: rgba(239, 238, 237, 0.8);
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  z-index: 2;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+body.is-editing .proposal-chip-remove:hover {
+  border-color: #e6243a;
+  background: #e6243a;
+  color: #ffffff;
+}
+
+html[data-theme="light"] body.is-editing .proposal-chip-remove {
+  border-color: rgba(23, 22, 22, 0.24);
+  background: rgba(248, 247, 245, 0.95);
+  color: rgba(23, 22, 22, 0.8);
+}
+
+html[data-theme="light"] body.is-editing .proposal-chip-remove:hover {
+  border-color: #e6243a;
+  background: #e6243a;
+  color: #ffffff;
+}
+
+body.is-editing .proposal-chip-add {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px dashed rgba(239, 238, 237, 0.34);
+  background: transparent;
+  color: rgba(239, 238, 237, 0.82);
+  font-family: var(--font-sans);
+  font-size: clamp(11.5px, 0.88vw, 13px);
+  line-height: 1.3;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+}
+
+body.is-editing .proposal-chip-add:hover {
+  border-color: rgba(239, 238, 237, 0.72);
+  background: rgba(239, 238, 237, 0.08);
+  color: #efeeed;
+}
+
+html[data-theme="light"] body.is-editing .proposal-chip-add {
+  border-color: rgba(23, 22, 22, 0.32);
+  color: rgba(23, 22, 22, 0.78);
+}
+
+html[data-theme="light"] body.is-editing .proposal-chip-add:hover {
+  border-color: rgba(23, 22, 22, 0.68);
+  background: rgba(23, 22, 22, 0.06);
+  color: #171616;
+}
+
 .proposal-card-list {
   margin: 0;
   padding: 0;
@@ -4865,13 +4977,14 @@ html[data-theme="light"] .proposal-open-cue {
 
   .proposal-grid {
     grid-template-columns: 1fr;
-    gap: 40px;
+    justify-items: center;
+    gap: 36px;
   }
 
   .wha-folder-card.proposal-folder-card {
-    max-width: 320px;
-    height: 280px;
-    --orbit-r: 188px;
+    width: min(260px, 78vw);
+    height: 340px;
+    --orbit-r: 168px;
   }
 }
 
