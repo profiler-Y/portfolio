@@ -59,6 +59,7 @@
       (content.chaptersIntro.noteKo.includes("일하는 이유와 책임에 대해") && !content.chaptersIntro.noteKo.includes("\n")) ||
       content.chaptersIntro.noteKo.includes("프로파일러란?") ||
       content.chaptersIntro.noteKo.includes("포트폴리오 브랜딩입니다.") ||
+      content.chaptersIntro.noteKo.includes("아카이빙 브랜드입니다.") ||
       (content.chaptersIntro.noteKo.includes("프로수집러의") && !content.chaptersIntro.noteKo.includes("김지연"))
     ) {
       content.chaptersIntro.noteKo = DEFAULT_CONTENT.chaptersIntro.noteKo;
@@ -5394,8 +5395,9 @@
       const vw = window.innerWidth || 1280;
       wordWidths[0] = Math.max(24, Math.min(56, Math.round(vw * 0.036)));
       for (let i = 1; i < WORDS.length - 1; i++) {
-        const rect = wordTextEls[i].getBoundingClientRect();
-        wordWidths[i] = Math.ceil(rect.width) + 2;
+        const el = wordTextEls[i];
+        const w = Math.max(el.offsetWidth || 0, el.scrollWidth || 0);
+        wordWidths[i] = Math.ceil(w) + 6;
       }
       // Final wide blank slot accommodating the 3 right-aligned lines with generous left breathing room
       wordWidths[WORDS.length - 1] = Math.max(210, Math.min(420, Math.round(vw * 0.27)));

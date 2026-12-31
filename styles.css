@@ -2394,9 +2394,12 @@ body.is-editing .profile-card-back {
 }
 
 @keyframes cardBgObjFloat {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
   }
+
   50% {
     transform: translate3d(var(--obj-dx, 6px), var(--obj-dy, -12px), 0) rotate(var(--obj-rot, 2.5deg)) scale(1.045);
   }
@@ -4144,18 +4147,39 @@ body.is-editing .eb-head-001 .eb-num.is-cta-ready {
 }
 
 @keyframes eb001PolaroidNudge {
-  0% { transform: rotate(0deg); }
-  4% { transform: rotate(-1.15deg); }
-  9% { transform: rotate(0.95deg); }
-  14% { transform: rotate(-0.55deg); }
-  18% { transform: rotate(0.25deg); }
-  22%, 100% { transform: rotate(0deg); }
+  0% {
+    transform: rotate(0deg);
+  }
+
+  4% {
+    transform: rotate(-1.15deg);
+  }
+
+  9% {
+    transform: rotate(0.95deg);
+  }
+
+  14% {
+    transform: rotate(-0.55deg);
+  }
+
+  18% {
+    transform: rotate(0.25deg);
+  }
+
+  22%,
+  100% {
+    transform: rotate(0deg);
+  }
 }
 
 @keyframes eb001NumBreathe {
-  0%, 100% {
+
+  0%,
+  100% {
     opacity: 1;
   }
+
   50% {
     opacity: 0.24;
   }
@@ -4166,10 +4190,12 @@ body.is-editing .eb-head-001 .eb-num.is-cta-ready {
     animation: none;
     transform: none;
   }
+
   .eb-cap-001.is-cta-ready {
     animation: none;
     transform: none;
   }
+
   .eb-head-001 .eb-num.is-cta-ready {
     animation: none;
     opacity: 1;
@@ -4700,8 +4726,15 @@ body:not(.is-editing) .proposal-folder-card:focus-visible .wha-folder-3d-shell {
 }
 
 @keyframes proposalNumBlink {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.22; }
+
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.22;
+  }
 }
 
 body.is-editing .proposal-folder-num {
@@ -5125,8 +5158,16 @@ html[data-theme="light"] .proposal-open-cue {
 }
 
 @keyframes endingCursorBlink {
-  0%, 50% { opacity: 1; }
-  50.01%, 100% { opacity: 0; }
+
+  0%,
+  50% {
+    opacity: 1;
+  }
+
+  50.01%,
+  100% {
+    opacity: 0;
+  }
 }
 
 .ending-paren-group {
@@ -5180,7 +5221,7 @@ html[data-theme="light"] .proposal-open-cue {
 
 .ending-slot-text {
   display: inline-block;
-  padding: 0 0.03em;
+  padding: 0 0.08em;
 }
 
 .ending-closing-note {
@@ -5839,6 +5880,7 @@ html[data-theme="light"] body.is-editing .perf-profile .editable-field {
 }
 
 @media (max-width: 860px) {
+
   .pp-grid,
   .pp-awards .pp-grid {
     grid-template-columns: 1fr;

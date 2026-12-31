@@ -56,7 +56,7 @@ window.PORTFOLIO_CONTENT = {
   "chaptersIntro": {
     "headingLine1": "Profiler©",
     "headingLine2": "-",
-    "noteKo": "프로파일러©란?\n\n프로수집러 : 김지연의\n승진심사용 포트폴리오\n아카이빙 브랜드입니다."
+    "noteKo": "프로파일러©란?\n\n프로수집러 : 김지연의\n승진심사용 포트폴리오\n브랜드입니다."
   },
   "selfProfiling": [
     {
@@ -280,7 +280,8 @@ window.PORTFOLIO_CONTENT = {
         "tags": [
           "#바이브코딩",
           "#스크롤리텔링",
-          "#브랜드세계관구축"
+          "#브랜드세계관구축",
+          "#온라인팝업"
         ]
       },
       {
@@ -289,7 +290,8 @@ window.PORTFOLIO_CONTENT = {
         "tags": [
           "#가상의SNS계정",
           "#카드뉴스",
-          "#숏폼컨텐츠"
+          "#숏폼컨텐츠",
+          "#브랜드세계관"
         ]
       },
       {
@@ -297,8 +299,10 @@ window.PORTFOLIO_CONTENT = {
         "titleKo": "업무 운영 플랫폼 제안 :\n\n팀을 위한\n업무 현황 관리\n시스템 (웹앱) 기획",
         "tags": [
           "#업무현황대시보드",
-          "#팀리소스관리",
-          "#웹앱프로토타입"
+          "#팀원리소스관리",
+          "#병목파악",
+          "#외주화",
+          "#일정관리"
         ]
       }
     ]
