@@ -3249,12 +3249,22 @@ body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-scroll-revealed .wha-
    ========================================================================== */
 .senior-slide {
   position: relative;
-  z-index: 5;
-  width: 100vw;
+  z-index: 25;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100svh;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0 clamp(36px, 5.5vw, 96px);
+  background-color: var(--bg-studio);
+  overflow: hidden;
+  padding: clamp(48px, 6svh, 80px) clamp(36px, 5.5vw, 96px);
+  border-top: 1px solid rgba(239, 238, 237, 0.14);
+  transition: background-color 0.36s ease;
+}
+
+html[data-theme="light"] .senior-slide {
+  border-top-color: rgba(23, 22, 22, 0.14);
 }
 
 /* Disabled legacy burgundy wall — background stays unified studio black (Dark) / studio white (Light) */
@@ -3455,7 +3465,8 @@ body:not(.is-editing) .wha-folder-card.has-hover-reveal.is-scroll-revealed .wha-
 }
 
 .horizontal-layer.is-active .js-senior-red-orb,
-.wall-evidence-layer.is-active .js-senior-red-orb {
+.wall-evidence-layer.is-active .js-senior-red-orb,
+.senior-slide.is-in-view .js-senior-red-orb {
   animation-play-state: running;
 }
 
@@ -4074,11 +4085,71 @@ body.is-editing .evidence-hotspots {
   background-color: #161616;
 }
 
-.eb-photo-001 {
-  left: 13.625%;
-  top: 17.621%;
-  width: 11.125%;
-  height: 26.404%;
+.eb-polaroid-001-mask {
+  position: absolute;
+  left: 13.15%;
+  top: 17.05%;
+  width: 12.1%;
+  height: 32.3%;
+  z-index: 2;
+  background-color: #000000;
+  pointer-events: none;
+}
+
+.eb-polaroid-001 {
+  position: absolute;
+  left: 13.4%;
+  top: 17.3%;
+  width: 11.6%;
+  height: 31.8%;
+  z-index: 3;
+  background-color: #efece8;
+  pointer-events: none;
+  transform-origin: 88% 8.6%;
+  will-change: transform;
+}
+
+.eb-polaroid-001 .eb-photo-001 {
+  left: 1.94%;
+  top: 1.01%;
+  width: 95.905%;
+  height: 83.031%;
+}
+
+/* Effect 2: Quick Subtle Pin-Axis Nudge -> Rest */
+.eb-polaroid-001.is-cta-ready {
+  animation: eb001PolaroidNudge 3.6s ease-in-out infinite;
+}
+
+.eb-cap-001.is-cta-ready {
+  transform-origin: 94.5% -14.4cqw;
+  animation: eb001PolaroidNudge 3.6s ease-in-out infinite;
+}
+
+.sticky-stage.is-eb-diving .eb-polaroid-001,
+.sticky-stage.is-eb-diving .eb-cap-001 {
+  animation: none !important;
+  transform: none !important;
+}
+
+@keyframes eb001PolaroidNudge {
+  0% { transform: rotate(0deg); }
+  4% { transform: rotate(-1.15deg); }
+  9% { transform: rotate(0.95deg); }
+  14% { transform: rotate(-0.55deg); }
+  18% { transform: rotate(0.25deg); }
+  22%, 100% { transform: rotate(0deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eb-polaroid-001.is-cta-ready {
+    animation: none;
+    transform: none;
+  }
+  .eb-cap-001.is-cta-ready {
+    animation: none;
+    transform: none;
+  }
 }
 
 .eb-polaroid-video {
@@ -4473,8 +4544,8 @@ html[data-theme="light"] .chapter-placeholder {
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
-  padding-top: clamp(16px, 2.2vh, 28px);
-  padding-bottom: clamp(28px, 4vh, 52px);
+  padding-top: clamp(14px, 2svh, 24px);
+  padding-bottom: clamp(18px, 2.6svh, 34px);
   overflow-x: clip;
 }
 
@@ -4488,12 +4559,12 @@ html[data-theme="light"] .chapter-placeholder {
 #proactive .perf-profile-title .proposal-header-desc {
   display: block;
   margin: 0;
-  padding-top: clamp(8px, 1.2vh, 16px);
-  min-height: calc(4.65em + clamp(8px, 1.2vh, 16px));
+  padding-top: clamp(4px, 0.8svh, 12px);
+  min-height: calc(4.4em + clamp(4px, 0.8svh, 12px));
   text-align: left;
   font-family: var(--font-sans);
   font-weight: 400;
-  font-size: clamp(13.5px, 1.1vw, 17px);
+  font-size: clamp(13px, 1.05vw, 16px);
   line-height: 1.55;
   letter-spacing: -0.02em;
   color: rgba(239, 238, 237, 0.86);
@@ -4518,9 +4589,9 @@ html[data-theme="light"] #proactive .perf-profile-title .proposal-header-desc {
 }
 
 #proactive .perf-profile-title {
-  font-size: clamp(72px, min(12.2vw, 17.5vh), 210px);
-  line-height: 1.02;
-  margin-bottom: clamp(12px, 1.8vh, 22px);
+  font-size: clamp(54px, min(10.2vw, 13.5svh), 168px);
+  line-height: 0.95;
+  margin-bottom: clamp(8px, 1.4svh, 16px);
 }
 
 .proposal-grid {
@@ -4528,7 +4599,10 @@ html[data-theme="light"] #proactive .perf-profile-title .proposal-header-desc {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: clamp(28px, 4vw, 64px);
   justify-items: center;
-  padding-top: clamp(12px, 2vh, 24px);
+  margin-top: auto;
+  margin-bottom: auto;
+  padding-top: clamp(8px, 1.4svh, 18px);
+  padding-bottom: clamp(4px, 0.8svh, 12px);
 }
 
 .proposal-card {
@@ -4541,14 +4615,16 @@ html[data-theme="light"] #proactive .perf-profile-title .proposal-header-desc {
 
 .wha-folder-card.proposal-folder-card {
   width: 100%;
-  max-width: clamp(360px, 37vw, 540px);
-  height: clamp(290px, 40svh, 400px);
-  --orbit-r: clamp(220px, 22.5vw, 330px);
+  max-width: clamp(320px, 35vw, 500px);
+  height: clamp(230px, 37svh, 360px);
+  --orbit-r: clamp(195px, 21vw, 305px);
 }
 
 .proposal-folder-card .wha-folder-plane {
-  padding: clamp(48px, 6.6svh, 72px) clamp(24px, 2.6vw, 40px) clamp(22px, 2.8svh, 34px);
-  justify-content: flex-start;
+  padding: clamp(16px, 2.2svh, 26px) clamp(22px, 2.4vw, 36px) clamp(46px, 6.2svh, 66px);
+  justify-content: center;
+  align-items: center;
+  text-align: center;
 }
 
 .proposal-folder-card .wha-folder-plane::after {
@@ -4588,10 +4664,10 @@ body:not(.is-editing) .proposal-folder-card:focus-visible .wha-folder-3d-shell {
   position: relative;
   z-index: 2;
   display: block;
-  margin: 0 0 clamp(12px, 1.8svh, 20px);
+  margin: 0 0 clamp(8px, 1.1svh, 12px);
   font-family: var(--font-serif);
   font-weight: 400;
-  font-size: clamp(23px, 2.0vw, 31px);
+  font-size: clamp(18px, 1.55vw, 24px);
   line-height: 1;
   letter-spacing: 0.01em;
   color: var(--ink-white);
@@ -4618,11 +4694,11 @@ body.is-editing .proposal-folder-num {
 .proposal-folder-ko {
   position: relative;
   z-index: 2;
-  margin: 0 0 clamp(14px, 2.0svh, 22px);
+  margin: 0;
   font-family: var(--font-sans);
   font-weight: 500;
-  font-size: clamp(17px, 1.45vw, 22px);
-  line-height: 1.48;
+  font-size: clamp(14px, 1.15vw, 17.5px);
+  line-height: 1.46;
   letter-spacing: -0.02em;
   color: var(--ink-white);
   word-break: keep-all;
@@ -4648,7 +4724,7 @@ body.is-editing .proposal-folder-num {
 
 .wha-folder-card.proposal-folder-card .wha-orbit-char {
   opacity: 1;
-  font-size: clamp(20px, 2.0vw, 30px);
+  font-size: clamp(18px, 1.8vw, 26px);
   transform: translate(-50%, -50%) rotateY(calc(var(--i) * var(--orbit-step, 6.4286deg))) translateZ(var(--orbit-r, 240px));
 }
 
@@ -4687,7 +4763,7 @@ body:not(.is-editing) .proposal-folder-card:focus-visible .wha-orbit-spinner {
   flex-direction: column;
   align-items: center;
   gap: 10px;
-  margin-top: clamp(16px, 2.2vh, 24px);
+  margin-top: clamp(14px, 2svh, 22px);
   width: 100%;
 }
 
@@ -4880,9 +4956,22 @@ html[data-theme="light"] .proposal-open-cue {
   opacity: 0.88;
 }
 
+.site-header .inline-copy {
+  font-size: 1em;
+  line-height: inherit;
+  margin: 0;
+  transform: none;
+  opacity: 1;
+}
+
 .ending-final-meta {
   position: absolute;
-  inset: 0;
+  top: 50%;
+  left: 0;
+  right: 0;
+  bottom: auto;
+  height: 1.15em;
+  transform: translateY(-50%);
   display: flex;
   flex-direction: column;
   align-items: flex-end;
@@ -4929,7 +5018,7 @@ html[data-theme="light"] .proposal-open-cue {
 
 .ending-paren-group {
   display: inline-flex;
-  align-items: flex-start;
+  align-items: center;
 }
 
 .ending-paren {
@@ -4939,15 +5028,24 @@ html[data-theme="light"] .proposal-open-cue {
 .ending-slot-viewport {
   display: inline-block;
   position: relative;
-  height: 1.15em;
+  height: 2.75em;
   overflow: hidden;
-  vertical-align: top;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 10%, #000 90%, transparent 100%);
-  mask-image: linear-gradient(to bottom, transparent 0%, #000 10%, #000 90%, transparent 100%);
+  vertical-align: middle;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.36) 20%, #000 40%, #000 60%, rgba(0, 0, 0, 0.36) 80%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.36) 20%, #000 40%, #000 60%, rgba(0, 0, 0, 0.36) 80%, transparent 100%);
   will-change: width;
 }
 
+.ending-section.is-final .ending-slot-viewport {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
 .ending-slot-reel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -4955,8 +5053,8 @@ html[data-theme="light"] .proposal-open-cue {
 }
 
 .ending-slot-item {
-  height: 1.15em;
-  line-height: 1.15;
+  height: 1.05em;
+  line-height: 1.05;
   display: flex;
   align-items: baseline;
   justify-content: center;
@@ -4964,6 +5062,7 @@ html[data-theme="light"] .proposal-open-cue {
   font-weight: 400;
   font-size: 1em;
   white-space: nowrap;
+  transition: opacity 240ms ease, transform 240ms ease;
 }
 
 .ending-slot-text {
@@ -6714,7 +6813,7 @@ body.is-editing .editable-field:focus {
   .senior-slide {
     position: relative;
     z-index: 4;
-    width: 100vw;
+    width: 100%;
     padding: 0 12px;
     background-color: var(--bg-studio);
   }

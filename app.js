@@ -209,6 +209,9 @@
   const wallKoLines = Array.from(document.querySelectorAll(".wall-ko-line"));
   const evidenceStageBox = document.getElementById("evidence-stage-box");
   const evidenceStringsSvg = document.getElementById("evidence-strings-svg");
+  const eh001Link = document.querySelector(".evidence-hotspot.eh-001");
+  const ebPolaroid001 = document.querySelector(".eb-polaroid-001");
+  const ebCap001 = document.querySelector(".eb-cap-001");
   const ebPerfVideo = document.getElementById("eb-perf-video");
   const zoomPerfVideo = document.getElementById("zoom-perf-video");
   const zoomInLayer = document.getElementById("zoom-in-layer");
@@ -701,7 +704,6 @@
     const isInThemeToggleZone = isInPerfProfile || isIn003 || isIn004;
     const isInEnding = Boolean(endingPageEl && endingPageEl.getBoundingClientRect().top <= vh * 0.48);
     const inPostEb = !isEditing && perfRect.top <= vh * 0.45;
-    const inJuniorSenior = !isEditing && !inPostEb && panProg >= 0.40 && panProg < 0.85 && !stickyStage.classList.contains("is-eb-diving");
     const inEvidenceBoard = !isEditing && !inPostEb && panProg >= 0.85 && !stickyStage.classList.contains("is-eb-diving");
     if (siteHeader && isInEnding) {
       siteHeader.classList.remove("is-hidden-vertical");
@@ -719,7 +721,7 @@
       }
     }
     if (postEbNav) {
-      postEbNav.classList.toggle("is-visible", !isInEnding && (inPostEb || inJuniorSenior || inEvidenceBoard));
+      postEbNav.classList.toggle("is-visible", !isInEnding && (inPostEb || inEvidenceBoard));
       postEbNav.classList.toggle("is-home-only", inEvidenceBoard);
     }
   }
@@ -1030,8 +1032,8 @@
         return;
       }
       const scrollPx = computeScrollPx();
-      const wallPx = getWallCenterPx();
-      if (scrollPx > 4 && scrollPx < wallPx - 28) {
+      const evidenceLandPx = getEvidenceBoardLandPx();
+      if (scrollPx > 4 && scrollPx < evidenceLandPx - 28) {
         handleVerticalStepTrigger("down");
       }
     });
@@ -3198,7 +3200,7 @@
     trackDist = horizontalTrack ? Math.max(vw, horizontalTrack.scrollWidth) : vw;
     cardsUnfoldDist = (isEditing || reducedMotion) ? 0 : Math.round(vh * (vw <= 640 ? 1.35 : 1.75));
     horizontalDist = trackDist;
-    dropDist = Math.round(vh * (vw <= 640 ? 3.2 : 3.9));
+    dropDist = Math.round(vh * (vw <= 640 ? 1.8 : 2.1));
     stringDist = Math.round(vh * (vw <= 640 ? 0.65 : 0.78));
     zoomDist = 0;
     runway.style.height = `${Math.round(vh + verticalDist + horizontalDist + dropDist + stringDist + zoomDist)}px`;
@@ -3997,9 +3999,9 @@
       seniorSlide.classList.remove("is-red-bg");
     }
 
-    // Beat 1+ (dProg: 0.145 -> 0.920): Vertical pan from Junior/Senior -> wall.png -> Evidence_Board-001.png
+    // Beat 1+ (dProg: 0.145 -> 0.920): Vertical pan from wall.png -> Evidence_Board-001.png
     const panProg = clamp01((dProg - 0.145) / (0.920 - 0.145));
-    const panY = panProg * (vh * 2);
+    const panY = panProg * vh;
 
     const cardsStartX = packMetrics.introEndX || vw * 0.36;
     const cardsScreenX = (vw - hTrackOffset) + cardsStartX;
@@ -4081,9 +4083,8 @@
       resetLensTextScramble(true);
     }
 
-    // Show right-center vertical Scroll bar across horizontal-scroll sections, Junior -> Senior, and Evidence Board once strings finish
+    // Show right-center vertical Scroll bar across horizontal-scroll sections and Evidence Board once strings finish
     const inHoriz1 = hOffset > 40 && dProg < 0.03;
-    const inJuniorSeniorReady = panProg >= 0.42 && panProg <= 0.62 && zoomProg < 0.05;
     const inEvidenceReady =
       panProg >= 0.98 &&
       stringProg >= 0.98 &&
@@ -4095,7 +4096,16 @@
     if (lensNextCue) {
       const lensReady = suckRaw >= 0.86 && (lensScrambleDone || reducedMotion);
       const inHorizRight = inHoriz1 && !hideCueOnWall && (lensReady || lensStageShift >= vw * 0.42);
-      lensNextCue.classList.toggle("is-visible", !isEditing && (inHorizRight || inJuniorSeniorReady || inEvidenceReady));
+      lensNextCue.classList.toggle("is-visible", !isEditing && (inHorizRight || inEvidenceReady));
+    }
+    if (eh001Link) {
+      eh001Link.classList.toggle("is-cta-ready", !isEditing && inEvidenceReady);
+    }
+    if (ebPolaroid001) {
+      ebPolaroid001.classList.toggle("is-cta-ready", !isEditing && inEvidenceReady);
+    }
+    if (ebCap001) {
+      ebCap001.classList.toggle("is-cta-ready", !isEditing && inEvidenceReady);
     }
 
     const autoLensEndPx = getLensFocusPx() + 40;
@@ -4146,11 +4156,11 @@
 
     // Play 001 Performance Polaroid monochrome videos reliably whenever Evidence Board / Zoom-In is in view
     if (ebPerfVideo) {
-      const ebVidVisible = panProg > 0.55 && zoomProg < 0.66 && !reducedMotion;
+      const ebVidVisible = panProg > 0.15 && zoomProg < 0.66 && !reducedMotion;
       perfVideoState.ebWant = ebVidVisible;
       if (ebVidVisible) {
         ensurePerfVideoPlaying(ebPerfVideo);
-      } else if ((panProg < 0.35 || zoomProg > 0.72) && !ebPerfVideo.paused) {
+      } else if ((panProg < 0.05 || zoomProg > 0.72) && !ebPerfVideo.paused) {
         ebPerfVideo.pause();
       }
     }
@@ -4173,7 +4183,7 @@
       const wallArrivalProg = wallCenterOffset > suckEnd
         ? clamp01((hTrackOffset - suckEnd) / (wallCenterOffset - suckEnd))
         : 1;
-      const wallVisible = hOffset > suckEnd && panProg < 0.48;
+      const wallVisible = hOffset > suckEnd && panProg < 0.95;
       const t = reducedMotion ? (wallVisible ? 1 : 0) : smoothstep(0.18, 0.72, wallArrivalProg);
       if (!wallVisible || wallArrivalProg <= 0.05) {
         wallKoSpreadActive = false;
@@ -4772,12 +4782,7 @@
         triggerOneScrollDrop("wall");
         return true;
       }
-      // 4) At Wall -> ONE single scroll transitions vertically down into Junior -> Senior!
-      if (scrollPx < juniorSeniorPx - 28) {
-        triggerOneScrollDrop("junior-senior");
-        return true;
-      }
-      // 5) At Junior -> Senior -> ONE single scroll lands on clean Evidence Board, then connects all 7 strings!
+      // 4) At Wall -> ONE single scroll lands on clean Evidence Board, then connects all 7 strings!
       if (scrollPx < evidenceLandPx - 28) {
         triggerOneScrollDrop("evidence-board");
         return true;
@@ -4805,11 +4810,7 @@
         triggerOneScrollDrop("back-to-evidence");
         return true;
       }
-      if (rawScrollPx > juniorSeniorPx + 36 && rawScrollPx <= evidencePx + 56) {
-        triggerOneScrollDrop("back-to-junior-senior");
-        return true;
-      }
-      if (scrollPx > wallPx + 36 && scrollPx <= juniorSeniorPx + 56) {
+      if (rawScrollPx > wallPx + 36 && rawScrollPx <= evidencePx + 56) {
         triggerOneScrollDrop("back-to-wall");
         return true;
       }
@@ -5085,10 +5086,12 @@
     const HOLD_AFTER_MS = [280, 260, 230, 210, 200, 190, 190, 190, 200, 210, 260, 340];
     const HOLD_START_MS = 650;
 
-    // Build reel in reverse order (index 12 "" at top -> index 0 "fessional" at bottom)
-    // so advancing stepIdx moves the reel downward like a slot machine.
+    // Build reel in forward order (index 0 "" at top -> index 13 "" at bottom)
+    // so advancing idx rolls previous words upward out of center and brings
+    // upcoming words up from below (3-row slot drum).
+    const wordItemEls = new Array(WORDS.length);
     const wordTextEls = new Array(WORDS.length);
-    for (let i = WORDS.length - 1; i >= 0; i--) {
+    for (let i = 0; i < WORDS.length; i++) {
       const item = document.createElement("span");
       item.className = "ending-slot-item";
       const txt = document.createElement("span");
@@ -5096,6 +5099,7 @@
       renderWithFiLigature(txt, WORDS[i]);
       item.appendChild(txt);
       slotReel.appendChild(item);
+      wordItemEls[i] = item;
       wordTextEls[i] = txt;
     }
 
@@ -5319,14 +5323,27 @@
 
     function applyStep(idx, durationMs, easing) {
       currentStep = idx;
-      const reelIndex = WORDS.length - 1 - idx;
       const transition = durationMs > 0 ? `${durationMs}ms ${easing}` : "none";
       slotViewport.style.transition = durationMs > 0 ? `width ${transition}` : "none";
       slotReel.style.transition = durationMs > 0 ? `transform ${transition}` : "none";
       if (wordWidths[idx] > 0) {
         slotViewport.style.width = `${wordWidths[idx]}px`;
       }
-      slotReel.style.transform = `translate3d(0, calc(-${reelIndex} * 1.15em), 0)`;
+      // Center idx inside 2.75em viewport (1.05em item height => (2.75 - 1.05) / 2 = 0.85em)
+      slotReel.style.transform = `translate3d(0, calc(0.85em - ${(idx * 1.05).toFixed(3)}em), 0)`;
+      const isStartOrFinal = idx === 0 || idx === WORDS.length - 1;
+      for (let i = 0; i < wordItemEls.length; i++) {
+        const item = wordItemEls[i];
+        if (!item) continue;
+        if (isStartOrFinal) {
+          item.style.opacity = "0";
+          item.style.transform = "scale(0.92)";
+        } else {
+          const d = Math.abs(i - idx);
+          item.style.opacity = d === 0 ? "1" : (d === 1 ? "0.40" : "0.10");
+          item.style.transform = d === 0 ? "scale(1)" : (d === 1 ? "scale(0.92)" : "scale(0.88)");
+        }
+      }
       const isFinal = idx === WORDS.length - 1;
       endingSection.classList.toggle("is-final", isFinal);
       if (isFinal) {
@@ -5361,7 +5378,7 @@
       const isLast = nextIdx === WORDS.length - 1;
       const stepIndex = nextIdx - 1;
       const dur = STEP_MS[stepIndex] || 240;
-      const easing = isLast ? "cubic-bezier(0.16, 1, 0.3, 1)" : "cubic-bezier(0.28, 0.84, 0.42, 1)";
+      const easing = isLast ? "cubic-bezier(0.16, 1, 0.3, 1)" : "cubic-bezier(0.22, 0.85, 0.32, 1)";
       applyStep(nextIdx, dur, easing);
       if (!isLast) {
         const hold = HOLD_AFTER_MS[stepIndex] || 220;
@@ -5615,6 +5632,21 @@
   // ------------------------------------------------------------------------
   // 7. Initialize
   // ------------------------------------------------------------------------
+  if (seniorSlide) {
+    if ("IntersectionObserver" in window) {
+      const seniorObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            seniorSlide.classList.toggle("is-in-view", entry.isIntersecting);
+          });
+        },
+        { threshold: 0.08 }
+      );
+      seniorObserver.observe(seniorSlide);
+    } else {
+      seniorSlide.classList.add("is-in-view");
+    }
+  }
   renderContentToDOM();
   initProposalCards();
   measureTabFallMetrics();
